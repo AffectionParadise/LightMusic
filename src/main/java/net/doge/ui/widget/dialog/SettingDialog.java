@@ -93,20 +93,24 @@ public class SettingDialog extends AbstractTitledDialog {
     // 常规
     private CustomPanel autoUpdatePanel = new CustomPanel();
     private CustomCheckBox autoUpdateCheckBox = new CustomCheckBox(I18n.getText("autoUpdate"));
-    private CustomPanel videoOnlyPanel = new CustomPanel();
-    private CustomCheckBox videoOnlyCheckBox = new CustomCheckBox(I18n.getText("videoOnly"));
     private CustomPanel langPanel = new CustomPanel();
     private CustomLabel langLabel = new CustomLabel(I18n.getText("lang"));
     private CustomComboBox<String> langComboBox = new CustomComboBox<>();
-    private CustomPanel fontPanel = new CustomPanel();
-    private CustomLabel fontLabel = new CustomLabel(I18n.getText("font"));
-    private CustomComboBox<String> fontComboBox = new CustomComboBox<>();
     private CustomPanel closeOptionPanel = new CustomPanel();
     private CustomLabel closeOptionLabel = new CustomLabel(I18n.getText("closeOption"));
     private CustomComboBox<String> closeOptionComboBox = new CustomComboBox<>();
+    private CustomPanel backupPanel = new CustomPanel();
+    private CustomLabel backupLabel = new CustomLabel(I18n.getText("backupAndRestore"));
+
+    // 外观
+    private CustomPanel fontPanel = new CustomPanel();
+    private CustomLabel fontLabel = new CustomLabel(I18n.getText("font"));
+    private CustomComboBox<String> fontComboBox = new CustomComboBox<>();
     private CustomPanel windowSizePanel = new CustomPanel();
     private CustomLabel windowSizeLabel = new CustomLabel(I18n.getText("windowSize"));
     private CustomComboBox<String> windowSizeComboBox = new CustomComboBox<>();
+    private CustomPanel showTabTextPanel = new CustomPanel();
+    private CustomCheckBox showTabTextCheckBox = new CustomCheckBox(I18n.getText("showTabText"));
     private CustomPanel tabEnabledPanel = new CustomPanel();
     private CustomLabel tabEnabledLabel = new CustomLabel(I18n.getText("tabEnabled"));
     private CustomPanel tabEnabledGroupPanel = new CustomPanel();
@@ -118,10 +122,6 @@ public class SettingDialog extends AbstractTitledDialog {
     private CustomCheckBox radioTabEnabledCheckBox = new CustomCheckBox(I18n.getText("netRadio"));
     private CustomCheckBox mvTabEnabledCheckBox = new CustomCheckBox(I18n.getText("netMv"));
     private CustomCheckBox userTabEnabledCheckBox = new CustomCheckBox(I18n.getText("netUser"));
-
-    // 外观
-    private CustomPanel showTabTextPanel = new CustomPanel();
-    private CustomCheckBox showTabTextCheckBox = new CustomCheckBox(I18n.getText("showTabText"));
     private CustomPanel showSheetButtonPanel = new CustomPanel();
     private CustomCheckBox showSheetButtonCheckBox = new CustomCheckBox(I18n.getText("showSheetButton"));
     private CustomPanel showFobButtonPanel = new CustomPanel();
@@ -178,6 +178,8 @@ public class SettingDialog extends AbstractTitledDialog {
     private CustomPanel videoPlayQualityPanel = new CustomPanel();
     private CustomLabel videoPlayQualityLabel = new CustomLabel(I18n.getText("videoPlayQuality"));
     private CustomComboBox<String> videoPlayQualityComboBox = new CustomComboBox<>();
+    private CustomPanel videoOnlyPanel = new CustomPanel();
+    private CustomCheckBox videoOnlyCheckBox = new CustomCheckBox(I18n.getText("videoOnly"));
     private CustomPanel fobPanel = new CustomPanel();
     private CustomLabel fobLabel = new CustomLabel(I18n.getText("fob"));
     private CustomComboBox<String> fobComboBox = new CustomComboBox<>();
@@ -192,8 +194,6 @@ public class SettingDialog extends AbstractTitledDialog {
     private CustomPanel maxSearchHistoryCountPanel = new CustomPanel();
     private CustomLabel maxSearchHistoryCountLabel = new CustomLabel(String.format(I18n.getText("maxSearchHistoryCount"), maxSearchHistoryLimit));
     private CustomTextField maxSearchHistoryCountTextField = new CustomTextField(10);
-    private CustomPanel backupPanel = new CustomPanel();
-    private CustomLabel backupLabel = new CustomLabel(I18n.getText("backupAndRestore"));
 
     // 快捷键
     public List<Integer> playOrPauseKeys = new LinkedList<>();
@@ -294,13 +294,47 @@ public class SettingDialog extends AbstractTitledDialog {
     // 常规
     private void initGeneralView() {
         addSettingRow(generalContentBox, autoUpdatePanel, autoUpdateCheckBox);
-        addSettingRow(generalContentBox, videoOnlyPanel, videoOnlyCheckBox);
         addComboRow(generalContentBox, langPanel, langLabel, langComboBox, I18n.NAMES);
-        addComboRow(generalContentBox, fontPanel, fontLabel, fontComboBox, Fonts.NAMES);
         addComboRow(generalContentBox, closeOptionPanel, closeOptionLabel, closeOptionComboBox, CloseWindowOptions.NAMES);
-        addComboRow(generalContentBox, windowSizePanel, windowSizeLabel, windowSizeComboBox, WindowSize.NAMES);
 
-        addSettingRow(generalContentBox, tabEnabledPanel, tabEnabledLabel);
+        Color textColor = UIStyleStorage.currUIStyle.getTextColor();
+        FileChooser fileChooser = new FileChooser();
+        FileChooser.ExtensionFilter filter = new FileChooser.ExtensionFilter(I18n.getText("jsonFile"), "*.json");
+        fileChooser.getExtensionFilters().add(filter);
+        DialogButton backupListButton = new DialogButton(I18n.getText("backup"), textColor);
+        backupListButton.addActionListener(e -> {
+            Platform.runLater(() -> {
+                fileChooser.setTitle(I18n.getText("saveFile"));
+                File output = fileChooser.showSaveDialog(null);
+                if (output == null) return;
+                JSONObject config = new JSONObject();
+                f.putLocalMusicList(config);
+                f.putCollectedItemList(config);
+                new TipDialog(f, JsonUtil.toFile(config, output) ? I18n.getText("backupSuccess") : I18n.getText("backupFailed"), true).showDialog();
+            });
+        });
+        DialogButton restoreListButton = new DialogButton(I18n.getText("restore"), textColor);
+        restoreListButton.addActionListener(e -> {
+            Platform.runLater(() -> {
+                fileChooser.setTitle(I18n.getText("chooseFile"));
+                File input = fileChooser.showOpenDialog(null);
+                if (input == null) return;
+                JSONObject config = JsonUtil.readOrCreate(input);
+                f.loadLocalMusicList(config);
+                f.loadCollectedMusicList(config);
+                new TipDialog(f, I18n.getText("restoreSuccess"), true).showDialog();
+            });
+        });
+        addSettingRow(generalContentBox, backupPanel, backupLabel, backupListButton, restoreListButton);
+    }
+
+    // 外观
+    private void initAppearanceView() {
+        addComboRow(appearanceContentBox, fontPanel, fontLabel, fontComboBox, Fonts.NAMES);
+        addComboRow(appearanceContentBox, windowSizePanel, windowSizeLabel, windowSizeComboBox, WindowSize.NAMES);
+        addSettingRow(appearanceContentBox, showTabTextPanel, showTabTextCheckBox);
+
+        addSettingRow(appearanceContentBox, tabEnabledPanel, tabEnabledLabel);
         HDFlowLayout flow = new HDFlowLayout(HDFlowLayout.LEFT, 15, 5);
         tabEnabledGroupPanel.setLayout(flow);
         addSettingComponents(tabEnabledGroupPanel, recommendTabEnabledCheckBox, rankTabEnabledCheckBox,
@@ -308,8 +342,8 @@ public class SettingDialog extends AbstractTitledDialog {
                 radioTabEnabledCheckBox, mvTabEnabledCheckBox, userTabEnabledCheckBox);
 
         // 预留侧栏、边距和滚动条空间，再按流式布局测量换行后的高度
-        int availableWidth = WIDTH - 2 * pixels - generalPanel.getPreferredSize().width
-                - generalScrollPane.getVBar().getPreferredSize().width - ScaleUtil.scale(15);
+        int availableWidth = WIDTH - 2 * pixels - appearancePanel.getPreferredSize().width
+                - appearanceScrollPane.getVBar().getPreferredSize().width - ScaleUtil.scale(25);
         Dimension groupSize = tabEnabledGroupPanel.getPreferredSize();
         groupSize.width = Math.min(groupSize.width, availableWidth);
         tabEnabledGroupPanel.setSize(groupSize);
@@ -318,12 +352,8 @@ public class SettingDialog extends AbstractTitledDialog {
             groupSize.height = Math.max(groupSize.height, checkBox.getY() + checkBox.getHeight() + flow.getVgap());
         tabEnabledGroupPanel.setPreferredSize(groupSize);
         tabEnabledGroupPanel.setMaximumSize(new Dimension(Integer.MAX_VALUE, groupSize.height));
-        generalContentBox.add(tabEnabledGroupPanel);
-    }
+        appearanceContentBox.add(tabEnabledGroupPanel);
 
-    // 外观
-    private void initAppearanceView() {
-        addSettingRow(appearanceContentBox, showTabTextPanel, showTabTextCheckBox);
         addSettingRow(appearanceContentBox, showSheetButtonPanel, showSheetButtonCheckBox);
         addSettingRow(appearanceContentBox, showFobButtonPanel, showFobButtonCheckBox);
         addSettingRow(appearanceContentBox, lockDesktopLyricPanel, lockDesktopLyricCheckBox);
@@ -357,6 +387,7 @@ public class SettingDialog extends AbstractTitledDialog {
     private void initPlaybackView() {
         addComboRow(playbackContentBox, audioPlayQualityPanel, audioPlayQualityLabel, audioPlayQualityComboBox, AudioQuality.NAMES);
         addComboRow(playbackContentBox, videoPlayQualityPanel, videoPlayQualityLabel, videoPlayQualityComboBox, VideoQuality.NAMES);
+        addSettingRow(playbackContentBox, videoOnlyPanel, videoOnlyCheckBox);
 
         fobComboBox.setUI(new StringComboBoxUI(fobComboBox, f));
         for (int i = 5; i <= 60; i += 5) fobComboBox.addItem(i + I18n.getText("seconds"));
@@ -368,36 +399,6 @@ public class SettingDialog extends AbstractTitledDialog {
         addSettingRow(playbackContentBox, maxHistoryCountPanel, maxHistoryCountLabel, maxHistoryCountTextField);
         maxSearchHistoryCountTextField.setDocumentFilter(new LimitedDocumentFilter(0, maxSearchHistoryLimit));
         addSettingRow(playbackContentBox, maxSearchHistoryCountPanel, maxSearchHistoryCountLabel, maxSearchHistoryCountTextField);
-
-        Color textColor = UIStyleStorage.currUIStyle.getTextColor();
-        FileChooser fileChooser = new FileChooser();
-        FileChooser.ExtensionFilter filter = new FileChooser.ExtensionFilter(I18n.getText("jsonFile"), "*.json");
-        fileChooser.getExtensionFilters().add(filter);
-        DialogButton backupListButton = new DialogButton(I18n.getText("backup"), textColor);
-        backupListButton.addActionListener(e -> {
-            Platform.runLater(() -> {
-                fileChooser.setTitle(I18n.getText("saveFile"));
-                File output = fileChooser.showSaveDialog(null);
-                if (output == null) return;
-                JSONObject config = new JSONObject();
-                f.putLocalMusicList(config);
-                f.putCollectedItemList(config);
-                new TipDialog(f, JsonUtil.toFile(config, output) ? I18n.getText("backupSuccess") : I18n.getText("backupFailed"), true).showDialog();
-            });
-        });
-        DialogButton restoreListButton = new DialogButton(I18n.getText("restore"), textColor);
-        restoreListButton.addActionListener(e -> {
-            Platform.runLater(() -> {
-                fileChooser.setTitle(I18n.getText("chooseFile"));
-                File input = fileChooser.showOpenDialog(null);
-                if (input == null) return;
-                JSONObject config = JsonUtil.readOrCreate(input);
-                f.loadLocalMusicList(config);
-                f.loadCollectedMusicList(config);
-                new TipDialog(f, I18n.getText("restoreSuccess"), true).showDialog();
-            });
-        });
-        addSettingRow(playbackContentBox, backupPanel, backupLabel, backupListButton, restoreListButton);
     }
 
     // 热键
@@ -465,12 +466,12 @@ public class SettingDialog extends AbstractTitledDialog {
 
             // 检查是否有重复按键
             private List<Integer> checkKeyDuplicated() {
-                if (ListUtil.equals(currKeys, playOrPauseKeys)) return playOrPauseKeys;
-                if (ListUtil.equals(currKeys, playLastKeys)) return playLastKeys;
-                if (ListUtil.equals(currKeys, playNextKeys)) return playNextKeys;
-                if (ListUtil.equals(currKeys, backwardKeys)) return backwardKeys;
-                if (ListUtil.equals(currKeys, forwardKeys)) return forwardKeys;
-                if (ListUtil.equals(currKeys, videoFullScreenKeys)) return videoFullScreenKeys;
+                if (ListUtil.equalsIgnoreOrder(currKeys, playOrPauseKeys)) return playOrPauseKeys;
+                if (ListUtil.equalsIgnoreOrder(currKeys, playLastKeys)) return playLastKeys;
+                if (ListUtil.equalsIgnoreOrder(currKeys, playNextKeys)) return playNextKeys;
+                if (ListUtil.equalsIgnoreOrder(currKeys, backwardKeys)) return backwardKeys;
+                if (ListUtil.equalsIgnoreOrder(currKeys, forwardKeys)) return forwardKeys;
+                if (ListUtil.equalsIgnoreOrder(currKeys, videoFullScreenKeys)) return videoFullScreenKeys;
                 return null;
             }
         };
@@ -558,11 +559,13 @@ public class SettingDialog extends AbstractTitledDialog {
     private void initSettings() {
         // 常规
         autoUpdateCheckBox.setSelected(f.autoUpdate);
-        videoOnlyCheckBox.setSelected(f.videoOnly);
         langComboBox.setSelectedIndex(I18n.currLang);
-        fontComboBox.setSelectedIndex(Fonts.currFont);
         closeOptionComboBox.setSelectedIndex(f.currCloseWindowOption);
+
+        // 外观
+        fontComboBox.setSelectedIndex(Fonts.currFont);
         windowSizeComboBox.setSelectedIndex(f.windowSize);
+        showTabTextCheckBox.setSelected(f.showTabText);
         recommendTabEnabledCheckBox.setSelected(f.recommendTabEnabled);
         rankTabEnabledCheckBox.setSelected(f.rankTabEnabled);
         playlistTabEnabledCheckBox.setSelected(f.playlistTabEnabled);
@@ -571,9 +574,6 @@ public class SettingDialog extends AbstractTitledDialog {
         radioTabEnabledCheckBox.setSelected(f.radioTabEnabled);
         mvTabEnabledCheckBox.setSelected(f.mvTabEnabled);
         userTabEnabledCheckBox.setSelected(f.userTabEnabled);
-
-        // 外观
-        showTabTextCheckBox.setSelected(f.showTabText);
         showSheetButtonCheckBox.setSelected(f.showSheetButton);
         showFobButtonCheckBox.setSelected(f.showFobButton);
         lockDesktopLyricCheckBox.setSelected(f.desktopLyricLocked);
@@ -596,6 +596,7 @@ public class SettingDialog extends AbstractTitledDialog {
         // 播放与历史
         audioPlayQualityComboBox.setSelectedIndex(AudioQuality.playQuality);
         videoPlayQualityComboBox.setSelectedIndex(VideoQuality.playQuality);
+        videoOnlyCheckBox.setSelected(f.videoOnly);
         fobComboBox.setSelectedItem(f.forwardOrBackwardTime + I18n.getText("seconds"));
         balanceComboBox.setSelectedIndex((int) Math.round(f.currBalance) + 1);
         maxHistoryCountTextField.setText(String.valueOf(f.maxHistoryCount));
@@ -641,16 +642,19 @@ public class SettingDialog extends AbstractTitledDialog {
 
         // 常规
         f.autoUpdate = autoUpdateCheckBox.isSelected();
-        f.videoOnly = videoOnlyCheckBox.isSelected();
         I18n.currLang = langComboBox.getSelectedIndex();
-        Fonts.currFont = fontComboBox.getSelectedIndex();
         f.currCloseWindowOption = closeOptionComboBox.getSelectedIndex();
+
+        // 外观
+        Fonts.currFont = fontComboBox.getSelectedIndex();
         f.windowSize = windowSizeComboBox.getSelectedIndex();
         f.windowWidth = WindowSize.DIMENSIONS[f.windowSize][0];
         f.windowHeight = WindowSize.DIMENSIONS[f.windowSize][1];
         f.x = f.y = 0x3f3f3f3f;
         if (f.windowState != WindowState.MAXIMIZED) f.setSize(f.windowWidth, f.windowHeight);
 
+        f.showTabText = showTabTextCheckBox.isSelected();
+        f.updateTabSize();
         f.recommendTabEnabled = recommendTabEnabledCheckBox.isSelected();
         f.rankTabEnabled = rankTabEnabledCheckBox.isSelected();
         f.playlistTabEnabled = playlistTabEnabledCheckBox.isSelected();
@@ -661,9 +665,6 @@ public class SettingDialog extends AbstractTitledDialog {
         f.userTabEnabled = userTabEnabledCheckBox.isSelected();
         f.updateTabVisibility();
 
-        // 外观
-        f.showTabText = showTabTextCheckBox.isSelected();
-        f.updateTabSize();
         f.showSheetButton = showSheetButtonCheckBox.isSelected();
         f.updateSheetButtonShowing();
         f.showFobButton = showFobButtonCheckBox.isSelected();
@@ -700,6 +701,7 @@ public class SettingDialog extends AbstractTitledDialog {
         // 播放与历史
         AudioQuality.playQuality = audioPlayQualityComboBox.getSelectedIndex();
         VideoQuality.playQuality = videoPlayQualityComboBox.getSelectedIndex();
+        f.videoOnly = videoOnlyCheckBox.isSelected();
         f.forwardOrBackwardTime = Integer.parseInt(((String) fobComboBox.getSelectedItem()).replace(I18n.getText("seconds"), ""));
         f.currBalance = balanceComboBox.getSelectedIndex() - 1;
         f.player.setBalance(f.currBalance);

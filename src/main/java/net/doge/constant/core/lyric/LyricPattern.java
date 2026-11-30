@@ -11,8 +11,5 @@ public class LyricPattern {
     public static final String PAIR_FIND = "<-?\\d+,-?\\d+>";
     public static final String PAIR_FMT = "<%s,%s>";
     public static final String PAIR_REP = "<$1,$2>";
-    // 起始时间
-    public static final String START = "<(\\d+),\\d+>";
-    // 持续时间
-    public static final String DURATION = "<\\d+,(\\d+)>";
+    public static final String PAIR_GROUP = "<(\\d+),(\\d+)>";
 }

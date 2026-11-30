@@ -2945,10 +2945,10 @@ public class MainFrame extends JFrame {
                 if (released && !currKeys.isEmpty()) currKeys.removeLastOccurrence(code);
                 else if (pressed && !currKeys.contains(code)) currKeys.add(code);
                 else return;
-                if (ListUtil.equals(playOrPauseKeys, currKeys)) videoDialog.playOrPause();
-                else if (ListUtil.equals(backwardKeys, currKeys)) videoDialog.backwardButton.doClick();
-                else if (ListUtil.equals(forwardKeys, currKeys)) videoDialog.forwardButton.doClick();
-                else if (ListUtil.equals(videoFullScreenKeys, currKeys)) videoDialog.switchWindow();
+                if (ListUtil.equalsIgnoreOrder(playOrPauseKeys, currKeys)) videoDialog.playOrPause();
+                else if (ListUtil.equalsIgnoreOrder(backwardKeys, currKeys)) videoDialog.backwardButton.doClick();
+                else if (ListUtil.equalsIgnoreOrder(forwardKeys, currKeys)) videoDialog.forwardButton.doClick();
+                else if (ListUtil.equalsIgnoreOrder(videoFullScreenKeys, currKeys)) videoDialog.switchWindow();
             } else {
                 // 搜索框输入时不受影响
                 if (!collectionPageTextField.hasFocus()
@@ -2971,11 +2971,11 @@ public class MainFrame extends JFrame {
                         else if (pressed && !currKeys.contains(code)) currKeys.add(code);
                         else return;
                         if (videoDialog != null) return;
-                        if (ListUtil.equals(playOrPauseKeys, currKeys)) playOrPause();
-                        else if (ListUtil.equals(playLastKeys, currKeys)) playLast();
-                        else if (ListUtil.equals(playNextKeys, currKeys)) playNext();
-                        else if (ListUtil.equals(backwardKeys, currKeys)) backwardButton.doClick();
-                        else if (ListUtil.equals(forwardKeys, currKeys)) forwardButton.doClick();
+                        if (ListUtil.equalsIgnoreOrder(playOrPauseKeys, currKeys)) playOrPause();
+                        else if (ListUtil.equalsIgnoreOrder(playLastKeys, currKeys)) playLast();
+                        else if (ListUtil.equalsIgnoreOrder(playNextKeys, currKeys)) playNext();
+                        else if (ListUtil.equalsIgnoreOrder(backwardKeys, currKeys)) backwardButton.doClick();
+                        else if (ListUtil.equalsIgnoreOrder(forwardKeys, currKeys)) forwardButton.doClick();
                     }
                 } else if (currDialogs.isEmpty() && code == KeyEvent.VK_ENTER && !loading.isShowing() && released) {
                     // 回车跳页
@@ -19490,18 +19490,18 @@ public class MainFrame extends JFrame {
     // 更新歌词下坠动画
     private void updateWordDropAnimation(HighlightLyric hl, int piece) {
         if (hl == null) return;
-        List<Integer> wordDropList = hl.wordDropList;
-        List<Integer> wordDropOriginList = hl.wordDropOriginList;
-        List<Integer> wordDropGapList = hl.wordDropGapList;
-        for (int i = 0, len = wordDropList.size(); i < len; i++) {
-            int wordDrop = wordDropList.get(i);
-            int wordDropOrigin = wordDropOriginList.get(i);
-            int wordDropGap = wordDropGapList.get(i);
+        int[] wordDrops = hl.wordDrops;
+        int[] wordDropOrigins = hl.wordDropOrigins;
+        int[] wordDropGaps = hl.wordDropGaps;
+        for (int i = 0, len = wordDrops.length; i < len; i++) {
+            int wordDrop = wordDrops[i];
+            int wordDropOrigin = wordDropOrigins[i];
+            int wordDropGap = wordDropGaps[i];
             int step = Math.max(1, wordDropGap / piece);
             if (wordDrop < wordDropOrigin)
-                wordDropList.set(i, wordDrop + Math.min(step, wordDropOrigin - wordDrop));
+                wordDrops[i] = wordDrop + Math.min(step, wordDropOrigin - wordDrop);
             else if (wordDrop > wordDropOrigin)
-                wordDropList.set(i, wordDrop - Math.min(step, wordDrop - wordDropOrigin));
+                wordDrops[i] = wordDrop - Math.min(step, wordDrop - wordDropOrigin);
         }
     }
 
@@ -20458,9 +20458,9 @@ public class MainFrame extends JFrame {
         // 非逐字歌词
         else {
             Statement ns = nextLyric < statements.size() ? statements.get(nextLyric) : null;
-            double lineEndTime = ls.hasEndTime() ? ls.getEndTime() - lyricOffset
-                    : ns != null ? ns.getTime() - lyricOffset
-                    : player.getDurationSeconds();
+            double lineEndTime = (ls.hasEndTime() ? ls.getEndTime()
+                    : ns != null ? ns.getTime()
+                    : player.getDurationSeconds()) - lyricOffset;
             hl.updateNormalWordEffects(t, lineStartTime - lyricOffset, lineEndTime);
             if (rhl != null) rhl.updateNormalWordEffects(t, lineStartTime - lyricOffset, lineEndTime);
         }
@@ -20477,10 +20477,10 @@ public class MainFrame extends JFrame {
                 tempRatio = hl.computeRatio(t, lineStartTime - lyricOffset);
             } else {
                 Statement ns = nextLyric < statements.size() ? statements.get(nextLyric) : null;
-                tempRatio = (t - lineStartTime + lyricOffset) /
-                        ((ls.hasEndTime() ? ls.getEndTime() - lyricOffset
-                                : (ns != null ? ns.getTime() - lyricOffset
-                                : player.getDurationSeconds())) - lineStartTime + lyricOffset);
+                double lineEndTime = (ls.hasEndTime() ? ls.getEndTime()
+                        : ns != null ? ns.getTime()
+                        : player.getDurationSeconds()) - lyricOffset;
+                tempRatio = (t - lineStartTime + lyricOffset) / (lineEndTime - lineStartTime + lyricOffset);
             }
         }
         originalRatio = tempRatio > 1 ? (statements.get(nextLyric - 1).hasEndTime() ? 1 : 0) : tempRatio;

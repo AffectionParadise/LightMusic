@@ -46,49 +46,24 @@ public class ListUtil {
     }
 
     /**
-     * 判断两个 list 是否相等
+     * 判断两个 list 忽略顺序后是否相等
      *
      * @param list1
      * @param list2
      * @return
      */
-    public static <T> boolean equals(List<T> list1, List<T> list2) {
+    public static <T> boolean equalsIgnoreOrder(List<T> list1, List<T> list2) {
         if (list1 == list2) return true;
         if (list1 == null || list2 == null) return false;
         if (list1.size() != list2.size()) return false;
-        return new HashSet<>(list1).containsAll(list2);
-    }
-
-    /**
-     * list 元素范围求和
-     *
-     * @param numList
-     * @param start
-     * @param end
-     * @return
-     */
-    public static int rangeSum(List<Integer> numList, int start, int end) {
-        int sum = 0;
-        for (int i = start; i < end; i++) sum += numList.get(i);
-        return sum;
-    }
-
-    /**
-     * 二分法查找 list，如果没有，返回左边的元素
-     *
-     * @param numList
-     * @param target
-     * @return
-     */
-    public static <T> int binarySearchLowBound(List<? extends Comparable<T>> numList, T target) {
-        int left = 0, right = numList.size() - 1;
-        while (left <= right) {
-            int mid = (left + right) / 2;
-            if (numList.get(mid) == target) return mid;
-            else if (numList.get(mid).compareTo(target) > 0) right = mid - 1;
-            else left = mid + 1;
+        Map<T, Integer> countMap = new HashMap<>();
+        for (T e : list1) countMap.merge(e, 1, Integer::sum);
+        for (T e : list2) {
+            Integer c = countMap.get(e);
+            if (c == null || c == 0) return false;
+            countMap.put(e, c - 1);
         }
-        return left - 1;
+        return true;
     }
 
     /**
