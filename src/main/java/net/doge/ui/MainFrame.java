@@ -19953,11 +19953,8 @@ public class MainFrame extends JFrame {
         equalizerButton.addActionListener(e -> new EqualizerDialog(THIS).showDialog());
         // 跳到播放队列按钮
         goToPlayQueueButton.setToolTipText(GO_TO_PLAY_QUEUE_TIP);
-        goToPlayQueueButton.addMouseListener(new MouseAdapter() {
-            @Override
-            public void mouseReleased(MouseEvent e) {
-                toTabView(() -> tabbedPane.setSelectedIndex(TabIndex.PLAY_QUEUE));
-            }
+        goToPlayQueueButton.addActionListener(e -> {
+            toTabView(() -> tabbedPane.setSelectedIndex(TabIndex.PLAY_QUEUE));
         });
         // 桌面歌词开关
         desktopLyricButton.setToolTipText(DESKTOP_LYRIC_TIP);
@@ -20458,9 +20455,9 @@ public class MainFrame extends JFrame {
         // 非逐字歌词
         else {
             Statement ns = nextLyric < statements.size() ? statements.get(nextLyric) : null;
-            double lineEndTime = (ls.hasEndTime() ? ls.getEndTime()
-                    : ns != null ? ns.getTime()
-                    : player.getDurationSeconds()) - lyricOffset;
+            double lineEndTime = ls.hasEndTime() ? ls.getEndTime() - lyricOffset
+                    : ns != null ? ns.getTime() - lyricOffset
+                    : player.getDurationSeconds();
             hl.updateNormalWordEffects(t, lineStartTime - lyricOffset, lineEndTime);
             if (rhl != null) rhl.updateNormalWordEffects(t, lineStartTime - lyricOffset, lineEndTime);
         }
@@ -20477,9 +20474,9 @@ public class MainFrame extends JFrame {
                 tempRatio = hl.computeRatio(t, lineStartTime - lyricOffset);
             } else {
                 Statement ns = nextLyric < statements.size() ? statements.get(nextLyric) : null;
-                double lineEndTime = (ls.hasEndTime() ? ls.getEndTime()
-                        : ns != null ? ns.getTime()
-                        : player.getDurationSeconds()) - lyricOffset;
+                double lineEndTime = ls.hasEndTime() ? ls.getEndTime() - lyricOffset
+                        : ns != null ? ns.getTime() - lyricOffset
+                        : player.getDurationSeconds();
                 tempRatio = (t - lineStartTime + lyricOffset) / (lineEndTime - lineStartTime + lyricOffset);
             }
         }

@@ -8,12 +8,10 @@ import net.doge.constant.service.source.NetResourceSource;
 import net.doge.entity.service.NetMusicInfo;
 import net.doge.sdk.common.entity.CommonResult;
 import net.doge.sdk.service.music.info.entity.MusicCandidate;
+import net.doge.sdk.service.music.info.entity.MusicSourceMatcher;
 import net.doge.sdk.service.music.info.impl.musicurl.*;
 import net.doge.sdk.service.music.search.MusicSearchReq;
 import net.doge.util.core.StringUtil;
-
-import java.util.LinkedList;
-import java.util.List;
 
 public class MusicUrlReq {
     private static MusicUrlReq instance;
@@ -105,42 +103,30 @@ public class MusicUrlReq {
     }
 
     /**
-     * 歌曲换源
-     *
-     * @param musicInfo
-     * @return
+     * 从匹配的歌曲中查找可用音源
      */
     public void fillAvailableMusicUrl(NetMusicInfo musicInfo, boolean forDownload) {
         CommonResult<NetMusicInfo> result = MusicSearchReq.getInstance().searchMusic(NetResourceSource.ALL, MusicSearchType.NORMAL,
                 I18n.getText("defaultTag"), musicInfo.toKeywords(), 1, 20);
-        List<NetMusicInfo> data = result.data;
-        List<MusicCandidate> candidates = new LinkedList<>();
-        MusicInfoReq musicInfoReq = MusicInfoReq.getInstance();
-        for (NetMusicInfo info : data) {
-            if (info.equals(musicInfo)) continue;
-            // 部分歌曲没有时长，先填充时长，准备判断
-            if (!info.hasDuration()) musicInfoReq.fillDuration(info);
-            double nameSimi = StringUtil.similar(info.getName(), musicInfo.getName());
-            double artistSimi = StringUtil.similar(info.getArtist(), musicInfo.getArtist());
-            double albumSimi = StringUtil.similar(info.getAlbumName(), musicInfo.getAlbumName());
-            // 匹配依据：歌名、歌手相似度，时长之差绝对值。如果合适，纳入候选者
-            if (nameSimi == 0
-                    || artistSimi == 0
-                    || info.hasDuration() && musicInfo.hasDuration() && Math.abs(info.getDuration() - musicInfo.getDuration()) > 3)
-                continue;
-            double weight = nameSimi * 2 + artistSimi + albumSimi * 2;
-            candidates.add(new MusicCandidate(info, weight));
-        }
-        // 将所有候选的匹配按照相关度排序
-        candidates.sort((c1, c2) -> Double.compare(c2.weight, c1.weight));
-        for (MusicCandidate candidate : candidates) {
+        MusicSourceMatcher matcher = new MusicSourceMatcher(musicInfo);
+        for (MusicCandidate candidate : matcher.findCandidates(result.data, this::tryLoadCandidateDuration)) {
             NetMusicInfo info = candidate.musicInfo;
             String url = fetchMusicUrl(info, forDownload);
             if (StringUtil.isEmpty(url)) continue;
             if (forDownload) musicInfo.setDownUrl(url);
             else musicInfo.setPlayUrl(url);
-            if (!musicInfo.hasDuration()) musicInfo.setDuration(info.getDuration());
+            if (!musicInfo.hasDuration()) {
+                if (!info.hasDuration()) tryLoadCandidateDuration(info);
+                if (info.hasDuration()) musicInfo.setDuration(info.getDuration());
+            }
             return;
         }
+    }
+
+    private boolean tryLoadCandidateDuration(NetMusicInfo musicInfo) {
+        // 当前只有咪咕支持用歌曲详情补查时长
+        if (musicInfo.getSource() != NetResourceSource.MG || musicInfo.hasDuration()) return false;
+        MusicInfoReq.getInstance().fillDuration(musicInfo);
+        return true;
     }
 }

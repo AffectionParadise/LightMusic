@@ -5,12 +5,19 @@ import net.doge.util.core.StringUtil;
 import net.doge.util.core.text.comparator.NameComparator;
 import net.doge.util.core.text.helper.JapaneseRomanizerHelper;
 
+import java.text.Normalizer;
+import java.util.Locale;
+import java.util.regex.Pattern;
+
 /**
  * @author Doge
  * @description 语言工具类
  * @date 2020/12/15
  */
 public class LangUtil {
+    private static final Pattern COMPARISON_PUNCTUATION =
+            Pattern.compile("[\\s\\p{Pd}'‘’.,，&\"“”、()（）`~<>|/\\[\\]!！]", Pattern.UNICODE_CHARACTER_CLASS);
+
     /**
      * 按照 UCA/CLDR 标准比较两个名称字符串大小，通常用于按名称排序
      *
@@ -85,5 +92,27 @@ public class LangUtil {
             else sb.append('☆');
         }
         return sb.toString();
+    }
+
+    /**
+     * 过滤名称中影响比较字符串的字符
+     *
+     * @param s
+     * @return
+     */
+    public static String filterForComparing(String s) {
+        if (StringUtil.isEmpty(s)) return s;
+        return COMPARISON_PUNCTUATION.matcher(s).replaceAll("");
+    }
+
+    /**
+     * 规范化字符串，兼容分解：①→1、ﬁ→fi、全角→半角
+     *
+     * @param s
+     * @return
+     */
+    public static String normalize(String s) {
+        if (StringUtil.isEmpty(s)) return s;
+        return Normalizer.normalize(s, Normalizer.Form.NFKC).toLowerCase(Locale.ROOT).trim();
     }
 }
