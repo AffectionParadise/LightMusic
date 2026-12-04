@@ -7,7 +7,11 @@ import java.util.*;
 import java.util.function.Predicate;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import java.util.stream.Collectors;
 
+/**
+ * 音乐换源搜索结果筛选
+ */
 public class MusicSourceMatcher {
     private static final double MIN_TITLE_SIMILARITY = 0.85;
     private static final double MAX_DURATION_DIFFERENCE = 3;
@@ -21,11 +25,17 @@ public class MusicSourceMatcher {
     private static final Pattern NON_DIGITS = Pattern.compile("[^\\p{Nd}]+");
     private static final Pattern BRACKETED_LABEL =
             Pattern.compile("\\([^()]+\\)|\\[[^\\[\\]]+\\]|【[^【】]+】");
-    private static final Pattern SEPARATED_LABEL = Pattern.compile("(?:\\s+[-–—]\\s*|\\s*[-–—:]\\s+|:)([^-–—:]+)$");
-    private static final Pattern BARE_LABEL = Pattern.compile(
-            "\\s+((?:\\d{4}\\s+)?(?:live|cover|instrumental|karaoke|acoustic|remix|remaster(?:ed)?|re[- ]?record(?:ed|ing)|demo)(?:\\s+(?:version|ver\\.?))?)$"
-                    + "|(现场版|現場版|伴奏版|纯伴奏|純伴奏|翻唱版|重制版|重製版|重录版|重錄版|混音版|ライブ版|カバー版)$");
+    private static final Pattern BRACKETED_SUBTITLE =
+            Pattern.compile("(?:" + BRACKETED_LABEL.pattern() + "\\s*)+$");
+    private static final Pattern SUBTITLE_VERSION_MARKER =
+            Pattern.compile("\\p{Nd}|\\b(?:ver|version|mix|edit|part|pt)\\b|版本?|[上中下]篇");
+    private static final Pattern LABEL_SEPARATOR = Pattern.compile("\\s+[-–—]\\s*|\\s*[-–—:]\\s+|:");
+    private static final String VERSION_ENDING = "(?:\\s+(?:version|ver\\.?)|\\s*版本?)";
+    private static final String MIX_STYLE = "(?:club|dance|house|edm|dj|dub|trap)";
+    private static final Pattern BARE_LABEL = bareLabelPattern();
     private static final Pattern LABEL_DECORATION = Pattern.compile("\\b(?:version|ver\\.?|at|in|from)\\b|版本?");
+    private static final Pattern EDGE_LABEL_SEPARATORS = Pattern.compile("^[\\s.,、/&+–—-]+|[\\s.,、/&+–—-]+$");
+    private static final Pattern MIX_ENDING = Pattern.compile("(?:^|[\\s-]+)mix$");
 
     private final NetMusicInfo original;
     private final RecordingTitle title;
@@ -36,7 +46,7 @@ public class MusicSourceMatcher {
         this.original = original;
         title = new RecordingTitle(original.getName());
         artists = artistNames(original.getArtist());
-        album = LangUtil.filterForComparing(LangUtil.normalize(original.getAlbumName()));
+        album = Objects.toString(LangUtil.filterPunctuation(LangUtil.normalize(original.getAlbumName())), "");
     }
 
     public List<MusicCandidate> findCandidates(List<NetMusicInfo> tracks, Predicate<NetMusicInfo> tryLoadDuration) {
@@ -72,7 +82,7 @@ public class MusicSourceMatcher {
         boolean exactTitle = title.name.equals(other.name);
         boolean missingArtist = artists.isEmpty() || otherArtists.isEmpty();
         boolean exactArtists = !missingArtist && artists.equals(otherArtists);
-        boolean sameAlbum = !album.isEmpty() && album.equals(LangUtil.filterForComparing(LangUtil.normalize(track.getAlbumName())));
+        boolean sameAlbum = !album.isEmpty() && album.equals(LangUtil.filterPunctuation(LangUtil.normalize(track.getAlbumName())));
         if (!exactArtists) {
             if (!exactTitle) return NO_MATCH;
             // 缺失歌手时需要同专辑佐证，两边都有歌手时只允许遗漏部分成员
@@ -81,7 +91,9 @@ public class MusicSourceMatcher {
             if (!compatibleArtists) return NO_MATCH;
         }
 
-        double similarity = exactTitle ? 1 : titleSimilarity(title.name, other.name);
+        // 一方仅多出括号副标题时，通过一致的歌手、专辑和接近的时长确认
+        boolean subtitleMatch = !exactTitle && exactArtists && sameAlbum && title.matchesWithoutSubtitle(other);
+        double similarity = exactTitle || subtitleMatch ? 1 : titleSimilarity(title.name, other.name);
         if (similarity < MIN_TITLE_SIMILARITY) return NO_MATCH;
 
         boolean knownDuration = original.hasDuration() && track.hasDuration();
@@ -93,7 +105,7 @@ public class MusicSourceMatcher {
         }
 
         // 歌名及歌手决定主要顺序，时长越接近分数越高，专辑仅作辅助
-        double titleWeight = exactTitle ? 4 : 2 + similarity;
+        double titleWeight = exactTitle ? 4 : subtitleMatch ? 3.25 : 2 + similarity;
         double artistWeight = exactArtists ? 2 : missingArtist ? 0 : 1;
         double durationWeight = knownDuration ? 0.5 * (1 - difference / MAX_DURATION_DIFFERENCE) : 0;
         return titleWeight + artistWeight + durationWeight + (sameAlbum ? 0.1 : 0);
@@ -101,8 +113,8 @@ public class MusicSourceMatcher {
 
     private Set<String> artistNames(String value) {
         Set<String> names = new HashSet<>();
-        for (String artist : ARTIST_SEPARATOR.split(LangUtil.normalize(value))) {
-            String key = LangUtil.filterForComparing(artist);
+        for (String artist : ARTIST_SEPARATOR.split(Objects.toString(LangUtil.normalize(value), ""))) {
+            String key = LangUtil.filterPunctuation(artist);
             switch (key) {
                 case "":
                 case "null":
@@ -145,34 +157,70 @@ public class MusicSourceMatcher {
         return 1 - (double) distances[rightLen] / length;
     }
 
+    private static Pattern bareLabelPattern() {
+        String markers = Arrays.stream(Version.values()).map(version -> version.markers)
+                .filter(marker -> !marker.isEmpty()).collect(Collectors.joining("|"));
+        String aliases = Arrays.stream(Version.values()).map(version -> version.aliases)
+                .filter(alias -> !alias.isEmpty()).collect(Collectors.joining("|"));
+        String standalone = "(?:" + markers + "|" + MIX_STYLE + "[ -]+mix)" + VERSION_ENDING + "?";
+        String versionedAlias = "(?:" + aliases + ")" + VERSION_ENDING;
+        String spaced = "\\s+((?:\\d{4}\\s+)?(?:" + standalone + "|" + versionedAlias + "))";
+        String joined = "(?=[\\p{IsHan}\\p{IsHiragana}\\p{IsKatakana}\\p{IsHangul}])"
+                + "((?:" + markers + "|" + aliases + ")\\s*版本?|[纯純]伴奏)";
+        return Pattern.compile("(?:" + spaced + "|" + joined + ")$");
+    }
+
     private enum Version {
-        LIVE("live|现场(?:版本?)?|現場(?:版本?)?|演唱会|演唱會|ライブ"),
-        INSTRUMENTAL("instrumental|karaoke|off[ -]?vocal|伴奏(?:版本?)?|インスト"),
-        COVER("cover(?:ed)?|翻唱(?:版本?)?|カバー"),
-        REMIX("remix(?:ed)?|混音(?:版本?)?|リミックス"),
-        REMASTER("remaster(?:ed)?|重[制製](?:版本?)?|リマスター"),
-        RERECORDING("re[- ]?record(?:ed|ing)|重[录錄](?:版本?)?|再録"),
-        ACOUSTIC("acoustic|unplugged|不插电|不插電"),
-        DEMO("demo|小样|小樣"),
         RADIO_EDIT("radio edit"),
-        EXTENDED("extended mix"),
+        EXTENDED("extended[ -]+mix", "extended"),
         SHORT("short version"),
-        SPED_UP("sped up"),
-        SLOWED("slowed");
+        SLOWED_REVERB("slowed[ &+\\-]+(?:and\\s+)?reverb"),
+        SPED_UP("sped[ -]+up|speed[ -]+up|加速"),
+        SLOWED("slowed|慢速"),
+        NIGHTCORE("nightcore|ナイトコア"),
+        SPEED_CHANGED("变速|變速"),
+        LIVE("live|concert|现场|現場|演唱会|演唱會|ライブ|라이브",
+                "tour|festival|stage|session|巡演|音乐会|音樂會|공연"),
+        INSTRUMENTAL("instrumental|inst|karaoke|backing[ -]+track|minus[ -]+one|minus[ -]+vocal"
+                + "|no[ -]+vocal|off[ -]?vocal|vocal[ -]+removed|[纯純]?伴奏|卡拉\\s*ok"
+                + "|无人声|無人聲|去人声|去人聲|オフボーカル|インスト|반주|노래방",
+                "伴唱|纯音乐|純音樂|消音"),
+        COVER("cover(?:ed)?|翻唱|カバー|커버", "tribute|rendition|remake|致敬|改编|改編"),
+        REMIX("remix(?:ed)?|混音|重混|リミックス|리믹스",
+                "mix|" + MIX_STYLE + "(?:[ -]+mix)?|电音|電音"),
+        REMASTER("remaster(?:ed)?|重[制製]|リマスター"),
+        RERECORDING("re[- ]?record(?:ed|ing)|重[录錄]|再録"),
+        ACOUSTIC("acoustic|unplugged|不插[电電]|アコースティック|어쿠스틱", "stripped|原声|原聲"),
+        DEMO("demo|小样|小樣|デモ|데모", "试听|試聽"),
+        PIANO("", "piano|钢琴|鋼琴|ピアノ|피아노"),
+        GUITAR("", "guitar|吉他|ギター|기타"),
+        ORCHESTRAL("", "orchestra|symphony|管弦乐|管弦樂"),
+        VIOLIN("", "violin|小提琴");
 
+        private final String markers;
+        private final String aliases;
         private final Pattern marker;
+        private final Pattern alias;
 
-        Version(String marker) {
-            this.marker = Pattern.compile("(?<![a-z])(?:" + marker + ")(?![a-z])");
+        Version(String markers) {
+            this(markers, "");
+        }
+
+        Version(String markers, String aliases) {
+            this.markers = markers;
+            this.aliases = aliases;
+            marker = markers.isEmpty() ? null : Pattern.compile("(?<![a-z0-9])(?:" + markers + ")(?![a-z0-9])");
+            alias = aliases.isEmpty() ? null : Pattern.compile("(?:" + aliases + ")");
         }
     }
 
     private final class RecordingTitle {
         private final String name;
+        private final String nameWithoutSubtitle;
         private final Map<Version, String> versions = new EnumMap<>(Version.class);
 
         private RecordingTitle(String value) {
-            String normalized = LangUtil.normalize(value);
+            String normalized = Objects.toString(LangUtil.normalize(value), "");
             Matcher brackets = BRACKETED_LABEL.matcher(normalized);
             StringBuffer base = new StringBuffer();
             while (brackets.find()) {
@@ -182,9 +230,14 @@ public class MusicSourceMatcher {
             brackets.appendTail(base);
 
             String baseTitle = base.toString().trim();
-            Matcher separated = SEPARATED_LABEL.matcher(baseTitle);
-            if (separated.find() && addVersion(separated.group(1))) {
-                baseTitle = baseTitle.substring(0, separated.start());
+            Matcher separators = LABEL_SEPARATOR.matcher(baseTitle);
+            int separatorStart = -1, labelStart = -1;
+            while (separators.find()) {
+                separatorStart = separators.start();
+                labelStart = separators.end();
+            }
+            if (separatorStart > 0 && addVersion(baseTitle.substring(labelStart))) {
+                baseTitle = baseTitle.substring(0, separatorStart);
             } else {
                 Matcher bare = BARE_LABEL.matcher(baseTitle);
                 if (bare.find() && bare.start() > 0) {
@@ -192,21 +245,38 @@ public class MusicSourceMatcher {
                     if (addVersion(label)) baseTitle = baseTitle.substring(0, bare.start());
                 }
             }
-            name = LangUtil.filterForComparing(baseTitle);
+            name = LangUtil.filterPunctuation(baseTitle);
+            Matcher subtitle = BRACKETED_SUBTITLE.matcher(baseTitle);
+            nameWithoutSubtitle = subtitle.find() && !SUBTITLE_VERSION_MARKER.matcher(subtitle.group()).find()
+                    ? LangUtil.filterPunctuation(baseTitle.substring(0, subtitle.start())) : name;
+        }
+
+        private boolean matchesWithoutSubtitle(RecordingTitle other) {
+            return nameWithoutSubtitle.equals(other.name) || name.equals(other.nameWithoutSubtitle);
         }
 
         private boolean addVersion(String label) {
             Set<Version> types = EnumSet.noneOf(Version.class);
             String detail = label;
             for (Version version : Version.values()) {
+                if (version.marker == null) continue;
                 Matcher marker = version.marker.matcher(detail);
                 if (!marker.find()) continue;
                 types.add(version);
                 detail = marker.replaceAll(" ");
             }
+            detail = EDGE_LABEL_SEPARATORS.matcher(LABEL_DECORATION.matcher(detail).replaceAll(" ")).replaceAll("");
+            // 容易出现在普通歌名里的词，仅在完整版本标签或组合标签中识别。
+            for (Version version : Version.values()) {
+                if (version.alias == null || !version.alias.matcher(detail).matches()) continue;
+                types.add(version);
+                // Club Mix、House Mix 等保留风格，用于区分同曲的多个混音。
+                detail = version == Version.REMIX ? MIX_ENDING.matcher(detail).replaceFirst("") : "";
+                break;
+            }
             if (types.isEmpty()) return false;
 
-            String key = LangUtil.filterForComparing(LABEL_DECORATION.matcher(detail).replaceAll(" "));
+            String key = LangUtil.filterPunctuation(detail);
             for (Version version : types) {
                 if (!versions.containsKey(version) || !key.isEmpty()) versions.put(version, key);
             }

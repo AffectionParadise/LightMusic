@@ -95,12 +95,12 @@ public class LangUtil {
     }
 
     /**
-     * 过滤名称中影响比较字符串的字符
+     * 过滤名称中标点符号等影响字符串比较的字符
      *
      * @param s
      * @return
      */
-    public static String filterForComparing(String s) {
+    public static String filterPunctuation(String s) {
         if (StringUtil.isEmpty(s)) return s;
         return COMPARISON_PUNCTUATION.matcher(s).replaceAll("");
     }
