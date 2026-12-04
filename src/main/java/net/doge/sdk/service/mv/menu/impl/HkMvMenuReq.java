@@ -62,7 +62,7 @@ public class HkMvMenuReq {
             String coverImgUrl = mvJson.getString("poster");
             Long playCount = mvJson.getLong("playcnt");
             Double duration = DurationUtil.toSeconds(mvJson.getString("duration"));
-            String pubTime = mvJson.getString("publish_time").replaceAll("年|月", "-").replace("日", "");
+            String pubTime = mvJson.getString("publish_time").replaceAll("[年月]", "-").replace("日", "");
 
             NetMvInfo mvInfo = new NetMvInfo();
             mvInfo.setSource(NetResourceSource.HK);

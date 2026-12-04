@@ -96,10 +96,7 @@ import net.doge.ui.widget.menu.CustomMenuItem;
 import net.doge.ui.widget.menu.CustomPopupMenu;
 import net.doge.ui.widget.menu.CustomRadioButtonMenuItem;
 import net.doge.ui.widget.menu.ui.CustomMenuItemUI;
-import net.doge.ui.widget.panel.CustomPanel;
-import net.doge.ui.widget.panel.GlobalPanel;
-import net.doge.ui.widget.panel.LoadingPanel;
-import net.doge.ui.widget.panel.SpectrumPanel;
+import net.doge.ui.widget.panel.*;
 import net.doge.ui.widget.popupfactory.CustomPopupFactory;
 import net.doge.ui.widget.scrollpane.CustomScrollPane;
 import net.doge.ui.widget.scrollpane.listener.ScrollPaneBarActiveAdapter;
@@ -1339,7 +1336,7 @@ public class MainFrame extends JFrame {
     // 歌曲数量标签
     private CustomLabel netMusicCountLabel = new CustomLabel();
     // 在线音乐关键词面板
-    public CustomPanel netMusicKeywordsPanel = new CustomPanel();
+    public KeywordsPanel netMusicKeywordsPanel = new KeywordsPanel();
     private CustomScrollPane netMusicKeywordsPanelScrollPane = new CustomScrollPane(netMusicKeywordsPanel);
     // 在线音乐搜索建议面板
     private CustomPanel netMusicSearchSuggestionPanel = new CustomPanel();
@@ -1453,7 +1450,7 @@ public class MainFrame extends JFrame {
     // 歌单数量标签
     private CustomLabel netPlaylistCountLabel = new CustomLabel();
     // 歌单关键词面板
-    public CustomPanel netPlaylistKeywordsPanel = new CustomPanel();
+    public KeywordsPanel netPlaylistKeywordsPanel = new KeywordsPanel();
     private CustomScrollPane netPlaylistKeywordsPanelScrollPane = new CustomScrollPane(netPlaylistKeywordsPanel);
     // 歌单搜索历史面板
     public CustomPanel netPlaylistHistorySearchPanel = new CustomPanel();
@@ -1525,7 +1522,7 @@ public class MainFrame extends JFrame {
     // 专辑数量标签
     private CustomLabel netAlbumCountLabel = new CustomLabel();
     // 专辑关键词面板
-    public CustomPanel netAlbumKeywordsPanel = new CustomPanel();
+    public KeywordsPanel netAlbumKeywordsPanel = new KeywordsPanel();
     private CustomScrollPane netAlbumKeywordsPanelScrollPane = new CustomScrollPane(netAlbumKeywordsPanel);
     // 专辑搜索历史面板
     public CustomPanel netAlbumHistorySearchPanel = new CustomPanel();
@@ -1611,7 +1608,7 @@ public class MainFrame extends JFrame {
     // 歌手数量标签
     private CustomLabel netArtistCountLabel = new CustomLabel();
     // 歌手关键词面板
-    public CustomPanel netArtistKeywordsPanel = new CustomPanel();
+    public KeywordsPanel netArtistKeywordsPanel = new KeywordsPanel();
     private CustomScrollPane netArtistKeywordsPanelScrollPane = new CustomScrollPane(netArtistKeywordsPanel);
     // 歌手搜索历史面板
     public CustomPanel netArtistHistorySearchPanel = new CustomPanel();
@@ -1691,7 +1688,7 @@ public class MainFrame extends JFrame {
     // 电台数量标签
     private CustomLabel netRadioCountLabel = new CustomLabel();
     // 电台关键词面板
-    public CustomPanel netRadioKeywordsPanel = new CustomPanel();
+    public KeywordsPanel netRadioKeywordsPanel = new KeywordsPanel();
     private CustomScrollPane netRadioKeywordsPanelScrollPane = new CustomScrollPane(netRadioKeywordsPanel);
     // 电台搜索历史面板
     public CustomPanel netRadioHistorySearchPanel = new CustomPanel();
@@ -1759,7 +1756,7 @@ public class MainFrame extends JFrame {
     //  MV 数量标签
     private CustomLabel netMvCountLabel = new CustomLabel();
     // MV 关键词面板
-    public CustomPanel netMvKeywordsPanel = new CustomPanel();
+    public KeywordsPanel netMvKeywordsPanel = new KeywordsPanel();
     private CustomScrollPane netMvKeywordsPanelScrollPane = new CustomScrollPane(netMvKeywordsPanel);
     // MV 搜索历史面板
     public CustomPanel netMvHistorySearchPanel = new CustomPanel();
@@ -1889,7 +1886,7 @@ public class MainFrame extends JFrame {
     // 用户数量标签
     private CustomLabel netUserCountLabel = new CustomLabel();
     // 用户关键词面板
-    public CustomPanel netUserKeywordsPanel = new CustomPanel();
+    public KeywordsPanel netUserKeywordsPanel = new KeywordsPanel();
     private CustomScrollPane netUserKeywordsPanelScrollPane = new CustomScrollPane(netUserKeywordsPanel);
     // 用户搜索历史面板
     public CustomPanel netUserHistorySearchPanel = new CustomPanel();
@@ -8439,32 +8436,11 @@ public class MainFrame extends JFrame {
         Font font = Fonts.NORMAL_TITLE2;
         netMusicSearchSuggestionLabel.setFont(font);
 
-//        netMusicSearchSuggestionInnerPanel1.setVisible(false);
         netMusicSearchSuggestionInnerPanel1.add(netMusicSearchSuggestionLabel);
         netMusicSearchSuggestionInnerPanel1.add(netMusicRefreshSearchSuggestionButton);
-        netMusicSearchSuggestionInnerPanel1.setLayout(new HDFlowLayout(HDFlowLayout.LEFT));
         netMusicSearchSuggestionInnerPanel1.setBorder(new HDEmptyBorder(0, 20, 0, 20));
-        netMusicSearchSuggestionInnerPanel1.setMaximumSize(new HDDimension(Integer.MAX_VALUE, 30));
-        netMusicSearchSuggestionInnerPanel2.setLayout(new HDFlowLayout(HDFlowLayout.LEFT));
         netMusicSearchSuggestionInnerPanel2.setBorder(new HDEmptyBorder(0, 20, 0, 20));
-//        netMusicSearchSuggestionInnerPanel2.addContainerListener(new ContainerAdapter() {
-//            @Override
-//            public void componentAdded(ContainerEvent e) {
-//                netMusicSearchSuggestionInnerPanel1.setVisible(true);
-//            }
-//
-//            @Override
-//            public void componentRemoved(ContainerEvent e) {
-//                if (netMusicSearchSuggestionInnerPanel2.getComponentCount() == 0) netMusicSearchSuggestionInnerPanel1.setVisible(false);
-//            }
-//        });
-        HDDimension d = new HDDimension(Integer.MAX_VALUE, 500);
-        netMusicSearchSuggestionInnerPanel2.setMaximumSize(d);
-        netMusicSearchSuggestionInnerPanel2.setPreferredSize(d);
         netMusicSearchSuggestionPanel.setVisible(false);
-        netMusicSearchSuggestionPanel.setLayout(new BoxLayout(netMusicSearchSuggestionPanel, BoxLayout.Y_AXIS));
-        netMusicSearchSuggestionPanel.add(netMusicSearchSuggestionInnerPanel1);
-        netMusicSearchSuggestionPanel.add(netMusicSearchSuggestionInnerPanel2);
 
         // 热搜面板
         // 刷新热门搜索按钮
@@ -8478,32 +8454,11 @@ public class MainFrame extends JFrame {
 
         netMusicHotSearchLabel.setFont(font);
 
-//        netMusicHotSearchInnerPanel1.setVisible(false);
         netMusicHotSearchInnerPanel1.add(netMusicHotSearchLabel);
         netMusicHotSearchInnerPanel1.add(netMusicRefreshHotSearchButton);
-        netMusicHotSearchInnerPanel1.setLayout(new HDFlowLayout(HDFlowLayout.LEFT));
         netMusicHotSearchInnerPanel1.setBorder(new HDEmptyBorder(0, 20, 0, 20));
-        netMusicHotSearchInnerPanel1.setMaximumSize(new HDDimension(Integer.MAX_VALUE, 30));
-        netMusicHotSearchInnerPanel2.setLayout(new HDFlowLayout(HDFlowLayout.LEFT));
         netMusicHotSearchInnerPanel2.setBorder(new HDEmptyBorder(0, 20, 0, 20));
-//        netMusicHotSearchInnerPanel2.addContainerListener(new ContainerAdapter() {
-//            @Override
-//            public void componentAdded(ContainerEvent e) {
-//                netMusicHotSearchInnerPanel1.setVisible(true);
-//            }
-//
-//            @Override
-//            public void componentRemoved(ContainerEvent e) {
-//                if (netMusicHotSearchInnerPanel2.getComponentCount() == 0) netMusicHotSearchInnerPanel1.setVisible(false);
-//            }
-//        });
-        d = new HDDimension(Integer.MAX_VALUE, 500);
-        netMusicHotSearchInnerPanel2.setMaximumSize(d);
-        netMusicHotSearchInnerPanel2.setPreferredSize(d);
         netMusicHotSearchPanel.setVisible(false);
-        netMusicHotSearchPanel.setLayout(new BoxLayout(netMusicHotSearchPanel, BoxLayout.Y_AXIS));
-        netMusicHotSearchPanel.add(netMusicHotSearchInnerPanel1);
-        netMusicHotSearchPanel.add(netMusicHotSearchInnerPanel2);
 
         // 搜索历史面板
         // 清空搜索历史按钮
@@ -8516,10 +8471,7 @@ public class MainFrame extends JFrame {
         netMusicHistorySearchInnerPanel1.setVisible(false);
         netMusicHistorySearchInnerPanel1.add(netMusicHistorySearchLabel);
         netMusicHistorySearchInnerPanel1.add(netMusicClearHistorySearchButton);
-        netMusicHistorySearchInnerPanel1.setLayout(new HDFlowLayout(HDFlowLayout.LEFT));
         netMusicHistorySearchInnerPanel1.setBorder(new HDEmptyBorder(0, 20, 0, 20));
-        netMusicHistorySearchInnerPanel1.setMaximumSize(new HDDimension(Integer.MAX_VALUE, 30));
-        netMusicHistorySearchInnerPanel2.setLayout(new HDFlowLayout(HDFlowLayout.LEFT));
         netMusicHistorySearchInnerPanel2.setBorder(new HDEmptyBorder(0, 20, 0, 20));
         netMusicHistorySearchInnerPanel2.addContainerListener(new ContainerAdapter() {
             @Override
@@ -8533,20 +8485,15 @@ public class MainFrame extends JFrame {
                     netMusicHistorySearchInnerPanel1.setVisible(false);
             }
         });
-        netMusicHistorySearchPanel.setLayout(new BoxLayout(netMusicHistorySearchPanel, BoxLayout.Y_AXIS));
-        netMusicHistorySearchPanel.add(netMusicHistorySearchInnerPanel1);
-        netMusicHistorySearchPanel.add(netMusicHistorySearchInnerPanel2);
 
         // 关键词面板
-        netMusicKeywordsPanel.setLayout(new BoxLayout(netMusicKeywordsPanel, BoxLayout.Y_AXIS));
-        netMusicKeywordsPanel.add(netMusicSearchSuggestionPanel);
-        netMusicKeywordsPanel.add(netMusicHotSearchPanel);
-        netMusicKeywordsPanel.add(netMusicHistorySearchPanel);
-
-        // 同时限制面板与滚动条的大小才能保证按钮不超出窗口！！！
-        d = new HDDimension(1000, 1000);
-        netMusicKeywordsPanel.setPreferredSize(d);
-        netMusicKeywordsPanelScrollPane.setPreferredSize(d);
+        netMusicKeywordsPanel.addSection(netMusicSearchSuggestionPanel, netMusicSearchSuggestionInnerPanel1,
+                netMusicSearchSuggestionInnerPanel2);
+        netMusicKeywordsPanel.addSection(netMusicHotSearchPanel, netMusicHotSearchInnerPanel1,
+                netMusicHotSearchInnerPanel2);
+        netMusicKeywordsPanel.addSection(netMusicHistorySearchPanel, netMusicHistorySearchInnerPanel1,
+                netMusicHistorySearchInnerPanel2);
+        netMusicKeywordsPanelScrollPane.setHorizontalScrollBarPolicy(ScrollPaneConstants.HORIZONTAL_SCROLLBAR_NEVER);
         // 滚动条
         netMusicScrollPane.addComponentListener(new ComponentAdapter() {
             @Override
@@ -10257,10 +10204,7 @@ public class MainFrame extends JFrame {
         netPlaylistHistorySearchInnerPanel1.setVisible(false);
         netPlaylistHistorySearchInnerPanel1.add(netPlaylistHistorySearchLabel);
         netPlaylistHistorySearchInnerPanel1.add(netPlaylistClearHistorySearchButton);
-        netPlaylistHistorySearchInnerPanel1.setLayout(new HDFlowLayout(HDFlowLayout.LEFT));
         netPlaylistHistorySearchInnerPanel1.setBorder(new HDEmptyBorder(0, 20, 0, 20));
-        netPlaylistHistorySearchInnerPanel1.setMaximumSize(new HDDimension(Integer.MAX_VALUE, 30));
-        netPlaylistHistorySearchInnerPanel2.setLayout(new HDFlowLayout(HDFlowLayout.LEFT));
         netPlaylistHistorySearchInnerPanel2.setBorder(new HDEmptyBorder(0, 20, 0, 20));
         netPlaylistHistorySearchInnerPanel2.addContainerListener(new ContainerAdapter() {
             @Override
@@ -10274,18 +10218,11 @@ public class MainFrame extends JFrame {
                     netPlaylistHistorySearchInnerPanel1.setVisible(false);
             }
         });
-        netPlaylistHistorySearchPanel.setLayout(new BoxLayout(netPlaylistHistorySearchPanel, BoxLayout.Y_AXIS));
-        netPlaylistHistorySearchPanel.add(netPlaylistHistorySearchInnerPanel1);
-        netPlaylistHistorySearchPanel.add(netPlaylistHistorySearchInnerPanel2);
 
         // 关键词面板
-        netPlaylistKeywordsPanel.setLayout(new BoxLayout(netPlaylistKeywordsPanel, BoxLayout.Y_AXIS));
-        netPlaylistKeywordsPanel.add(netPlaylistHistorySearchPanel);
-
-        // 同时限制面板与滚动条的大小才能保证按钮不超出窗口！！！
-        HDDimension d = new HDDimension(900, 500);
-        netPlaylistKeywordsPanel.setPreferredSize(d);
-        netPlaylistKeywordsPanelScrollPane.setPreferredSize(d);
+        netPlaylistKeywordsPanel.addSection(netPlaylistHistorySearchPanel, netPlaylistHistorySearchInnerPanel1,
+                netPlaylistHistorySearchInnerPanel2);
+        netPlaylistKeywordsPanelScrollPane.setHorizontalScrollBarPolicy(ScrollPaneConstants.HORIZONTAL_SCROLLBAR_NEVER);
 
         // 在线歌单最佳大小
         netPlaylistScrollPane.setPreferredSize(new HDDimension(200, 600));
@@ -11208,10 +11145,7 @@ public class MainFrame extends JFrame {
         netAlbumHistorySearchInnerPanel1.setVisible(false);
         netAlbumHistorySearchInnerPanel1.add(netAlbumHistorySearchLabel);
         netAlbumHistorySearchInnerPanel1.add(netAlbumClearHistorySearchButton);
-        netAlbumHistorySearchInnerPanel1.setLayout(new HDFlowLayout(HDFlowLayout.LEFT));
         netAlbumHistorySearchInnerPanel1.setBorder(new HDEmptyBorder(0, 20, 0, 20));
-        netAlbumHistorySearchInnerPanel1.setMaximumSize(new HDDimension(Integer.MAX_VALUE, 30));
-        netAlbumHistorySearchInnerPanel2.setLayout(new HDFlowLayout(HDFlowLayout.LEFT));
         netAlbumHistorySearchInnerPanel2.setBorder(new HDEmptyBorder(0, 20, 0, 20));
         netAlbumHistorySearchInnerPanel2.addContainerListener(new ContainerAdapter() {
             @Override
@@ -11225,18 +11159,11 @@ public class MainFrame extends JFrame {
                     netAlbumHistorySearchInnerPanel1.setVisible(false);
             }
         });
-        netAlbumHistorySearchPanel.setLayout(new BoxLayout(netAlbumHistorySearchPanel, BoxLayout.Y_AXIS));
-        netAlbumHistorySearchPanel.add(netAlbumHistorySearchInnerPanel1);
-        netAlbumHistorySearchPanel.add(netAlbumHistorySearchInnerPanel2);
 
         // 关键词面板
-        netAlbumKeywordsPanel.setLayout(new BoxLayout(netAlbumKeywordsPanel, BoxLayout.Y_AXIS));
-        netAlbumKeywordsPanel.add(netAlbumHistorySearchPanel);
-
-        // 同时限制面板与滚动条的大小才能保证按钮不超出窗口！！！
-        HDDimension d = new HDDimension(900, 500);
-        netAlbumKeywordsPanel.setPreferredSize(d);
-        netAlbumKeywordsPanelScrollPane.setPreferredSize(d);
+        netAlbumKeywordsPanel.addSection(netAlbumHistorySearchPanel, netAlbumHistorySearchInnerPanel1,
+                netAlbumHistorySearchInnerPanel2);
+        netAlbumKeywordsPanelScrollPane.setHorizontalScrollBarPolicy(ScrollPaneConstants.HORIZONTAL_SCROLLBAR_NEVER);
 
         // 在线专辑最佳大小
         netAlbumScrollPane.setPreferredSize(new HDDimension(200, 600));
@@ -12368,10 +12295,7 @@ public class MainFrame extends JFrame {
         netArtistHistorySearchInnerPanel1.setVisible(false);
         netArtistHistorySearchInnerPanel1.add(netArtistHistorySearchLabel);
         netArtistHistorySearchInnerPanel1.add(netArtistClearHistorySearchButton);
-        netArtistHistorySearchInnerPanel1.setLayout(new HDFlowLayout(HDFlowLayout.LEFT));
         netArtistHistorySearchInnerPanel1.setBorder(new HDEmptyBorder(0, 20, 0, 20));
-        netArtistHistorySearchInnerPanel1.setMaximumSize(new HDDimension(Integer.MAX_VALUE, 30));
-        netArtistHistorySearchInnerPanel2.setLayout(new HDFlowLayout(HDFlowLayout.LEFT));
         netArtistHistorySearchInnerPanel2.setBorder(new HDEmptyBorder(0, 20, 0, 20));
         netArtistHistorySearchInnerPanel2.addContainerListener(new ContainerAdapter() {
             @Override
@@ -12385,18 +12309,11 @@ public class MainFrame extends JFrame {
                     netArtistHistorySearchInnerPanel1.setVisible(false);
             }
         });
-        netArtistHistorySearchPanel.setLayout(new BoxLayout(netArtistHistorySearchPanel, BoxLayout.Y_AXIS));
-        netArtistHistorySearchPanel.add(netArtistHistorySearchInnerPanel1);
-        netArtistHistorySearchPanel.add(netArtistHistorySearchInnerPanel2);
 
         // 关键词面板
-        netArtistKeywordsPanel.setLayout(new BoxLayout(netArtistKeywordsPanel, BoxLayout.Y_AXIS));
-        netArtistKeywordsPanel.add(netArtistHistorySearchPanel);
-
-        // 同时限制面板与滚动条的大小才能保证按钮不超出窗口！！！
-        HDDimension d = new HDDimension(900, 500);
-        netArtistKeywordsPanel.setPreferredSize(d);
-        netArtistKeywordsPanelScrollPane.setPreferredSize(d);
+        netArtistKeywordsPanel.addSection(netArtistHistorySearchPanel, netArtistHistorySearchInnerPanel1,
+                netArtistHistorySearchInnerPanel2);
+        netArtistKeywordsPanelScrollPane.setHorizontalScrollBarPolicy(ScrollPaneConstants.HORIZONTAL_SCROLLBAR_NEVER);
 
         // 歌手最佳大小
         netArtistScrollPane.setPreferredSize(new HDDimension(200, 600));
@@ -13444,10 +13361,7 @@ public class MainFrame extends JFrame {
         netRadioHistorySearchInnerPanel1.setVisible(false);
         netRadioHistorySearchInnerPanel1.add(netRadioHistorySearchLabel);
         netRadioHistorySearchInnerPanel1.add(netRadioClearHistorySearchButton);
-        netRadioHistorySearchInnerPanel1.setLayout(new HDFlowLayout(HDFlowLayout.LEFT));
         netRadioHistorySearchInnerPanel1.setBorder(new HDEmptyBorder(0, 20, 0, 20));
-        netRadioHistorySearchInnerPanel1.setMaximumSize(new HDDimension(Integer.MAX_VALUE, 30));
-        netRadioHistorySearchInnerPanel2.setLayout(new HDFlowLayout(HDFlowLayout.LEFT));
         netRadioHistorySearchInnerPanel2.setBorder(new HDEmptyBorder(0, 20, 0, 20));
         netRadioHistorySearchInnerPanel2.addContainerListener(new ContainerAdapter() {
             @Override
@@ -13461,18 +13375,11 @@ public class MainFrame extends JFrame {
                     netRadioHistorySearchInnerPanel1.setVisible(false);
             }
         });
-        netRadioHistorySearchPanel.setLayout(new BoxLayout(netRadioHistorySearchPanel, BoxLayout.Y_AXIS));
-        netRadioHistorySearchPanel.add(netRadioHistorySearchInnerPanel1);
-        netRadioHistorySearchPanel.add(netRadioHistorySearchInnerPanel2);
 
         // 关键词面板
-        netRadioKeywordsPanel.setLayout(new BoxLayout(netRadioKeywordsPanel, BoxLayout.Y_AXIS));
-        netRadioKeywordsPanel.add(netRadioHistorySearchPanel);
-
-        // 同时限制面板与滚动条的大小才能保证按钮不超出窗口！！！
-        HDDimension d = new HDDimension(900, 500);
-        netRadioKeywordsPanel.setPreferredSize(d);
-        netRadioKeywordsPanelScrollPane.setPreferredSize(d);
+        netRadioKeywordsPanel.addSection(netRadioHistorySearchPanel, netRadioHistorySearchInnerPanel1,
+                netRadioHistorySearchInnerPanel2);
+        netRadioKeywordsPanelScrollPane.setHorizontalScrollBarPolicy(ScrollPaneConstants.HORIZONTAL_SCROLLBAR_NEVER);
 
         // 电台最佳大小
         netRadioScrollPane.setPreferredSize(new HDDimension(200, 600));
@@ -14164,10 +14071,7 @@ public class MainFrame extends JFrame {
         netMvHistorySearchInnerPanel1.setVisible(false);
         netMvHistorySearchInnerPanel1.add(netMvHistorySearchLabel);
         netMvHistorySearchInnerPanel1.add(netMvClearHistorySearchButton);
-        netMvHistorySearchInnerPanel1.setLayout(new HDFlowLayout(HDFlowLayout.LEFT));
         netMvHistorySearchInnerPanel1.setBorder(new HDEmptyBorder(0, 20, 0, 20));
-        netMvHistorySearchInnerPanel1.setMaximumSize(new HDDimension(Integer.MAX_VALUE, 30));
-        netMvHistorySearchInnerPanel2.setLayout(new HDFlowLayout(HDFlowLayout.LEFT));
         netMvHistorySearchInnerPanel2.setBorder(new HDEmptyBorder(0, 20, 0, 20));
         netMvHistorySearchInnerPanel2.addContainerListener(new ContainerAdapter() {
             @Override
@@ -14181,18 +14085,11 @@ public class MainFrame extends JFrame {
                     netMvHistorySearchInnerPanel1.setVisible(false);
             }
         });
-        netMvHistorySearchPanel.setLayout(new BoxLayout(netMvHistorySearchPanel, BoxLayout.Y_AXIS));
-        netMvHistorySearchPanel.add(netMvHistorySearchInnerPanel1);
-        netMvHistorySearchPanel.add(netMvHistorySearchInnerPanel2);
 
         // 关键词面板
-        netMvKeywordsPanel.setLayout(new BoxLayout(netMvKeywordsPanel, BoxLayout.Y_AXIS));
-        netMvKeywordsPanel.add(netMvHistorySearchPanel);
-
-        // 同时限制面板与滚动条的大小才能保证按钮不超出窗口！！！
-        Dimension d = new HDDimension(900, 500);
-        netMvKeywordsPanel.setPreferredSize(d);
-        netMvKeywordsPanelScrollPane.setPreferredSize(d);
+        netMvKeywordsPanel.addSection(netMvHistorySearchPanel, netMvHistorySearchInnerPanel1,
+                netMvHistorySearchInnerPanel2);
+        netMvKeywordsPanelScrollPane.setHorizontalScrollBarPolicy(ScrollPaneConstants.HORIZONTAL_SCROLLBAR_NEVER);
 
         //  MV 最佳大小
         netMvScrollPane.setPreferredSize(new HDDimension(200, 600));
@@ -15869,10 +15766,7 @@ public class MainFrame extends JFrame {
         netUserHistorySearchInnerPanel1.setVisible(false);
         netUserHistorySearchInnerPanel1.add(netUserHistorySearchLabel);
         netUserHistorySearchInnerPanel1.add(netUserClearHistorySearchButton);
-        netUserHistorySearchInnerPanel1.setLayout(new HDFlowLayout(HDFlowLayout.LEFT));
         netUserHistorySearchInnerPanel1.setBorder(new HDEmptyBorder(0, 20, 0, 20));
-        netUserHistorySearchInnerPanel1.setMaximumSize(new HDDimension(Integer.MAX_VALUE, 30));
-        netUserHistorySearchInnerPanel2.setLayout(new HDFlowLayout(HDFlowLayout.LEFT));
         netUserHistorySearchInnerPanel2.setBorder(new HDEmptyBorder(0, 20, 0, 20));
         netUserHistorySearchInnerPanel2.addContainerListener(new ContainerAdapter() {
             @Override
@@ -15886,18 +15780,11 @@ public class MainFrame extends JFrame {
                     netUserHistorySearchInnerPanel1.setVisible(false);
             }
         });
-        netUserHistorySearchPanel.setLayout(new BoxLayout(netUserHistorySearchPanel, BoxLayout.Y_AXIS));
-        netUserHistorySearchPanel.add(netUserHistorySearchInnerPanel1);
-        netUserHistorySearchPanel.add(netUserHistorySearchInnerPanel2);
 
         // 关键词面板
-        netUserKeywordsPanel.setLayout(new BoxLayout(netUserKeywordsPanel, BoxLayout.Y_AXIS));
-        netUserKeywordsPanel.add(netUserHistorySearchPanel);
-
-        // 同时限制面板与滚动条的大小才能保证按钮不超出窗口！！！
-        HDDimension d = new HDDimension(900, 500);
-        netUserKeywordsPanel.setPreferredSize(d);
-        netUserKeywordsPanelScrollPane.setPreferredSize(d);
+        netUserKeywordsPanel.addSection(netUserHistorySearchPanel, netUserHistorySearchInnerPanel1,
+                netUserHistorySearchInnerPanel2);
+        netUserKeywordsPanelScrollPane.setHorizontalScrollBarPolicy(ScrollPaneConstants.HORIZONTAL_SCROLLBAR_NEVER);
 
         // 用户最佳大小
         netUserScrollPane.setPreferredSize(new HDDimension(200, 600));
@@ -22643,9 +22530,8 @@ public class MainFrame extends JFrame {
             }
             netMusicSearchSuggestionInnerPanel2.removeAll();
             Color textColor = UIStyleStorage.currUIStyle.getTextColor();
-            DialogButton b = null;
             for (String keyword : suggestions) {
-                b = new DialogButton(keyword, textColor, true);
+                DialogButton b = new DialogButton(keyword, textColor, true);
                 b.addActionListener(event -> {
                     netMusicSearchTextField.requestFocus();
                     netMusicSearchTextField.setText(keyword);
@@ -22656,25 +22542,6 @@ public class MainFrame extends JFrame {
                 });
                 netMusicSearchSuggestionInnerPanel2.add(b);
             }
-            // 调整面板大小
-            if (b != null) {
-                DialogButton fb = b;
-                b.addComponentListener(new ComponentAdapter() {
-                    @Override
-                    public void componentMoved(ComponentEvent e) {
-                        // 关键词按钮被移除时，屏蔽调整面板大小事件
-                        if (!fb.isShowing()) return;
-                        Point p = SwingUtilities.convertPoint(fb, 0, 0, netMusicSearchSuggestionInnerPanel2);
-                        Dimension d = new Dimension(netMusicSearchSuggestionInnerPanel2.getWidth(), p.y + ScaleUtil.scale(50));
-                        netMusicSearchSuggestionInnerPanel2.setMinimumSize(d);
-                        netMusicSearchSuggestionInnerPanel2.setPreferredSize(d);
-                        netMusicSearchSuggestionInnerPanel2.invalidate();
-                        netMusicSearchSuggestionInnerPanel2.validate();
-                        netMusicSearchSuggestionInnerPanel2.repaint();
-                    }
-                });
-            }
-            netMusicSearchSuggestionPanel.repaint();
         } catch (Exception exception) {
             ExceptionUtil.handleResourceException(exception, THIS);
         } finally {
@@ -22692,10 +22559,8 @@ public class MainFrame extends JFrame {
             }
             netMusicHotSearchInnerPanel2.removeAll();
             Color textColor = UIStyleStorage.currUIStyle.getTextColor();
-            DialogButton b = null;
             for (String keyword : hotSearch) {
-                b = new DialogButton(keyword, textColor, true);
-                DialogButton finalB = b;
+                DialogButton b = new DialogButton(keyword, textColor, true);
                 b.addActionListener(event -> {
                     netMusicSearchTextField.requestFocus();
                     netMusicSearchTextField.setText(keyword);
@@ -22704,30 +22569,10 @@ public class MainFrame extends JFrame {
                     netLeftBox.remove(netMusicKeywordsPanelScrollPane);
                     netLeftBox.add(netMusicScrollPane);
                     // 热搜词搜索后取消悬停状态
-                    finalB.transitionHighlightBg(false);
+                    b.transitionHighlightBg(false);
                 });
                 netMusicHotSearchInnerPanel2.add(b);
             }
-            // 调整面板大小
-            if (b != null) {
-                DialogButton fb = b;
-                b.addComponentListener(new ComponentAdapter() {
-                    @Override
-                    public void componentMoved(ComponentEvent e) {
-                        // 关键词按钮被移除时，屏蔽调整面板大小事件
-                        if (!fb.isShowing()) return;
-                        Point p = SwingUtilities.convertPoint(fb, 0, 0, netMusicHotSearchInnerPanel2);
-                        Dimension d = new Dimension(netMusicHotSearchInnerPanel2.getWidth(), p.y + ScaleUtil.scale(50));
-                        netMusicHotSearchInnerPanel2.setMinimumSize(d);
-                        netMusicHotSearchInnerPanel2.setPreferredSize(d);
-                        // 修复面板有时布局不正确问题
-                        netMusicHotSearchInnerPanel2.invalidate();
-                        netMusicHotSearchInnerPanel2.validate();
-                        netMusicHotSearchInnerPanel2.repaint();
-                    }
-                });
-            }
-            netMusicHotSearchPanel.repaint();
         } catch (Exception exception) {
             ExceptionUtil.handleResourceException(exception, THIS);
         } finally {
