@@ -5525,7 +5525,7 @@ public class MainFrame extends JFrame {
                         }
                         collectionLeftBox.repaint();
                     }
-                    netMusicScrollPane.setVBarValue(0);
+                    netMusicScrollPane.scrollToTop();
                     netMusicInCollectionCurrPage = page;
                 } catch (Exception exception) {
                     ExceptionUtil.handleResourceException(exception, THIS);
@@ -7505,7 +7505,6 @@ public class MainFrame extends JFrame {
                         netMusicListModel.addElement(musicInfo);
                     });
                     netMusicList.setModel(netMusicListModel);
-                    netMusicScrollPane.setVBarValue(0);
                     if (netMusicListModel.isEmpty()) {
                         netLeftBox.remove(netMusicScrollPane);
                         netLeftBox.add(emptyHintPanel);
@@ -7513,6 +7512,7 @@ public class MainFrame extends JFrame {
                         netLeftBox.remove(emptyHintPanel);
                         netLeftBox.add(netMusicScrollPane);
                     }
+                    netMusicScrollPane.scrollToTop();
                     netMusicCurrPage = page;
                 } catch (Exception exception) {
                     ExceptionUtil.handleResourceException(exception, THIS);
@@ -9332,7 +9332,6 @@ public class MainFrame extends JFrame {
                         netPlaylistListModel.addElement(playlistInfo);
                     });
                     netPlaylistList.setModel(netPlaylistListModel);
-                    netPlaylistScrollPane.setVBarValue(0);
                     if (netPlaylistListModel.isEmpty()) {
                         netPlaylistLeftBox.remove(netPlaylistScrollPane);
                         netPlaylistLeftBox.add(emptyHintPanel);
@@ -9340,6 +9339,7 @@ public class MainFrame extends JFrame {
                         netPlaylistLeftBox.remove(emptyHintPanel);
                         netPlaylistLeftBox.add(netPlaylistScrollPane);
                     }
+                    netPlaylistScrollPane.scrollToTop();
                     netPlaylistCurrPage = page;
                 } catch (Exception exception) {
                     ExceptionUtil.handleResourceException(exception, THIS);
@@ -9369,7 +9369,6 @@ public class MainFrame extends JFrame {
                         netMusicListForPlaylistModel.addElement(musicInfo);
                     });
                     netMusicList.setModel(netMusicListForPlaylistModel);
-                    netMusicScrollPane.setVBarValue(0);
                     if (netMusicListForPlaylistModel.isEmpty()) {
                         playlistListCountBox.remove(netMusicScrollPane);
                         playlistListCountBox.add(emptyHintPanel);
@@ -9377,6 +9376,7 @@ public class MainFrame extends JFrame {
                         playlistListCountBox.remove(emptyHintPanel);
                         playlistListCountBox.add(netMusicScrollPane);
                     }
+                    netMusicScrollPane.scrollToTop();
                     netMusicInPlaylistCurrPage = page;
                 } catch (Exception exception) {
                     ExceptionUtil.handleResourceException(exception, THIS);
@@ -10265,7 +10265,6 @@ public class MainFrame extends JFrame {
                         netAlbumListModel.addElement(albumInfo);
                     });
                     netAlbumList.setModel(netAlbumListModel);
-                    netAlbumScrollPane.setVBarValue(0);
                     if (netAlbumListModel.isEmpty()) {
                         netAlbumLeftBox.remove(netAlbumScrollPane);
                         netAlbumLeftBox.add(emptyHintPanel);
@@ -10273,6 +10272,7 @@ public class MainFrame extends JFrame {
                         netAlbumLeftBox.remove(emptyHintPanel);
                         netAlbumLeftBox.add(netAlbumScrollPane);
                     }
+                    netAlbumScrollPane.scrollToTop();
                     netAlbumCurrPage = page;
                 } catch (Exception exception) {
                     ExceptionUtil.handleResourceException(exception, THIS);
@@ -10302,7 +10302,6 @@ public class MainFrame extends JFrame {
                         netMusicListForAlbumModel.addElement(musicInfo);
                     });
                     netMusicList.setModel(netMusicListForAlbumModel);
-                    netMusicScrollPane.setVBarValue(0);
                     if (netMusicListForAlbumModel.isEmpty()) {
                         albumListCountBox.remove(netMusicScrollPane);
                         albumListCountBox.add(emptyHintPanel);
@@ -10310,6 +10309,7 @@ public class MainFrame extends JFrame {
                         albumListCountBox.remove(emptyHintPanel);
                         albumListCountBox.add(netMusicScrollPane);
                     }
+                    netMusicScrollPane.scrollToTop();
                     netMusicInAlbumCurrPage = page;
                 } catch (Exception exception) {
                     ExceptionUtil.handleResourceException(exception, THIS);
@@ -11210,7 +11210,6 @@ public class MainFrame extends JFrame {
                         netArtistListModel.addElement(artistInfo);
                     });
                     netArtistList.setModel(netArtistListModel);
-                    netArtistScrollPane.setVBarValue(0);
                     if (netArtistListModel.isEmpty()) {
                         netArtistLeftBox.remove(netArtistScrollPane);
                         netArtistLeftBox.add(emptyHintPanel);
@@ -11218,6 +11217,7 @@ public class MainFrame extends JFrame {
                         netArtistLeftBox.remove(emptyHintPanel);
                         netArtistLeftBox.add(netArtistScrollPane);
                     }
+                    netArtistScrollPane.scrollToTop();
                     netArtistCurrPage = page;
                 } catch (Exception exception) {
                     ExceptionUtil.handleResourceException(exception, THIS);
@@ -11247,7 +11247,6 @@ public class MainFrame extends JFrame {
                         netMusicListForArtistModel.addElement(musicInfo);
                     });
                     netMusicList.setModel(netMusicListForArtistModel);
-                    netMusicScrollPane.setVBarValue(0);
                     if (netMusicListForArtistModel.isEmpty()) {
                         artistListCountBox.remove(netMusicScrollPane);
                         artistListCountBox.add(emptyHintPanel);
@@ -11255,6 +11254,7 @@ public class MainFrame extends JFrame {
                         artistListCountBox.remove(emptyHintPanel);
                         artistListCountBox.add(netMusicScrollPane);
                     }
+                    netMusicScrollPane.scrollToTop();
                     netMusicInArtistCurrPage = page;
                 } catch (Exception exception) {
                     ExceptionUtil.handleResourceException(exception, THIS);
@@ -12356,7 +12356,6 @@ public class MainFrame extends JFrame {
                         netRadioListModel.addElement(radioInfo);
                     });
                     netRadioList.setModel(netRadioListModel);
-                    netRadioScrollPane.setVBarValue(0);
                     if (netRadioListModel.isEmpty()) {
                         netRadioLeftBox.remove(netRadioScrollPane);
                         netRadioLeftBox.add(emptyHintPanel);
@@ -12364,6 +12363,7 @@ public class MainFrame extends JFrame {
                         netRadioLeftBox.remove(emptyHintPanel);
                         netRadioLeftBox.add(netRadioScrollPane);
                     }
+                    netRadioScrollPane.scrollToTop();
                     netRadioCurrPage = page;
                 } catch (Exception exception) {
                     ExceptionUtil.handleResourceException(exception, THIS);
@@ -12393,7 +12393,6 @@ public class MainFrame extends JFrame {
                         netMusicListForRadioModel.addElement(musicInfo);
                     });
                     netMusicList.setModel(netMusicListForRadioModel);
-                    netMusicScrollPane.setVBarValue(0);
                     if (netMusicListForRadioModel.isEmpty()) {
                         radioListCountBox.remove(netMusicScrollPane);
                         radioListCountBox.add(emptyHintPanel);
@@ -12401,6 +12400,7 @@ public class MainFrame extends JFrame {
                         radioListCountBox.remove(emptyHintPanel);
                         radioListCountBox.add(netMusicScrollPane);
                     }
+                    netMusicScrollPane.scrollToTop();
                     netMusicInRadioCurrPage = page;
                 } catch (Exception exception) {
                     ExceptionUtil.handleResourceException(exception, THIS);
@@ -13423,7 +13423,6 @@ public class MainFrame extends JFrame {
                         netMvListModel.addElement(mvInfo);
                     });
                     netMvList.setModel(netMvListModel);
-                    netMvScrollPane.setVBarValue(0);
                     if (netMvListModel.isEmpty()) {
                         netMvLeftBox.remove(netMvScrollPane);
                         netMvLeftBox.add(emptyHintPanel);
@@ -13431,6 +13430,7 @@ public class MainFrame extends JFrame {
                         netMvLeftBox.remove(emptyHintPanel);
                         netMvLeftBox.add(netMvScrollPane);
                     }
+                    netMvScrollPane.scrollToTop();
                     netMvCurrPage = page;
                 } catch (Exception exception) {
                     ExceptionUtil.handleResourceException(exception, THIS);
@@ -14132,7 +14132,7 @@ public class MainFrame extends JFrame {
                     netRankLeftBox.remove(emptyHintPanel);
                     netRankLeftBox.add(netRankScrollPane);
                 }
-                netRankScrollPane.setVBarValue(0);
+                netRankScrollPane.scrollToTop();
                 netRankCurrPage = page;
             } catch (Exception exception) {
                 ExceptionUtil.handleResourceException(exception, THIS);
@@ -14162,7 +14162,6 @@ public class MainFrame extends JFrame {
                         netMusicListForRankModel.addElement(musicInfo);
                     });
                     netMusicList.setModel(netMusicListForRankModel);
-                    netMusicScrollPane.setVBarValue(0);
                     if (netMusicListForRankModel.isEmpty()) {
                         rankListCountBox.remove(netMusicScrollPane);
                         rankListCountBox.add(emptyHintPanel);
@@ -14170,6 +14169,7 @@ public class MainFrame extends JFrame {
                         rankListCountBox.remove(emptyHintPanel);
                         rankListCountBox.add(netMusicScrollPane);
                     }
+                    netMusicScrollPane.scrollToTop();
                     netMusicInRankCurrPage = page;
                 } catch (Exception exception) {
                     ExceptionUtil.handleResourceException(exception, THIS);
@@ -14688,7 +14688,6 @@ public class MainFrame extends JFrame {
                         netUserListModel.addElement(userInfo);
                     });
                     netUserList.setModel(netUserListModel);
-                    netUserScrollPane.setVBarValue(0);
                     if (netUserListModel.isEmpty()) {
                         netUserLeftBox.remove(netUserScrollPane);
                         netUserLeftBox.add(emptyHintPanel);
@@ -14696,6 +14695,7 @@ public class MainFrame extends JFrame {
                         netUserLeftBox.remove(emptyHintPanel);
                         netUserLeftBox.add(netUserScrollPane);
                     }
+                    netUserScrollPane.scrollToTop();
                     netUserCurrPage = page;
                 } catch (Exception exception) {
                     ExceptionUtil.handleResourceException(exception, THIS);
@@ -14725,7 +14725,6 @@ public class MainFrame extends JFrame {
                     netMusicListForUserModel.addElement(musicInfo);
                 });
                 netMusicList.setModel(netMusicListForUserModel);
-                netMusicScrollPane.setVBarValue(0);
                 if (netMusicListForUserModel.isEmpty()) {
                     userListCountBox.remove(netMusicScrollPane);
                     userListCountBox.add(emptyHintPanel);
@@ -14733,6 +14732,7 @@ public class MainFrame extends JFrame {
                     userListCountBox.remove(emptyHintPanel);
                     userListCountBox.add(netMusicScrollPane);
                 }
+                netMusicScrollPane.scrollToTop();
                 netMusicInUserCurrPage = page;
             } catch (Exception exception) {
                 ExceptionUtil.handleResourceException(exception, THIS);
@@ -15838,7 +15838,6 @@ public class MainFrame extends JFrame {
                     netCommentBox.remove(emptyHintPanel);
                     netCommentBox.add(netCommentScrollPane);
                 }
-                netCommentScrollPane.setVBarValue(0);
                 if (first) {
                     // 删除 Tab 面板、歌词面板、乐谱面板，加入评论面板
                     globalPanel.remove(infoAndLyricBox);
@@ -15851,6 +15850,7 @@ public class MainFrame extends JFrame {
                         lastPaneType = currPaneType;
                     currPaneType = CenterPaneType.COMMENT;
                 }
+                netCommentScrollPane.scrollToTop();
             } catch (Exception exception) {
                 ExceptionUtil.handleResourceException(exception, THIS);
             }
@@ -15891,7 +15891,6 @@ public class MainFrame extends JFrame {
                     netSheetBox.remove(emptyHintPanel);
                     netSheetBox.add(netSheetScrollPane);
                 }
-                netSheetScrollPane.setVBarValue(0);
                 if (first) {
                     // 删除 Tab 面板、歌词面板、评论面板，加入乐谱面板
                     globalPanel.remove(infoAndLyricBox);
@@ -15904,6 +15903,7 @@ public class MainFrame extends JFrame {
                         lastPaneType = currPaneType;
                     currPaneType = CenterPaneType.SHEET;
                 }
+                netSheetScrollPane.scrollToTop();
             } catch (Exception exception) {
                 ExceptionUtil.handleResourceException(exception, THIS);
             }
@@ -16631,7 +16631,7 @@ public class MainFrame extends JFrame {
                         }
                         recommendLeftBox.repaint();
                     }
-                    netMusicScrollPane.setVBarValue(0);
+                    netMusicScrollPane.scrollToTop();
                     netMusicInRecommendCurrPage = page;
                 } catch (Exception exception) {
                     ExceptionUtil.handleResourceException(exception, THIS);
@@ -16669,7 +16669,6 @@ public class MainFrame extends JFrame {
                         playlistRecommendListModel.addElement(playlistInfo);
                     });
                     itemRecommendList.setModel(playlistRecommendListModel);
-                    itemRecommendScrollPane.setVBarValue(0);
                     if (playlistRecommendListModel.isEmpty()) {
                         recommendLeftBox.remove(itemRecommendScrollPane);
                         recommendLeftBox.add(emptyHintPanel);
@@ -16677,6 +16676,7 @@ public class MainFrame extends JFrame {
                         recommendLeftBox.remove(emptyHintPanel);
                         recommendLeftBox.add(itemRecommendScrollPane);
                     }
+                    itemRecommendScrollPane.scrollToTop();
                     recommendLeftBox.repaint();
                     netRecommendCurrPage = page;
                 } catch (Exception exception) {
@@ -16715,7 +16715,6 @@ public class MainFrame extends JFrame {
                         playlistRecommendListModel.addElement(playlistInfo);
                     });
                     itemRecommendList.setModel(playlistRecommendListModel);
-                    itemRecommendScrollPane.setVBarValue(0);
                     if (playlistRecommendListModel.isEmpty()) {
                         recommendLeftBox.remove(itemRecommendScrollPane);
                         recommendLeftBox.add(emptyHintPanel);
@@ -16723,6 +16722,7 @@ public class MainFrame extends JFrame {
                         recommendLeftBox.remove(emptyHintPanel);
                         recommendLeftBox.add(itemRecommendScrollPane);
                     }
+                    itemRecommendScrollPane.scrollToTop();
                     recommendLeftBox.repaint();
                     netRecommendCurrPage = page;
                 } catch (Exception exception) {
@@ -16751,7 +16751,6 @@ public class MainFrame extends JFrame {
                     netMusicRecommendListModel.clear();
                     musicInfos.forEach(musicInfo -> netMusicRecommendListModel.addElement(musicInfo));
                     netMusicList.setModel(netMusicRecommendListModel);
-                    netMusicScrollPane.setVBarValue(0);
                     if (netMusicRecommendListModel.isEmpty()) {
                         recommendLeftBox.remove(netMusicScrollPane);
                         recommendLeftBox.add(emptyHintPanel);
@@ -16759,6 +16758,7 @@ public class MainFrame extends JFrame {
                         recommendLeftBox.remove(emptyHintPanel);
                         recommendLeftBox.add(netMusicScrollPane);
                     }
+                    netMusicScrollPane.scrollToTop();
                     recommendLeftBox.repaint();
                     netRecommendCurrPage = page;
                 } catch (Exception exception) {
@@ -16787,7 +16787,6 @@ public class MainFrame extends JFrame {
                     netMusicRecommendListModel.clear();
                     musicInfos.forEach(musicInfo -> netMusicRecommendListModel.addElement(musicInfo));
                     netMusicList.setModel(netMusicRecommendListModel);
-                    netMusicScrollPane.setVBarValue(0);
                     if (netMusicRecommendListModel.isEmpty()) {
                         recommendLeftBox.remove(netMusicScrollPane);
                         recommendLeftBox.add(emptyHintPanel);
@@ -16795,6 +16794,7 @@ public class MainFrame extends JFrame {
                         recommendLeftBox.remove(emptyHintPanel);
                         recommendLeftBox.add(netMusicScrollPane);
                     }
+                    netMusicScrollPane.scrollToTop();
                     recommendLeftBox.repaint();
                     netRecommendCurrPage = page;
                 } catch (Exception exception) {
@@ -16834,7 +16834,6 @@ public class MainFrame extends JFrame {
                         albumRecommendListModel.addElement(albumInfo);
                     });
                     itemRecommendList.setModel(albumRecommendListModel);
-                    itemRecommendScrollPane.setVBarValue(0);
                     if (albumRecommendListModel.isEmpty()) {
                         recommendLeftBox.remove(itemRecommendScrollPane);
                         recommendLeftBox.add(emptyHintPanel);
@@ -16842,6 +16841,7 @@ public class MainFrame extends JFrame {
                         recommendLeftBox.remove(emptyHintPanel);
                         recommendLeftBox.add(itemRecommendScrollPane);
                     }
+                    itemRecommendScrollPane.scrollToTop();
                     recommendLeftBox.repaint();
                     netRecommendCurrPage = page;
                 } catch (Exception exception) {
@@ -16881,7 +16881,6 @@ public class MainFrame extends JFrame {
                         artistRecommendListModel.addElement(artistInfo);
                     });
                     itemRecommendList.setModel(artistRecommendListModel);
-                    itemRecommendScrollPane.setVBarValue(0);
                     if (artistRecommendListModel.isEmpty()) {
                         recommendLeftBox.remove(itemRecommendScrollPane);
                         recommendLeftBox.add(emptyHintPanel);
@@ -16889,6 +16888,7 @@ public class MainFrame extends JFrame {
                         recommendLeftBox.remove(emptyHintPanel);
                         recommendLeftBox.add(itemRecommendScrollPane);
                     }
+                    itemRecommendScrollPane.scrollToTop();
                     recommendLeftBox.repaint();
                     netRecommendCurrPage = page;
                 } catch (Exception exception) {
@@ -16928,7 +16928,6 @@ public class MainFrame extends JFrame {
                         radioRecommendListModel.addElement(radioInfo);
                     });
                     itemRecommendList.setModel(radioRecommendListModel);
-                    itemRecommendScrollPane.setVBarValue(0);
                     if (radioRecommendListModel.isEmpty()) {
                         recommendLeftBox.remove(itemRecommendScrollPane);
                         recommendLeftBox.add(emptyHintPanel);
@@ -16936,6 +16935,7 @@ public class MainFrame extends JFrame {
                         recommendLeftBox.remove(emptyHintPanel);
                         recommendLeftBox.add(itemRecommendScrollPane);
                     }
+                    itemRecommendScrollPane.scrollToTop();
                     recommendLeftBox.repaint();
                     netRecommendCurrPage = page;
                 } catch (Exception exception) {
@@ -16975,7 +16975,6 @@ public class MainFrame extends JFrame {
                         radioRecommendListModel.addElement(radioInfo);
                     });
                     itemRecommendList.setModel(radioRecommendListModel);
-                    itemRecommendScrollPane.setVBarValue(0);
                     if (radioRecommendListModel.isEmpty()) {
                         recommendLeftBox.remove(itemRecommendScrollPane);
                         recommendLeftBox.add(emptyHintPanel);
@@ -16983,6 +16982,7 @@ public class MainFrame extends JFrame {
                         recommendLeftBox.remove(emptyHintPanel);
                         recommendLeftBox.add(itemRecommendScrollPane);
                     }
+                    itemRecommendScrollPane.scrollToTop();
                     recommendLeftBox.repaint();
                     netRecommendCurrPage = page;
                 } catch (Exception exception) {
@@ -17011,7 +17011,6 @@ public class MainFrame extends JFrame {
                     netMusicRecommendListModel.clear();
                     musicInfos.forEach(musicInfo -> netMusicRecommendListModel.addElement(musicInfo));
                     netMusicList.setModel(netMusicRecommendListModel);
-                    netMusicScrollPane.setVBarValue(0);
                     if (netMusicRecommendListModel.isEmpty()) {
                         recommendLeftBox.remove(netMusicScrollPane);
                         recommendLeftBox.add(emptyHintPanel);
@@ -17019,6 +17018,7 @@ public class MainFrame extends JFrame {
                         recommendLeftBox.remove(emptyHintPanel);
                         recommendLeftBox.add(netMusicScrollPane);
                     }
+                    netMusicScrollPane.scrollToTop();
                     recommendLeftBox.repaint();
                     netRecommendCurrPage = page;
                 } catch (Exception exception) {
@@ -17058,7 +17058,6 @@ public class MainFrame extends JFrame {
                         mvRecommendListModel.addElement(mvInfo);
                     });
                     itemRecommendList.setModel(mvRecommendListModel);
-                    itemRecommendScrollPane.setVBarValue(0);
                     if (mvRecommendListModel.isEmpty()) {
                         recommendLeftBox.remove(itemRecommendScrollPane);
                         recommendLeftBox.add(emptyHintPanel);
@@ -17066,6 +17065,7 @@ public class MainFrame extends JFrame {
                         recommendLeftBox.remove(emptyHintPanel);
                         recommendLeftBox.add(itemRecommendScrollPane);
                     }
+                    itemRecommendScrollPane.scrollToTop();
                     recommendLeftBox.repaint();
                     netRecommendCurrPage = page;
                 } catch (Exception exception) {

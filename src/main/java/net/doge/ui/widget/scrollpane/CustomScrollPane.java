@@ -65,6 +65,17 @@ public class CustomScrollPane extends JScrollPane implements ExtendedOpacitySupp
         wheelScrollingTimer.stop();
     }
 
+    // 垂直滚动条回到顶部
+    public void scrollToTop() {
+        // 防止上一页未结束的滚轮动画覆盖归零后的视口位置
+        stopWheelScrolling();
+        if (viewport != null && viewport.getView() != null) {
+            Point position = viewport.getViewPosition();
+            if (position.y != 0) viewport.setViewPosition(new Point(position.x, 0));
+        }
+        setVBarValue(0);
+    }
+
     public void setVBarValue(int value) {
         verticalScrollBar.setValue(value);
         // 修复某些情况滚动条不显示并且无法滚动
