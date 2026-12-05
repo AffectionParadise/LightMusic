@@ -42,6 +42,16 @@ public class LangUtil {
     }
 
     /**
+     * 繁体转为简体
+     *
+     * @param s
+     * @return
+     */
+    public static String toSimplifiedChinese(String s) {
+        return ZhConverterUtil.toSimple(s);
+    }
+
+    /**
      * 日语转为罗马音
      *
      * @param s

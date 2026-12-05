@@ -23,6 +23,9 @@ public class MusicSourceMatcher {
     private static final Pattern ARTIST_SEPARATOR =
             Pattern.compile("[、,;]|\\s+[/&+]\\s+|\\s+(?:feat\\.?|ft\\.?)\\s+");
     private static final Pattern NON_DIGITS = Pattern.compile("[^\\p{Nd}]+");
+    private static final Pattern WAVE_DASH = Pattern.compile("[~〜～∼]");
+    private static final Pattern KANA = Pattern.compile("[\\p{IsHiragana}\\p{IsKatakana}]");
+    private static final Pattern HAN_TITLE = Pattern.compile("\\p{IsHan}{2,}");
     private static final Pattern BRACKETED_LABEL =
             Pattern.compile("\\([^()]+\\)|\\[[^\\[\\]]+\\]|【[^【】]+】");
     private static final Pattern BRACKETED_SUBTITLE =
@@ -40,13 +43,22 @@ public class MusicSourceMatcher {
     private final NetMusicInfo original;
     private final RecordingTitle title;
     private final Set<String> artists;
+    private final Set<String> simplifiedArtists;
     private final String album;
 
     public MusicSourceMatcher(NetMusicInfo original) {
         this.original = original;
         title = new RecordingTitle(original.getName());
         artists = artistNames(original.getArtist());
+        simplifiedArtists = simplifiedArtistNames(artists);
         album = Objects.toString(LangUtil.filterPunctuation(LangUtil.normalize(original.getAlbumName())), "");
+    }
+
+    // 用原语歌名补搜，避免搜索词同时带上另一种语言的译名
+    public String getAlternativeSearchKeywords() {
+        if (title.japaneseSearchTitle == null) return original.toKeywords();
+        String keywords = WAVE_DASH.matcher(title.japaneseSearchTitle).replaceAll(" ").trim().replaceAll("\\s+", " ");
+        return keywords + (original.hasArtist() ? " " + original.getArtist().replace('、', ' ') : "");
     }
 
     public List<MusicCandidate> findCandidates(List<NetMusicInfo> tracks, Predicate<NetMusicInfo> tryLoadDuration) {
@@ -83,7 +95,12 @@ public class MusicSourceMatcher {
         boolean missingArtist = artists.isEmpty() || otherArtists.isEmpty();
         boolean exactArtists = !missingArtist && artists.equals(otherArtists);
         boolean sameAlbum = !album.isEmpty() && album.equals(LangUtil.filterPunctuation(LangUtil.normalize(track.getAlbumName())));
-        if (!exactArtists) {
+        boolean compatibleTitle = exactTitle || title.matchesBilingualTitle(other) || sameAlbum && title.matchesWithoutSubtitle(other);
+        // 繁简转换只在歌名已有明确对应关系时作为歌手匹配证据
+        boolean simplifiedArtistMatch = !missingArtist && !exactArtists && compatibleTitle
+                && simplifiedArtists.equals(simplifiedArtistNames(otherArtists));
+        boolean sameArtists = exactArtists || simplifiedArtistMatch;
+        if (!sameArtists) {
             if (!exactTitle) return NO_MATCH;
             // 缺失歌手时需要同专辑佐证，两边都有歌手时只允许遗漏部分成员
             boolean compatibleArtists = missingArtist ? sameAlbum
@@ -91,8 +108,8 @@ public class MusicSourceMatcher {
             if (!compatibleArtists) return NO_MATCH;
         }
 
-        // 一方仅多出括号副标题时，通过一致的歌手、专辑和接近的时长确认
-        boolean subtitleMatch = !exactTitle && exactArtists && sameAlbum && title.matchesWithoutSubtitle(other);
+        // 双语译名用一致的歌手和接近的时长确认，其他括号副标题仍需同专辑佐证
+        boolean subtitleMatch = !exactTitle && sameArtists && compatibleTitle;
         double similarity = exactTitle || subtitleMatch ? 1 : titleSimilarity(title.name, other.name);
         if (similarity < MIN_TITLE_SIMILARITY) return NO_MATCH;
 
@@ -106,7 +123,7 @@ public class MusicSourceMatcher {
 
         // 歌名及歌手决定主要顺序，时长越接近分数越高，专辑仅作辅助
         double titleWeight = exactTitle ? 4 : subtitleMatch ? 3.25 : 2 + similarity;
-        double artistWeight = exactArtists ? 2 : missingArtist ? 0 : 1;
+        double artistWeight = exactArtists ? 2 : simplifiedArtistMatch ? 1.5 : missingArtist ? 0 : 1;
         double durationWeight = knownDuration ? 0.5 * (1 - difference / MAX_DURATION_DIFFERENCE) : 0;
         return titleWeight + artistWeight + durationWeight + (sameAlbum ? 0.1 : 0);
     }
@@ -123,6 +140,7 @@ public class MusicSourceMatcher {
                 case "variousartists":
                 case "未知歌手":
                 case "未知艺术家":
+                case "未知藝術家":
                 case "群星":
                     break;
                 default:
@@ -130,6 +148,11 @@ public class MusicSourceMatcher {
             }
         }
         return names;
+    }
+
+    // 将歌手名单逐个转为简体比较键，兼容不同来源的繁简写法
+    private Set<String> simplifiedArtistNames(Set<String> names) {
+        return names.stream().map(LangUtil::toSimplifiedChinese).collect(Collectors.toSet());
     }
 
     private double titleSimilarity(String first, String second) {
@@ -217,6 +240,8 @@ public class MusicSourceMatcher {
     private final class RecordingTitle {
         private final String name;
         private final String nameWithoutSubtitle;
+        private final String bilingualSubtitle;
+        private final String japaneseSearchTitle;
         private final Map<Version, String> versions = new EnumMap<>(Version.class);
 
         private RecordingTitle(String value) {
@@ -245,14 +270,44 @@ public class MusicSourceMatcher {
                     if (addVersion(label)) baseTitle = baseTitle.substring(0, bare.start());
                 }
             }
-            name = LangUtil.filterPunctuation(baseTitle);
+            name = titleKey(baseTitle);
             Matcher subtitle = BRACKETED_SUBTITLE.matcher(baseTitle);
-            nameWithoutSubtitle = subtitle.find() && !SUBTITLE_VERSION_MARKER.matcher(subtitle.group()).find()
-                    ? LangUtil.filterPunctuation(baseTitle.substring(0, subtitle.start())) : name;
+            String mainTitle = baseTitle;
+            String subtitleName = "", japaneseTitle = null;
+            if (subtitle.find() && !SUBTITLE_VERSION_MARKER.matcher(subtitle.group()).find()) {
+                mainTitle = baseTitle.substring(0, subtitle.start()).trim();
+                String label = subtitle.group().trim();
+                if (BRACKETED_LABEL.matcher(label).matches()) {
+                    String alternate = label.substring(1, label.length() - 1).trim();
+                    subtitleName = titleKey(alternate);
+                    if (KANA.matcher(mainTitle).find() && HAN_TITLE.matcher(subtitleName).matches())
+                        japaneseTitle = mainTitle;
+                    else if (KANA.matcher(alternate).find() && HAN_TITLE.matcher(titleKey(mainTitle)).matches())
+                        japaneseTitle = alternate;
+                }
+            }
+            nameWithoutSubtitle = titleKey(mainTitle);
+            bilingualSubtitle = japaneseTitle == null ? "" : subtitleName;
+            japaneseSearchTitle = japaneseTitle;
+        }
+
+        // 比较歌名时统一日文波浪线和全角、半角波浪号
+        private String titleKey(String value) {
+            return LangUtil.filterPunctuation(WAVE_DASH.matcher(value).replaceAll(""));
         }
 
         private boolean matchesWithoutSubtitle(RecordingTitle other) {
             return nameWithoutSubtitle.equals(other.name) || name.equals(other.nameWithoutSubtitle);
+        }
+
+        // 双语写法可以用日文原名或括号中的中文译名对应单语写法
+        private boolean matchesBilingualTitle(RecordingTitle other) {
+            if (japaneseSearchTitle != null && other.japaneseSearchTitle != null)
+                return titleKey(japaneseSearchTitle).equals(titleKey(other.japaneseSearchTitle));
+            if (japaneseSearchTitle != null)
+                return nameWithoutSubtitle.equals(other.name) || bilingualSubtitle.equals(other.name);
+            return other.japaneseSearchTitle != null
+                    && (name.equals(other.nameWithoutSubtitle) || name.equals(other.bilingualSubtitle));
         }
 
         private boolean addVersion(String label) {

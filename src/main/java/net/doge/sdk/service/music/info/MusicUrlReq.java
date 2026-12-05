@@ -13,6 +13,9 @@ import net.doge.sdk.service.music.info.impl.musicurl.*;
 import net.doge.sdk.service.music.search.MusicSearchReq;
 import net.doge.util.core.StringUtil;
 
+import java.util.HashSet;
+import java.util.Set;
+
 public class MusicUrlReq {
     private static MusicUrlReq instance;
 
@@ -106,11 +109,23 @@ public class MusicUrlReq {
      * 从匹配的歌曲中查找可用音源
      */
     public void fillAvailableMusicUrl(NetMusicInfo musicInfo, boolean forDownload) {
-        CommonResult<NetMusicInfo> result = MusicSearchReq.getInstance().searchMusic(NetResourceSource.ALL, MusicSearchType.NORMAL,
-                I18n.getText("defaultTag"), musicInfo.toKeywords(), 1, 20);
         MusicSourceMatcher matcher = new MusicSourceMatcher(musicInfo);
+        Set<String> attemptedTracks = new HashSet<>();
+        String keywords = musicInfo.toKeywords();
+        if (tryFillAvailableMusicUrl(musicInfo, forDownload, matcher, keywords, attemptedTracks)) return;
+        String alternative = matcher.getAlternativeSearchKeywords();
+        if (!keywords.equals(alternative))
+            tryFillAvailableMusicUrl(musicInfo, forDownload, matcher, alternative, attemptedTracks);
+    }
+
+    // 按匹配顺序取链，补搜时跳过已经尝试过的音源
+    private boolean tryFillAvailableMusicUrl(NetMusicInfo musicInfo, boolean forDownload, MusicSourceMatcher matcher,
+                                             String keywords, Set<String> attemptedTracks) {
+        CommonResult<NetMusicInfo> result = MusicSearchReq.getInstance().searchMusic(NetResourceSource.ALL, MusicSearchType.NORMAL,
+                I18n.getText("defaultTag"), keywords, 1, 20);
         for (MusicCandidate candidate : matcher.findCandidates(result.data, this::tryLoadCandidateDuration)) {
             NetMusicInfo info = candidate.musicInfo;
+            if (!attemptedTracks.add(info.getSource() + ":" + info.getId())) continue;
             String url = fetchMusicUrl(info, forDownload);
             if (StringUtil.isEmpty(url)) continue;
             if (forDownload) musicInfo.setDownUrl(url);
@@ -119,8 +134,9 @@ public class MusicUrlReq {
                 if (!info.hasDuration()) tryLoadCandidateDuration(info);
                 if (info.hasDuration()) musicInfo.setDuration(info.getDuration());
             }
-            return;
+            return true;
         }
+        return false;
     }
 
     private boolean tryLoadCandidateDuration(NetMusicInfo musicInfo) {
