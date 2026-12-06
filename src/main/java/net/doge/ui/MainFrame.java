@@ -82,6 +82,7 @@ import net.doge.ui.widget.combobox.ui.LocalPlaylistComboBoxUI;
 import net.doge.ui.widget.combobox.ui.StringComboBoxUI;
 import net.doge.ui.widget.dialog.*;
 import net.doge.ui.widget.dialog.base.AbstractShadowDialog;
+import net.doge.ui.widget.label.AlbumCoverLabel;
 import net.doge.ui.widget.label.CustomLabel;
 import net.doge.ui.widget.label.SplitLabel;
 import net.doge.ui.widget.list.CustomList;
@@ -907,7 +908,7 @@ public class MainFrame extends JFrame {
     // 专辑
     private CustomLabel albumLabel = new CustomLabel();
     // 专辑图片
-    private CustomLabel albumImageLabel = new CustomLabel();
+    private AlbumCoverLabel albumImageLabel = new AlbumCoverLabel();
     // 歌曲信息弹出菜单
     private CustomPopupMenu leftInfoPopupMenu = new CustomPopupMenu(THIS);
     private CustomMenuItem saveAlbumImageMenuItem = new CustomMenuItem(SAVE_ALBUM_IMAGE_TEXT);
@@ -19986,6 +19987,8 @@ public class MainFrame extends JFrame {
             miniDialog.playOrPauseButton.setIcon(playOrPauseButton.getIcon());
             miniDialog.playOrPauseButton.setToolTipText(playOrPauseButton.getToolTipText());
         }
+        // 初始化专辑封面为压缩状态
+        albumImageLabel.forceCompress();
         // 重置桌面歌词
         desktopLyricDialog.updateLyric(NO_LYRIC_STMT, 0);
         // 允许“关闭当前歌曲”
@@ -20055,6 +20058,7 @@ public class MainFrame extends JFrame {
 
         // 卸载专辑图片
         albumImageLabel.setIcon(null);
+        albumImageLabel.forceCompress();
         changePaneButton.setIcon(new ImageIcon(ImageUtil.radius(ImageUtil.width(ImageConstants.DEFAULT_IMG, changePaneImageWidth), TINY_ARC)));
         changePaneButton.setText(NO_LYRIC_MSG);
         if (miniDialog != null) {
@@ -20383,6 +20387,8 @@ public class MainFrame extends JFrame {
             miniDialog.playOrPauseButton.setIcon(playOrPauseButton.getIcon());
             miniDialog.playOrPauseButton.setToolTipText(playOrPauseButton.getToolTipText());
         }
+        // 专辑封面回弹动画
+        albumImageLabel.animateRebound();
         // 刷新播放中的图标
         if (musicList.isShowing()) musicList.repaint();
         else if (netMusicList.isShowing()) netMusicList.repaint();
@@ -20390,8 +20396,8 @@ public class MainFrame extends JFrame {
     }
 
     // 添加到下一首播放
-    private void nextPlay(CustomList list) {
-        DefaultListModel model = (DefaultListModel) list.getModel();
+    private void nextPlay(CustomList<?> list) {
+        DefaultListModel<?> model = (DefaultListModel<?>) list.getModel();
 
         Object obj = list.getSelectedValue();
 
@@ -20431,12 +20437,12 @@ public class MainFrame extends JFrame {
         new TipDialog(THIS, NEXT_PLAY_SUCCESS_MSG).showDialog();
     }
 
-    private boolean playSelected(CustomList list, boolean allowRetry) {
+    private boolean playSelected(CustomList<?> list, boolean allowRetry) {
         return playSelected(list, allowRetry, true);
     }
 
     // 播放选中歌曲，返回是否播放成功
-    private boolean playSelected(CustomList list, boolean allowRetry, boolean instantPlay) {
+    private boolean playSelected(CustomList<?> list, boolean allowRetry, boolean instantPlay) {
         Object obj = list.getSelectedValue();
         if (obj == null) return false;
 
@@ -20444,7 +20450,7 @@ public class MainFrame extends JFrame {
         NetMusicInfo musicInfo = null;
 
         // 将指定 list 中的歌曲加到播放队列
-        DefaultListModel model = (DefaultListModel) list.getModel();
+        DefaultListModel<?> model = (DefaultListModel<?>) list.getModel();
 
         // 先判断歌曲在不在播放队列，若在直接选中播放队列对应歌曲
         boolean exists = false, pre = false;
@@ -22002,6 +22008,8 @@ public class MainFrame extends JFrame {
                     miniDialog.playOrPauseButton.setIcon(playOrPauseButton.getIcon());
                     miniDialog.playOrPauseButton.setToolTipText(playOrPauseButton.getToolTipText());
                 }
+                // 专辑封面回弹动画
+                albumImageLabel.animateRebound();
                 break;
             // 播放状态
             case PLAYING:
@@ -22018,6 +22026,8 @@ public class MainFrame extends JFrame {
                     miniDialog.playOrPauseButton.setIcon(playOrPauseButton.getIcon());
                     miniDialog.playOrPauseButton.setToolTipText(playOrPauseButton.getToolTipText());
                 }
+                // 专辑封面压缩动画
+                albumImageLabel.animateCompress();
                 break;
             // 停止状态
             case STOPPED:
@@ -22037,6 +22047,8 @@ public class MainFrame extends JFrame {
             miniDialog.playOrPauseButton.setIcon(playOrPauseButton.getIcon());
             miniDialog.playOrPauseButton.setToolTipText(playOrPauseButton.getToolTipText());
         }
+        // 专辑封面压缩动画
+        albumImageLabel.animateCompress();
     }
 
     // 导出图片

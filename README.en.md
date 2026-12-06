@@ -67,6 +67,7 @@ The theme, layout, and playback content shown here may differ from the version y
 | Online discovery           | Search for tracks across sources and browse recommendations, charts, playlists, albums, artists, radio, music videos, and users                                    |
 | Favorites and playlists    | Save online tracks and playlists, find public playlists on supported sources, and back up or restore local music lists and favorites                               |
 | Playback and audio         | Play in order, repeat a track or playlist, shuffle, or pause when a track ends. Adjust volume, equalizer settings, and channel balance                             |
+| Album cover animation      | The cover in the now-playing view scales with a jelly-like bounce when you pause or resume playback                                                                |
 | Lyrics                     | Follow the current line with spring animations and word-by-word highlights with a soft glow. View translations, romanization, or desktop lyrics, and adjust timing |
 | Music videos and downloads | Play music videos, set separate quality preferences for playback and downloads, and manage track, lyric, and video downloads                                       |
 | Interface                  | Use mini mode, customize themes, fonts, background effects, and the spectrum display, or hide individual sidebar tabs                                              |
@@ -95,6 +96,8 @@ list, the context menu lets you queue tracks, add them to favorites, or locate t
 
 ### Playback, lyrics, and downloads
 
+- When you pause, the album cover shrinks toward its center and settles with a bounce. It springs back to full size
+  when playback resumes. The width and height animate at different rates, giving the cover a jelly-like motion.
 - As playback moves to a new lyric line, the list scrolls smoothly to follow it. Nearby lines move in sequence and
   settle with a slight bounce. The current line grows as the previous line returns to its regular size.
 - Highlights advance through individual words or timed segments as the song plays. The text rises slightly, and longer
