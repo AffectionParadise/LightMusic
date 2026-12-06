@@ -56,7 +56,7 @@
 
 以下截图仅供参考，实际界面效果会随着软件更新发生变化。
 
-![image](https://github.com/AffectionParadise/LightMusic/assets/70871914/1f24fa96-ab2a-401d-a572-d2bb236b718d)
+<img width="1713" height="1084" alt="image" src="https://github.com/user-attachments/assets/1e26093d-de90-4f75-8ddf-ec2324f4f9bd" />
 
 ### 关于源码
 #### 环境
