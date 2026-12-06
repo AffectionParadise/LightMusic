@@ -493,10 +493,10 @@ public class HighlightLyric {
         if (ratio > 0) {
             // 绘制 imgL 左半部分
             paintImgL(g2d, t);
-            // 应用 imgL 右侧渐隐部分
-            paintImgLFade(g2d, t);
             // 绘制光辉效果
             paintWordGlows(g2d, t);
+            // 应用 imgL 右侧渐隐部分
+            paintImgLFade(g2d, t);
             // 背景覆盖前景的模式
             g2d.setComposite(AlphaComposite.DstOver);
         }
