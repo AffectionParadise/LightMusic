@@ -585,6 +585,8 @@ public class I18n {
         LANG_MAP.put("showTabText", new String[]{"显示侧边栏文字", "Show sidebar text"});
         LANG_MAP.put("showSheetButton", new String[]{"显示乐谱按钮", "Show sheet button"});
         LANG_MAP.put("showFobButton", new String[]{"显示快进/快退按钮", "Show fast-forward / rewind buttons"});
+        LANG_MAP.put("albumCoverJellyEnabled", new String[]{"启用专辑封面果冻动画", "Enable album cover bounce animation"});
+        LANG_MAP.put("albumCoverTiltEnabled", new String[]{"启用专辑封面悬停倾斜", "Tilt album cover on hover"});
         LANG_MAP.put("lockDesktopLyric", new String[]{"锁定桌面歌词", "Lock desktop lyric"});
         LANG_MAP.put("lyricAlignment", new String[]{"歌词对齐方式：", "Lyric alignment: "});
         LANG_MAP.put("left", new String[]{"居左", "Left"});

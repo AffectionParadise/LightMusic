@@ -741,6 +741,10 @@ public class MainFrame extends JFrame {
     public boolean showSheetButton;
     // 显示快进/快退按钮
     public boolean showFobButton;
+    // 是否启用专辑封面果冻动画
+    public boolean albumCoverJellyEnabled;
+    // 是否启用专辑封面悬停倾斜
+    public boolean albumCoverTiltEnabled;
     // 当前播放速率
     public double currRate;
     public double currVideoRate;
@@ -3091,6 +3095,11 @@ public class MainFrame extends JFrame {
         // 是否显示快进/快退按钮
         showFobButton = config.getBooleanValue(ConfigConstants.SHOW_FOB_BUTTON, false);
         updateFobButtonShowing();
+        // 载入是否启用专辑封面果冻动画
+        albumCoverJellyEnabled = config.getBooleanValue(ConfigConstants.ALBUM_COVER_JELLY_ENABLED, true);
+        // 载入是否启用专辑封面悬停倾斜
+        albumCoverTiltEnabled = config.getBooleanValue(ConfigConstants.ALBUM_COVER_TILT_ENABLED, true);
+        updateAlbumCoverEffects();
         // 载入歌词对齐方式
         LyricAlignment.lyricAlignmentIndex = config.getIntValue(ConfigConstants.LYRIC_ALIGNMENT, LyricAlignment.lyricAlignmentIndex);
         // 载入频谱最大高度
@@ -3945,6 +3954,10 @@ public class MainFrame extends JFrame {
         config.put(ConfigConstants.SHOW_SHEET_BUTTON, showSheetButton);
         // 存入是否显示快进/快退按钮
         config.put(ConfigConstants.SHOW_FOB_BUTTON, showFobButton);
+        // 存入是否启用专辑封面果冻动画
+        config.put(ConfigConstants.ALBUM_COVER_JELLY_ENABLED, albumCoverJellyEnabled);
+        // 存入是否启用专辑封面悬停倾斜
+        config.put(ConfigConstants.ALBUM_COVER_TILT_ENABLED, albumCoverTiltEnabled);
         // 存入歌词对齐方式
         config.put(ConfigConstants.LYRIC_ALIGNMENT, LyricAlignment.lyricAlignmentIndex);
         // 存入频谱最大高度
@@ -6331,13 +6344,15 @@ public class MainFrame extends JFrame {
         leftInfoPopupMenu.add(copySongNameMenuItem);
         leftInfoPopupMenu.add(copyArtistMenuItem);
         leftInfoPopupMenu.add(copyAlbumMenuItem);
-        leftInfoBox.addMouseListener(new MouseAdapter() {
+        MouseAdapter leftInfoMenuListener = new MouseAdapter() {
             @Override
             public void mouseReleased(MouseEvent e) {
                 if (e.getButton() != MouseEvent.BUTTON3 || !player.loadedMusicResource()) return;
-                leftInfoPopupMenu.show(leftInfoBox, e.getX(), e.getY());
+                leftInfoPopupMenu.show(e.getComponent(), e.getX(), e.getY());
             }
-        });
+        };
+        leftInfoBox.addMouseListener(leftInfoMenuListener);
+        albumImageLabel.addMouseListener(leftInfoMenuListener);
 
         // 字体
         songNameLabel.setFont(Fonts.NORMAL_TITLE);
@@ -19600,6 +19615,12 @@ public class MainFrame extends JFrame {
     public void updateFobButtonShowing() {
         backwardButton.setVisible(showFobButton);
         forwardButton.setVisible(showFobButton);
+    }
+
+    // 将外观设置应用到播放页专辑封面
+    public void updateAlbumCoverEffects() {
+        albumImageLabel.setJellyAnimationEnabled(albumCoverJellyEnabled);
+        albumImageLabel.setHoverTiltEnabled(albumCoverTiltEnabled);
     }
 
     // 更新桌面歌词锁定状态

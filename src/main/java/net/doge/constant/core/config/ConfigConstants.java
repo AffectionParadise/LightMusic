@@ -68,6 +68,10 @@ public class ConfigConstants {
     public static final String SHOW_SHEET_BUTTON = "showSheetButton";
     // 是否显示快进/快退按钮
     public static final String SHOW_FOB_BUTTON = "showFobButton";
+    // 是否启用专辑封面果冻动画
+    public static final String ALBUM_COVER_JELLY_ENABLED = "albumCoverJellyEnabled";
+    // 是否启用专辑封面悬停倾斜
+    public static final String ALBUM_COVER_TILT_ENABLED = "albumCoverTiltEnabled";
     // 歌词对齐方式
     public static final String LYRIC_ALIGNMENT = "lyricAlignment";
     // 频谱最大高度

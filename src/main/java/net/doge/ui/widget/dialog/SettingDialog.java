@@ -126,6 +126,10 @@ public class SettingDialog extends AbstractTitledDialog {
     private CustomCheckBox showSheetButtonCheckBox = new CustomCheckBox(I18n.getText("showSheetButton"));
     private CustomPanel showFobButtonPanel = new CustomPanel();
     private CustomCheckBox showFobButtonCheckBox = new CustomCheckBox(I18n.getText("showFobButton"));
+    private CustomPanel albumCoverJellyPanel = new CustomPanel();
+    private CustomCheckBox albumCoverJellyCheckBox = new CustomCheckBox(I18n.getText("albumCoverJellyEnabled"));
+    private CustomPanel albumCoverTiltPanel = new CustomPanel();
+    private CustomCheckBox albumCoverTiltCheckBox = new CustomCheckBox(I18n.getText("albumCoverTiltEnabled"));
     private CustomPanel lockDesktopLyricPanel = new CustomPanel();
     private CustomCheckBox lockDesktopLyricCheckBox = new CustomCheckBox(I18n.getText("lockDesktopLyric"));
     private CustomPanel lyricAlignmentPanel = new CustomPanel();
@@ -356,6 +360,8 @@ public class SettingDialog extends AbstractTitledDialog {
 
         addSettingRow(appearanceContentBox, showSheetButtonPanel, showSheetButtonCheckBox);
         addSettingRow(appearanceContentBox, showFobButtonPanel, showFobButtonCheckBox);
+        addSettingRow(appearanceContentBox, albumCoverJellyPanel, albumCoverJellyCheckBox);
+        addSettingRow(appearanceContentBox, albumCoverTiltPanel, albumCoverTiltCheckBox);
         addSettingRow(appearanceContentBox, lockDesktopLyricPanel, lockDesktopLyricCheckBox);
         addComboRow(appearanceContentBox, lyricAlignmentPanel, lyricAlignmentLabel, lyricAlignmentComboBox, LyricAlignment.NAMES);
         specMaxHeightTextField.setDocumentFilter(new LimitedDocumentFilter(0, specMaxHeightLimit));
@@ -576,6 +582,8 @@ public class SettingDialog extends AbstractTitledDialog {
         userTabEnabledCheckBox.setSelected(f.userTabEnabled);
         showSheetButtonCheckBox.setSelected(f.showSheetButton);
         showFobButtonCheckBox.setSelected(f.showFobButton);
+        albumCoverJellyCheckBox.setSelected(f.albumCoverJellyEnabled);
+        albumCoverTiltCheckBox.setSelected(f.albumCoverTiltEnabled);
         lockDesktopLyricCheckBox.setSelected(f.desktopLyricLocked);
         lyricAlignmentComboBox.setSelectedIndex(LyricAlignment.lyricAlignmentIndex);
         specMaxHeightTextField.setText(String.valueOf(SpectrumConstants.maxBarHeight));
@@ -669,6 +677,9 @@ public class SettingDialog extends AbstractTitledDialog {
         f.updateSheetButtonShowing();
         f.showFobButton = showFobButtonCheckBox.isSelected();
         f.updateFobButtonShowing();
+        f.albumCoverJellyEnabled = albumCoverJellyCheckBox.isSelected();
+        f.albumCoverTiltEnabled = albumCoverTiltCheckBox.isSelected();
+        f.updateAlbumCoverEffects();
         f.desktopLyricLocked = lockDesktopLyricCheckBox.isSelected();
         f.updateDesktopLyricLocking();
         LyricAlignment.lyricAlignmentIndex = lyricAlignmentComboBox.getSelectedIndex();
