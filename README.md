@@ -1,96 +1,105 @@
 <p align="center">
-    <a href="https://github.com/AffectionParadise/LightMusic/releases">
+    <a href="https://github.com/AffectionParadise/LightMusic/releases/tag/application">
         <img width="200" height="200" alt="LightMusic" src="https://github.com/user-attachments/assets/a309a0f1-9f28-463e-8521-d11011344c68" />
     </a>
 </p>
 
 <p align="center">
-    <a href="https://github.com/AffectionParadise/LightMusic/stargazers">
-        <img alt="GitHub Repo stars" src="https://img.shields.io/github/stars/AffectionParadise/LightMusic">
+    <a href="https://github.com/AffectionParadise/LightMusic/releases/tag/application">
+        <img alt="GitHub 发布版本" src="https://img.shields.io/github/v/release/AffectionParadise/LightMusic?display_name=release&amp;style=flat-square" />
     </a>
-    <a href="https://github.com/AffectionParadise/LightMusic/network">
-        <img alt="GitHub forks" src="https://img.shields.io/github/forks/AffectionParadise/LightMusic">
+    <a href="https://github.com/AffectionParadise/LightMusic/releases/tag/application">
+        <img alt="GitHub 下载总次数" src="https://img.shields.io/github/downloads/AffectionParadise/LightMusic/total?style=flat-square&amp;label=Downloads" />
+    </a>
+    <a href="https://github.com/AffectionParadise/LightMusic">
+        <img alt="GitHub Star 数量" src="https://img.shields.io/github/stars/AffectionParadise/LightMusic?style=flat-square" />
+    </a>
+    <a href="https://github.com/AffectionParadise/LightMusic/forks">
+        <img alt="GitHub Fork 数量" src="https://img.shields.io/github/forks/AffectionParadise/LightMusic?style=flat-square" />
     </a>
     <a href="https://github.com/AffectionParadise/LightMusic/issues">
-        <img alt="GitHub issues" src="https://img.shields.io/github/issues/AffectionParadise/LightMusic">
+        <img alt="GitHub 未关闭的 Issue 数量" src="https://img.shields.io/github/issues/AffectionParadise/LightMusic?style=flat-square" />
     </a>
-    <a href="https://github.com/AffectionParadise/LightMusic/blob/master/LICENSE">
-        <img alt="GitHub" src="https://img.shields.io/github/license/AffectionParadise/LightMusic">
+    <a href="#项目协议">
+        <img alt="许可证及项目补充条款" src="https://img.shields.io/github/license/AffectionParadise/LightMusic?style=flat-square" />
     </a>
 </p>
 
-<h2 align="center">轻音——基于Swing与JavaFX的桌面端音乐播放器</h2>
+<h1 align="center">轻音 LightMusic</h1>
 
-### 说明
+<p align="center">基于 Java 8、Swing 和 JavaFX 的桌面音乐播放器</p>
 
-一个基于 Swing + JavaFX 的桌面端音乐软件。
+## 下载与启动
 
-所用技术栈：
+1. 打开 [GitHub 官方发布页](https://github.com/AffectionParadise/LightMusic/releases/tag/application)，在 Assets 中下载
+   `LightMusic.zip`。
+2. 完整解压后，运行目录中的 `LightMusic.exe`。
+3. 首次启动时，阅读应用内显示的软件指南。
 
-- Java 8
-- Swing
-- JavaFX
+主要支持 Windows 7 及以上版本。macOS 和 Linux
+的适配仍在进行中，欢迎通过 [GitHub Issues](https://github.com/AffectionParadise/LightMusic/issues) 反馈问题。项目通过
+GitHub 官方发布，其他渠道均为第三方转载，与本项目无关。
 
-已支持的平台：
+**请勿在社交媒体推广本软件。若因传播引起大范围关注，作者将停止相关服务。**
 
-- Windows 7 及以上
+## 软件特性
 
-**注意：由于技术原因其他平台适配速度较慢，如果你是在 Mac OS 或 Linux 平台运行极有可能出现不可知问题，欢迎发送 issue 进行反馈，方便作者进行维护。虽然还有很长的路要走，但我相信大家的努力会让该项目越来越完善！**
-
-使用时请仔细阅读软件指南（首次打开软件会显示），目前本项目的原始发布地址只有**GitHub**，其他渠道均为第三方转载，与本项目无关！
-
-**重要：请不要在社交媒体推广此软件！请不要在社交媒体推广此软件！请不要在社交媒体推广此软件！独自安静使用就好！如果软件火了我会立即停止相关的服务！**
-
-### 软件特性
-
-- 支持本地音乐管理
-- 支持同步其他平台的用户歌单，无需登录
-- 在线音乐收听
-- 支持歌单、专辑、歌手、电台搜索
-- MV 与视频收看
-- 音乐与视频下载功能
+- 本地音乐管理、播放队列和歌单收藏
+- 在线音乐播放与搜索，支持查找歌单、专辑、歌手和电台
+- 无需登录即可同步其他平台的用户歌单
+- MV 播放，以及音乐与视频下载
+- 逐字歌词、歌词翻译、罗马音和桌面歌词
 - 自定义界面主题
-- 更多小功能等你探索~
 
-### 软件截图
+## 软件截图
 
-以下截图仅供参考，实际界面效果会随着软件更新发生变化。
+截图供参考，实际界面会随版本更新。
 
-![image](https://github.com/AffectionParadise/LightMusic/assets/70871914/1f24fa96-ab2a-401d-a572-d2bb236b718d)
+<img width="1713" height="1084" alt="轻音桌面音乐播放器界面" src="https://github.com/user-attachments/assets/1e26093d-de90-4f75-8ddf-ec2324f4f9bd" />
 
-### 关于源码
-#### 环境
+## 源码运行与打包
 
-jdk8（**必须是最稳定的8版本**，且**8自带了JavaFX开发工具包，无需额外下载**。Tips：**8u441是最后一个内置JavaFX的JDK 8版本**
-，此后被移除，需要手动引入。更高版本**不建议尝试**，经验证**缺乏稳定性**，目前已知的问题有**图像绘制模糊**、**性能严重下降**
-等。）
+### 开发环境
 
-#### 运行
-```clone``` 后打开该项目，等待 ```Maven``` 初始化完成，运行 ```net.doge.App``` 类。
+使用 **包含 JavaFX 8 的 JDK 8**，并通过 Maven 导入依赖。不同 JDK 8 发行版和更新版的 JavaFX
+组件随附情况不同，请查阅对应的发行说明。[Oracle JDK 8 发行说明](https://www.oracle.com/java/technologies/javase/8all-relnotes.html)
 
-#### 打包
-- **主程序**：在 ```LightMusic``` 项目结构中创建工件，然后构建该工件，就会获得一个关于主程序的可执行的 jar 包，叫做 ```LightMusic.jar```。
-- **更新程序**：在 ```LightMusic-Updater``` 项目结构中创建工件，然后构建该工件，就会获得一个关于更新程序的可执行的 jar 包，叫做 ```LightMusic-Updater.jar```。
+### 从源码运行
 
-#### 编译
-
-- 使用第三方软件将这两个 jar 包编译为可执行程序，例如 ```exe4j```、```launch4j```等。当然，不同的操作系统所使用的软件不同，需要使用者自己去研究。假设是
-  ```Windows``` 环境，获得了 ```LightMusic.exe``` 和 ```Updater.exe```。
-- 编译完成后，满足以下文件位置关系就可以顺利运行和使用了。
-```
-.
-├─jre：运行所需的 jvm 虚拟机环境，通常直接复制你所安装的 jre 目录。此项根据打包软件运行环境设置的不同而变化。此项缺失会导致程序无法启动。
-├─plugin：即项目根路径下的 plugin 文件夹，里面是 ffmpeg 插件，遇到不支持的音视频格式时调用以转换格式。此项缺失会导致在极少数需要转换音频格式的场景下失败。
-├─resource：即项目根路径下的 resource 文件夹，是程序运行所需的资源文件（包含图标、字体、主题等）。此项缺失会导致程序无法启动。
-├─LightMusic.exe：主程序可执行程序。
-└─Updater.exe：更新程序可执行程序。此项缺失会导致程序更新失败。
+```sh
+git clone https://github.com/AffectionParadise/LightMusic.git
+cd LightMusic
 ```
 
-**注意事项**：以上环节如果有问题请发送 ```issue```，作者不定时会一一回复解决。**该源码中所有内容仅供个人学习使用，严禁用于商业用途！**
+在 IntelliJ IDEA 中打开项目根目录，导入 Maven 项目并选择上述 JDK。依赖导入完成后，运行主项目的 `net.doge.App`，工作目录设为项目根目录。
 
-### 鸣谢
+### 生成 Windows 发布包
+
+1. 在 IntelliJ IDEA 中构建主项目的 `LightMusic:jar` 工件，生成 `LightMusic.jar`。单独打开 `LightMusic-Updater` 项目，构建
+   `LightMusic-Updater:jar` 工件，生成 `LightMusic-Updater.jar`。
+2. 使用 exe4j 或 Launch4j 等工具，将两个 JAR 分别封装成 `LightMusic.exe` 和 `Updater.exe`。
+3. 按下列目录结构组装发布包。
+
+```text
+LightMusic/
+├── LightMusic.exe
+├── Updater.exe
+├── jre/
+├── plugin/
+└── resource/
+```
+
+- `jre/` 是启动器使用的 Java 运行环境，具体位置取决于封装配置。
+- `plugin/` 和 `resource/` 从项目根目录复制，分别提供 FFmpeg 等插件以及图标、字体和主题资源。
+- `Updater.exe` 由主程序调用，用于安装更新。
+
+构建或打包遇到问题，可在 [GitHub Issues](https://github.com/AffectionParadise/LightMusic/issues) 反馈。
+**源码仅供个人学习使用，严禁用于商业用途。**
+
+## 鸣谢
 
 以下是为本项目提供了思路的开源项目(排名不分先后)，本人通过学习他们的源码，用自己的技术重构出一部分代码，为本项目添砖加瓦：
+
 - [Binaryify/NeteaseCloudMusicApi](https://github.com/Binaryify/NeteaseCloudMusicApi)
 - [ecitlm/Kugou-api](https://github.com/ecitlm/Kugou-api)
 - [MakcRe/KuGouMusicApi](https://github.com/MakcRe/KuGouMusicApi)
@@ -102,9 +111,9 @@ jdk8（**必须是最稳定的8版本**，且**8自带了JavaFX开发工具包�
 - [QiuChenlyOpenSource/MusicDownload](https://github.com/QiuChenlyOpenSource/MusicDownload)
 - [CharlesPikachu/musicdl](https://github.com/CharlesPikachu/musicdl)
 
-### 项目协议
+## 项目协议
 
-本项目基于 [Apache License 2.0](https://github.com/AffectionParadise/LightMusic/blob/master/LICENSE) 许可证发行，以下协议是对于 Apache License 2.0 的补充，如有冲突，以以下协议为准。
+本项目基于 [Apache License 2.0](LICENSE) 许可证发行，以下协议是对于 Apache License 2.0 的补充，如有冲突，以以下协议为准。
 
 词语约定：本协议中的“本项目”指轻音(LightMusic)项目；“使用者”指签署本协议的使用者；“官方音乐平台”指对本项目内置的所有音乐源的官方平台统称；“版权数据”指包括但不限于图像、音频、名字等在内的他人拥有所属版权的数据。
 
