@@ -59,6 +59,8 @@ public class HighlightLyric {
     private BufferedImage imgL;
     // 歌词的光辉效果图像
     private BufferedImage imgGlow;
+    // 每段歌词带两侧渐隐的光辉图像
+    private BufferedImage[] wordGlowImages;
     // 未走过的歌词图像
     private BufferedImage imgR;
     private ImageIcon imgIcon;
@@ -199,7 +201,10 @@ public class HighlightLyric {
         // 桌面歌词文字阴影
         if (isDesktopLyric) imgL = ImageUtil.shadow(imgL, c1);
         // 初始化光辉效果的文字
-        if (glowRequired) imgGlow = ImageUtil.glowShadow(imgL, c1);
+        if (glowRequired) {
+            imgGlow = ImageUtil.glowShadow(imgL, c1);
+            wordGlowImages = new BufferedImage[wordWidths.length];
+        }
 
         if (!isDesktopLyric) {
             // 列表图标移除底部多余的透明空间，同时保留字形、光辉和下坠动画所需的高度
@@ -395,26 +400,79 @@ public class HighlightLyric {
         else return (1 - t) / (1 - y);
     }
 
-    // 画 imgL 作为左侧，带特效
-    private void paintImgLWithEffects(Graphics2D g2d, int t) {
+    // 画 imgL 作为左侧
+    private void paintImgL(Graphics2D g2d, int t) {
+        int paintEnd = t + fadeWidth;
         for (int i = 0, len = wordDrops.length; i < len; i++) {
             int wordDrop = wordDrops[i];
             int wordWidth = wordWidths[i];
             int prefix = wordWidthPrefixSums[i];
-            int dx1 = shadowHOffset + prefix, dy1 = wordDrop, dx2 = Math.min(shadowHOffset + prefix + wordWidth, t + fadeWidth), dy2 = height + wordDrop;
-            if (dx1 > t + fadeWidth) break;
+            int dx1 = shadowHOffset + prefix, dy1 = wordDrop, dx2 = Math.min(dx1 + wordWidth, paintEnd), dy2 = height + wordDrop;
+            if (dx1 >= paintEnd) break;
             int sx1 = dx1, sy1 = 0, sx2 = dx2, sy2 = height;
             g2d.drawImage(imgL, dx1, dy1, dx2, dy2, sx1, sy1, sx2, sy2, null);
-            // 绘制光辉效果
-            float glowOpacity = wordGlowOpacities[i];
-            GraphicsUtil.srcOver(g2d, glowOpacity);
-            g2d.drawImage(imgGlow, dx1, dy1, dx2, dy2, sx1, sy1, sx2, sy2, null);
-            GraphicsUtil.srcOver(g2d);
         }
     }
 
-    // 画 ImgR 作为右侧，带特效
-    private void paintImgRWithEffects(Graphics2D g2d, int t) {
+    // 画 imgL 右侧渐隐
+    private void paintImgLFade(Graphics2D g2d, int t) {
+        // 创建渐变覆盖层（使用透明到黑色的渐变，然后使用 DST_IN）
+        GradientPaint fadeOverlay = new GradientPaint(t, 0, Colors.BLACK, t + fadeWidth, 0, Colors.TRANSPARENT, false);
+        // 使用 DST_IN：目标在源内（移除透明覆盖的部分）
+        g2d.setComposite(AlphaComposite.DstIn);
+        g2d.setPaint(fadeOverlay);
+        g2d.fillRect(t, 0, fadeWidth, height);
+    }
+
+    // 叠加左右渐隐的光辉，并限制在逐字高亮的绘制范围内
+    private void paintWordGlows(Graphics2D g2d, int t) {
+        int fadeDistance = Math.max(1, height / 6), paintEnd = t + fadeWidth;
+        for (int i = 0, len = wordWidths.length; i < len; i++) {
+            int wordLeft = shadowHOffset + wordWidthPrefixSums[i];
+            int glowLeft = Math.max(0, wordLeft - fadeDistance);
+            if (glowLeft >= paintEnd) break;
+            float glowOpacity = wordGlowOpacities[i];
+            if (glowOpacity <= 0f || wordWidths[i] == 0) continue;
+
+            BufferedImage glow = wordGlowImages[i];
+            if (glow == null) {
+                int glowRight = Math.min(width, wordLeft + wordWidths[i] + fadeDistance);
+                if (glowRight <= glowLeft) continue;
+                glow = wordGlowImages[i] = createWordGlow(glowLeft, glowRight, fadeDistance);
+            }
+
+            int drawWidth = Math.min(glow.getWidth(), paintEnd - glowLeft);
+            int wordDrop = wordDrops[i];
+            GraphicsUtil.srcOver(g2d, glowOpacity);
+            g2d.drawImage(glow, glowLeft, wordDrop, glowLeft + drawWidth, wordDrop + height,
+                    0, 0, drawWidth, height, null);
+        }
+        GraphicsUtil.srcOver(g2d);
+    }
+
+    // 缓存渐隐后的光辉图像，避免在播放时每帧重复生成
+    private BufferedImage createWordGlow(int left, int right, int fadeDistance) {
+        int glowWidth = right - left;
+        BufferedImage glow = ImageUtil.createTransparentImage(glowWidth, height);
+        Graphics2D g2d = glow.createGraphics();
+        g2d.drawImage(imgGlow, 0, 0, glowWidth, height, left, 0, right, height, null);
+
+        // 靠近行首或行尾时，给缩窄的光辉范围保留中心亮度
+        int fade = Math.min(fadeDistance, (glowWidth - 1) / 2);
+        if (fade > 0) {
+            g2d.setComposite(AlphaComposite.DstIn);
+            g2d.setPaint(new GradientPaint(0, 0, Colors.TRANSPARENT, fade, 0, Colors.BLACK));
+            g2d.fillRect(0, 0, fade, height);
+            int last = glowWidth - 1;
+            g2d.setPaint(new GradientPaint(last - fade, 0, Colors.BLACK, last, 0, Colors.TRANSPARENT));
+            g2d.fillRect(glowWidth - fade, 0, fade, height);
+        }
+        g2d.dispose();
+        return glow;
+    }
+
+    // 画 ImgR 作为右侧
+    private void paintImgR(Graphics2D g2d, int t) {
         for (int i = wordDrops.length - 1; i >= 0; i--) {
             int wordDrop = wordDrops[i];
             int wordWidth = wordWidths[i];
@@ -433,19 +491,17 @@ public class HighlightLyric {
         img = ImageUtil.createTransparentImage(width, height);
         Graphics2D g2d = GraphicsUtil.setup(img.createGraphics());
         if (ratio > 0) {
-            // 将 img 的左半部分用 imgL 的左半部分替换
-            paintImgLWithEffects(g2d, t);
-            // 创建渐变覆盖层（使用黑色到透明的渐变，然后使用 DST_OUT）
-            GradientPaint fadeOverlay = new GradientPaint(t, 0, Colors.TRANSPARENT, t + fadeWidth, 0, Colors.BLACK, false);
-            // 使用 DST_OUT：目标在源外（移除黑色覆盖的部分）
-            g2d.setComposite(AlphaComposite.DstOut);
-            g2d.setPaint(fadeOverlay);
-            g2d.fillRect(t, 0, fadeWidth, height);
+            // 绘制 imgL 左半部分
+            paintImgL(g2d, t);
+            // 应用 imgL 右侧渐隐部分
+            paintImgLFade(g2d, t);
+            // 绘制光辉效果
+            paintWordGlows(g2d, t);
             // 背景覆盖前景的模式
             g2d.setComposite(AlphaComposite.DstOver);
         }
-        // 将 img 的右半部分用 imgR 的右半部分替换
-        paintImgRWithEffects(g2d, t);
+        // 绘制 imgR 右半部分
+        paintImgR(g2d, t);
         g2d.dispose();
 
         cropImg(ratio);
