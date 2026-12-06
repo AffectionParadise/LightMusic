@@ -17,7 +17,7 @@ import net.doge.util.core.StringUtil;
 import net.doge.util.core.http.constant.Method;
 import net.doge.util.core.json.JsonUtil;
 
-import java.util.LinkedList;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
@@ -55,7 +55,7 @@ public class NcHotMusicRecommendReq {
      * 曲风歌曲(最热)
      */
     public CommonResult<NetMusicInfo> getStyleHotSong(String tag, int page, int limit) {
-        List<NetMusicInfo> r = new LinkedList<>();
+        List<NetMusicInfo> r = new ArrayList<>();
         int t = 0;
         String[] s = Tags.hotSongTags.get(tag);
 

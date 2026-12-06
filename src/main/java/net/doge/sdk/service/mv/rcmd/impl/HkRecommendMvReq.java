@@ -17,8 +17,8 @@ import net.doge.util.core.time.TimeUtil;
 import net.doge.util.media.DurationUtil;
 
 import java.awt.image.BufferedImage;
+import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
 
@@ -45,7 +45,7 @@ public class HkRecommendMvReq {
      * 猜你喜欢视频
      */
     public CommonResult<NetMvInfo> getGuessVideo(int page, int limit) {
-        List<NetMvInfo> r = new LinkedList<>();
+        List<NetMvInfo> r = new ArrayList<>();
         int t;
 
         Map<String, Object> params = new HashMap<>();
@@ -93,7 +93,7 @@ public class HkRecommendMvReq {
      * 榜单视频
      */
     public CommonResult<NetMvInfo> getTopVideo(int page, int limit) {
-        List<NetMvInfo> r = new LinkedList<>();
+        List<NetMvInfo> r = new ArrayList<>();
         int t;
 
         Map<String, Object> params = new HashMap<>();
@@ -145,7 +145,7 @@ public class HkRecommendMvReq {
      * 分类推荐视频
      */
     public CommonResult<NetMvInfo> getRecommendVideo(String tag, int limit) {
-        List<NetMvInfo> r = new LinkedList<>();
+        List<NetMvInfo> r = new ArrayList<>();
         int t = 0;
         String[] s = Tags.mvTags.get(tag);
 

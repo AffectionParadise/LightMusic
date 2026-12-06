@@ -48,7 +48,7 @@ import java.awt.*;
 import java.awt.event.KeyAdapter;
 import java.awt.event.KeyEvent;
 import java.io.File;
-import java.util.LinkedList;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ThreadPoolExecutor;
@@ -196,13 +196,13 @@ public class SettingDialog extends AbstractTitledDialog {
     private CustomTextField maxSearchHistoryCountTextField = new CustomTextField(10);
 
     // 快捷键
-    public List<Integer> playOrPauseKeys = new LinkedList<>();
-    public List<Integer> playLastKeys = new LinkedList<>();
-    public List<Integer> playNextKeys = new LinkedList<>();
-    public List<Integer> backwardKeys = new LinkedList<>();
-    public List<Integer> forwardKeys = new LinkedList<>();
-    public List<Integer> videoFullScreenKeys = new LinkedList<>();
-    public LinkedList<Integer> currKeys = new LinkedList<>();
+    public List<Integer> playOrPauseKeys = new ArrayList<>();
+    public List<Integer> playLastKeys = new ArrayList<>();
+    public List<Integer> playNextKeys = new ArrayList<>();
+    public List<Integer> backwardKeys = new ArrayList<>();
+    public List<Integer> forwardKeys = new ArrayList<>();
+    public List<Integer> videoFullScreenKeys = new ArrayList<>();
+    public List<Integer> currKeys = new ArrayList<>();
     private CustomPanel keyPanel = new CustomPanel();
     private CustomLabel keyLabel = new CustomLabel(I18n.getText("key"));
     private CustomCheckBox enableKeyCheckBox = new CustomCheckBox(I18n.getText("enableKey"));
@@ -461,7 +461,7 @@ public class SettingDialog extends AbstractTitledDialog {
             @Override
             public void keyReleased(KeyEvent e) {
                 if (currKeys.isEmpty()) return;
-                currKeys.removeLastOccurrence(e.getKeyCode());
+                ListUtil.removeLastOccurrence(currKeys, e.getKeyCode());
             }
 
             // 检查是否有重复按键

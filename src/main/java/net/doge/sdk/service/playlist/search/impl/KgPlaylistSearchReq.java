@@ -12,7 +12,7 @@ import net.doge.sdk.common.opt.kg.KgReqOptsBuilder;
 import net.doge.sdk.util.SdkUtil;
 
 import java.awt.image.BufferedImage;
-import java.util.LinkedList;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
@@ -36,7 +36,7 @@ public class KgPlaylistSearchReq {
      * 根据关键词获取歌单
      */
     public CommonResult<NetPlaylistInfo> searchPlaylists(String keyword, int page, int limit) {
-        List<NetPlaylistInfo> r = new LinkedList<>();
+        List<NetPlaylistInfo> r = new ArrayList<>();
         int t;
 
         //            String playlistInfoBody = HttpRequest.get(String.format(SEARCH_PLAYLIST_KG_API, encodedKeyword, page, limit))

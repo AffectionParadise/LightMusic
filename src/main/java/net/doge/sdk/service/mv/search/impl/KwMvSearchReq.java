@@ -11,8 +11,8 @@ import net.doge.sdk.util.SdkUtil;
 import net.doge.util.core.http.HttpResponse;
 
 import java.awt.image.BufferedImage;
+import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
 
@@ -34,7 +34,7 @@ public class KwMvSearchReq {
      * 根据关键词获取 MV
      */
     public CommonResult<NetMvInfo> searchMvs(String keyword, int page, int limit) {
-        List<NetMvInfo> r = new LinkedList<>();
+        List<NetMvInfo> r = new ArrayList<>();
         int t = 0;
 
         Map<String, Object> params = new HashMap<>();

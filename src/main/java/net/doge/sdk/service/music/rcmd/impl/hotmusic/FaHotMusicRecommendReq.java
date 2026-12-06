@@ -11,8 +11,8 @@ import org.jsoup.Jsoup;
 import org.jsoup.nodes.Document;
 import org.jsoup.select.Elements;
 
+import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
 
@@ -34,7 +34,7 @@ public class FaHotMusicRecommendReq {
      * 发姐热门歌曲
      */
     public CommonResult<NetMusicInfo> getHotMusic(int page, int limit) {
-        List<NetMusicInfo> r = new LinkedList<>();
+        List<NetMusicInfo> r = new ArrayList<>();
         int t;
 
         // 获取发姐请求参数

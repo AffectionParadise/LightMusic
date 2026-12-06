@@ -37,7 +37,7 @@ public class KgMusicSearchReq {
      * 根据关键词获取歌曲
      */
     public CommonResult<NetMusicInfo> searchMusic(String keyword, int page, int limit) {
-        List<NetMusicInfo> r = new LinkedList<>();
+        List<NetMusicInfo> r = new ArrayList<>();
         int t;
 
         // 先对关键词编码，避免特殊符号的干扰
@@ -188,7 +188,7 @@ public class KgMusicSearchReq {
      * 根据歌词关键词获取歌曲
      */
     public CommonResult<NetMusicInfo> searchMusicByLyric(String keyword, int page, int limit) {
-        List<NetMusicInfo> r = new LinkedList<>();
+        List<NetMusicInfo> r = new ArrayList<>();
         int t;
 
 //            String musicInfoBody = HttpRequest.get(String.format(SEARCH_MUSIC_BY_LYRIC_KG_API, encodedKeyword, page, limit))

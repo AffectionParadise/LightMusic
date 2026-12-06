@@ -5,7 +5,7 @@ import com.alibaba.fastjson2.JSONObject;
 import net.doge.util.core.http.HttpRequest;
 import net.doge.util.core.http.HttpResponse;
 
-import java.util.LinkedList;
+import java.util.ArrayList;
 import java.util.List;
 
 public class MgHotSearchReq {
@@ -28,7 +28,7 @@ public class MgHotSearchReq {
      * @return
      */
     public List<String> getHotSearch() {
-        List<String> r = new LinkedList<>();
+        List<String> r = new ArrayList<>();
 
         HttpResponse resp = HttpRequest.get(HOT_SEARCH_MG_API).execute();
         if (resp.isSuccessful()) {

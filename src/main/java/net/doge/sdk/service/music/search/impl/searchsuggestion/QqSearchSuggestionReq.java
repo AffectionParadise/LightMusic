@@ -5,8 +5,8 @@ import com.alibaba.fastjson2.JSONObject;
 import net.doge.util.core.http.HttpRequest;
 import net.doge.util.core.json.JsonUtil;
 
+import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
 
@@ -30,7 +30,7 @@ public class QqSearchSuggestionReq {
      * @return
      */
     public List<String> getSearchSuggestion(String keyword) {
-        List<String> r = new LinkedList<>();
+        List<String> r = new ArrayList<>();
 
         Map<String, Object> params = new HashMap<>();
         params.put("is_xml", 0);

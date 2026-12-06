@@ -13,8 +13,8 @@ import net.doge.util.core.StringUtil;
 import net.doge.util.core.http.HttpRequest;
 
 import java.awt.image.BufferedImage;
+import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
 
@@ -38,7 +38,7 @@ public class MeArtistListReq {
      * 分类声优
      */
     public CommonResult<NetArtistInfo> getCatCVs(String tag, int page, int limit) {
-        List<NetArtistInfo> r = new LinkedList<>();
+        List<NetArtistInfo> r = new ArrayList<>();
         int t = 0;
         String[] s = Tags.artistTags.get(tag);
 
@@ -83,7 +83,7 @@ public class MeArtistListReq {
      * 分类社团
      */
     public CommonResult<NetArtistInfo> getCatOrganizations(String tag, int page, int limit) {
-        List<NetArtistInfo> r = new LinkedList<>();
+        List<NetArtistInfo> r = new ArrayList<>();
         int t = 0;
         String[] s = Tags.artistTags.get(tag);
 

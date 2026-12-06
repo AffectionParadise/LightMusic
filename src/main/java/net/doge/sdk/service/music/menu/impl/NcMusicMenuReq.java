@@ -15,7 +15,7 @@ import net.doge.util.core.http.constant.Method;
 import net.doge.util.core.json.JsonUtil;
 
 import java.awt.image.BufferedImage;
-import java.util.LinkedList;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
@@ -41,7 +41,7 @@ public class NcMusicMenuReq {
      * @return
      */
     public CommonResult<NetMusicInfo> getSimilarSongs(NetMusicInfo netMusicInfo) {
-        List<NetMusicInfo> res = new LinkedList<>();
+        List<NetMusicInfo> res = new ArrayList<>();
         int t;
 
         String id = netMusicInfo.getId();
@@ -93,7 +93,7 @@ public class NcMusicMenuReq {
      * @return
      */
     public CommonResult<NetPlaylistInfo> getRelatedPlaylists(NetMusicInfo musicInfo) {
-        List<NetPlaylistInfo> res = new LinkedList<>();
+        List<NetPlaylistInfo> res = new ArrayList<>();
         int t;
 
         String id = musicInfo.getId();

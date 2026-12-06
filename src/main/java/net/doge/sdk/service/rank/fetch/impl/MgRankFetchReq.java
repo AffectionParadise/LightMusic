@@ -12,7 +12,7 @@ import net.doge.util.core.http.HttpRequest;
 import net.doge.util.core.json.JsonUtil;
 
 import java.awt.image.BufferedImage;
-import java.util.LinkedList;
+import java.util.ArrayList;
 import java.util.List;
 
 public class MgRankFetchReq {
@@ -34,7 +34,7 @@ public class MgRankFetchReq {
      * 获取所有榜单
      */
     public CommonResult<NetRankInfo> getRanks() {
-        List<NetRankInfo> r = new LinkedList<>();
+        List<NetRankInfo> r = new ArrayList<>();
         int t = 0;
 
         String rankInfoBody = HttpRequest.get(GET_RANK_MG_API)
@@ -82,7 +82,7 @@ public class MgRankFetchReq {
      * 获取所有榜单
      */
     public CommonResult<NetRankInfo> getRanksV2() {
-        List<NetRankInfo> r = new LinkedList<>();
+        List<NetRankInfo> r = new ArrayList<>();
         int t = 0;
 
         String rankInfoBody = HttpRequest.get(GET_RANK_MG_API_V2)

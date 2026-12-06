@@ -13,7 +13,7 @@ import net.doge.sdk.util.SdkUtil;
 import net.doge.util.core.StringUtil;
 
 import java.awt.image.BufferedImage;
-import java.util.LinkedList;
+import java.util.ArrayList;
 import java.util.List;
 
 public class QqHighQualityPlaylistReq {
@@ -32,7 +32,7 @@ public class QqHighQualityPlaylistReq {
      * 分类推荐歌单(接口分页)
      */
     public CommonResult<NetPlaylistInfo> getCatPlaylists(String tag, int page, int limit) {
-        List<NetPlaylistInfo> r = new LinkedList<>();
+        List<NetPlaylistInfo> r = new ArrayList<>();
         int t = 0;
         String[] s = Tags.hotPlaylistTags.get(tag);
 

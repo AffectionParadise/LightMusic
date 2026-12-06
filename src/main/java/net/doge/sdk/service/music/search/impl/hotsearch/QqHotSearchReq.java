@@ -5,7 +5,7 @@ import com.alibaba.fastjson2.JSONObject;
 import net.doge.sdk.common.SdkCommon;
 import net.doge.util.core.http.HttpRequest;
 
-import java.util.LinkedList;
+import java.util.ArrayList;
 import java.util.List;
 
 public class QqHotSearchReq {
@@ -25,7 +25,7 @@ public class QqHotSearchReq {
      * @return
      */
     public List<String> getHotSearch() {
-        List<String> r = new LinkedList<>();
+        List<String> r = new ArrayList<>();
 
         String hotSearchBody = HttpRequest.post(SdkCommon.MAIN_QQ_API)
                 .jsonBody("{\"comm\":{\"ct\":\"19\",\"cv\":\"1803\",\"guid\":\"0\",\"patch\":\"118\",\"psrf_access_token_expiresAt\":0," +

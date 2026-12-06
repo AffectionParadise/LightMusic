@@ -13,7 +13,7 @@ import org.jsoup.nodes.Document;
 import org.jsoup.nodes.Element;
 import org.jsoup.select.Elements;
 
-import java.util.LinkedList;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.StringJoiner;
 
@@ -58,7 +58,7 @@ public class FsPlaylistInfoReq {
      * 根据歌单 id 获取里面歌曲的 id 并获取每首歌曲粗略信息，分页，返回 NetMusicInfo
      */
     public CommonResult<NetMusicInfo> getMusicInfoInPlaylist(NetPlaylistInfo playlistInfo, int page, int limit) {
-        List<NetMusicInfo> res = new LinkedList<>();
+        List<NetMusicInfo> res = new ArrayList<>();
         int total;
 
         String id = playlistInfo.getId();

@@ -18,8 +18,8 @@ import org.jsoup.nodes.Element;
 import org.jsoup.select.Elements;
 
 import java.awt.image.BufferedImage;
+import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.Callable;
@@ -48,7 +48,7 @@ public class DbUserMenuReq {
      * @return
      */
     public CommonResult<NetAlbumInfo> getUserAlbums(NetUserInfo userInfo, int page) {
-        List<NetAlbumInfo> res = new LinkedList<>();
+        List<NetAlbumInfo> res = new ArrayList<>();
         int total;
 
         String id = userInfo.getId();
@@ -105,7 +105,7 @@ public class DbUserMenuReq {
     public CommonResult<NetRadioInfo> getUserRadios(NetUserInfo userInfo, int page, int limit) {
         String id = userInfo.getId();
         Callable<CommonResult<NetRadioInfo>> getRadios = () -> {
-            List<NetRadioInfo> r = new LinkedList<>();
+            List<NetRadioInfo> r = new ArrayList<>();
             int t;
 
             final int rn = 15;
@@ -152,7 +152,7 @@ public class DbUserMenuReq {
         };
         // 图书电台
         Callable<CommonResult<NetRadioInfo>> getBookRadios = () -> {
-            List<NetRadioInfo> r = new LinkedList<>();
+            List<NetRadioInfo> r = new ArrayList<>();
             int t;
 
             final int rn = 15;

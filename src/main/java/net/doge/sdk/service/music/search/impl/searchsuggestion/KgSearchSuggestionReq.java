@@ -32,7 +32,7 @@ public class KgSearchSuggestionReq {
      * @return
      */
     public List<String> getSearchSuggestion(String keyword) {
-        List<String> r = new LinkedList<>();
+        List<String> r = new ArrayList<>();
 
         Map<String, Object> params = new HashMap<>();
         params.put("cmd", 302);
@@ -55,7 +55,7 @@ public class KgSearchSuggestionReq {
      * @return
      */
     public List<String> getSearchSuggestionV2(String keyword) {
-        List<String> r = new LinkedList<>();
+        List<String> r = new ArrayList<>();
 
         Map<String, Object> params = new TreeMap<>();
         params.put("keyword", keyword);

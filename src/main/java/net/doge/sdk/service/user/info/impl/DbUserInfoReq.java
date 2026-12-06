@@ -16,7 +16,7 @@ import org.jsoup.nodes.Element;
 import org.jsoup.select.Elements;
 
 import java.awt.image.BufferedImage;
-import java.util.LinkedList;
+import java.util.ArrayList;
 import java.util.List;
 
 public class DbUserInfoReq {
@@ -67,7 +67,7 @@ public class DbUserInfoReq {
      * @return
      */
     public CommonResult<NetUserInfo> getUserInfo(String id) {
-        List<NetUserInfo> res = new LinkedList<>();
+        List<NetUserInfo> res = new ArrayList<>();
         Integer t = 1;
 
         String userInfoBody = HttpRequest.get(String.format(USER_DETAIL_DB_API, id))

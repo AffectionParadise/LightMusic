@@ -16,8 +16,8 @@ import net.doge.util.core.StringUtil;
 import net.doge.util.core.http.HttpRequest;
 
 import java.awt.image.BufferedImage;
+import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
 
@@ -43,7 +43,7 @@ public class KgArtistListReq {
      * 热门歌手
      */
     public CommonResult<NetArtistInfo> getHotArtist(String tag, int page, int limit) {
-        List<NetArtistInfo> r = new LinkedList<>();
+        List<NetArtistInfo> r = new ArrayList<>();
         int t = 0;
         String[] s = Tags.artistTags.get(tag);
 
@@ -96,7 +96,7 @@ public class KgArtistListReq {
      * 飙升歌手
      */
     public CommonResult<NetArtistInfo> getUpArtist(String tag, int page, int limit) {
-        List<NetArtistInfo> r = new LinkedList<>();
+        List<NetArtistInfo> r = new ArrayList<>();
         int t = 0;
         String[] s = Tags.artistTags.get(tag);
 
@@ -149,7 +149,7 @@ public class KgArtistListReq {
      * 编辑精选歌手
      */
     public CommonResult<NetArtistInfo> getIpArtist(String tag, int page, int limit) {
-        List<NetArtistInfo> r = new LinkedList<>();
+        List<NetArtistInfo> r = new ArrayList<>();
         int t = 0;
         String[] s = Tags.artistTags.get(tag);
 

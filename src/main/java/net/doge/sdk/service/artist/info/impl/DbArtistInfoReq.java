@@ -11,7 +11,7 @@ import org.jsoup.nodes.Document;
 import org.jsoup.nodes.Element;
 import org.jsoup.select.Elements;
 
-import java.util.LinkedList;
+import java.util.ArrayList;
 import java.util.List;
 
 public class DbArtistInfoReq {
@@ -32,7 +32,7 @@ public class DbArtistInfoReq {
      * 根据歌手 id 获取歌手
      */
     public CommonResult<NetArtistInfo> getArtistInfo(String id) {
-        List<NetArtistInfo> res = new LinkedList<>();
+        List<NetArtistInfo> res = new ArrayList<>();
         Integer t = 1;
 
         //                String artistInfoBody = HttpRequest.get(String.format(ARTIST_DETAIL_DB_API, id))

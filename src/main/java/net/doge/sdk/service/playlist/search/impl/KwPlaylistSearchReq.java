@@ -11,8 +11,8 @@ import net.doge.util.core.http.HttpRequest;
 import net.doge.util.core.text.HtmlUtil;
 
 import java.awt.image.BufferedImage;
+import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
 
@@ -35,7 +35,7 @@ public class KwPlaylistSearchReq {
      * 根据关键词获取歌单
      */
     public CommonResult<NetPlaylistInfo> searchPlaylists(String keyword, int page, int limit) {
-        List<NetPlaylistInfo> r = new LinkedList<>();
+        List<NetPlaylistInfo> r = new ArrayList<>();
         int t;
 
         // 先对关键词编码，避免特殊符号的干扰

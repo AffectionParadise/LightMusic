@@ -10,7 +10,7 @@ import net.doge.sdk.common.entity.CommonResult;
 import net.doge.sdk.util.SdkUtil;
 
 import java.awt.image.BufferedImage;
-import java.util.LinkedList;
+import java.util.ArrayList;
 import java.util.List;
 
 public class QiRankFetchReq {
@@ -31,7 +31,7 @@ public class QiRankFetchReq {
      * 获取所有榜单
      */
     public CommonResult<NetRankInfo> getRanks() {
-        List<NetRankInfo> r = new LinkedList<>();
+        List<NetRankInfo> r = new ArrayList<>();
         int t = 0;
 
         String rankInfoBody = SdkCommon.qiRequest(GET_RANK_QI_API, null)

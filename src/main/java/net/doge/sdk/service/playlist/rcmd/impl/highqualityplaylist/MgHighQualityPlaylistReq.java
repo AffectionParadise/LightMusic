@@ -15,8 +15,8 @@ import net.doge.util.core.http.HttpRequest;
 import net.doge.util.core.text.LangUtil;
 
 import java.awt.image.BufferedImage;
+import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
 
@@ -40,7 +40,7 @@ public class MgHighQualityPlaylistReq {
      * 推荐歌单(最热)
      */
     public CommonResult<NetPlaylistInfo> getRecHotPlaylists(int page, int limit) {
-        List<NetPlaylistInfo> r = new LinkedList<>();
+        List<NetPlaylistInfo> r = new ArrayList<>();
         int t;
 
         Map<String, Object> params = new HashMap<>();
@@ -130,7 +130,7 @@ public class MgHighQualityPlaylistReq {
      * 分类歌单(每页 10 条)
      */
     public CommonResult<NetPlaylistInfo> getCatPlaylists(String tag, int page) {
-        List<NetPlaylistInfo> r = new LinkedList<>();
+        List<NetPlaylistInfo> r = new ArrayList<>();
         int t = 0;
         String[] s = Tags.hotPlaylistTags.get(tag);
 

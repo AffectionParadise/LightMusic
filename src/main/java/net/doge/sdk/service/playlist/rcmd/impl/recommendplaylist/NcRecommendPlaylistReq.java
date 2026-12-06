@@ -22,8 +22,8 @@ import org.jsoup.nodes.Element;
 import org.jsoup.select.Elements;
 
 import java.awt.image.BufferedImage;
+import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
 
@@ -49,7 +49,7 @@ public class NcRecommendPlaylistReq {
      * 发现歌单
      */
     public CommonResult<NetPlaylistInfo> getDiscoverPlaylists(int page, int limit) {
-        List<NetPlaylistInfo> r = new LinkedList<>();
+        List<NetPlaylistInfo> r = new ArrayList<>();
         int t;
 
         final int lim = Math.min(35, limit);
@@ -99,7 +99,7 @@ public class NcRecommendPlaylistReq {
      * 发现歌单
      */
     public CommonResult<NetPlaylistInfo> getRecommendPlaylists(int page, int limit) {
-        List<NetPlaylistInfo> r = new LinkedList<>();
+        List<NetPlaylistInfo> r = new ArrayList<>();
         int t;
 
         Map<NcReqOptEnum, String> options = NcReqOptsBuilder.weapi();
@@ -137,7 +137,7 @@ public class NcRecommendPlaylistReq {
      * 曲风歌单
      */
     public CommonResult<NetPlaylistInfo> getStylePlaylists(String tag, int page, int limit) {
-        List<NetPlaylistInfo> r = new LinkedList<>();
+        List<NetPlaylistInfo> r = new ArrayList<>();
         int t = 0;
         String[] s = Tags.recPlaylistTags.get(tag);
 

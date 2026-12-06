@@ -14,7 +14,7 @@ import org.jsoup.nodes.Element;
 import org.jsoup.select.Elements;
 
 import java.awt.image.BufferedImage;
-import java.util.LinkedList;
+import java.util.ArrayList;
 import java.util.List;
 
 public class FsUserMenuReq {
@@ -39,7 +39,7 @@ public class FsUserMenuReq {
      * @return
      */
     public CommonResult<NetUserInfo> getUserFollows(NetUserInfo netUserInfo, int page, int limit) {
-        List<NetUserInfo> res = new LinkedList<>();
+        List<NetUserInfo> res = new ArrayList<>();
         int t = 0;
 
         String id = netUserInfo.getId();
@@ -182,7 +182,7 @@ public class FsUserMenuReq {
      * @return
      */
     public CommonResult<NetUserInfo> getUserFans(NetUserInfo netUserInfo, int page, int limit) {
-        List<NetUserInfo> res = new LinkedList<>();
+        List<NetUserInfo> res = new ArrayList<>();
         int t = 0;
 
         String id = netUserInfo.getId();

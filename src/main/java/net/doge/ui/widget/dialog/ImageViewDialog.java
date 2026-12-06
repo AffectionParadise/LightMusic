@@ -33,7 +33,7 @@ import java.awt.event.KeyAdapter;
 import java.awt.event.KeyEvent;
 import java.awt.image.BufferedImage;
 import java.io.File;
-import java.util.LinkedList;
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -115,7 +115,7 @@ public abstract class ImageViewDialog extends AbstractTitledDialog {
     private CustomBox bottomBox = new CustomBox(BoxLayout.Y_AXIS);
 
     private CommonResult<String> results;
-    private List<String> cursors = new LinkedList<>();
+    private List<String> cursors = new ArrayList<>();
     // 分页
     private int p = 1;
     private int pn = 1;

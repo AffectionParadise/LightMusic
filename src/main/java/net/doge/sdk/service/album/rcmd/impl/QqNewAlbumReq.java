@@ -14,7 +14,7 @@ import net.doge.util.core.StringUtil;
 import net.doge.util.core.http.HttpRequest;
 
 import java.awt.image.BufferedImage;
-import java.util.LinkedList;
+import java.util.ArrayList;
 import java.util.List;
 
 public class QqNewAlbumReq {
@@ -32,7 +32,7 @@ public class QqNewAlbumReq {
      * 新碟上架
      */
     public CommonResult<NetAlbumInfo> getNewAlbums(String tag, int page, int limit) {
-        List<NetAlbumInfo> r = new LinkedList<>();
+        List<NetAlbumInfo> r = new ArrayList<>();
         int t = 0;
         String[] s = Tags.newAlbumTags.get(tag);
 

@@ -13,8 +13,8 @@ import net.doge.util.core.StringUtil;
 import net.doge.util.core.http.HttpRequest;
 import net.doge.util.media.DurationUtil;
 
+import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
 
@@ -61,7 +61,7 @@ public class MgRankInfoReq {
      * 根据榜单 id 获取里面歌曲的 id 并获取每首歌曲粗略信息，分页，返回 NetMusicInfo
      */
     public CommonResult<NetMusicInfo> getMusicInfoInRank(String id, int page, int limit) {
-        List<NetMusicInfo> res = new LinkedList<>();
+        List<NetMusicInfo> res = new ArrayList<>();
         int total;
 
         String rankInfoBody = buildRankDetailRequest(id)

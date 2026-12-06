@@ -49,7 +49,7 @@ public class KgHighQualityPlaylistReq {
      * Top 歌单
      */
     public CommonResult<NetPlaylistInfo> getTopPlaylists(String tag, int page, int limit) {
-        List<NetPlaylistInfo> r = new LinkedList<>();
+        List<NetPlaylistInfo> r = new ArrayList<>();
         int t = 0;
         String[] s = Tags.hotPlaylistTags.get(tag);
 
@@ -102,7 +102,7 @@ public class KgHighQualityPlaylistReq {
      * 推荐歌单(最热)
      */
     public CommonResult<NetPlaylistInfo> getTagPlaylists(String tag, int page, int limit) {
-        List<NetPlaylistInfo> r = new LinkedList<>();
+        List<NetPlaylistInfo> r = new ArrayList<>();
         int t = 0;
         String[] s = Tags.hotPlaylistTags.get(tag);
 
@@ -151,7 +151,7 @@ public class KgHighQualityPlaylistReq {
      * 推荐歌单(热藏)
      */
     public CommonResult<NetPlaylistInfo> getHotCollectedTagPlaylists(String tag, int page, int limit) {
-        List<NetPlaylistInfo> r = new LinkedList<>();
+        List<NetPlaylistInfo> r = new ArrayList<>();
         int t = 0;
         String[] s = Tags.hotPlaylistTags.get(tag);
 
@@ -200,7 +200,7 @@ public class KgHighQualityPlaylistReq {
      * 推荐歌单(飙升)
      */
     public CommonResult<NetPlaylistInfo> getUpTagPlaylists(String tag, int page, int limit) {
-        List<NetPlaylistInfo> r = new LinkedList<>();
+        List<NetPlaylistInfo> r = new ArrayList<>();
         int t = 0;
         String[] s = Tags.hotPlaylistTags.get(tag);
 
@@ -249,7 +249,7 @@ public class KgHighQualityPlaylistReq {
      * 热门歌单(这个接口不分页，分开处理)
      */
     public CommonResult<NetPlaylistInfo> getHotPlaylists(int page, int limit) {
-        List<NetPlaylistInfo> r = new LinkedList<>();
+        List<NetPlaylistInfo> r = new ArrayList<>();
         int t;
 
         Map<String, Object> params = new TreeMap<>();

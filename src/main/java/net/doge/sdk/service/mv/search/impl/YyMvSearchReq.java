@@ -11,7 +11,7 @@ import net.doge.util.core.http.HttpRequest;
 import net.doge.util.core.time.TimeUtil;
 
 import java.awt.image.BufferedImage;
-import java.util.LinkedList;
+import java.util.ArrayList;
 import java.util.List;
 
 public class YyMvSearchReq {
@@ -32,7 +32,7 @@ public class YyMvSearchReq {
      * 根据关键词获取 MV
      */
     public CommonResult<NetMvInfo> searchMvs(String keyword, int page, int limit, String cursor) {
-        List<NetMvInfo> r = new LinkedList<>();
+        List<NetMvInfo> r = new ArrayList<>();
         int t;
 
         String mvInfoBody = HttpRequest.post(SEARCH_MV_YY_API)

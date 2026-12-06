@@ -11,8 +11,8 @@ import net.doge.util.core.http.HttpRequest;
 import net.doge.util.core.json.JsonUtil;
 
 import java.awt.image.BufferedImage;
+import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
 
@@ -34,7 +34,7 @@ public class MgNewRadioReq {
      * 时序电台
      */
     public CommonResult<NetRadioInfo> getTimingRadios(int page, int limit) {
-        List<NetRadioInfo> r = new LinkedList<>();
+        List<NetRadioInfo> r = new ArrayList<>();
         int t;
 
         Map<String, Object> params = new HashMap<>();

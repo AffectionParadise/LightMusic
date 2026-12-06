@@ -15,7 +15,7 @@ import net.doge.sdk.common.opt.kg.KgReqOptsBuilder;
 import net.doge.sdk.util.SdkUtil;
 
 import java.awt.image.BufferedImage;
-import java.util.LinkedList;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
@@ -41,7 +41,7 @@ public class KgArtistInfoReq {
      * 根据专辑 id 获取专辑
      */
     public CommonResult<NetArtistInfo> getArtistInfo(String id) {
-        List<NetArtistInfo> res = new LinkedList<>();
+        List<NetArtistInfo> res = new ArrayList<>();
         Integer t = 1;
 
         //                String artistInfoBody = HttpRequest.get(String.format(ARTIST_DETAIL_KG_API, id))
@@ -149,7 +149,7 @@ public class KgArtistInfoReq {
      * 根据歌手 id 获取里面歌曲的粗略信息，分页，返回 NetMusicInfo
      */
     public CommonResult<NetMusicInfo> getMusicInfoInArtist(NetArtistInfo artistInfo, int page, int limit) {
-        List<NetMusicInfo> res = new LinkedList<>();
+        List<NetMusicInfo> res = new ArrayList<>();
         int total;
 
         String id = artistInfo.getId();

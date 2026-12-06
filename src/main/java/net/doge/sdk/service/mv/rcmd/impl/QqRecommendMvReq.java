@@ -15,8 +15,8 @@ import net.doge.util.core.http.HttpRequest;
 import net.doge.util.core.time.TimeUtil;
 
 import java.awt.image.BufferedImage;
+import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
 
@@ -38,7 +38,7 @@ public class QqRecommendMvReq {
      * 推荐 MV
      */
     public CommonResult<NetMvInfo> getRecommendMv(String tag, int page, int limit) {
-        List<NetMvInfo> r = new LinkedList<>();
+        List<NetMvInfo> r = new ArrayList<>();
         int t = 0;
         String[] s = Tags.mvTags.get(tag);
 
@@ -90,7 +90,7 @@ public class QqRecommendMvReq {
      * 最新 MV (程序分页)
      */
     public CommonResult<NetMvInfo> getNewMv(String tag, int page, int limit) {
-        List<NetMvInfo> r = new LinkedList<>();
+        List<NetMvInfo> r = new ArrayList<>();
         int t = 0;
         String[] s = Tags.mvTags.get(tag);
 

@@ -12,7 +12,7 @@ import org.jsoup.nodes.Document;
 import org.jsoup.nodes.Element;
 import org.jsoup.select.Elements;
 
-import java.util.LinkedList;
+import java.util.ArrayList;
 import java.util.List;
 
 public class GgMusicSearchReq {
@@ -33,7 +33,7 @@ public class GgMusicSearchReq {
      * 根据关键词获取歌曲
      */
     public CommonResult<NetMusicInfo> searchMusic(String keyword, int page, int limit) {
-        List<NetMusicInfo> r = new LinkedList<>();
+        List<NetMusicInfo> r = new ArrayList<>();
         int t;
 
         // 先对关键词编码，避免特殊符号的干扰

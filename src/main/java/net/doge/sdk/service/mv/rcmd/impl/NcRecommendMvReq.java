@@ -15,7 +15,7 @@ import net.doge.util.core.StringUtil;
 import net.doge.util.core.http.constant.Method;
 
 import java.awt.image.BufferedImage;
-import java.util.LinkedList;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
@@ -45,7 +45,7 @@ public class NcRecommendMvReq {
      * MV 排行
      */
     public CommonResult<NetMvInfo> getMvRank(String tag, int page, int limit) {
-        List<NetMvInfo> r = new LinkedList<>();
+        List<NetMvInfo> r = new ArrayList<>();
         int t = 0;
         String[] s = Tags.mvTags.get(tag);
 
@@ -95,7 +95,7 @@ public class NcRecommendMvReq {
      * 最新 MV
      */
     public CommonResult<NetMvInfo> getNewMv(String tag, int page, int limit) {
-        List<NetMvInfo> r = new LinkedList<>();
+        List<NetMvInfo> r = new ArrayList<>();
         int t = 0;
         String[] s = Tags.mvTags.get(tag);
 
@@ -138,7 +138,7 @@ public class NcRecommendMvReq {
      * 全部 MV
      */
     public CommonResult<NetMvInfo> getAllMv(String tag, int page, int limit) {
-        List<NetMvInfo> r = new LinkedList<>();
+        List<NetMvInfo> r = new ArrayList<>();
         int t = 0;
         String[] s = Tags.mvTags.get(tag);
 
@@ -186,7 +186,7 @@ public class NcRecommendMvReq {
      * 推荐 MV
      */
     public CommonResult<NetMvInfo> getRecommendMv(int page, int limit) {
-        List<NetMvInfo> r = new LinkedList<>();
+        List<NetMvInfo> r = new ArrayList<>();
         int t;
 
         Map<NcReqOptEnum, String> options = NcReqOptsBuilder.weapi();
@@ -227,7 +227,7 @@ public class NcRecommendMvReq {
      * 网易出品 MV
      */
     public CommonResult<NetMvInfo> getExclusiveMv(int page, int limit) {
-        List<NetMvInfo> r = new LinkedList<>();
+        List<NetMvInfo> r = new ArrayList<>();
         int t;
 
         Map<NcReqOptEnum, String> options = NcReqOptsBuilder.weapi();

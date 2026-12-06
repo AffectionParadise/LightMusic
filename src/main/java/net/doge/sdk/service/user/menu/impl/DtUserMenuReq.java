@@ -12,8 +12,8 @@ import net.doge.util.core.http.HttpRequest;
 import net.doge.util.core.time.TimeUtil;
 
 import java.awt.image.BufferedImage;
+import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
 
@@ -41,7 +41,7 @@ public class DtUserMenuReq {
      * @return
      */
     public CommonResult<NetAlbumInfo> getUserAlbums(NetUserInfo userInfo, int page, int limit) {
-        List<NetAlbumInfo> res = new LinkedList<>();
+        List<NetAlbumInfo> res = new ArrayList<>();
         int total;
 
         String id = userInfo.getId();
@@ -94,7 +94,7 @@ public class DtUserMenuReq {
      * @return
      */
     public CommonResult<NetUserInfo> getUserFollows(NetUserInfo netUserInfo, int page, int limit) {
-        List<NetUserInfo> res = new LinkedList<>();
+        List<NetUserInfo> res = new ArrayList<>();
         int t;
 
         String id = netUserInfo.getId();
@@ -145,7 +145,7 @@ public class DtUserMenuReq {
      * @return
      */
     public CommonResult<NetUserInfo> getUserFans(NetUserInfo netUserInfo, int page, int limit) {
-        List<NetUserInfo> res = new LinkedList<>();
+        List<NetUserInfo> res = new ArrayList<>();
         int t;
 
         String id = netUserInfo.getId();

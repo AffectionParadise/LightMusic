@@ -11,7 +11,7 @@ import net.doge.util.core.http.HttpRequest;
 import net.doge.util.core.time.TimeUtil;
 
 import java.awt.image.BufferedImage;
-import java.util.LinkedList;
+import java.util.ArrayList;
 import java.util.List;
 
 public class MeRankFetchReq {
@@ -32,7 +32,7 @@ public class MeRankFetchReq {
      * 获取所有榜单
      */
     public CommonResult<NetRankInfo> getRanks() {
-        List<NetRankInfo> r = new LinkedList<>();
+        List<NetRankInfo> r = new ArrayList<>();
         int t = 0;
 
         String rankInfoBody = HttpRequest.get(GET_RANK_ME_API)

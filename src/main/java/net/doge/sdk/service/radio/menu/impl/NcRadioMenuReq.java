@@ -13,7 +13,7 @@ import net.doge.sdk.util.SdkUtil;
 import net.doge.util.core.http.constant.Method;
 
 import java.awt.image.BufferedImage;
-import java.util.LinkedList;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
@@ -37,7 +37,7 @@ public class NcRadioMenuReq {
      * @return
      */
     public CommonResult<NetUserInfo> getRadioSubscribers(NetRadioInfo radioInfo, int page, int limit) {
-        List<NetUserInfo> res = new LinkedList<>();
+        List<NetUserInfo> res = new ArrayList<>();
         int t;
 
         String id = radioInfo.getId();

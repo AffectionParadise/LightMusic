@@ -20,8 +20,8 @@ import org.jsoup.nodes.Element;
 import org.jsoup.select.Elements;
 
 import java.awt.image.BufferedImage;
+import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
 
@@ -49,7 +49,7 @@ public class DbHotRadioReq {
      * Top 250
      */
     public CommonResult<NetRadioInfo> getTopRadios(int page) {
-        List<NetRadioInfo> r = new LinkedList<>();
+        List<NetRadioInfo> r = new ArrayList<>();
         int t;
 
         final int rn = 25;
@@ -97,7 +97,7 @@ public class DbHotRadioReq {
      * 分类电台
      */
     public CommonResult<NetRadioInfo> getCatRadios(String tag, int page, int limit) {
-        List<NetRadioInfo> r = new LinkedList<>();
+        List<NetRadioInfo> r = new ArrayList<>();
         int t = 0;
         String[] s = Tags.radioTags.get(tag);
 
@@ -150,7 +150,7 @@ public class DbHotRadioReq {
      * 分类游戏电台
      */
     public CommonResult<NetRadioInfo> getCatGameRadios(String tag, int page) {
-        List<NetRadioInfo> r = new LinkedList<>();
+        List<NetRadioInfo> r = new ArrayList<>();
         int t = 0;
         String[] s = Tags.radioTags.get(tag);
 

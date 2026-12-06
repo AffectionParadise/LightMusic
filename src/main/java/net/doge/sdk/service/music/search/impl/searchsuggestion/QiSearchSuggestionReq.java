@@ -5,7 +5,7 @@ import com.alibaba.fastjson2.JSONObject;
 import net.doge.sdk.common.SdkCommon;
 import net.doge.util.core.http.HttpResponse;
 
-import java.util.LinkedList;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
@@ -30,7 +30,7 @@ public class QiSearchSuggestionReq {
      * @return
      */
     public List<String> getSearchSuggestion(String keyword) {
-        List<String> r = new LinkedList<>();
+        List<String> r = new ArrayList<>();
 
         Map<String, Object> params = new TreeMap<>();
         params.put("type", "");

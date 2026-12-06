@@ -16,8 +16,8 @@ import org.jsoup.nodes.Document;
 import org.jsoup.nodes.Element;
 import org.jsoup.select.Elements;
 
+import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
 
@@ -45,7 +45,7 @@ public class MeRecommendProgramReq {
      * 推荐节目
      */
     public CommonResult<NetMusicInfo> getRecPrograms(int page, int limit) {
-        List<NetMusicInfo> r = new LinkedList<>();
+        List<NetMusicInfo> r = new ArrayList<>();
         int t;
 
         String programInfoBody = HttpRequest.get(REC_PROGRAM_ME_API)
@@ -93,7 +93,7 @@ public class MeRecommendProgramReq {
      * 探索节目(从网页解析，每页不超过 20 条)
      */
     public CommonResult<NetMusicInfo> getExpPrograms(String tag, int page, int limit) {
-        List<NetMusicInfo> r = new LinkedList<>();
+        List<NetMusicInfo> r = new ArrayList<>();
         int t = 0;
         String[] s = Tags.programTags.get(tag);
 
@@ -137,7 +137,7 @@ public class MeRecommendProgramReq {
      * 首页分类节目(从网页解析，每页不超过 20 条)
      */
     public CommonResult<NetMusicInfo> getIndexCatPrograms(String tag, int page, int limit) {
-        List<NetMusicInfo> r = new LinkedList<>();
+        List<NetMusicInfo> r = new ArrayList<>();
         int t = 0;
         String[] s = Tags.programTags.get(tag);
 
@@ -172,7 +172,7 @@ public class MeRecommendProgramReq {
      * 首页分类节目(最新)(从网页解析，每页不超过 20 条)
      */
     public CommonResult<NetMusicInfo> getIndexCatNewPrograms(String tag, int page, int limit) {
-        List<NetMusicInfo> r = new LinkedList<>();
+        List<NetMusicInfo> r = new ArrayList<>();
         int t = 0;
         String[] s = Tags.programTags.get(tag);
 
@@ -213,7 +213,7 @@ public class MeRecommendProgramReq {
      * 首页分类节目侧边榜单
      */
     public CommonResult<NetMusicInfo> getIndexCatProgramsRank(String tag, int page, int limit) {
-        List<NetMusicInfo> r = new LinkedList<>();
+        List<NetMusicInfo> r = new ArrayList<>();
         int t = 0;
         String[] s = Tags.programTags.get(tag);
 

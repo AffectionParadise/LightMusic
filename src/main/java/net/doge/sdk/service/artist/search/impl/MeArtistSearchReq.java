@@ -10,8 +10,8 @@ import net.doge.sdk.util.SdkUtil;
 import net.doge.util.core.http.HttpRequest;
 
 import java.awt.image.BufferedImage;
+import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
 
@@ -33,7 +33,7 @@ public class MeArtistSearchReq {
      * 根据关键词获取歌手
      */
     public CommonResult<NetArtistInfo> searchArtists(String keyword, int page, int limit) {
-        List<NetArtistInfo> r = new LinkedList<>();
+        List<NetArtistInfo> r = new ArrayList<>();
         int t;
 
         Map<String, Object> params = new HashMap<>();

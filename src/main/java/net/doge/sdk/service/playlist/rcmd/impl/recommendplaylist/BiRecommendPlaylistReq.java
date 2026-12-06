@@ -10,8 +10,8 @@ import net.doge.sdk.util.SdkUtil;
 import net.doge.util.core.http.HttpRequest;
 
 import java.awt.image.BufferedImage;
+import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
 
@@ -37,7 +37,7 @@ public class BiRecommendPlaylistReq {
      * 推荐歌单
      */
     public CommonResult<NetPlaylistInfo> getRecPlaylists(int page, int limit) {
-        List<NetPlaylistInfo> r = new LinkedList<>();
+        List<NetPlaylistInfo> r = new ArrayList<>();
         int t;
 
         Map<String, Object> params = new HashMap<>();
@@ -85,7 +85,7 @@ public class BiRecommendPlaylistReq {
      * 热门歌单
      */
     public CommonResult<NetPlaylistInfo> getHotPlaylists(int page, int limit) {
-        List<NetPlaylistInfo> r = new LinkedList<>();
+        List<NetPlaylistInfo> r = new ArrayList<>();
         int t;
 
         Map<String, Object> params = new HashMap<>();
@@ -133,7 +133,7 @@ public class BiRecommendPlaylistReq {
      * 全部歌单
      */
     public CommonResult<NetPlaylistInfo> getAllPlaylists(int page, int limit) {
-        List<NetPlaylistInfo> r = new LinkedList<>();
+        List<NetPlaylistInfo> r = new ArrayList<>();
         int t;
 
         Map<String, Object> params = new HashMap<>();

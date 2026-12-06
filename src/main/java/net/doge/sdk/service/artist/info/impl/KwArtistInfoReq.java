@@ -15,8 +15,8 @@ import net.doge.util.core.net.UrlUtil;
 import net.doge.util.core.text.HtmlUtil;
 
 import java.awt.image.BufferedImage;
+import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
 
@@ -52,7 +52,7 @@ public class KwArtistInfoReq {
      * 根据歌手 id 获取歌手
      */
     public CommonResult<NetArtistInfo> getArtistInfo(String id) {
-        List<NetArtistInfo> res = new LinkedList<>();
+        List<NetArtistInfo> res = new ArrayList<>();
         Integer t = 1;
 
         String artistInfoBody = buildArtistDetailRequest(id)
@@ -110,7 +110,7 @@ public class KwArtistInfoReq {
      * 根据歌手 id 获取里面歌曲的粗略信息，分页，返回 NetMusicInfo
      */
     public CommonResult<NetMusicInfo> getMusicInfoInArtist(NetArtistInfo artistInfo, int page, int limit) {
-        List<NetMusicInfo> res = new LinkedList<>();
+        List<NetMusicInfo> res = new ArrayList<>();
         int total;
 
         String id = artistInfo.getId();

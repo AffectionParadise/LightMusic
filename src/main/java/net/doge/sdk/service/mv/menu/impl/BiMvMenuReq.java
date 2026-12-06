@@ -13,8 +13,8 @@ import net.doge.util.core.json.JsonUtil;
 import net.doge.util.core.time.TimeUtil;
 
 import java.awt.image.BufferedImage;
+import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
 
@@ -40,7 +40,7 @@ public class BiMvMenuReq {
      * @return
      */
     public CommonResult<NetMvInfo> getSimilarMvs(NetMvInfo netMvInfo) {
-        List<NetMvInfo> res = new LinkedList<>();
+        List<NetMvInfo> res = new ArrayList<>();
         int t;
 
         String bvId = netMvInfo.getBvId();
@@ -94,7 +94,7 @@ public class BiMvMenuReq {
      * @return
      */
     public CommonResult<NetMvInfo> getVideoEpisodes(NetMvInfo netMvInfo, int page, int limit) {
-        List<NetMvInfo> res = new LinkedList<>();
+        List<NetMvInfo> res = new ArrayList<>();
         int t = 0;
 
         String id = netMvInfo.getId();

@@ -321,11 +321,11 @@ public class MusicSourceMatcher {
                 detail = marker.replaceAll(" ");
             }
             detail = EDGE_LABEL_SEPARATORS.matcher(LABEL_DECORATION.matcher(detail).replaceAll(" ")).replaceAll("");
-            // 容易出现在普通歌名里的词，仅在完整版本标签或组合标签中识别。
+            // 容易出现在普通歌名里的词，仅在完整版本标签或组合标签中识别
             for (Version version : Version.values()) {
                 if (version.alias == null || !version.alias.matcher(detail).matches()) continue;
                 types.add(version);
-                // Club Mix、House Mix 等保留风格，用于区分同曲的多个混音。
+                // Club Mix、House Mix 等保留风格，用于区分同曲的多个混音
                 detail = version == Version.REMIX ? MIX_ENDING.matcher(detail).replaceFirst("") : "";
                 break;
             }

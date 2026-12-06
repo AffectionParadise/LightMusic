@@ -711,7 +711,7 @@ public class MainFrame extends JFrame {
     private final String REMOVE_HISTORY_KEYWORD_TIP = I18n.getText("removeHistoryKeywordTip");
 
     // 当前包含的所有歌曲目录
-    public List<File> catalogs = new LinkedList<>();
+    public List<File> catalogs = new ArrayList<>();
 
     public boolean autoUpdate;
     public WindowState windowState = WindowState.NORMAL;
@@ -760,7 +760,7 @@ public class MainFrame extends JFrame {
     // 当前播放模式
     private PlayMode currPlayMode;
     // 随机播放序列
-    private List<Integer> shuffleList = new LinkedList<>();
+    private List<Integer> shuffleList = new ArrayList<>();
     // 当前随机播放索引
     private int shuffleIndex;
     // 当前歌词类型
@@ -931,7 +931,7 @@ public class MainFrame extends JFrame {
     // 频谱面板
     public SpectrumPanel spectrumPanel = new SpectrumPanel(THIS);
     private CustomPopupMenu spectrumPopupMenu = new CustomPopupMenu(THIS);
-    private List<CustomRadioButtonMenuItem> spectrumStyleButtonGroup = new LinkedList<>();
+    private List<CustomRadioButtonMenuItem> spectrumStyleButtonGroup = new ArrayList<>();
     public boolean specGradient;
     private CustomCheckBoxMenuItem spectrumGradientMenuItem = new CustomCheckBoxMenuItem(I18n.getText("specGradientMsg"));
     private final String SPEC_OPACITY_MSG = I18n.getText("specOpacityMsg");
@@ -1257,8 +1257,8 @@ public class MainFrame extends JFrame {
     private CustomButton sortToolButton = new CustomButton(sortIcon);
     // 排序按钮弹出菜单
     private CustomPopupMenu sortPopupMenu = new CustomPopupMenu(THIS);
-    private List<CustomRadioButtonMenuItem> sortOrderButtonGroup = new LinkedList<>();
-    private List<CustomRadioButtonMenuItem> sortMethodButtonGroup = new LinkedList<>();
+    private List<CustomRadioButtonMenuItem> sortOrderButtonGroup = new ArrayList<>();
+    private List<CustomRadioButtonMenuItem> sortMethodButtonGroup = new ArrayList<>();
     private CustomRadioButtonMenuItem ascendingMenuItem = new CustomRadioButtonMenuItem(I18n.getText("ascending"));
     private CustomRadioButtonMenuItem descendingMenuItem = new CustomRadioButtonMenuItem(I18n.getText("descending"));
     private CustomRadioButtonMenuItem sortBySongNameAndFileNameMenuItem = new CustomRadioButtonMenuItem(I18n.getText("sortBySongNameAndFileName"));
@@ -2460,7 +2460,7 @@ public class MainFrame extends JFrame {
     // 当前弹出的菜单
     public JPopupMenu currPopup;
     // 当前弹出的对话框
-    public List<AbstractShadowDialog> currDialogs = new LinkedList<>();
+    public List<AbstractShadowDialog> currDialogs = new ArrayList<>();
 
     // 当前窗口坐标
     public int x;
@@ -2918,7 +2918,7 @@ public class MainFrame extends JFrame {
     public List<Integer> backwardKeys;
     public List<Integer> forwardKeys;
     public List<Integer> videoFullScreenKeys;
-    public final LinkedList<Integer> currKeys = new LinkedList<>();
+    public final List<Integer> currKeys = new ArrayList<>();
 
     // 加载全局快捷键监听器，AWTEventListener
     private void loadHotKeyListener() {
@@ -2939,7 +2939,7 @@ public class MainFrame extends JFrame {
             // 视频界面快捷键
             else if (videoDialog != null && keyEnabled) {
                 // 记录所有按键
-                if (released && !currKeys.isEmpty()) currKeys.removeLastOccurrence(code);
+                if (released && !currKeys.isEmpty()) ListUtil.removeLastOccurrence(currKeys, code);
                 else if (pressed && !currKeys.contains(code)) currKeys.add(code);
                 else return;
                 if (ListUtil.equalsIgnoreOrder(playOrPauseKeys, currKeys)) videoDialog.playOrPause();
@@ -2964,7 +2964,7 @@ public class MainFrame extends JFrame {
                     // 播放或暂停、上下一首
                     if (keyEnabled) {
                         // 记录所有按键
-                        if (released && !currKeys.isEmpty()) currKeys.removeLastOccurrence(code);
+                        if (released && !currKeys.isEmpty()) ListUtil.removeLastOccurrence(currKeys, code);
                         else if (pressed && !currKeys.contains(code)) currKeys.add(code);
                         else return;
                         if (videoDialog != null) return;
@@ -5720,7 +5720,7 @@ public class MainFrame extends JFrame {
             // 检查收藏按钮
             checkDescriptionCollectionStatus(collectionItemDescriptionCollectionButton, resource);
             loadingAndRun(() -> {
-                List<Future<?>> taskList = new LinkedList<>();
+                List<Future<?>> taskList = new ArrayList<>();
                 // 打开的是歌单
                 if (resource instanceof NetPlaylistInfo) {
                     NetPlaylistInfo playlistInfo = (NetPlaylistInfo) resource;
@@ -7880,7 +7880,7 @@ public class MainFrame extends JFrame {
 //            }
             List<NetMusicInfo> values = netMusicList.getSelectedValuesList();
             // 集合中元素类型向上转换
-            List<MusicResource> resources = new LinkedList<>(values);
+            List<MusicResource> resources = new ArrayList<>(values);
             AddToFavoritesDialog d = new AddToFavoritesDialog(THIS, resources);
             d.showDialog();
         });
@@ -8629,7 +8629,7 @@ public class MainFrame extends JFrame {
                     imageViewDialog = new ImageViewDialog(THIS, 1) {
                         @Override
                         public CommonResult<String> requestImgUrls(int pn, int limit, String cursor) {
-                            List<String> res = new LinkedList<>();
+                            List<String> res = new ArrayList<>();
                             res.add(url);
                             return new CommonResult<>(res, 1);
                         }
@@ -8657,7 +8657,7 @@ public class MainFrame extends JFrame {
                     imageViewDialog = new ImageViewDialog(THIS, 1) {
                         @Override
                         public CommonResult<String> requestImgUrls(int pn, int limit, String cursor) {
-                            List<String> res = new LinkedList<>();
+                            List<String> res = new ArrayList<>();
                             res.add(url);
                             return new CommonResult<>(res, 1);
                         }
@@ -8685,7 +8685,7 @@ public class MainFrame extends JFrame {
                     imageViewDialog = new ImageViewDialog(THIS, 1) {
                         @Override
                         public CommonResult<String> requestImgUrls(int pn, int limit, String cursor) {
-                            List<String> res = new LinkedList<>();
+                            List<String> res = new ArrayList<>();
                             res.add(url);
                             return new CommonResult<>(res, 1);
                         }
@@ -8713,7 +8713,7 @@ public class MainFrame extends JFrame {
                     imageViewDialog = new ImageViewDialog(THIS, 1) {
                         @Override
                         public CommonResult<String> requestImgUrls(int pn, int limit, String cursor) {
-                            List<String> res = new LinkedList<>();
+                            List<String> res = new ArrayList<>();
                             res.add(url);
                             return new CommonResult<>(res, 1);
                         }
@@ -8741,7 +8741,7 @@ public class MainFrame extends JFrame {
                     imageViewDialog = new ImageViewDialog(THIS, 1) {
                         @Override
                         public CommonResult<String> requestImgUrls(int pn, int limit, String cursor) {
-                            List<String> res = new LinkedList<>();
+                            List<String> res = new ArrayList<>();
                             res.add(url);
                             return new CommonResult<>(res, 1);
                         }
@@ -8769,7 +8769,7 @@ public class MainFrame extends JFrame {
                     imageViewDialog = new ImageViewDialog(THIS, 1) {
                         @Override
                         public CommonResult<String> requestImgUrls(int pn, int limit, String cursor) {
-                            List<String> res = new LinkedList<>();
+                            List<String> res = new ArrayList<>();
                             res.add(url);
                             return new CommonResult<>(res, 1);
                         }
@@ -8797,7 +8797,7 @@ public class MainFrame extends JFrame {
                     imageViewDialog = new ImageViewDialog(THIS, 1) {
                         @Override
                         public CommonResult<String> requestImgUrls(int pn, int limit, String cursor) {
-                            List<String> res = new LinkedList<>();
+                            List<String> res = new ArrayList<>();
                             res.add(url);
                             return new CommonResult<>(res, 1);
                         }
@@ -8839,7 +8839,7 @@ public class MainFrame extends JFrame {
                     imageViewDialog = new ImageViewDialog(THIS, 1) {
                         @Override
                         public CommonResult<String> requestImgUrls(int pn, int limit, String cursor) {
-                            List<String> res = new LinkedList<>();
+                            List<String> res = new ArrayList<>();
                             res.add(finalUrl);
                             return new CommonResult<>(res, 1);
                         }
@@ -8887,7 +8887,7 @@ public class MainFrame extends JFrame {
                     imageViewDialog = new ImageViewDialog(THIS, 1) {
                         @Override
                         public CommonResult<String> requestImgUrls(int pn, int limit, String cursor) {
-                            List<String> res = new LinkedList<>();
+                            List<String> res = new ArrayList<>();
                             res.add(finalUrl);
                             return new CommonResult<>(res, 1);
                         }
@@ -8916,7 +8916,7 @@ public class MainFrame extends JFrame {
                     imageViewDialog = new ImageViewDialog(THIS, 1) {
                         @Override
                         public CommonResult<String> requestImgUrls(int pn, int limit, String cursor) {
-                            List<String> res = new LinkedList<>();
+                            List<String> res = new ArrayList<>();
                             res.add(url);
                             return new CommonResult<>(res, 1);
                         }
@@ -9770,7 +9770,7 @@ public class MainFrame extends JFrame {
             NetPlaylistInfo playlistInfo = netPlaylistList.getSelectedValue();
             if (playlistInfo == null) return;
             loadingAndRun(() -> {
-                List<Future<?>> taskList = new LinkedList<>();
+                List<Future<?>> taskList = new ArrayList<>();
 
                 // 检查收藏按钮
                 checkDescriptionCollectionStatus(playlistDescriptionCollectionButton, playlistInfo);
@@ -10695,7 +10695,7 @@ public class MainFrame extends JFrame {
             NetAlbumInfo albumInfo = netAlbumList.getSelectedValue();
             if (albumInfo == null) return;
             loadingAndRun(() -> {
-                List<Future<?>> taskList = new LinkedList<>();
+                List<Future<?>> taskList = new ArrayList<>();
 
                 // 检查收藏按钮
                 checkDescriptionCollectionStatus(albumDescriptionCollectionButton, albumInfo);
@@ -11647,7 +11647,7 @@ public class MainFrame extends JFrame {
             NetArtistInfo artistInfo = netArtistList.getSelectedValue();
             if (artistInfo == null) return;
             loadingAndRun(() -> {
-                List<Future<?>> taskList = new LinkedList<>();
+                List<Future<?>> taskList = new ArrayList<>();
 
                 // 检查收藏按钮
                 checkDescriptionCollectionStatus(artistDescriptionCollectionButton, artistInfo);
@@ -12804,7 +12804,7 @@ public class MainFrame extends JFrame {
             NetRadioInfo radioInfo = netRadioList.getSelectedValue();
             if (radioInfo == null) return;
             loadingAndRun(() -> {
-                List<Future<?>> taskList = new LinkedList<>();
+                List<Future<?>> taskList = new ArrayList<>();
 
                 // 检查收藏按钮
                 checkDescriptionCollectionStatus(radioDescriptionCollectionButton, radioInfo);
@@ -14411,7 +14411,7 @@ public class MainFrame extends JFrame {
             NetRankInfo rankInfo = netRankList.getSelectedValue();
             if (rankInfo == null) return;
             loadingAndRun(() -> {
-                List<Future<?>> taskList = new LinkedList<>();
+                List<Future<?>> taskList = new ArrayList<>();
 
                 // 检查收藏按钮
                 checkDescriptionCollectionStatus(rankDescriptionCollectionButton, rankInfo);
@@ -15141,7 +15141,7 @@ public class MainFrame extends JFrame {
             NetUserInfo userInfo = netUserList.getSelectedValue();
             if (userInfo == null) return;
             loadingAndRun(() -> {
-                List<Future<?>> taskList = new LinkedList<>();
+                List<Future<?>> taskList = new ArrayList<>();
 
                 // 检查收藏按钮
                 checkDescriptionCollectionStatus(userDescriptionCollectionButton, userInfo);
@@ -17975,7 +17975,7 @@ public class MainFrame extends JFrame {
             // 检查收藏按钮
             checkDescriptionCollectionStatus(recommendItemDescriptionCollectionButton, resource);
             loadingAndRun(() -> {
-                List<Future<?>> taskList = new LinkedList<>();
+                List<Future<?>> taskList = new ArrayList<>();
                 // 打开的是歌单
                 if (resource instanceof NetPlaylistInfo) {
                     NetPlaylistInfo playlistInfo = (NetPlaylistInfo) resource;
@@ -22092,7 +22092,7 @@ public class MainFrame extends JFrame {
 
     // 下载歌曲(多首)
     private void multiDownload(List musicInfos) {
-        List<Task> tasks = new LinkedList<>();
+        List<Task> tasks = new ArrayList<>();
         // 避免造成性能问题
         downloadList.setModel(emptyListModel);
         for (int i = musicInfos.size() - 1; i >= 0; i--) {
@@ -22123,7 +22123,7 @@ public class MainFrame extends JFrame {
 
     // 下载多部 MV
     public void multiDownloadMv(List mvList, boolean msgOnTop) {
-        List<Task> tasks = new LinkedList<>();
+        List<Task> tasks = new ArrayList<>();
         // 避免造成性能问题
         downloadList.setModel(emptyListModel);
         for (int i = mvList.size() - 1; i >= 0; i--) {

@@ -17,7 +17,7 @@ import net.doge.util.core.json.JsonUtil;
 import net.doge.util.core.time.TimeUtil;
 
 import java.awt.image.BufferedImage;
-import java.util.LinkedList;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
@@ -70,7 +70,7 @@ public class NcUserInfoReq {
      * 根据用户 id 获取里面歌曲的 id 并获取每首歌曲粗略信息，分页，返回 NetMusicInfo
      */
     public CommonResult<NetMusicInfo> getMusicInfoInUser(int recordType, NetUserInfo userInfo, int page, int limit) {
-        List<NetMusicInfo> res = new LinkedList<>();
+        List<NetMusicInfo> res = new ArrayList<>();
         int total = 0;
 
         boolean isAll = recordType == 1;
@@ -126,7 +126,7 @@ public class NcUserInfoReq {
      * @return
      */
     public CommonResult<NetUserInfo> getUserInfo(String id) {
-        List<NetUserInfo> res = new LinkedList<>();
+        List<NetUserInfo> res = new ArrayList<>();
         Integer t = 1;
 
         Map<NcReqOptEnum, String> options = NcReqOptsBuilder.weapi();

@@ -15,7 +15,7 @@ import net.doge.util.core.StringUtil;
 import net.doge.util.core.http.constant.Method;
 
 import java.awt.image.BufferedImage;
-import java.util.LinkedList;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
@@ -43,7 +43,7 @@ public class NcArtistListReq {
      * 歌手榜
      */
     public CommonResult<NetArtistInfo> getArtistRank(String tag, int page, int limit) {
-        List<NetArtistInfo> r = new LinkedList<>();
+        List<NetArtistInfo> r = new ArrayList<>();
         int t = 0;
         String[] s = Tags.artistTags.get(tag);
 
@@ -86,7 +86,7 @@ public class NcArtistListReq {
      * 热门歌手
      */
     public CommonResult<NetArtistInfo> getHotArtist(int page, int limit) {
-        List<NetArtistInfo> r = new LinkedList<>();
+        List<NetArtistInfo> r = new ArrayList<>();
         int t;
 
         Map<NcReqOptEnum, String> options = NcReqOptsBuilder.weapi();
@@ -125,7 +125,7 @@ public class NcArtistListReq {
      * 分类歌手
      */
     public CommonResult<NetArtistInfo> getCatArtist(String tag, int page, int limit) {
-        List<NetArtistInfo> r = new LinkedList<>();
+        List<NetArtistInfo> r = new ArrayList<>();
         int t = 0;
         String[] s = Tags.artistTags.get(tag);
 
@@ -170,7 +170,7 @@ public class NcArtistListReq {
      * 曲风歌手
      */
     public CommonResult<NetArtistInfo> getStyleArtist(String tag, int page, int limit) {
-        List<NetArtistInfo> r = new LinkedList<>();
+        List<NetArtistInfo> r = new ArrayList<>();
         int t = 0;
         String[] s = Tags.artistTags.get(tag);
 

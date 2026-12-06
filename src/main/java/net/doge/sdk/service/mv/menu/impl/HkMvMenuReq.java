@@ -11,8 +11,8 @@ import net.doge.util.core.http.HttpRequest;
 import net.doge.util.media.DurationUtil;
 
 import java.awt.image.BufferedImage;
+import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
 
@@ -36,7 +36,7 @@ public class HkMvMenuReq {
      * @return
      */
     public CommonResult<NetMvInfo> getSimilarMvs(NetMvInfo netMvInfo) {
-        List<NetMvInfo> res = new LinkedList<>();
+        List<NetMvInfo> res = new ArrayList<>();
         int t;
 
         String id = netMvInfo.getId();

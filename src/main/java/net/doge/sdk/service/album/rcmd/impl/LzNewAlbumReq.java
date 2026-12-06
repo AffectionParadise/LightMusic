@@ -13,7 +13,7 @@ import org.jsoup.nodes.Element;
 import org.jsoup.select.Elements;
 
 import java.awt.image.BufferedImage;
-import java.util.LinkedList;
+import java.util.ArrayList;
 import java.util.List;
 
 public class LzNewAlbumReq {
@@ -34,7 +34,7 @@ public class LzNewAlbumReq {
      * 专辑
      */
     public CommonResult<NetAlbumInfo> getAlbums(int page, int limit) {
-        List<NetAlbumInfo> r = new LinkedList<>();
+        List<NetAlbumInfo> r = new ArrayList<>();
         int t;
 
         String albumInfoBody = HttpRequest.get(ALBUM_LZ_API)

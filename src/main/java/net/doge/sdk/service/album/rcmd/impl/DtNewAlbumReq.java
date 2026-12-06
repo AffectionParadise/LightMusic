@@ -15,8 +15,8 @@ import net.doge.util.core.http.HttpResponse;
 import net.doge.util.core.time.TimeUtil;
 
 import java.awt.image.BufferedImage;
+import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
 
@@ -41,7 +41,7 @@ public class DtNewAlbumReq {
      * 推荐专辑
      */
     public CommonResult<NetAlbumInfo> getRecAlbums(int page, int limit) {
-        List<NetAlbumInfo> r = new LinkedList<>();
+        List<NetAlbumInfo> r = new ArrayList<>();
         int t;
 
         Map<String, Object> params = new HashMap<>();
@@ -92,7 +92,7 @@ public class DtNewAlbumReq {
      * 分类专辑
      */
     public CommonResult<NetAlbumInfo> getCatAlbums(String tag, int page, int limit) {
-        List<NetAlbumInfo> r = new LinkedList<>();
+        List<NetAlbumInfo> r = new ArrayList<>();
         int t = 0;
         String[] s = Tags.newAlbumTags.get(tag);
 

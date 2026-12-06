@@ -13,8 +13,8 @@ import org.jsoup.nodes.Document;
 import org.jsoup.nodes.Element;
 import org.jsoup.select.Elements;
 
+import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
 
@@ -103,7 +103,7 @@ public class DbRadioInfoReq {
      * 获取电台照片链接
      */
     public CommonResult<String> getRadioImgUrls(NetRadioInfo radioInfo, int page) {
-        List<String> res = new LinkedList<>();
+        List<String> res = new ArrayList<>();
         int total = 0;
 
         String id = radioInfo.getId();
@@ -155,7 +155,7 @@ public class DbRadioInfoReq {
      * 获取电台海报链接
      */
     public CommonResult<String> getRadioPosterUrls(NetRadioInfo radioInfo, int page) {
-        List<String> imgUrls = new LinkedList<>();
+        List<String> imgUrls = new ArrayList<>();
         int total = 0;
 
         String id = radioInfo.getId();

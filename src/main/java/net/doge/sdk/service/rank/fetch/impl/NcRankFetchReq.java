@@ -14,7 +14,7 @@ import net.doge.util.core.http.constant.Method;
 import net.doge.util.core.time.TimeUtil;
 
 import java.awt.image.BufferedImage;
-import java.util.LinkedList;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
@@ -36,7 +36,7 @@ public class NcRankFetchReq {
      * 获取所有榜单
      */
     public CommonResult<NetRankInfo> getRanks() {
-        List<NetRankInfo> r = new LinkedList<>();
+        List<NetRankInfo> r = new ArrayList<>();
         int t = 0;
 
         Map<NcReqOptEnum, String> options = NcReqOptsBuilder.weapi();

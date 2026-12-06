@@ -11,7 +11,7 @@ import net.doge.sdk.util.SdkUtil;
 import net.doge.util.core.json.JsonUtil;
 
 import java.awt.image.BufferedImage;
-import java.util.LinkedList;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
@@ -35,7 +35,7 @@ public class BiUserSearchReq {
      * 根据关键词获取用户
      */
     public CommonResult<NetUserInfo> searchUsers(String keyword, int page) {
-        List<NetUserInfo> r = new LinkedList<>();
+        List<NetUserInfo> r = new ArrayList<>();
         int t = 0;
 
 //        // 先对关键词编码，避免特殊符号的干扰

@@ -16,8 +16,8 @@ import org.jsoup.nodes.Document;
 import org.jsoup.select.Elements;
 
 import java.awt.image.BufferedImage;
+import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
 
@@ -39,7 +39,7 @@ public class DbAlbumSearchReq {
      * 根据关键词获取专辑
      */
     public CommonResult<NetAlbumInfo> searchAlbums(String keyword, int page, int limit) {
-        List<NetAlbumInfo> r = new LinkedList<>();
+        List<NetAlbumInfo> r = new ArrayList<>();
         int t = 0;
 
         final int lim = Math.min(20, limit);

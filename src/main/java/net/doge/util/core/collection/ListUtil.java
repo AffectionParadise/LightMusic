@@ -16,7 +16,7 @@ public class ListUtil {
      * @return
      */
     public static <T> List<T> of(T... elements) {
-        List<T> list = new LinkedList<>();
+        List<T> list = new ArrayList<>(elements.length);
         Collections.addAll(list, elements);
         return list;
     }
@@ -29,6 +29,17 @@ public class ListUtil {
      */
     public static <T> boolean notEmpty(List<T> list) {
         return list != null && !list.isEmpty();
+    }
+
+    /**
+     * 删除最后一个与 value 相等的元素
+     *
+     * @param list
+     * @param value
+     */
+    public static void removeLastOccurrence(List<?> list, Object value) {
+        int index = list.lastIndexOf(value);
+        if (index >= 0) list.remove(index);
     }
 
     /**
@@ -76,7 +87,7 @@ public class ListUtil {
     public static <T> List<T> joinAll(List<List<T>> list) {
         int max = 0;
         for (List<T> l : list) max = Math.max(max, l.size());
-        List<T> res = new LinkedList<>();
+        List<T> res = new ArrayList<>();
         for (int i = 0; i < max; i++)
             for (List<T> l : list)
                 if (i < l.size()) res.add(l.get(i));

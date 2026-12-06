@@ -12,8 +12,8 @@ import net.doge.util.core.StringUtil;
 import net.doge.util.core.http.HttpRequest;
 import net.doge.util.core.json.JsonUtil;
 
+import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
 
@@ -37,7 +37,7 @@ public class QsMusicSearchReq {
      * 根据关键词获取歌曲
      */
     public CommonResult<NetMusicInfo> searchMusic(String keyword, int page, int limit) {
-        List<NetMusicInfo> r = new LinkedList<>();
+        List<NetMusicInfo> r = new ArrayList<>();
         int t = 0;
 
         // 每页固定 20 条
@@ -101,7 +101,7 @@ public class QsMusicSearchReq {
      * 根据关键词获取歌曲(兜底)
      */
     public CommonResult<NetMusicInfo> searchMusicFallback(String keyword, int page, int limit) {
-        List<NetMusicInfo> r = new LinkedList<>();
+        List<NetMusicInfo> r = new ArrayList<>();
         int t;
 
         // real_offset 参数无效，程序分页

@@ -17,7 +17,7 @@ import org.jsoup.nodes.Element;
 import org.jsoup.select.Elements;
 
 import java.awt.image.BufferedImage;
-import java.util.LinkedList;
+import java.util.ArrayList;
 import java.util.List;
 
 public class FaRecommendMvReq {
@@ -40,7 +40,7 @@ public class FaRecommendMvReq {
      * 视频
      */
     public CommonResult<NetMvInfo> getVideo(String tag, int page, int limit) {
-        List<NetMvInfo> r = new LinkedList<>();
+        List<NetMvInfo> r = new ArrayList<>();
         int t = 0;
         String[] s = Tags.mvTags.get(tag);
 
@@ -99,7 +99,7 @@ public class FaRecommendMvReq {
      * 直播
      */
     public CommonResult<NetMvInfo> getLive(String tag, int page, int limit) {
-        List<NetMvInfo> r = new LinkedList<>();
+        List<NetMvInfo> r = new ArrayList<>();
         int t = 0;
         String[] s = Tags.mvTags.get(tag);
 

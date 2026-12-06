@@ -5,8 +5,8 @@ import okhttp3.CookieJar;
 import okhttp3.HttpUrl;
 import org.jetbrains.annotations.NotNull;
 
+import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
 
@@ -25,6 +25,6 @@ public class CustomCookieJar implements CookieJar {
     public List<Cookie> loadForRequest(HttpUrl url) {
         // 在发送请求时，加载该域名下存储的 Cookie
         List<Cookie> cookies = cookieStore.get(url.host());
-        return cookies != null ? cookies : new LinkedList<>();
+        return cookies != null ? cookies : new ArrayList<>();
     }
 }

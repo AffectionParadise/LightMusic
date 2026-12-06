@@ -13,8 +13,8 @@ import net.doge.util.core.StringUtil;
 import net.doge.util.core.http.HttpRequest;
 
 import java.awt.image.BufferedImage;
+import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
 
@@ -36,7 +36,7 @@ public class MgHotRadioReq {
      * 分类电台
      */
     public CommonResult<NetRadioInfo> getCatRadios(String tag, int page, int limit) {
-        List<NetRadioInfo> r = new LinkedList<>();
+        List<NetRadioInfo> r = new ArrayList<>();
         int t = 0;
         String[] s = Tags.radioTags.get(tag);
 

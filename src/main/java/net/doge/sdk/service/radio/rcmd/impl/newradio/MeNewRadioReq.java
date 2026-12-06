@@ -11,7 +11,7 @@ import net.doge.util.core.http.HttpRequest;
 import net.doge.util.core.text.HtmlUtil;
 
 import java.awt.image.BufferedImage;
-import java.util.LinkedList;
+import java.util.ArrayList;
 import java.util.List;
 
 public class MeNewRadioReq {
@@ -36,7 +36,7 @@ public class MeNewRadioReq {
      * 推荐广播剧
      */
     public CommonResult<NetRadioInfo> getRecRadios(int page, int limit) {
-        List<NetRadioInfo> r = new LinkedList<>();
+        List<NetRadioInfo> r = new ArrayList<>();
         int t;
 
         String radioInfoBody = HttpRequest.get(REC_RADIO_ME_API)
@@ -74,7 +74,7 @@ public class MeNewRadioReq {
      * 夏日推荐
      */
     public CommonResult<NetRadioInfo> getSummerRadios(int page, int limit) {
-        List<NetRadioInfo> r = new LinkedList<>();
+        List<NetRadioInfo> r = new ArrayList<>();
         int t = 0;
 
         String radioInfoBody = HttpRequest.get(SUMMER_RADIO_ME_API)

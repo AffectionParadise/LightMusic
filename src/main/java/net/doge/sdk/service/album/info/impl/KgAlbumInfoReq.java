@@ -16,8 +16,8 @@ import net.doge.util.core.http.HttpRequest;
 import net.doge.util.core.json.JsonUtil;
 
 import java.awt.image.BufferedImage;
+import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
 
@@ -51,7 +51,7 @@ public class KgAlbumInfoReq {
      * 根据专辑 id 获取专辑
      */
     public CommonResult<NetAlbumInfo> getAlbumInfo(String id) {
-        List<NetAlbumInfo> res = new LinkedList<>();
+        List<NetAlbumInfo> res = new ArrayList<>();
         Integer t = 1;
 
         String albumInfoBody = buildAlbumInfoRequest(id)
@@ -108,7 +108,7 @@ public class KgAlbumInfoReq {
      * 根据专辑 id 获取里面歌曲的粗略信息，分页，返回 NetMusicInfo
      */
     public CommonResult<NetMusicInfo> getMusicInfoInAlbum(NetAlbumInfo albumInfo, int page, int limit) {
-        List<NetMusicInfo> res = new LinkedList<>();
+        List<NetMusicInfo> res = new ArrayList<>();
         int total;
 
         String id = albumInfo.getId();

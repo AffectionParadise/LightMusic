@@ -14,7 +14,7 @@ import net.doge.util.core.time.TimeUtil;
 import net.doge.util.media.DurationUtil;
 
 import java.awt.image.BufferedImage;
-import java.util.LinkedList;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
@@ -38,7 +38,7 @@ public class BiMvSearchReq {
      * 根据关键词获取 MV
      */
     public CommonResult<NetMvInfo> searchMvs(String keyword, int page, int limit) {
-        List<NetMvInfo> r = new LinkedList<>();
+        List<NetMvInfo> r = new ArrayList<>();
         int t;
 
 //        // 先对关键词编码，避免特殊符号的干扰

@@ -7,7 +7,7 @@ import net.doge.sdk.common.opt.nc.NcReqOptEnum;
 import net.doge.sdk.common.opt.nc.NcReqOptsBuilder;
 import net.doge.util.core.http.constant.Method;
 
-import java.util.LinkedList;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
@@ -31,7 +31,7 @@ public class NcHotSearchReq {
      * @return
      */
     public List<String> getHotSearch() {
-        List<String> r = new LinkedList<>();
+        List<String> r = new ArrayList<>();
 
         Map<NcReqOptEnum, String> options = NcReqOptsBuilder.eapi("/api/search/chart/detail");
         String hotSearchBody = SdkCommon.ncRequest(Method.POST, HOT_SEARCH_NC_API, "{\"id\":\"HOT_SEARCH_SONG#@#\"}", options)

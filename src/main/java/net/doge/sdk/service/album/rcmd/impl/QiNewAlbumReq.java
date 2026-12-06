@@ -12,7 +12,7 @@ import net.doge.util.core.StringUtil;
 import net.doge.util.core.json.JsonUtil;
 
 import java.awt.image.BufferedImage;
-import java.util.LinkedList;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
@@ -39,7 +39,7 @@ public class QiNewAlbumReq {
      * 首页新专辑
      */
     public CommonResult<NetAlbumInfo> getIndexNewAlbums(int page, int limit) {
-        List<NetAlbumInfo> r = new LinkedList<>();
+        List<NetAlbumInfo> r = new ArrayList<>();
         int t;
 
         Map<String, Object> params = new TreeMap<>();
@@ -91,7 +91,7 @@ public class QiNewAlbumReq {
      * 秀动发行
      */
     public CommonResult<NetAlbumInfo> getXDAlbums(int page, int limit) {
-        List<NetAlbumInfo> r = new LinkedList<>();
+        List<NetAlbumInfo> r = new ArrayList<>();
         int t;
 
         Map<String, Object> params = new TreeMap<>();
@@ -139,7 +139,7 @@ public class QiNewAlbumReq {
      * 新专辑推荐
      */
     public CommonResult<NetAlbumInfo> getNewAlbums(int page, int limit) {
-        List<NetAlbumInfo> r = new LinkedList<>();
+        List<NetAlbumInfo> r = new ArrayList<>();
         int t;
 
         Map<String, Object> params = new TreeMap<>();

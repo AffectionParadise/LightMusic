@@ -13,7 +13,7 @@ import net.doge.util.core.http.constant.Method;
 import net.doge.util.core.json.JsonUtil;
 
 import java.awt.image.BufferedImage;
-import java.util.LinkedList;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
@@ -35,7 +35,7 @@ public class NcArtistSearchReq {
      * 根据关键词获取歌手
      */
     public CommonResult<NetArtistInfo> searchArtists(String keyword, int page, int limit) {
-        List<NetArtistInfo> r = new LinkedList<>();
+        List<NetArtistInfo> r = new ArrayList<>();
         int t = 0;
 
         Map<NcReqOptEnum, String> options = NcReqOptsBuilder.eapi("/api/cloudsearch/pc");

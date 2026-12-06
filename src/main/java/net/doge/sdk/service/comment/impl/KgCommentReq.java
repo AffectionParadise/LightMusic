@@ -19,7 +19,7 @@ import net.doge.util.core.json.JsonUtil;
 import net.doge.util.core.time.TimeUtil;
 
 import java.awt.image.BufferedImage;
-import java.util.LinkedList;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
@@ -47,7 +47,7 @@ public class KgCommentReq {
      * 获取评论
      */
     public CommonResult<NetCommentInfo> getComments(NetResource resource, String type, int page, int limit) {
-        List<NetCommentInfo> res = new LinkedList<>();
+        List<NetCommentInfo> res = new ArrayList<>();
         int total = 0;
 
         String id = null, anotherId = null;

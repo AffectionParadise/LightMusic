@@ -11,8 +11,8 @@ import net.doge.sdk.util.SdkUtil;
 import net.doge.util.core.http.HttpRequest;
 
 import java.awt.image.BufferedImage;
+import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
 
@@ -38,7 +38,7 @@ public class MeRadioMenuReq {
      * @return
      */
     public CommonResult<NetRadioInfo> getSimilarRadios(NetRadioInfo radioInfo) {
-        List<NetRadioInfo> res = new LinkedList<>();
+        List<NetRadioInfo> res = new ArrayList<>();
         int t;
 
         String id = radioInfo.getId();
@@ -82,7 +82,7 @@ public class MeRadioMenuReq {
      * @return
      */
     public CommonResult<NetArtistInfo> getRadioArtists(NetRadioInfo radioInfo) {
-        List<NetArtistInfo> res = new LinkedList<>();
+        List<NetArtistInfo> res = new ArrayList<>();
         int t;
 
         String id = radioInfo.getId();

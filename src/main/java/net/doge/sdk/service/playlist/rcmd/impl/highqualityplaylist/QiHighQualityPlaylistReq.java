@@ -13,7 +13,7 @@ import net.doge.sdk.util.SdkUtil;
 import net.doge.util.core.StringUtil;
 
 import java.awt.image.BufferedImage;
-import java.util.LinkedList;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
@@ -36,7 +36,7 @@ public class QiHighQualityPlaylistReq {
      * 分类歌单
      */
     public CommonResult<NetPlaylistInfo> getCatPlaylists(String tag, int page, int limit) {
-        List<NetPlaylistInfo> r = new LinkedList<>();
+        List<NetPlaylistInfo> r = new ArrayList<>();
         int t = 0;
         String[] s = Tags.hotPlaylistTags.get(tag);
 

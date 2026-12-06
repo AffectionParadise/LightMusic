@@ -14,8 +14,8 @@ import net.doge.util.core.http.HttpRequest;
 import net.doge.util.media.DurationUtil;
 
 import java.awt.image.BufferedImage;
+import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.Callable;
@@ -45,7 +45,7 @@ public class HkUserMenuReq {
         String id = userInfo.getId();
         // 普通视频
         Callable<CommonResult<NetMvInfo>> getNormalVideos = () -> {
-            List<NetMvInfo> r = new LinkedList<>();
+            List<NetMvInfo> r = new ArrayList<>();
             int t;
 
             Map<String, Object> params = new HashMap<>();
@@ -94,7 +94,7 @@ public class HkUserMenuReq {
         };
         // 小视频
         Callable<CommonResult<NetMvInfo>> getSmallVideos = () -> {
-            List<NetMvInfo> r = new LinkedList<>();
+            List<NetMvInfo> r = new ArrayList<>();
             int t;
 
             Map<String, Object> params = new HashMap<>();

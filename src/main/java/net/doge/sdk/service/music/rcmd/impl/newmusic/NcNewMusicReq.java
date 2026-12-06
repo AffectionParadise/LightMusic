@@ -15,7 +15,7 @@ import net.doge.util.core.StringUtil;
 import net.doge.util.core.http.constant.Method;
 import net.doge.util.core.json.JsonUtil;
 
-import java.util.LinkedList;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
@@ -41,7 +41,7 @@ public class NcNewMusicReq {
      * 推荐新歌
      */
     public CommonResult<NetMusicInfo> getRecommendNewSong(int page, int limit) {
-        List<NetMusicInfo> r = new LinkedList<>();
+        List<NetMusicInfo> r = new ArrayList<>();
         int t;
 
         Map<NcReqOptEnum, String> options = NcReqOptsBuilder.weapi();
@@ -92,7 +92,7 @@ public class NcNewMusicReq {
      * 新歌速递
      */
     public CommonResult<NetMusicInfo> getFastNewSong(String tag, int page, int limit) {
-        List<NetMusicInfo> r = new LinkedList<>();
+        List<NetMusicInfo> r = new ArrayList<>();
         int t = 0;
         String[] s = Tags.newSongTags.get(tag);
 
@@ -147,7 +147,7 @@ public class NcNewMusicReq {
      * 曲风歌曲(最新)
      */
     public CommonResult<NetMusicInfo> getStyleNewSong(String tag, int page, int limit) {
-        List<NetMusicInfo> r = new LinkedList<>();
+        List<NetMusicInfo> r = new ArrayList<>();
         int t = 0;
         String[] s = Tags.newSongTags.get(tag);
 

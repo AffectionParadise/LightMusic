@@ -10,8 +10,8 @@ import net.doge.sdk.util.SdkUtil;
 import net.doge.util.core.http.HttpRequest;
 
 import java.awt.image.BufferedImage;
+import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
 
@@ -36,7 +36,7 @@ public class QqRankFetchReq {
      * 获取所有榜单
      */
     public CommonResult<NetRankInfo> getRanks() {
-        List<NetRankInfo> r = new LinkedList<>();
+        List<NetRankInfo> r = new ArrayList<>();
         int t = 0;
 
         Map<String, Object> params = new HashMap<>();
@@ -82,7 +82,7 @@ public class QqRankFetchReq {
      * 获取所有榜单
      */
     public CommonResult<NetRankInfo> getRanksV2() {
-        List<NetRankInfo> r = new LinkedList<>();
+        List<NetRankInfo> r = new ArrayList<>();
         int t = 0;
 
         Map<String, Object> params = new HashMap<>();

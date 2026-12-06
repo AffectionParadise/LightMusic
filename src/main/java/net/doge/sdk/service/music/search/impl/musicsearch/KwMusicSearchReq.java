@@ -9,8 +9,8 @@ import net.doge.sdk.common.entity.CommonResult;
 import net.doge.util.core.http.HttpRequest;
 import net.doge.util.core.json.JsonUtil;
 
+import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
 
@@ -33,7 +33,7 @@ public class KwMusicSearchReq {
      * 根据关键词获取歌曲
      */
     public CommonResult<NetMusicInfo> searchMusic(String keyword, int page, int limit) {
-        List<NetMusicInfo> r = new LinkedList<>();
+        List<NetMusicInfo> r = new ArrayList<>();
         int t = 0;
 
         // 先对关键词编码，避免特殊符号的干扰

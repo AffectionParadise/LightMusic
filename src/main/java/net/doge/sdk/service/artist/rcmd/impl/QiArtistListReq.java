@@ -15,7 +15,7 @@ import net.doge.util.core.http.HttpResponse;
 import net.doge.util.core.json.JsonUtil;
 
 import java.awt.image.BufferedImage;
-import java.util.LinkedList;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
@@ -40,7 +40,7 @@ public class QiArtistListReq {
      * 推荐歌手
      */
     public CommonResult<NetArtistInfo> getRecArtists(int page, int limit) {
-        List<NetArtistInfo> r = new LinkedList<>();
+        List<NetArtistInfo> r = new ArrayList<>();
         int t;
 
         Map<String, Object> params = new TreeMap<>();
@@ -84,7 +84,7 @@ public class QiArtistListReq {
      * 分类歌手
      */
     public CommonResult<NetArtistInfo> getCatArtists(String tag, int page, int limit) {
-        List<NetArtistInfo> r = new LinkedList<>();
+        List<NetArtistInfo> r = new ArrayList<>();
         int t = 0;
         String[] s = Tags.artistTags.get(tag);
 

@@ -13,7 +13,7 @@ import net.doge.sdk.util.SdkUtil;
 import net.doge.util.core.http.HttpRequest;
 
 import java.awt.image.BufferedImage;
-import java.util.LinkedList;
+import java.util.ArrayList;
 import java.util.List;
 
 public class QqMusicMenuReq {
@@ -33,7 +33,7 @@ public class QqMusicMenuReq {
      * @return
      */
     public CommonResult<NetMusicInfo> getSimilarSongs(NetMusicInfo netMusicInfo) {
-        List<NetMusicInfo> res = new LinkedList<>();
+        List<NetMusicInfo> res = new ArrayList<>();
         int t;
 
         String id = netMusicInfo.getId();
@@ -95,7 +95,7 @@ public class QqMusicMenuReq {
      * @return
      */
     public CommonResult<NetPlaylistInfo> getRelatedPlaylists(NetMusicInfo musicInfo) {
-        List<NetPlaylistInfo> res = new LinkedList<>();
+        List<NetPlaylistInfo> res = new ArrayList<>();
         int t;
 
         String id = musicInfo.getId();

@@ -11,7 +11,7 @@ import net.doge.sdk.util.SdkUtil;
 import net.doge.util.core.http.HttpRequest;
 
 import java.awt.image.BufferedImage;
-import java.util.LinkedList;
+import java.util.ArrayList;
 import java.util.List;
 
 public class QqNewRadioReq {
@@ -29,7 +29,7 @@ public class QqNewRadioReq {
      * 推荐电台
      */
     public CommonResult<NetRadioInfo> getRecommendRadios(int page, int limit) {
-        List<NetRadioInfo> r = new LinkedList<>();
+        List<NetRadioInfo> r = new ArrayList<>();
         int t = 0;
 
         String radioInfoBody = HttpRequest.post(SdkCommon.MAIN_QQ_API)

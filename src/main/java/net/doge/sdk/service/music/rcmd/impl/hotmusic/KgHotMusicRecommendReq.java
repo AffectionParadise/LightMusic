@@ -16,7 +16,7 @@ import net.doge.sdk.service.rank.info.RankInfoReq;
 import net.doge.sdk.util.SdkUtil;
 import net.doge.util.core.StringUtil;
 
-import java.util.LinkedList;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
@@ -49,7 +49,7 @@ public class KgHotMusicRecommendReq {
      * 歌曲推荐
      */
     public CommonResult<NetMusicInfo> getCardSong(String tag, int page, int limit) {
-        List<NetMusicInfo> r = new LinkedList<>();
+        List<NetMusicInfo> r = new ArrayList<>();
         int t = 0;
         String[] s = Tags.hotSongTags.get(tag);
 
@@ -114,7 +114,7 @@ public class KgHotMusicRecommendReq {
      * 主题歌曲
      */
     public CommonResult<NetMusicInfo> getThemeSong(String tag, int page, int limit) {
-        List<NetMusicInfo> r = new LinkedList<>();
+        List<NetMusicInfo> r = new ArrayList<>();
         int t = 0;
         String[] s = Tags.hotSongTags.get(tag);
 
@@ -171,7 +171,7 @@ public class KgHotMusicRecommendReq {
      * 频道歌曲
      */
     public CommonResult<NetMusicInfo> getFmSong(String tag, int page, int limit) {
-        List<NetMusicInfo> r = new LinkedList<>();
+        List<NetMusicInfo> r = new ArrayList<>();
         int t = 0;
         String[] s = Tags.hotSongTags.get(tag);
 
@@ -232,7 +232,7 @@ public class KgHotMusicRecommendReq {
      * 编辑精选歌曲
      */
     public CommonResult<NetMusicInfo> getIpSong(String tag, int page, int limit) {
-        List<NetMusicInfo> r = new LinkedList<>();
+        List<NetMusicInfo> r = new ArrayList<>();
         int t = 0;
         String[] s = Tags.hotSongTags.get(tag);
 

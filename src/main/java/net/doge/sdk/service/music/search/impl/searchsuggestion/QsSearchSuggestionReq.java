@@ -4,8 +4,8 @@ import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
 import net.doge.sdk.common.SdkCommon;
 
+import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.LinkedList;
 import java.util.List;
 
 public class QsSearchSuggestionReq {
@@ -28,7 +28,7 @@ public class QsSearchSuggestionReq {
      * @return
      */
     public List<String> getSearchSuggestion(String keyword) {
-        List<String> r = new LinkedList<>();
+        List<String> r = new ArrayList<>();
 
         HashMap<String, Object> params = new HashMap<>();
         params.put("q", keyword);

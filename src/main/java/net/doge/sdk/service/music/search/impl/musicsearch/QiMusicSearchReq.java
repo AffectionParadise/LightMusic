@@ -10,7 +10,7 @@ import net.doge.sdk.common.entity.CommonResult;
 import net.doge.sdk.util.SdkUtil;
 import net.doge.util.core.json.JsonUtil;
 
-import java.util.LinkedList;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
@@ -33,7 +33,7 @@ public class QiMusicSearchReq {
      * 根据关键词获取歌曲
      */
     public CommonResult<NetMusicInfo> searchMusic(String keyword, int page, int limit) {
-        List<NetMusicInfo> r = new LinkedList<>();
+        List<NetMusicInfo> r = new ArrayList<>();
         int t = 0;
 
         Map<String, Object> params = new TreeMap<>();

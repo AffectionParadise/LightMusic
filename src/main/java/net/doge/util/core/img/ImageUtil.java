@@ -27,7 +27,7 @@ import java.awt.geom.AffineTransform;
 import java.awt.image.BufferedImage;
 import java.io.File;
 import java.io.InputStream;
-import java.util.LinkedList;
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -661,7 +661,7 @@ public class ImageUtil {
     public static double computeAverageLuminance(BufferedImage img) {
         if (img == null) return 0;
         int w = img.getWidth(), h = img.getHeight();
-        List<Float> dots = new LinkedList<>();
+        List<Float> dots = new ArrayList<>();
         double t = 0;
         for (float i = 0; i < 1; i += 0.05f) dots.add(i);
         for (float dw : dots) {

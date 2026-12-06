@@ -5,7 +5,7 @@ import net.doge.util.lmdata.manager.LMFontManager;
 import net.doge.util.ui.ScaleUtil;
 
 import java.awt.*;
-import java.util.LinkedList;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
@@ -54,9 +54,9 @@ public class Fonts {
     public static final Font EMOJI_BIG = new Font("Segoe UI Emoji", Font.BOLD, BIG_SIZE);
     public static final Font EMOJI_HUGE = new Font("Segoe UI Emoji", Font.BOLD, HUGE_SIZE);
 
-    public static final List<Font> TYPES = new LinkedList<>();
-    public static final List<Font> TYPES_BIG = new LinkedList<>();
-    public static final List<Font> TYPES_HUGE = new LinkedList<>();
+    public static final List<Font> TYPES = new ArrayList<>();
+    public static final List<Font> TYPES_BIG = new ArrayList<>();
+    public static final List<Font> TYPES_HUGE = new ArrayList<>();
 
     static {
         TYPES.add(NORMAL);

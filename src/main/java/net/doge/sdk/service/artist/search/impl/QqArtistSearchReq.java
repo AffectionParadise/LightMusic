@@ -13,7 +13,7 @@ import net.doge.sdk.util.SdkUtil;
 import net.doge.util.core.PageUtil;
 
 import java.awt.image.BufferedImage;
-import java.util.LinkedList;
+import java.util.ArrayList;
 import java.util.List;
 
 public class QqArtistSearchReq {
@@ -31,7 +31,7 @@ public class QqArtistSearchReq {
      * 根据关键词获取歌手
      */
     public CommonResult<NetArtistInfo> searchArtists(String keyword, int page, int limit) {
-        List<NetArtistInfo> r = new LinkedList<>();
+        List<NetArtistInfo> r = new ArrayList<>();
         int t;
 
         int lim = Math.min(40, limit);

@@ -11,7 +11,7 @@ import net.doge.sdk.common.entity.CommonResult;
 import net.doge.sdk.util.SdkUtil;
 import net.doge.util.core.json.JsonUtil;
 
-import java.util.LinkedList;
+import java.util.ArrayList;
 import java.util.List;
 
 public class MgMusicSearchReq {
@@ -71,7 +71,7 @@ public class MgMusicSearchReq {
 //            }
 //
 //            return new CommonResult<>(r, t);
-        List<NetMusicInfo> r = new LinkedList<>();
+        List<NetMusicInfo> r = new ArrayList<>();
         int t;
 
         String musicInfoBody = SdkCommon.mgSearchRequest(MgSearchType.SONG, keyword, page, limit)
@@ -166,7 +166,7 @@ public class MgMusicSearchReq {
 //            }
 //
 //            return new CommonResult<>(r, t);
-        List<NetMusicInfo> r = new LinkedList<>();
+        List<NetMusicInfo> r = new ArrayList<>();
         int t;
 
         String musicInfoBody = SdkCommon.mgSearchRequest(MgSearchType.LYRIC, keyword, page, limit)

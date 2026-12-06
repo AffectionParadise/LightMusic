@@ -12,8 +12,8 @@ import net.doge.util.core.http.HttpRequest;
 import net.doge.util.core.json.JsonUtil;
 
 import java.awt.image.BufferedImage;
+import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
 
@@ -37,7 +37,7 @@ public class BiPlaylistInfoReq {
      * 根据歌单 id 获取歌单
      */
     public CommonResult<NetPlaylistInfo> getPlaylistInfo(String id) {
-        List<NetPlaylistInfo> res = new LinkedList<>();
+        List<NetPlaylistInfo> res = new ArrayList<>();
         Integer t = 1;
 
         String playlistInfoBody = buildPlaylistDetailRequest(id)
@@ -98,7 +98,7 @@ public class BiPlaylistInfoReq {
      * 根据歌单 id 获取里面歌曲的 id 并获取每首歌曲粗略信息，分页，返回 NetMusicInfo
      */
     public CommonResult<NetMusicInfo> getMusicInfoInPlaylist(NetPlaylistInfo playlistInfo, int page, int limit) {
-        List<NetMusicInfo> res = new LinkedList<>();
+        List<NetMusicInfo> res = new ArrayList<>();
         int total;
 
         String id = playlistInfo.getId();

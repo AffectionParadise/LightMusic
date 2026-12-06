@@ -2,8 +2,8 @@ package net.doge.constant.core.ui.style;
 
 import net.doge.entity.core.ui.UIStyle;
 
+import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.LinkedList;
 import java.util.List;
 
 /**
@@ -15,7 +15,7 @@ public class UIStyleStorage {
     // 当前主题
     public static UIStyle currUIStyle;
     // 所有界面主题
-    public static List<UIStyle> styles = new LinkedList<>();
+    public static List<UIStyle> styles = new ArrayList<>();
 
     // 添加界面主题
     static {

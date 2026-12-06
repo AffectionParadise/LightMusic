@@ -17,8 +17,8 @@ import org.jsoup.nodes.Document;
 import org.jsoup.select.Elements;
 
 import java.awt.image.BufferedImage;
+import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
 
@@ -44,7 +44,7 @@ public class DbRadioSearchReq {
      * 根据关键词获取电台
      */
     public CommonResult<NetRadioInfo> searchRadios(String keyword, int page, int limit) {
-        List<NetRadioInfo> r = new LinkedList<>();
+        List<NetRadioInfo> r = new ArrayList<>();
         int t = 0;
 
         final int lim = Math.min(20, limit);
@@ -94,7 +94,7 @@ public class DbRadioSearchReq {
      * 豆瓣图书
      */
     public CommonResult<NetRadioInfo> searchBookRadios(String keyword, int page, int limit) {
-        List<NetRadioInfo> r = new LinkedList<>();
+        List<NetRadioInfo> r = new ArrayList<>();
         int t = 0;
 
         final int lim = Math.min(20, limit);
@@ -145,7 +145,7 @@ public class DbRadioSearchReq {
      * 豆瓣游戏
      */
     public CommonResult<NetRadioInfo> searchGameRadios(String keyword, int page, int limit) {
-        List<NetRadioInfo> r = new LinkedList<>();
+        List<NetRadioInfo> r = new ArrayList<>();
         int t = 0;
 
         final int lim = Math.min(20, limit);

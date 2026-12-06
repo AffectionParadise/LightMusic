@@ -16,8 +16,8 @@ import org.jsoup.nodes.Element;
 import org.jsoup.select.Elements;
 
 import java.awt.image.BufferedImage;
+import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
 
@@ -41,7 +41,7 @@ public class DbNewAlbumReq {
      * Top 250
      */
     public CommonResult<NetAlbumInfo> getTopAlbums(int page) {
-        List<NetAlbumInfo> r = new LinkedList<>();
+        List<NetAlbumInfo> r = new ArrayList<>();
         int t = 0;
         final int rn = 25;
 
@@ -87,7 +87,7 @@ public class DbNewAlbumReq {
      * 分类专辑
      */
     public CommonResult<NetAlbumInfo> getCatAlbums(String tag, int page, int limit) {
-        List<NetAlbumInfo> r = new LinkedList<>();
+        List<NetAlbumInfo> r = new ArrayList<>();
         int t = 0;
         String[] s = Tags.newAlbumTags.get(tag);
 

@@ -16,7 +16,7 @@ import org.jsoup.nodes.Element;
 import org.jsoup.select.Elements;
 
 import java.awt.image.BufferedImage;
-import java.util.LinkedList;
+import java.util.ArrayList;
 import java.util.List;
 
 public class LzRecommendMvReq {
@@ -37,7 +37,7 @@ public class LzRecommendMvReq {
      * 视频
      */
     public CommonResult<NetMvInfo> getVideo(String tag, int page, int limit) {
-        List<NetMvInfo> r = new LinkedList<>();
+        List<NetMvInfo> r = new ArrayList<>();
         int t;
         String[] s = Tags.mvTags.get(tag);
 

@@ -14,7 +14,7 @@ import net.doge.util.core.StringUtil;
 import net.doge.util.core.http.HttpRequest;
 
 import java.awt.image.BufferedImage;
-import java.util.LinkedList;
+import java.util.ArrayList;
 import java.util.List;
 
 public class QqArtistListReq {
@@ -32,7 +32,7 @@ public class QqArtistListReq {
      * 歌手榜单
      */
     public CommonResult<NetArtistInfo> getArtistRank(String tag, int page, int limit) {
-        List<NetArtistInfo> r = new LinkedList<>();
+        List<NetArtistInfo> r = new ArrayList<>();
         int t = 0;
         String[] s = Tags.artistTags.get(tag);
 

@@ -10,7 +10,7 @@ import net.doge.sdk.common.entity.CommonResult;
 import net.doge.sdk.util.SdkUtil;
 
 import java.awt.image.BufferedImage;
-import java.util.LinkedList;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
@@ -33,7 +33,7 @@ public class QiArtistSearchReq {
      * 根据关键词获取歌手
      */
     public CommonResult<NetArtistInfo> searchArtists(String keyword, int page, int limit) {
-        List<NetArtistInfo> r = new LinkedList<>();
+        List<NetArtistInfo> r = new ArrayList<>();
         int t;
 
         Map<String, Object> params = new TreeMap<>();

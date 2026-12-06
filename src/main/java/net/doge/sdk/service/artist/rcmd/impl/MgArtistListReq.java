@@ -14,8 +14,8 @@ import net.doge.util.core.http.HttpRequest;
 import net.doge.util.core.json.JsonUtil;
 
 import java.awt.image.BufferedImage;
+import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
 
@@ -41,7 +41,7 @@ public class MgArtistListReq {
      * 来电新声榜
      */
     public CommonResult<NetArtistInfo> getArtistRank(int page, int limit) {
-        List<NetArtistInfo> r = new LinkedList<>();
+        List<NetArtistInfo> r = new ArrayList<>();
         int t = 0;
 
         Map<String, Object> params = new HashMap<>();
@@ -81,7 +81,7 @@ public class MgArtistListReq {
      * 来电唱作榜
      */
     public CommonResult<NetArtistInfo> getArtistRank2(int page, int limit) {
-        List<NetArtistInfo> r = new LinkedList<>();
+        List<NetArtistInfo> r = new ArrayList<>();
         int t = 0;
 
         Map<String, Object> params = new HashMap<>();
@@ -121,7 +121,7 @@ public class MgArtistListReq {
      * 分类歌手
      */
     public CommonResult<NetArtistInfo> getCatArtists(String tag, int page, int limit) {
-        List<NetArtistInfo> r = new LinkedList<>();
+        List<NetArtistInfo> r = new ArrayList<>();
         int t = 0;
         String[] s = Tags.artistTags.get(tag);
 

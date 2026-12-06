@@ -11,7 +11,7 @@ import net.doge.util.core.RegexUtil;
 import net.doge.util.core.http.HttpRequest;
 
 import java.awt.image.BufferedImage;
-import java.util.LinkedList;
+import java.util.ArrayList;
 import java.util.List;
 
 public class HkUserInfoReq {
@@ -54,7 +54,7 @@ public class HkUserInfoReq {
      * @return
      */
     public CommonResult<NetUserInfo> getUserInfo(String id) {
-        List<NetUserInfo> res = new LinkedList<>();
+        List<NetUserInfo> res = new ArrayList<>();
         Integer t = 1;
 
         String userInfoBody = HttpRequest.get(String.format(USER_DETAIL_HK_API, id))

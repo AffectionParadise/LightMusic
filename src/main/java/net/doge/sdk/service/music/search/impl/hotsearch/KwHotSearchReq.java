@@ -6,8 +6,8 @@ import net.doge.sdk.common.SdkCommon;
 import net.doge.util.core.http.HttpRequest;
 import net.doge.util.core.http.HttpResponse;
 
+import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
 
@@ -32,7 +32,7 @@ public class KwHotSearchReq {
      * @return
      */
     public List<String> getHotSearch() {
-        List<String> r = new LinkedList<>();
+        List<String> r = new ArrayList<>();
 
         Map<String, Object> params = new HashMap<>();
         params.put("prod", "kwplayer_ar_9.3.0.1");
@@ -65,7 +65,7 @@ public class KwHotSearchReq {
      * @return
      */
     public List<String> getHotSearchWeb() {
-        List<String> r = new LinkedList<>();
+        List<String> r = new ArrayList<>();
 
         Map<String, Object> params = new HashMap<>();
         params.put("key", "");

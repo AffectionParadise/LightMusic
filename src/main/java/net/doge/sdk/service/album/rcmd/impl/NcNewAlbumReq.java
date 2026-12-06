@@ -17,7 +17,7 @@ import net.doge.util.core.json.JsonUtil;
 import net.doge.util.core.time.TimeUtil;
 
 import java.awt.image.BufferedImage;
-import java.util.LinkedList;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
@@ -51,7 +51,7 @@ public class NcNewAlbumReq {
      * 新碟上架
      */
     public CommonResult<NetAlbumInfo> getNewAlbums(String tag, int page, int limit) {
-        List<NetAlbumInfo> r = new LinkedList<>();
+        List<NetAlbumInfo> r = new ArrayList<>();
         int t = 0;
         String[] s = Tags.newAlbumTags.get(tag);
 
@@ -149,7 +149,7 @@ public class NcNewAlbumReq {
      * 全部新碟(接口分页，与上面两个分开处理)
      */
     public CommonResult<NetAlbumInfo> getAllNewAlbums(String tag, int page, int limit) {
-        List<NetAlbumInfo> r = new LinkedList<>();
+        List<NetAlbumInfo> r = new ArrayList<>();
         int t = 0;
         String[] s = Tags.newAlbumTags.get(tag);
 
@@ -197,7 +197,7 @@ public class NcNewAlbumReq {
      * 最新专辑
      */
     public CommonResult<NetAlbumInfo> getNewestAlbums(int page, int limit) {
-        List<NetAlbumInfo> r = new LinkedList<>();
+        List<NetAlbumInfo> r = new ArrayList<>();
         int t;
 
         Map<NcReqOptEnum, String> options = NcReqOptsBuilder.weapi();
@@ -239,7 +239,7 @@ public class NcNewAlbumReq {
      * 数字新碟上架
      */
     public CommonResult<NetAlbumInfo> getNewestDiAlbums(int page, int limit) {
-        List<NetAlbumInfo> r = new LinkedList<>();
+        List<NetAlbumInfo> r = new ArrayList<>();
         int t;
 
         Map<NcReqOptEnum, String> options = NcReqOptsBuilder.weapi();
@@ -278,7 +278,7 @@ public class NcNewAlbumReq {
      * 数字专辑语种风格馆
      */
     public CommonResult<NetAlbumInfo> getLangDiAlbums(String tag, int page, int limit) {
-        List<NetAlbumInfo> r = new LinkedList<>();
+        List<NetAlbumInfo> r = new ArrayList<>();
         int t = 0;
         String[] s = Tags.newAlbumTags.get(tag);
 
@@ -320,7 +320,7 @@ public class NcNewAlbumReq {
      * 曲风专辑
      */
     public CommonResult<NetAlbumInfo> getStyleAlbums(String tag, int page, int limit) {
-        List<NetAlbumInfo> r = new LinkedList<>();
+        List<NetAlbumInfo> r = new ArrayList<>();
         int t = 0;
         String[] s = Tags.newAlbumTags.get(tag);
 

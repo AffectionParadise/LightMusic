@@ -13,7 +13,7 @@ import org.jsoup.nodes.Element;
 import org.jsoup.select.Elements;
 
 import java.awt.image.BufferedImage;
-import java.util.LinkedList;
+import java.util.ArrayList;
 import java.util.List;
 
 public class DbAlbumMenuReq {
@@ -36,7 +36,7 @@ public class DbAlbumMenuReq {
      * @return
      */
     public CommonResult<NetAlbumInfo> getSimilarAlbums(NetAlbumInfo albumInfo) {
-        List<NetAlbumInfo> res = new LinkedList<>();
+        List<NetAlbumInfo> res = new ArrayList<>();
         int t;
 
         String id = albumInfo.getId();

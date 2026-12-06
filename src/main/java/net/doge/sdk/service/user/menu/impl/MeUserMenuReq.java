@@ -14,8 +14,8 @@ import net.doge.util.core.http.HttpRequest;
 import net.doge.util.core.json.JsonUtil;
 
 import java.awt.image.BufferedImage;
+import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.Callable;
@@ -53,7 +53,7 @@ public class MeUserMenuReq {
         String id = userInfo.getId();
         // 创建的音单
         Callable<CommonResult<NetPlaylistInfo>> getCreatedPlaylists = () -> {
-            List<NetPlaylistInfo> r = new LinkedList<>();
+            List<NetPlaylistInfo> r = new ArrayList<>();
             int t = 0;
 
             Map<String, Object> params = new HashMap<>();
@@ -98,7 +98,7 @@ public class MeUserMenuReq {
         };
         // 收藏的音单
         Callable<CommonResult<NetPlaylistInfo>> getCollectedPlaylists = () -> {
-            List<NetPlaylistInfo> r = new LinkedList<>();
+            List<NetPlaylistInfo> r = new ArrayList<>();
             int t = 0;
 
             Map<String, Object> userCollectedPlaylistParams = new HashMap<>();
@@ -156,7 +156,7 @@ public class MeUserMenuReq {
     public CommonResult<NetRadioInfo> getUserRadios(NetUserInfo userInfo, int page, int limit) {
         String id = userInfo.getId();
         Callable<CommonResult<NetRadioInfo>> getCreatedRadios = () -> {
-            List<NetRadioInfo> r = new LinkedList<>();
+            List<NetRadioInfo> r = new ArrayList<>();
             int t;
 
             Map<String, Object> params = new HashMap<>();
@@ -201,7 +201,7 @@ public class MeUserMenuReq {
             return new CommonResult<>(r, t);
         };
         Callable<CommonResult<NetRadioInfo>> getSubRadios = () -> {
-            List<NetRadioInfo> r = new LinkedList<>();
+            List<NetRadioInfo> r = new ArrayList<>();
             int t = 0;
 
             Map<String, Object> userSubRadioParams = new HashMap<>();
@@ -253,7 +253,7 @@ public class MeUserMenuReq {
      * @return
      */
     public CommonResult<NetUserInfo> getUserFollows(NetUserInfo netUserInfo, int page, int limit) {
-        List<NetUserInfo> res = new LinkedList<>();
+        List<NetUserInfo> res = new ArrayList<>();
         int t;
 
         String id = netUserInfo.getId();
@@ -307,7 +307,7 @@ public class MeUserMenuReq {
      * @return
      */
     public CommonResult<NetUserInfo> getUserFans(NetUserInfo netUserInfo, int page, int limit) {
-        List<NetUserInfo> res = new LinkedList<>();
+        List<NetUserInfo> res = new ArrayList<>();
         int t;
 
         String id = netUserInfo.getId();

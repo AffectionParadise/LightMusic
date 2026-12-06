@@ -11,7 +11,7 @@ import net.doge.util.core.http.HttpRequest;
 import net.doge.util.core.json.JsonUtil;
 
 import java.awt.image.BufferedImage;
-import java.util.LinkedList;
+import java.util.ArrayList;
 import java.util.List;
 
 public class QsRecommendPlaylistReq {
@@ -34,7 +34,7 @@ public class QsRecommendPlaylistReq {
      * 推荐歌单
      */
     public CommonResult<NetPlaylistInfo> getRecPlaylists(int page, int limit) {
-        List<NetPlaylistInfo> r = new LinkedList<>();
+        List<NetPlaylistInfo> r = new ArrayList<>();
         int t;
 
         String playlistInfoBody = HttpRequest.post(REC_PLAYLIST_QS_API)
@@ -77,7 +77,7 @@ public class QsRecommendPlaylistReq {
      * 发现歌单
      */
     public CommonResult<NetPlaylistInfo> getDiscoverPlaylists(int page, int limit) {
-        List<NetPlaylistInfo> r = new LinkedList<>();
+        List<NetPlaylistInfo> r = new ArrayList<>();
         int t;
 
         String playlistInfoBody = HttpRequest.post(DISCOVER_PLAYLIST_QS_API)

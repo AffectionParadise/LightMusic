@@ -6,8 +6,8 @@ import net.doge.entity.service.NetAlbumInfo;
 import net.doge.sdk.common.entity.CommonResult;
 import net.doge.util.core.http.HttpRequest;
 
+import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
 
@@ -30,7 +30,7 @@ public class DtAlbumMenuReq {
      */
     public CommonResult<String> getAlbumImgUrls(NetAlbumInfo albumInfo, int page, int limit, String cursor) {
         String id = albumInfo.getId();
-        List<String> imgUrls = new LinkedList<>();
+        List<String> imgUrls = new ArrayList<>();
         int total;
 
         Map<String, Object> params = new HashMap<>();

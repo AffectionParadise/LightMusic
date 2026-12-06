@@ -12,8 +12,8 @@ import net.doge.util.core.http.HttpRequest;
 import net.doge.util.core.text.LangUtil;
 
 import java.awt.image.BufferedImage;
+import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
 
@@ -43,7 +43,7 @@ public class MgRecommendPlaylistReq {
      * 歌单广场
      */
     public CommonResult<NetPlaylistInfo> getSquarePlaylists(int limit) {
-        List<NetPlaylistInfo> r = new LinkedList<>();
+        List<NetPlaylistInfo> r = new ArrayList<>();
         int t;
 
         Map<String, Object> params = new HashMap<>();
@@ -102,7 +102,7 @@ public class MgRecommendPlaylistReq {
      * 首页推荐歌单
      */
     public CommonResult<NetPlaylistInfo> getIndexRecPlaylists(int page, int limit) {
-        List<NetPlaylistInfo> r = new LinkedList<>();
+        List<NetPlaylistInfo> r = new ArrayList<>();
         int t;
 
         Map<String, Object> params = new HashMap<>();
@@ -150,7 +150,7 @@ public class MgRecommendPlaylistReq {
      * 推荐歌单(最新)
      */
     public CommonResult<NetPlaylistInfo> getRecNewPlaylists(int page, int limit) {
-        List<NetPlaylistInfo> r = new LinkedList<>();
+        List<NetPlaylistInfo> r = new ArrayList<>();
         int t;
 
         Map<String, Object> params = new HashMap<>();

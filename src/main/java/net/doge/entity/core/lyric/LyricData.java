@@ -68,7 +68,7 @@ public class LyricData {
     }
 
     private List<Statement> parse(String lyricStr, boolean isSubLyric) {
-        List<Statement> stmts = new LinkedList<>();
+        List<Statement> stmts = new ArrayList<>();
         if (StringUtil.isEmpty(lyricStr)) {
             if (isSubLyric) subLyricState = LyricState.NOT_EXISTS;
             else lyricState = LyricState.NOT_EXISTS;
@@ -118,15 +118,18 @@ public class LyricData {
 
     // 清洗歌词，移除空行并设置结束时间
     private void clean(List<Statement> stmts) {
-        for (int i = 0; i < stmts.size(); i++) {
-            Statement stmt = stmts.get(i);
-            if (stmt.notEmpty()) continue;
-            if (i > 0) {
-                Statement ls = stmts.get(i - 1);
-                if (!ls.hasEndTime()) ls.setEndTime(stmt.getTime());
+        int count = 0;
+        Statement previous = null;
+        for (Statement stmt : stmts) {
+            if (stmt.notEmpty()) {
+                stmts.set(count++, stmt);
+                previous = stmt;
+            } else if (previous != null && !previous.hasEndTime()) {
+                previous.setEndTime(stmt.getTime());
             }
-            stmts.remove(i--);
         }
+        // subList 返回原数据的视图，因此可操作原数据
+        stmts.subList(count, stmts.size()).clear();
     }
 
     // 子歌词支持滚动时，根据时间轴查找匹配的歌词

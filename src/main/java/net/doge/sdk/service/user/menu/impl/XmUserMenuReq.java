@@ -12,8 +12,8 @@ import net.doge.sdk.util.SdkUtil;
 import net.doge.util.core.http.HttpRequest;
 
 import java.awt.image.BufferedImage;
+import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.Callable;
@@ -46,7 +46,7 @@ public class XmUserMenuReq {
     public CommonResult<NetRadioInfo> getUserRadios(NetUserInfo userInfo, int page, int limit) {
         String id = userInfo.getId();
         Callable<CommonResult<NetRadioInfo>> getCreatedRadios = () -> {
-            List<NetRadioInfo> r = new LinkedList<>();
+            List<NetRadioInfo> r = new ArrayList<>();
             int t;
 
             Map<String, Object> params = new HashMap<>();
@@ -94,7 +94,7 @@ public class XmUserMenuReq {
             return new CommonResult<>(r, t);
         };
         Callable<CommonResult<NetRadioInfo>> getSubRadios = () -> {
-            List<NetRadioInfo> r = new LinkedList<>();
+            List<NetRadioInfo> r = new ArrayList<>();
             int t;
 
             Map<String, Object> params = new HashMap<>();
@@ -155,7 +155,7 @@ public class XmUserMenuReq {
      * @return
      */
     public CommonResult<NetUserInfo> getUserFollows(NetUserInfo netUserInfo, int page, int limit) {
-        List<NetUserInfo> res = new LinkedList<>();
+        List<NetUserInfo> res = new ArrayList<>();
         int t;
 
         String id = netUserInfo.getId();
@@ -212,7 +212,7 @@ public class XmUserMenuReq {
      * @return
      */
     public CommonResult<NetUserInfo> getUserFans(NetUserInfo netUserInfo, int page, int limit) {
-        List<NetUserInfo> res = new LinkedList<>();
+        List<NetUserInfo> res = new ArrayList<>();
         int t;
 
         String id = netUserInfo.getId();

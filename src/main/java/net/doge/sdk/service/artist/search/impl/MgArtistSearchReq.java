@@ -12,7 +12,7 @@ import net.doge.sdk.util.SdkUtil;
 import net.doge.util.core.json.JsonUtil;
 
 import java.awt.image.BufferedImage;
-import java.util.LinkedList;
+import java.util.ArrayList;
 import java.util.List;
 
 public class MgArtistSearchReq {
@@ -30,7 +30,7 @@ public class MgArtistSearchReq {
      * 根据关键词获取歌手
      */
     public CommonResult<NetArtistInfo> searchArtists(String keyword, int page, int limit) {
-        List<NetArtistInfo> r = new LinkedList<>();
+        List<NetArtistInfo> r = new ArrayList<>();
         int t;
 
         String artistInfoBody = SdkCommon.mgSearchRequest(MgSearchType.ARTIST, keyword, page, limit)

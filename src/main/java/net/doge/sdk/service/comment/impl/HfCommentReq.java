@@ -17,8 +17,8 @@ import org.jsoup.nodes.Element;
 import org.jsoup.select.Elements;
 
 import java.awt.image.BufferedImage;
+import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
 
@@ -40,7 +40,7 @@ public class HfCommentReq {
      * 获取评论
      */
     public CommonResult<NetCommentInfo> getComments(NetResource resource, int page, int limit) {
-        List<NetCommentInfo> res = new LinkedList<>();
+        List<NetCommentInfo> res = new ArrayList<>();
         int total;
 
         String id = resource.getId();

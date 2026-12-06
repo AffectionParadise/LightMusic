@@ -10,7 +10,7 @@ import org.jsoup.nodes.Document;
 import org.jsoup.nodes.Element;
 import org.jsoup.select.Elements;
 
-import java.util.LinkedList;
+import java.util.ArrayList;
 import java.util.List;
 
 public class GgMusicMenuReq {
@@ -33,7 +33,7 @@ public class GgMusicMenuReq {
      * @return
      */
     public CommonResult<NetMusicInfo> getSimilarSongs(NetMusicInfo netMusicInfo) {
-        List<NetMusicInfo> res = new LinkedList<>();
+        List<NetMusicInfo> res = new ArrayList<>();
         int t;
 
         String id = netMusicInfo.getId();

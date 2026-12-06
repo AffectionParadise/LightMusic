@@ -10,7 +10,7 @@ import org.jsoup.nodes.Document;
 import org.jsoup.nodes.Element;
 import org.jsoup.select.Elements;
 
-import java.util.LinkedList;
+import java.util.ArrayList;
 import java.util.List;
 
 public class FsHotMusicRecommendReq {
@@ -41,7 +41,7 @@ public class FsHotMusicRecommendReq {
      * 传播最快(原唱)
      */
     public CommonResult<NetMusicInfo> getSpreadYcSong(int page, int limit) {
-        List<NetMusicInfo> r = new LinkedList<>();
+        List<NetMusicInfo> r = new ArrayList<>();
         int t = 0;
 
         String musicInfoBody = HttpRequest.get(String.format(SPREAD_YC_MUSIC_FS_API, page))
@@ -78,7 +78,7 @@ public class FsHotMusicRecommendReq {
      * 分享最多(原唱)
      */
     public CommonResult<NetMusicInfo> getShareYcSong(int page, int limit) {
-        List<NetMusicInfo> r = new LinkedList<>();
+        List<NetMusicInfo> r = new ArrayList<>();
         int t = 0;
 
         String musicInfoBody = HttpRequest.get(String.format(SHARE_YC_MUSIC_FS_API, page))
@@ -115,7 +115,7 @@ public class FsHotMusicRecommendReq {
      * 传播最快(翻唱)
      */
     public CommonResult<NetMusicInfo> getSpreadFcSong(int page, int limit) {
-        List<NetMusicInfo> r = new LinkedList<>();
+        List<NetMusicInfo> r = new ArrayList<>();
         int t = 0;
 
         String musicInfoBody = HttpRequest.get(String.format(SPREAD_FC_MUSIC_FS_API, page))
@@ -152,7 +152,7 @@ public class FsHotMusicRecommendReq {
      * 分享最多(翻唱)
      */
     public CommonResult<NetMusicInfo> getShareFcSong(int page, int limit) {
-        List<NetMusicInfo> r = new LinkedList<>();
+        List<NetMusicInfo> r = new ArrayList<>();
         int t = 0;
 
         String musicInfoBody = HttpRequest.get(String.format(SHARE_FC_MUSIC_FS_API, page))
@@ -189,7 +189,7 @@ public class FsHotMusicRecommendReq {
      * 热门伴奏(伴奏)
      */
     public CommonResult<NetMusicInfo> getHotBzSong(int page, int limit) {
-        List<NetMusicInfo> r = new LinkedList<>();
+        List<NetMusicInfo> r = new ArrayList<>();
         int t = 0;
 
         String musicInfoBody = HttpRequest.get(String.format(HOT_BZ_MUSIC_FS_API, page))
@@ -230,7 +230,7 @@ public class FsHotMusicRecommendReq {
      * 下载排行(伴奏)
      */
     public CommonResult<NetMusicInfo> getRankBzSong(int page, int limit) {
-        List<NetMusicInfo> r = new LinkedList<>();
+        List<NetMusicInfo> r = new ArrayList<>();
         int t = 0;
 
         String musicInfoBody = HttpRequest.get(String.format(RANK_BZ_MUSIC_FS_API, page))

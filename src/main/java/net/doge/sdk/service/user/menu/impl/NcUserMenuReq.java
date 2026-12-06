@@ -16,7 +16,7 @@ import net.doge.util.core.http.constant.Method;
 import net.doge.util.core.json.JsonUtil;
 
 import java.awt.image.BufferedImage;
-import java.util.LinkedList;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
@@ -46,7 +46,7 @@ public class NcUserMenuReq {
      * @return
      */
     public CommonResult<NetPlaylistInfo> getUserPlaylists(NetUserInfo userInfo, int page, int limit) {
-        List<NetPlaylistInfo> res = new LinkedList<>();
+        List<NetPlaylistInfo> res = new ArrayList<>();
         int total;
 
         String id = userInfo.getId();
@@ -94,7 +94,7 @@ public class NcUserMenuReq {
      * @return
      */
     public CommonResult<NetRadioInfo> getUserRadios(NetUserInfo userInfo, int page, int limit) {
-        List<NetRadioInfo> res = new LinkedList<>();
+        List<NetRadioInfo> res = new ArrayList<>();
         int total;
 
         String id = userInfo.getId();
@@ -146,7 +146,7 @@ public class NcUserMenuReq {
      * @return
      */
     public CommonResult<NetUserInfo> getUserFollows(NetUserInfo netUserInfo, int page, int limit) {
-        List<NetUserInfo> res = new LinkedList<>();
+        List<NetUserInfo> res = new ArrayList<>();
         int t;
 
         String id = netUserInfo.getId();
@@ -198,7 +198,7 @@ public class NcUserMenuReq {
      * @return
      */
     public CommonResult<NetUserInfo> getUserFans(NetUserInfo netUserInfo, int page, int limit) {
-        List<NetUserInfo> res = new LinkedList<>();
+        List<NetUserInfo> res = new ArrayList<>();
         int t = 0;
 
         String id = netUserInfo.getId();

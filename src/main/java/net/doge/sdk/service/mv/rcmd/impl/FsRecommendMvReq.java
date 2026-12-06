@@ -11,8 +11,8 @@ import net.doge.util.core.http.HttpRequest;
 import net.doge.util.core.time.TimeUtil;
 
 import java.awt.image.BufferedImage;
+import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
 
@@ -38,7 +38,7 @@ public class FsRecommendMvReq {
      * 推荐 MV
      */
     public CommonResult<NetMvInfo> getRecommendMv(int page, int limit) {
-        List<NetMvInfo> r = new LinkedList<>();
+        List<NetMvInfo> r = new ArrayList<>();
         int t;
 
         Map<String, Object> params = new HashMap<>();
@@ -90,7 +90,7 @@ public class FsRecommendMvReq {
      * 最热 MV
      */
     public CommonResult<NetMvInfo> getHotMv(int page, int limit) {
-        List<NetMvInfo> r = new LinkedList<>();
+        List<NetMvInfo> r = new ArrayList<>();
         int t;
 
         Map<String, Object> params = new HashMap<>();
@@ -142,7 +142,7 @@ public class FsRecommendMvReq {
      * 最新 MV
      */
     public CommonResult<NetMvInfo> getNewMv(int page, int limit) {
-        List<NetMvInfo> r = new LinkedList<>();
+        List<NetMvInfo> r = new ArrayList<>();
         int t;
 
         Map<String, Object> params = new HashMap<>();

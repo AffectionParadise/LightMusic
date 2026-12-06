@@ -41,7 +41,7 @@ public class BiUserMenuReq {
      * @return
      */
     public CommonResult<NetMvInfo> getUserVideos(NetUserInfo userInfo, int sortType, int page, int limit) {
-        List<NetMvInfo> res = new LinkedList<>();
+        List<NetMvInfo> res = new ArrayList<>();
         int total = 0;
 
         String[] orders = {"pubdate", "click", "stow"};
@@ -99,7 +99,7 @@ public class BiUserMenuReq {
      * @return
      */
     public CommonResult<NetUserInfo> getUserFollows(NetUserInfo netUserInfo, int page, int limit) {
-        List<NetUserInfo> res = new LinkedList<>();
+        List<NetUserInfo> res = new ArrayList<>();
         int t = 0;
 
         String id = netUserInfo.getId();
@@ -147,7 +147,7 @@ public class BiUserMenuReq {
      * @return
      */
     public CommonResult<NetUserInfo> getUserFans(NetUserInfo netUserInfo, int page, int limit) {
-        List<NetUserInfo> res = new LinkedList<>();
+        List<NetUserInfo> res = new ArrayList<>();
         int t = 0;
 
         String id = netUserInfo.getId();

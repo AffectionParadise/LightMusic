@@ -12,8 +12,8 @@ import net.doge.sdk.util.SdkUtil;
 import net.doge.util.core.http.constant.Method;
 
 import java.awt.image.BufferedImage;
+import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
 
@@ -43,7 +43,7 @@ public class NcNewRadioReq {
      * 新晋电台榜
      */
     public CommonResult<NetRadioInfo> getNewRadios(int page, int limit) {
-        List<NetRadioInfo> r = new LinkedList<>();
+        List<NetRadioInfo> r = new ArrayList<>();
         int t;
 
         Map<NcReqOptEnum, String> options = NcReqOptsBuilder.weapi();
@@ -90,7 +90,7 @@ public class NcNewRadioReq {
      * 推荐个性电台
      */
     public CommonResult<NetRadioInfo> getPersonalizedRadios(int page, int limit) {
-        List<NetRadioInfo> r = new LinkedList<>();
+        List<NetRadioInfo> r = new ArrayList<>();
         int t;
 
         Map<NcReqOptEnum, String> options = NcReqOptsBuilder.weapi();
@@ -139,7 +139,7 @@ public class NcNewRadioReq {
      * 推荐电台
      */
     public CommonResult<NetRadioInfo> getRecommendRadios(int page, int limit) {
-        List<NetRadioInfo> r = new LinkedList<>();
+        List<NetRadioInfo> r = new ArrayList<>();
         int t;
 
         Map<NcReqOptEnum, String> options = NcReqOptsBuilder.weapi();
@@ -186,7 +186,7 @@ public class NcNewRadioReq {
      * 付费精品电台
      */
     public CommonResult<NetRadioInfo> getPayRadios(int page, int limit) {
-        List<NetRadioInfo> r = new LinkedList<>();
+        List<NetRadioInfo> r = new ArrayList<>();
         int t;
 
         Map<NcReqOptEnum, String> options = NcReqOptsBuilder.weapi();
@@ -230,7 +230,7 @@ public class NcNewRadioReq {
      * 付费精选电台
      */
     public CommonResult<NetRadioInfo> getPayGiftRadios(int page, int limit) {
-        List<NetRadioInfo> r = new LinkedList<>();
+        List<NetRadioInfo> r = new ArrayList<>();
         int t;
 
         Map<NcReqOptEnum, String> options = NcReqOptsBuilder.weapi();

@@ -45,7 +45,7 @@ public class KgNewMusicReq {
      * 每日推荐歌曲
      */
     public CommonResult<NetMusicInfo> getEverydaySong(int page, int limit) {
-        List<NetMusicInfo> r = new LinkedList<>();
+        List<NetMusicInfo> r = new ArrayList<>();
         int t;
 
         Map<KgReqOptEnum, Object> options = KgReqOptsBuilder.androidPost(EVERYDAY_SONG_KG_API);
@@ -99,7 +99,7 @@ public class KgNewMusicReq {
      * 首页刷歌
      */
     public CommonResult<NetMusicInfo> getHomeDiscoverSong(int page, int limit) {
-        List<NetMusicInfo> r = new LinkedList<>();
+        List<NetMusicInfo> r = new ArrayList<>();
         int t;
 
         Map<KgReqOptEnum, Object> options = KgReqOptsBuilder.androidPost(HOME_DISCOVER_SONG_KG_API);
@@ -154,7 +154,7 @@ public class KgNewMusicReq {
      * 华语新歌(接口分页)
      */
     public CommonResult<NetMusicInfo> getRecommendNewSong(String tag, int page, int limit) {
-        List<NetMusicInfo> r = new LinkedList<>();
+        List<NetMusicInfo> r = new ArrayList<>();
         int t = 0;
         String[] s = Tags.newSongTags.get(tag);
 
@@ -213,7 +213,7 @@ public class KgNewMusicReq {
      * 风格歌曲
      */
     public CommonResult<NetMusicInfo> getStyleSong(String tag, int page, int limit) {
-        List<NetMusicInfo> r = new LinkedList<>();
+        List<NetMusicInfo> r = new ArrayList<>();
         int t = 0;
         String[] s = Tags.newSongTags.get(tag);
 
@@ -269,7 +269,7 @@ public class KgNewMusicReq {
      * 主题歌单歌曲
      */
     public CommonResult<NetMusicInfo> getThemePlaylistSong(String tag, int page, int limit) {
-        List<NetMusicInfo> r = new LinkedList<>();
+        List<NetMusicInfo> r = new ArrayList<>();
         int t = 0;
         String[] s = Tags.newSongTags.get(tag);
 

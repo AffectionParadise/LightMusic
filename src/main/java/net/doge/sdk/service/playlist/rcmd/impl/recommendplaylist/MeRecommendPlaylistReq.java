@@ -13,8 +13,8 @@ import net.doge.util.core.StringUtil;
 import net.doge.util.core.http.HttpRequest;
 
 import java.awt.image.BufferedImage;
+import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
 
@@ -38,7 +38,7 @@ public class MeRecommendPlaylistReq {
      * 推荐歌单
      */
     public CommonResult<NetPlaylistInfo> getRecPlaylists(int page, int limit) {
-        List<NetPlaylistInfo> r = new LinkedList<>();
+        List<NetPlaylistInfo> r = new ArrayList<>();
         int t;
 
         String playlistInfoBody = HttpRequest.get(REC_PLAYLIST_ME_API)
@@ -81,7 +81,7 @@ public class MeRecommendPlaylistReq {
      * 分类歌单(最新)
      */
     public CommonResult<NetPlaylistInfo> getNewPlaylists(String tag, int page, int limit) {
-        List<NetPlaylistInfo> r = new LinkedList<>();
+        List<NetPlaylistInfo> r = new ArrayList<>();
         int t = 0;
         String[] s = Tags.recPlaylistTags.get(tag);
 

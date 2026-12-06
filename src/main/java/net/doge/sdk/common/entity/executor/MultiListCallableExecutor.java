@@ -3,8 +3,8 @@ package net.doge.sdk.common.entity.executor;
 import net.doge.constant.core.async.GlobalExecutors;
 import net.doge.util.core.exception.ExceptionUtil;
 
+import java.util.ArrayList;
 import java.util.LinkedHashSet;
-import java.util.LinkedList;
 import java.util.List;
 import java.util.Set;
 import java.util.concurrent.Callable;
@@ -14,7 +14,7 @@ import java.util.concurrent.Future;
  * 多请求任务执行管理器
  */
 public class MultiListCallableExecutor<T> {
-    private List<Future<List<T>>> taskList = new LinkedList<>();
+    private List<Future<List<T>>> taskList = new ArrayList<>();
 
     // 提交任务
     public void submit(Callable<List<T>> callable) {

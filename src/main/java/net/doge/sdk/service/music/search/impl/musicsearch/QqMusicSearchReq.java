@@ -11,7 +11,7 @@ import net.doge.sdk.common.constant.qq.QqSearchType;
 import net.doge.sdk.common.entity.CommonResult;
 import net.doge.sdk.util.SdkUtil;
 
-import java.util.LinkedList;
+import java.util.ArrayList;
 import java.util.List;
 
 public class QqMusicSearchReq {
@@ -29,7 +29,7 @@ public class QqMusicSearchReq {
      * 根据关键词获取歌曲
      */
     public CommonResult<NetMusicInfo> searchMusic(String keyword, int page, int limit) {
-        List<NetMusicInfo> r = new LinkedList<>();
+        List<NetMusicInfo> r = new ArrayList<>();
         int t;
 
         String musicInfoBody = SdkCommon.qqSearchRequest(QqSearchDevice.PC, QqSearchType.SONG, keyword, page, limit)
@@ -119,7 +119,7 @@ public class QqMusicSearchReq {
      * 根据歌词关键词获取歌曲
      */
     public CommonResult<NetMusicInfo> searchMusicByLyric(String keyword, int page, int limit) {
-        List<NetMusicInfo> r = new LinkedList<>();
+        List<NetMusicInfo> r = new ArrayList<>();
         int t;
 
         String musicInfoBody = SdkCommon.qqSearchRequest(QqSearchDevice.PC, QqSearchType.LYRIC, keyword, page, limit)

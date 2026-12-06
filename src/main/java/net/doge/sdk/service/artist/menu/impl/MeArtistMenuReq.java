@@ -12,8 +12,8 @@ import net.doge.sdk.util.SdkUtil;
 import net.doge.util.core.http.HttpRequest;
 
 import java.awt.image.BufferedImage;
+import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
 
@@ -43,7 +43,7 @@ public class MeArtistMenuReq {
      * @return
      */
     public CommonResult<NetUserInfo> getArtistFans(NetArtistInfo artistInfo, int page, int limit) {
-        List<NetUserInfo> res = new LinkedList<>();
+        List<NetUserInfo> res = new ArrayList<>();
         int t;
 
         String id = artistInfo.getId();
@@ -89,7 +89,7 @@ public class MeArtistMenuReq {
      * @return
      */
     public CommonResult<NetArtistInfo> getArtistBuddies(NetArtistInfo netArtistInfo, int page, int limit) {
-        List<NetArtistInfo> res = new LinkedList<>();
+        List<NetArtistInfo> res = new ArrayList<>();
         int t;
 
         String id = netArtistInfo.getId();
@@ -133,7 +133,7 @@ public class MeArtistMenuReq {
      * @return
      */
     public CommonResult<NetRadioInfo> getArtistRadios(NetArtistInfo artistInfo, int page, int limit) {
-        List<NetRadioInfo> res = new LinkedList<>();
+        List<NetRadioInfo> res = new ArrayList<>();
         int t;
 
         String id = artistInfo.getId();

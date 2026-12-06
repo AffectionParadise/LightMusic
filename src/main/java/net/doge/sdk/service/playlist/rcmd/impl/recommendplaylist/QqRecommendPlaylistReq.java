@@ -14,7 +14,7 @@ import net.doge.util.core.StringUtil;
 import net.doge.util.core.http.HttpRequest;
 
 import java.awt.image.BufferedImage;
-import java.util.LinkedList;
+import java.util.ArrayList;
 import java.util.List;
 
 public class QqRecommendPlaylistReq {
@@ -36,7 +36,7 @@ public class QqRecommendPlaylistReq {
      * 每日推荐(程序分页)
      */
     public CommonResult<NetPlaylistInfo> getRecommendPlaylistsQqDaily(int page, int limit) {
-        List<NetPlaylistInfo> r = new LinkedList<>();
+        List<NetPlaylistInfo> r = new ArrayList<>();
         int t;
 
         String playlistInfoBody = HttpRequest.post(SdkCommon.MAIN_QQ_API)
@@ -119,7 +119,7 @@ public class QqRecommendPlaylistReq {
      * 分类推荐歌单(最新)(接口分页)
      */
     public CommonResult<NetPlaylistInfo> getNewPlaylists(String tag, int page, int limit) {
-        List<NetPlaylistInfo> r = new LinkedList<>();
+        List<NetPlaylistInfo> r = new ArrayList<>();
         int t = 0;
         String[] s = Tags.recPlaylistTags.get(tag);
 

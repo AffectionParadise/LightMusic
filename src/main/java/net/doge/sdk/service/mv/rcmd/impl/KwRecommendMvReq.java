@@ -14,8 +14,8 @@ import net.doge.util.core.StringUtil;
 import net.doge.util.core.http.HttpResponse;
 
 import java.awt.image.BufferedImage;
+import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
 
@@ -37,7 +37,7 @@ public class KwRecommendMvReq {
      * 推荐 MV
      */
     public CommonResult<NetMvInfo> getRecommendMv(String tag, int page, int limit) {
-        List<NetMvInfo> r = new LinkedList<>();
+        List<NetMvInfo> r = new ArrayList<>();
         int t = 0;
         String[] s = Tags.mvTags.get(tag);
 

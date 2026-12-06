@@ -16,7 +16,7 @@ import org.jsoup.nodes.Element;
 import org.jsoup.select.Elements;
 
 import java.awt.image.BufferedImage;
-import java.util.LinkedList;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.Callable;
 
@@ -94,7 +94,7 @@ public class FsUserInfoReq {
         String id = userInfo.getId();
         // 原唱
         Callable<CommonResult<NetMusicInfo>> getYc = () -> {
-            List<NetMusicInfo> r = new LinkedList<>();
+            List<NetMusicInfo> r = new ArrayList<>();
             int t = 0;
 
             String userInfoBody = HttpRequest.get(String.format(USER_YC_SONGS_FS_API, id, page))
@@ -168,7 +168,7 @@ public class FsUserInfoReq {
         };
         // 翻唱
         Callable<CommonResult<NetMusicInfo>> getFc = () -> {
-            List<NetMusicInfo> r = new LinkedList<>();
+            List<NetMusicInfo> r = new ArrayList<>();
             int t = 0;
 
             String userInfoBody = HttpRequest.get(String.format(USER_FC_SONGS_FS_API, id, page))
@@ -242,7 +242,7 @@ public class FsUserInfoReq {
         };
         // 伴奏
         Callable<CommonResult<NetMusicInfo>> getBz = () -> {
-            List<NetMusicInfo> r = new LinkedList<>();
+            List<NetMusicInfo> r = new ArrayList<>();
             int t = 0;
 
             String userInfoBody = HttpRequest.get(String.format(USER_BZ_SONGS_FS_API, id, page))
@@ -328,7 +328,7 @@ public class FsUserInfoReq {
      * @return
      */
     public CommonResult<NetUserInfo> getUserInfo(String id) {
-        List<NetUserInfo> res = new LinkedList<>();
+        List<NetUserInfo> res = new ArrayList<>();
         Integer t = 1;
 
         String userInfoBody = HttpRequest.get(String.format(USER_DETAIL_FS_API, id))

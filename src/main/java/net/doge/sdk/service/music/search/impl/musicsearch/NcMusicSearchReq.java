@@ -14,7 +14,7 @@ import net.doge.util.core.http.constant.Method;
 import net.doge.util.core.json.JsonUtil;
 import net.doge.util.core.text.HtmlUtil;
 
-import java.util.LinkedList;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.StringJoiner;
@@ -38,7 +38,7 @@ public class NcMusicSearchReq {
      * 根据关键词获取歌曲
      */
     public CommonResult<NetMusicInfo> searchMusic(String keyword, int page, int limit) {
-        List<NetMusicInfo> r = new LinkedList<>();
+        List<NetMusicInfo> r = new ArrayList<>();
         int t = 0;
 
         Map<NcReqOptEnum, String> options = NcReqOptsBuilder.eapi("/api/cloudsearch/pc");
@@ -92,7 +92,7 @@ public class NcMusicSearchReq {
      * 根据歌词关键词获取歌曲
      */
     public CommonResult<NetMusicInfo> searchMusicByLyric(String keyword, int page, int limit) {
-        List<NetMusicInfo> r = new LinkedList<>();
+        List<NetMusicInfo> r = new ArrayList<>();
         int t = 0;
 
         Map<NcReqOptEnum, String> options = NcReqOptsBuilder.eapi("/api/cloudsearch/pc");
@@ -157,7 +157,7 @@ public class NcMusicSearchReq {
      * 根据关键词获取声音
      */
     public CommonResult<NetMusicInfo> searchVoice(String keyword, int page, int limit) {
-        List<NetMusicInfo> r = new LinkedList<>();
+        List<NetMusicInfo> r = new ArrayList<>();
         int t;
 
         final int lim = Math.min(20, limit);

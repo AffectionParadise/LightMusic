@@ -10,7 +10,7 @@ import net.doge.sdk.common.entity.CommonResult;
 import net.doge.sdk.util.SdkUtil;
 import net.doge.util.core.http.HttpRequest;
 
-import java.util.LinkedList;
+import java.util.ArrayList;
 import java.util.List;
 
 public class QqHotMusicRecommendReq {
@@ -28,7 +28,7 @@ public class QqHotMusicRecommendReq {
      * 流行指数榜
      */
     public CommonResult<NetMusicInfo> getPopularMusic(int page, int limit) {
-        List<NetMusicInfo> r = new LinkedList<>();
+        List<NetMusicInfo> r = new ArrayList<>();
         int t;
 
         String musicInfoBody = HttpRequest.post(SdkCommon.MAIN_QQ_API)
@@ -79,7 +79,7 @@ public class QqHotMusicRecommendReq {
      * 热歌榜
      */
     public CommonResult<NetMusicInfo> getHotMusic(int page, int limit) {
-        List<NetMusicInfo> r = new LinkedList<>();
+        List<NetMusicInfo> r = new ArrayList<>();
         int t;
 
         String musicInfoBody = HttpRequest.post(SdkCommon.MAIN_QQ_API)

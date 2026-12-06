@@ -12,8 +12,8 @@ import net.doge.util.core.http.HttpRequest;
 import net.doge.util.core.http.HttpResponse;
 
 import java.awt.image.BufferedImage;
+import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
 
@@ -37,7 +37,7 @@ public class KwRecommendPlaylistReq {
      * 推荐歌单(程序分页)
      */
     public CommonResult<NetPlaylistInfo> getRecommendPlaylists(int page, int limit) {
-        List<NetPlaylistInfo> r = new LinkedList<>();
+        List<NetPlaylistInfo> r = new ArrayList<>();
         int t = 0;
 
         Map<String, Object> params = new HashMap<>();
@@ -84,7 +84,7 @@ public class KwRecommendPlaylistReq {
      * 推荐歌单(最新)(程序分页)
      */
     public CommonResult<NetPlaylistInfo> getNewPlaylists(int page, int limit) {
-        List<NetPlaylistInfo> r = new LinkedList<>();
+        List<NetPlaylistInfo> r = new ArrayList<>();
         int t = 0;
 
         Map<String, Object> params = new HashMap<>();

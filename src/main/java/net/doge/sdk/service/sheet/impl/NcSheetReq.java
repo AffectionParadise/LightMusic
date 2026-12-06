@@ -14,8 +14,8 @@ import net.doge.util.core.http.constant.Method;
 import net.doge.util.core.json.JsonUtil;
 
 import java.awt.image.BufferedImage;
+import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
 
@@ -39,7 +39,7 @@ public class NcSheetReq {
      * 获取歌曲乐谱
      */
     public CommonResult<NetSheetInfo> getSheets(NetMusicInfo musicInfo) {
-        List<NetSheetInfo> res = new LinkedList<>();
+        List<NetSheetInfo> res = new ArrayList<>();
         int total = 0;
 
         String id = musicInfo.getId();
@@ -90,7 +90,7 @@ public class NcSheetReq {
      * 获取乐谱图片链接
      */
     public CommonResult<String> getSheetImgUrls(NetSheetInfo sheetInfo) {
-        List<String> res = new LinkedList<>();
+        List<String> res = new ArrayList<>();
         int total;
 
         String id = sheetInfo.getId();

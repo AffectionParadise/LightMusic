@@ -14,7 +14,7 @@ import net.doge.util.core.StringUtil;
 import net.doge.util.core.http.constant.Method;
 
 import java.awt.image.BufferedImage;
-import java.util.LinkedList;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
@@ -38,7 +38,7 @@ public class NcRadioInfoReq {
      * 根据电台 id 获取电台
      */
     public CommonResult<NetRadioInfo> getRadioInfo(String id) {
-        List<NetRadioInfo> res = new LinkedList<>();
+        List<NetRadioInfo> res = new ArrayList<>();
         Integer t = 1;
 
         Map<NcReqOptEnum, String> options = NcReqOptsBuilder.weapi();
@@ -109,7 +109,7 @@ public class NcRadioInfoReq {
      * 根据电台 id 获取里面歌曲的 id 并获取每首歌曲粗略信息，分页，返回 NetMusicInfo
      */
     public CommonResult<NetMusicInfo> getMusicInfoInRadio(NetRadioInfo radioInfo, int page, int limit) {
-        List<NetMusicInfo> res = new LinkedList<>();
+        List<NetMusicInfo> res = new ArrayList<>();
         int total;
 
         String id = radioInfo.getId();

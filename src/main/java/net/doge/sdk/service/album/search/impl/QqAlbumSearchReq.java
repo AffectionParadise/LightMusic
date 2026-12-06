@@ -12,7 +12,7 @@ import net.doge.sdk.common.entity.CommonResult;
 import net.doge.sdk.util.SdkUtil;
 
 import java.awt.image.BufferedImage;
-import java.util.LinkedList;
+import java.util.ArrayList;
 import java.util.List;
 
 public class QqAlbumSearchReq {
@@ -30,7 +30,7 @@ public class QqAlbumSearchReq {
      * 根据关键词获取专辑
      */
     public CommonResult<NetAlbumInfo> searchAlbums(String keyword, int page, int limit) {
-        List<NetAlbumInfo> r = new LinkedList<>();
+        List<NetAlbumInfo> r = new ArrayList<>();
         int t;
 
         String albumInfoBody = SdkCommon.qqSearchRequest(QqSearchDevice.PC, QqSearchType.ALBUM, keyword, page, limit)

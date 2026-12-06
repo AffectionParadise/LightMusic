@@ -12,7 +12,7 @@ import net.doge.sdk.util.SdkUtil;
 import net.doge.util.core.json.JsonUtil;
 
 import java.awt.image.BufferedImage;
-import java.util.LinkedList;
+import java.util.ArrayList;
 import java.util.List;
 
 public class MgPlaylistSearchReq {
@@ -30,7 +30,7 @@ public class MgPlaylistSearchReq {
      * 根据关键词获取歌单
      */
     public CommonResult<NetPlaylistInfo> searchPlaylists(String keyword, int page, int limit) {
-        List<NetPlaylistInfo> r = new LinkedList<>();
+        List<NetPlaylistInfo> r = new ArrayList<>();
         int t;
 
         String playlistInfoBody = SdkCommon.mgSearchRequest(MgSearchType.PLAYLIST, keyword, page, limit)

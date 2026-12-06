@@ -16,8 +16,8 @@ import net.doge.util.core.json.JsonUtil;
 import net.doge.util.core.time.TimeUtil;
 
 import java.awt.image.BufferedImage;
+import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
 
@@ -49,7 +49,7 @@ public class BiRecommendMvReq {
      * 首页推荐视频
      */
     public CommonResult<NetMvInfo> getIndexRecVideo(int page, int limit) {
-        List<NetMvInfo> r = new LinkedList<>();
+        List<NetMvInfo> r = new ArrayList<>();
         int t;
 
         String mvInfoBody = SdkCommon.biRequest(INDEX_REC_VIDEO_BI_API, null)
@@ -98,7 +98,7 @@ public class BiRecommendMvReq {
      * 热门视频
      */
     public CommonResult<NetMvInfo> getHotVideo(int page, int limit) {
-        List<NetMvInfo> r = new LinkedList<>();
+        List<NetMvInfo> r = new ArrayList<>();
         int t;
 
         Map<String, Object> params = new HashMap<>();
@@ -150,7 +150,7 @@ public class BiRecommendMvReq {
      * 入站必刷视频
      */
     public CommonResult<NetMvInfo> getPopPreciousVideo(int page, int limit) {
-        List<NetMvInfo> r = new LinkedList<>();
+        List<NetMvInfo> r = new ArrayList<>();
         int t;
 
         String mvInfoBody = HttpRequest.get(POP_PRECIOUS_VIDEO_BI_API)
@@ -199,7 +199,7 @@ public class BiRecommendMvReq {
      * 分区排行榜视频
      */
     public CommonResult<NetMvInfo> getCatRankVideo(String tag, int page, int limit) {
-        List<NetMvInfo> r = new LinkedList<>();
+        List<NetMvInfo> r = new ArrayList<>();
         int t = 0;
         String[] s = Tags.mvTags.get(tag);
 
@@ -256,7 +256,7 @@ public class BiRecommendMvReq {
      * 分区最新视频
      */
     public CommonResult<NetMvInfo> getCatNewVideo(String tag, int page, int limit) {
-        List<NetMvInfo> r = new LinkedList<>();
+        List<NetMvInfo> r = new ArrayList<>();
         int t = 0;
         String[] s = Tags.mvTags.get(tag);
 
@@ -316,7 +316,7 @@ public class BiRecommendMvReq {
      * 每周必看视频
      */
     public CommonResult<NetMvInfo> getPopSeriesVideo(String tag, int page, int limit) {
-        List<NetMvInfo> r = new LinkedList<>();
+        List<NetMvInfo> r = new ArrayList<>();
         int t = 0;
         String[] s = Tags.mvTags.get(tag);
 

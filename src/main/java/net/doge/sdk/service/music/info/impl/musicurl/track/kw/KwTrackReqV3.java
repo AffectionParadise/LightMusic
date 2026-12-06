@@ -5,8 +5,8 @@ import net.doge.constant.core.media.AudioQuality;
 import net.doge.util.core.http.HttpRequest;
 import net.doge.util.core.json.JsonUtil;
 
+import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
 
@@ -30,7 +30,7 @@ public class KwTrackReqV3 {
 
     private Map<String, String> brMap = new HashMap<>();
     // url 黑名单，为排除某些试听音频
-    private List<String> subStrBlacklist = new LinkedList<>();
+    private List<String> subStrBlacklist = new ArrayList<>();
 
     private void initMap() {
         brMap.put(AudioQuality.KEYS[AudioQuality.STANDARD], "128kmp3");

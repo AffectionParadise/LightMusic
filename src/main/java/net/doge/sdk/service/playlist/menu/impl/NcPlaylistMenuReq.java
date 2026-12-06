@@ -18,8 +18,8 @@ import org.jsoup.nodes.Element;
 import org.jsoup.select.Elements;
 
 import java.awt.image.BufferedImage;
+import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
 
@@ -45,7 +45,7 @@ public class NcPlaylistMenuReq {
      * @return
      */
     public CommonResult<NetPlaylistInfo> getSimilarPlaylists(NetPlaylistInfo netPlaylistInfo) {
-        List<NetPlaylistInfo> res = new LinkedList<>();
+        List<NetPlaylistInfo> res = new ArrayList<>();
         int t;
 
         String id = netPlaylistInfo.getId();
@@ -93,7 +93,7 @@ public class NcPlaylistMenuReq {
      * @return
      */
     public CommonResult<NetUserInfo> getPlaylistSubscribers(NetPlaylistInfo playlistInfo, int page, int limit) {
-        List<NetUserInfo> res = new LinkedList<>();
+        List<NetUserInfo> res = new ArrayList<>();
         int t;
 
         String id = playlistInfo.getId();

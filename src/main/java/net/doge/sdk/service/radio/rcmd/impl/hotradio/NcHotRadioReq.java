@@ -15,7 +15,7 @@ import net.doge.util.core.StringUtil;
 import net.doge.util.core.http.constant.Method;
 
 import java.awt.image.BufferedImage;
-import java.util.LinkedList;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
@@ -71,7 +71,7 @@ public class NcHotRadioReq {
      * 今日优选电台
      */
     public CommonResult<NetRadioInfo> getDailyRadios(int page, int limit) {
-        List<NetRadioInfo> r = new LinkedList<>();
+        List<NetRadioInfo> r = new ArrayList<>();
         int t;
 
         Map<NcReqOptEnum, String> options = NcReqOptsBuilder.weapi();
@@ -119,7 +119,7 @@ public class NcHotRadioReq {
      * 热门电台
      */
     public CommonResult<NetRadioInfo> getHotRadios(int page, int limit) {
-        List<NetRadioInfo> r = new LinkedList<>();
+        List<NetRadioInfo> r = new ArrayList<>();
         int t;
 
         Map<NcReqOptEnum, String> options = NcReqOptsBuilder.weapi();
@@ -165,7 +165,7 @@ public class NcHotRadioReq {
      * 热门电台榜
      */
     public CommonResult<NetRadioInfo> getRadiosRank(int page, int limit) {
-        List<NetRadioInfo> r = new LinkedList<>();
+        List<NetRadioInfo> r = new ArrayList<>();
         int t;
 
         Map<NcReqOptEnum, String> options = NcReqOptsBuilder.weapi();
@@ -211,7 +211,7 @@ public class NcHotRadioReq {
      * 推荐电台
      */
     public CommonResult<NetRadioInfo> getRecRadios(int page, int limit) {
-        List<NetRadioInfo> r = new LinkedList<>();
+        List<NetRadioInfo> r = new ArrayList<>();
         int t;
 
         Map<NcReqOptEnum, String> options = NcReqOptsBuilder.weapi();
@@ -257,7 +257,7 @@ public class NcHotRadioReq {
      * 分类热门电台
      */
     public CommonResult<NetRadioInfo> getCatHotRadios(String tag, int page, int limit) {
-        List<NetRadioInfo> r = new LinkedList<>();
+        List<NetRadioInfo> r = new ArrayList<>();
         int t = 0;
         String[] s = Tags.radioTags.get(tag);
 
@@ -308,7 +308,7 @@ public class NcHotRadioReq {
      * 分类推荐电台
      */
     public CommonResult<NetRadioInfo> getCatRecRadios(String tag, int page, int limit) {
-        List<NetRadioInfo> r = new LinkedList<>();
+        List<NetRadioInfo> r = new ArrayList<>();
         int t = 0;
         String[] s = Tags.radioTags.get(tag);
 

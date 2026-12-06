@@ -16,7 +16,7 @@ import net.doge.sdk.util.SdkUtil;
 import net.doge.util.core.StringUtil;
 
 import java.awt.image.BufferedImage;
-import java.util.LinkedList;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
@@ -40,7 +40,7 @@ public class KgNewAlbumReq {
      * 新碟上架
      */
     public CommonResult<NetAlbumInfo> getNewAlbums(String tag, int page, int limit) {
-        List<NetAlbumInfo> r = new LinkedList<>();
+        List<NetAlbumInfo> r = new ArrayList<>();
         int t = 0;
         String[] s = Tags.newAlbumTags.get(tag);
 
@@ -89,7 +89,7 @@ public class KgNewAlbumReq {
      * 编辑精选专辑
      */
     public CommonResult<NetAlbumInfo> getIpAlbums(String tag, int page, int limit) {
-        List<NetAlbumInfo> r = new LinkedList<>();
+        List<NetAlbumInfo> r = new ArrayList<>();
         int t = 0;
         String[] s = Tags.newAlbumTags.get(tag);
 

@@ -9,7 +9,7 @@ import net.doge.sdk.common.opt.nc.NcReqOptEnum;
 import net.doge.sdk.common.opt.nc.NcReqOptsBuilder;
 import net.doge.util.core.http.constant.Method;
 
-import java.util.LinkedList;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
@@ -37,7 +37,7 @@ public class NcRecommendProgramReq {
      * 获取推荐节目
      */
     public CommonResult<NetMusicInfo> getRecommendPrograms(int page, int limit) {
-        List<NetMusicInfo> r = new LinkedList<>();
+        List<NetMusicInfo> r = new ArrayList<>();
         int t;
 
         Map<NcReqOptEnum, String> options = NcReqOptsBuilder.weapi();
@@ -80,7 +80,7 @@ public class NcRecommendProgramReq {
      * 推荐个性节目
      */
     public CommonResult<NetMusicInfo> getPersonalizedPrograms(int page, int limit) {
-        List<NetMusicInfo> r = new LinkedList<>();
+        List<NetMusicInfo> r = new ArrayList<>();
         int t;
 
         Map<NcReqOptEnum, String> options = NcReqOptsBuilder.weapi();
@@ -123,7 +123,7 @@ public class NcRecommendProgramReq {
      * 24 小时节目榜
      */
     public CommonResult<NetMusicInfo> get24HoursPrograms(int page, int limit) {
-        List<NetMusicInfo> r = new LinkedList<>();
+        List<NetMusicInfo> r = new ArrayList<>();
         int t;
 
         Map<NcReqOptEnum, String> options = NcReqOptsBuilder.weapi();
@@ -166,7 +166,7 @@ public class NcRecommendProgramReq {
      * 节目榜
      */
     public CommonResult<NetMusicInfo> getProgramsRank(int page, int limit) {
-        List<NetMusicInfo> r = new LinkedList<>();
+        List<NetMusicInfo> r = new ArrayList<>();
         int t;
 
         Map<NcReqOptEnum, String> options = NcReqOptsBuilder.weapi();

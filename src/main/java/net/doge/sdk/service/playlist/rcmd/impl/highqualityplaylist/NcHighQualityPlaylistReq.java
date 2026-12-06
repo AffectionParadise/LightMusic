@@ -16,7 +16,7 @@ import net.doge.util.core.http.constant.Method;
 import net.doge.util.core.json.JsonUtil;
 
 import java.awt.image.BufferedImage;
-import java.util.LinkedList;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
@@ -40,7 +40,7 @@ public class NcHighQualityPlaylistReq {
      * 精品歌单(程序分页)
      */
     public CommonResult<NetPlaylistInfo> getHighQualityPlaylists(String tag, int page, int limit) {
-        List<NetPlaylistInfo> r = new LinkedList<>();
+        List<NetPlaylistInfo> r = new ArrayList<>();
         int t = 0;
         String[] s = Tags.hotPlaylistTags.get(tag);
 
@@ -88,7 +88,7 @@ public class NcHighQualityPlaylistReq {
      * 网友精选碟(最热)(接口分页)
      */
     public CommonResult<NetPlaylistInfo> getHotPickedPlaylists(String tag, int page, int limit) {
-        List<NetPlaylistInfo> r = new LinkedList<>();
+        List<NetPlaylistInfo> r = new ArrayList<>();
         int t = 0;
         String[] s = Tags.hotPlaylistTags.get(tag);
 
@@ -136,7 +136,7 @@ public class NcHighQualityPlaylistReq {
      * 网友精选碟(最新)(接口分页)
      */
     public CommonResult<NetPlaylistInfo> getNewPickedPlaylists(String tag, int page, int limit) {
-        List<NetPlaylistInfo> r = new LinkedList<>();
+        List<NetPlaylistInfo> r = new ArrayList<>();
         int t = 0;
         String[] s = Tags.hotPlaylistTags.get(tag);
 

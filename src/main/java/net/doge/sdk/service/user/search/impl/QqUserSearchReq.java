@@ -12,7 +12,7 @@ import net.doge.sdk.common.entity.CommonResult;
 import net.doge.sdk.util.SdkUtil;
 
 import java.awt.image.BufferedImage;
-import java.util.LinkedList;
+import java.util.ArrayList;
 import java.util.List;
 
 public class QqUserSearchReq {
@@ -30,7 +30,7 @@ public class QqUserSearchReq {
      * 根据关键词获取用户
      */
     public CommonResult<NetUserInfo> searchUsers(String keyword, int page, int limit) {
-        List<NetUserInfo> r = new LinkedList<>();
+        List<NetUserInfo> r = new ArrayList<>();
         int t;
 
         String userInfoBody = SdkCommon.qqSearchRequest(QqSearchDevice.PC, QqSearchType.USER, keyword, page, limit)

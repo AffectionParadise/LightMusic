@@ -13,8 +13,8 @@ import org.jsoup.nodes.Document;
 import org.jsoup.nodes.Element;
 import org.jsoup.select.Elements;
 
+import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
 
@@ -48,7 +48,7 @@ public class FsNewMusicReq {
      * 最新上传(原唱)
      */
     public CommonResult<NetMusicInfo> getLatestYcSong(String tag, int page, int limit) {
-        List<NetMusicInfo> r = new LinkedList<>();
+        List<NetMusicInfo> r = new ArrayList<>();
         int t = 0;
         String[] s = Tags.newSongTags.get(tag);
 
@@ -94,7 +94,7 @@ public class FsNewMusicReq {
      * 网站推荐(原唱)
      */
     public CommonResult<NetMusicInfo> getWebsiteRecYcSong(String tag, int page, int limit) {
-        List<NetMusicInfo> r = new LinkedList<>();
+        List<NetMusicInfo> r = new ArrayList<>();
         int t = 0;
         String[] s = Tags.newSongTags.get(tag);
 
@@ -140,7 +140,7 @@ public class FsNewMusicReq {
      * 候选推荐(原唱)
      */
     public CommonResult<NetMusicInfo> getCandiRecYcSong(String tag, int page, int limit) {
-        List<NetMusicInfo> r = new LinkedList<>();
+        List<NetMusicInfo> r = new ArrayList<>();
         int t = 0;
         String[] s = Tags.newSongTags.get(tag);
 
@@ -186,7 +186,7 @@ public class FsNewMusicReq {
      * 最新上传(翻唱)
      */
     public CommonResult<NetMusicInfo> getLatestFcSong(String tag, int page, int limit) {
-        List<NetMusicInfo> r = new LinkedList<>();
+        List<NetMusicInfo> r = new ArrayList<>();
         int t = 0;
         String[] s = Tags.newSongTags.get(tag);
 
@@ -232,7 +232,7 @@ public class FsNewMusicReq {
      * 网站推荐(翻唱)
      */
     public CommonResult<NetMusicInfo> getWebsiteRecFcSong(String tag, int page, int limit) {
-        List<NetMusicInfo> r = new LinkedList<>();
+        List<NetMusicInfo> r = new ArrayList<>();
         int t = 0;
         String[] s = Tags.newSongTags.get(tag);
 
@@ -278,7 +278,7 @@ public class FsNewMusicReq {
      * 候选推荐(翻唱)
      */
     public CommonResult<NetMusicInfo> getCandiRecFcSong(String tag, int page, int limit) {
-        List<NetMusicInfo> r = new LinkedList<>();
+        List<NetMusicInfo> r = new ArrayList<>();
         int t = 0;
         String[] s = Tags.newSongTags.get(tag);
 
@@ -324,7 +324,7 @@ public class FsNewMusicReq {
      * 所有伴奏(伴奏)
      */
     public CommonResult<NetMusicInfo> getAllBzSong(int page, int limit) {
-        List<NetMusicInfo> r = new LinkedList<>();
+        List<NetMusicInfo> r = new ArrayList<>();
         int t;
 
         String musicInfoBody = HttpRequest.get(String.format(ALL_BZ_MUSIC_FS_API, page))

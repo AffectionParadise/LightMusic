@@ -49,8 +49,8 @@ import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.io.File;
 import java.lang.reflect.Field;
+import java.util.ArrayList;
 import java.util.Collections;
-import java.util.LinkedList;
 import java.util.List;
 
 /**
@@ -132,7 +132,7 @@ public class VideoDialog extends AbstractTitledDialog {
     private CustomButton fobTimeButton = new CustomButton(fobTimeIcon);
     private CustomButton fullScreenButton = new CustomButton(fullScreenIcon);
     private CustomPopupMenu fobTimePopupMenu;
-    private List<CustomRadioButtonMenuItem> fobButtonGroup = new LinkedList<>();
+    private List<CustomRadioButtonMenuItem> fobButtonGroup = new ArrayList<>();
     private final String SECONDS = I18n.getText("seconds");
     private CustomRadioButtonMenuItem[] fobTimeMenuItems = {
             new CustomRadioButtonMenuItem("5" + SECONDS),

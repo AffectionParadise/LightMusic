@@ -18,8 +18,8 @@ import net.doge.util.core.http.HttpRequest;
 import net.doge.util.core.text.LangUtil;
 
 import java.awt.image.BufferedImage;
+import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
 
@@ -49,7 +49,7 @@ public class KgRecommendPlaylistReq {
      * 每页固定 30 条的推荐歌单
      */
     public CommonResult<NetPlaylistInfo> getRecommendPlaylists(int page) {
-        List<NetPlaylistInfo> r = new LinkedList<>();
+        List<NetPlaylistInfo> r = new ArrayList<>();
         int t;
 
         Map<String, Object> params = new HashMap<>();
@@ -94,7 +94,7 @@ public class KgRecommendPlaylistReq {
      * 推荐歌单(推荐)
      */
     public CommonResult<NetPlaylistInfo> getRecommendTagPlaylists(String tag, int page, int limit) {
-        List<NetPlaylistInfo> r = new LinkedList<>();
+        List<NetPlaylistInfo> r = new ArrayList<>();
         int t = 0;
         String[] s = Tags.recPlaylistTags.get(tag);
 
@@ -143,7 +143,7 @@ public class KgRecommendPlaylistReq {
      * 推荐歌单(最新)
      */
     public CommonResult<NetPlaylistInfo> getNewTagPlaylists(String tag, int page, int limit) {
-        List<NetPlaylistInfo> r = new LinkedList<>();
+        List<NetPlaylistInfo> r = new ArrayList<>();
         int t = 0;
         String[] s = Tags.recPlaylistTags.get(tag);
 
@@ -192,7 +192,7 @@ public class KgRecommendPlaylistReq {
      * Top 歌单
      */
     public CommonResult<NetPlaylistInfo> getTopPlaylists(int page, int limit) {
-        List<NetPlaylistInfo> r = new LinkedList<>();
+        List<NetPlaylistInfo> r = new ArrayList<>();
         int t;
 
         Map<KgReqOptEnum, Object> options = KgReqOptsBuilder.androidPost(TOP_PLAYLIST_KG_API);
@@ -238,7 +238,7 @@ public class KgRecommendPlaylistReq {
      * 音效歌单
      */
     public CommonResult<NetPlaylistInfo> getSoundEffectPlaylists(int page, int limit) {
-        List<NetPlaylistInfo> r = new LinkedList<>();
+        List<NetPlaylistInfo> r = new ArrayList<>();
         int t;
 
         Map<KgReqOptEnum, Object> options = KgReqOptsBuilder.androidPost(SOUND_EFFECT_PLAYLIST_KG_API);

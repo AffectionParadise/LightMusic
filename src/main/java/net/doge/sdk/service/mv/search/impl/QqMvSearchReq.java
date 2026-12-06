@@ -12,7 +12,7 @@ import net.doge.sdk.common.entity.CommonResult;
 import net.doge.sdk.util.SdkUtil;
 
 import java.awt.image.BufferedImage;
-import java.util.LinkedList;
+import java.util.ArrayList;
 import java.util.List;
 
 public class QqMvSearchReq {
@@ -30,7 +30,7 @@ public class QqMvSearchReq {
      * 根据关键词获取 MV
      */
     public CommonResult<NetMvInfo> searchMvs(String keyword, int page, int limit) {
-        List<NetMvInfo> r = new LinkedList<>();
+        List<NetMvInfo> r = new ArrayList<>();
         int t;
 
         String mvInfoBody = SdkCommon.qqSearchRequest(QqSearchDevice.PC, QqSearchType.MV, keyword, page, limit)

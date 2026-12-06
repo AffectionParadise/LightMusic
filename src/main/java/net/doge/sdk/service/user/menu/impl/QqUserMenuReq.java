@@ -16,8 +16,8 @@ import net.doge.util.core.json.JsonUtil;
 import net.doge.util.core.time.TimeUtil;
 
 import java.awt.image.BufferedImage;
+import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.Callable;
@@ -49,7 +49,7 @@ public class QqUserMenuReq {
         String id = userInfo.getId();
         // 创建的歌单
         Callable<CommonResult<NetPlaylistInfo>> getCreatedPlaylists = () -> {
-            List<NetPlaylistInfo> r = new LinkedList<>();
+            List<NetPlaylistInfo> r = new ArrayList<>();
             int t = 0;
 
             Map<String, Object> params = new HashMap<>();
@@ -106,7 +106,7 @@ public class QqUserMenuReq {
         };
         // 收藏的歌单
         Callable<CommonResult<NetPlaylistInfo>> getCollectedPlaylists = () -> {
-            List<NetPlaylistInfo> r = new LinkedList<>();
+            List<NetPlaylistInfo> r = new ArrayList<>();
             int t = 0;
 
             Map<String, Object> params = new HashMap<>();
@@ -167,7 +167,7 @@ public class QqUserMenuReq {
      * @return
      */
     public CommonResult<NetAlbumInfo> getUserAlbums(NetUserInfo userInfo, int page, int limit) {
-        List<NetAlbumInfo> res = new LinkedList<>();
+        List<NetAlbumInfo> res = new ArrayList<>();
         int total;
 
         String id = userInfo.getId();

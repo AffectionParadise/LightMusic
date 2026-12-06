@@ -15,7 +15,7 @@ import org.jsoup.nodes.Element;
 import org.jsoup.select.Elements;
 
 import java.awt.image.BufferedImage;
-import java.util.LinkedList;
+import java.util.ArrayList;
 import java.util.List;
 
 public class DbRadioMenuReq {
@@ -44,7 +44,7 @@ public class DbRadioMenuReq {
      * @return
      */
     public CommonResult<NetRadioInfo> getSimilarRadios(NetRadioInfo radioInfo) {
-        List<NetRadioInfo> res = new LinkedList<>();
+        List<NetRadioInfo> res = new ArrayList<>();
         int t;
 
         String id = radioInfo.getId();
@@ -88,7 +88,7 @@ public class DbRadioMenuReq {
      * @return
      */
     public CommonResult<NetArtistInfo> getRadioArtists(NetRadioInfo radioInfo) {
-        List<NetArtistInfo> res = new LinkedList<>();
+        List<NetArtistInfo> res = new ArrayList<>();
         int t = 0;
 
         String id = radioInfo.getId();

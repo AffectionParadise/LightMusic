@@ -15,7 +15,7 @@ import org.jsoup.nodes.Element;
 import org.jsoup.select.Elements;
 
 import java.awt.image.BufferedImage;
-import java.util.LinkedList;
+import java.util.ArrayList;
 import java.util.List;
 
 public class GgUserInfoReq {
@@ -47,7 +47,7 @@ public class GgUserInfoReq {
      * 根据用户 id 获取里面歌曲的 id 并获取每首歌曲粗略信息，分页，返回 NetMusicInfo
      */
     public CommonResult<NetMusicInfo> getMusicInfoInUser(NetUserInfo userInfo, int page, int limit) {
-        List<NetMusicInfo> res = new LinkedList<>();
+        List<NetMusicInfo> res = new ArrayList<>();
         int total;
 
         String id = userInfo.getId();
@@ -89,7 +89,7 @@ public class GgUserInfoReq {
      * @return
      */
     public CommonResult<NetUserInfo> getUserInfo(String id) {
-        List<NetUserInfo> res = new LinkedList<>();
+        List<NetUserInfo> res = new ArrayList<>();
         Integer t = 1;
 
         String userInfoBody = HttpRequest.get(String.format(USER_DETAIL_GG_API, id))

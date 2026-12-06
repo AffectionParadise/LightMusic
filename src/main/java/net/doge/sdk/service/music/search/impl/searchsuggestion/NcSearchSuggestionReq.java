@@ -8,7 +8,7 @@ import net.doge.sdk.common.opt.nc.NcReqOptsBuilder;
 import net.doge.util.core.http.constant.Method;
 import net.doge.util.core.json.JsonUtil;
 
-import java.util.LinkedList;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
@@ -34,7 +34,7 @@ public class NcSearchSuggestionReq {
      * @return
      */
     public List<String> getSimpleSearchSuggestion(String keyword) {
-        List<String> r = new LinkedList<>();
+        List<String> r = new ArrayList<>();
 
         Map<NcReqOptEnum, String> options = NcReqOptsBuilder.weapi();
         String searchSuggestionBody = SdkCommon.ncRequest(Method.POST, SIMPLE_SEARCH_SUGGESTION_NC_API, String.format("{\"s\":\"%s\"}", keyword), options)
@@ -59,7 +59,7 @@ public class NcSearchSuggestionReq {
      * @return
      */
     public List<String> getSearchSuggestion(String keyword) {
-        List<String> r = new LinkedList<>();
+        List<String> r = new ArrayList<>();
 
         Map<NcReqOptEnum, String> options = NcReqOptsBuilder.weapi();
         String searchSuggestionBody = SdkCommon.ncRequest(Method.POST, SEARCH_SUGGESTION_NC_API, String.format("{\"s\":\"%s\"}", keyword), options)

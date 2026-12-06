@@ -7,7 +7,7 @@ import net.doge.sdk.common.opt.kg.KgReqOptEnum;
 import net.doge.sdk.common.opt.kg.KgReqOptsBuilder;
 import net.doge.util.core.http.HttpRequest;
 
-import java.util.LinkedList;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
@@ -34,7 +34,7 @@ public class KgHotSearchReq {
      * @return
      */
     public List<String> getHotSearch() {
-        List<String> r = new LinkedList<>();
+        List<String> r = new ArrayList<>();
 
         Map<String, Object> params = new TreeMap<>();
         params.put("signature", "ee44edb9d7155821412d220bcaf509dd");
@@ -64,7 +64,7 @@ public class KgHotSearchReq {
      * @return
      */
     public List<String> getDefaultSearch() {
-        List<String> r = new LinkedList<>();
+        List<String> r = new ArrayList<>();
 
         Map<String, Object> params = new TreeMap<>();
         params.put("clientver", 12329);

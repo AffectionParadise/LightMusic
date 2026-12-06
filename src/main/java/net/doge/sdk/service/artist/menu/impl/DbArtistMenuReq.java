@@ -16,8 +16,8 @@ import org.jsoup.nodes.Element;
 import org.jsoup.select.Elements;
 
 import java.awt.image.BufferedImage;
+import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
 
@@ -45,7 +45,7 @@ public class DbArtistMenuReq {
      * 获取歌手照片链接
      */
     public CommonResult<String> getArtistImgUrls(NetArtistInfo artistInfo, int page) {
-        List<String> res = new LinkedList<>();
+        List<String> res = new ArrayList<>();
         int total;
 
         String id = artistInfo.getId();
@@ -78,7 +78,7 @@ public class DbArtistMenuReq {
      * @return
      */
     public CommonResult<NetUserInfo> getArtistFans(NetArtistInfo artistInfo, int page) {
-        List<NetUserInfo> res = new LinkedList<>();
+        List<NetUserInfo> res = new ArrayList<>();
         int t;
 
         String id = artistInfo.getId();
@@ -127,7 +127,7 @@ public class DbArtistMenuReq {
      * @return
      */
     public CommonResult<NetArtistInfo> getArtistBuddies(NetArtistInfo netArtistInfo, int page, int limit) {
-        List<NetArtistInfo> res = new LinkedList<>();
+        List<NetArtistInfo> res = new ArrayList<>();
         int t;
 
         String id = netArtistInfo.getId();
@@ -172,7 +172,7 @@ public class DbArtistMenuReq {
      * @return
      */
     public CommonResult<NetRadioInfo> getArtistRadios(NetArtistInfo artistInfo, int page, int limit) {
-        List<NetRadioInfo> res = new LinkedList<>();
+        List<NetRadioInfo> res = new ArrayList<>();
         int t;
 
         String id = artistInfo.getId();

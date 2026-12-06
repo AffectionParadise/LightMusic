@@ -14,7 +14,7 @@ import org.jsoup.nodes.Document;
 import org.jsoup.nodes.Element;
 import org.jsoup.select.Elements;
 
-import java.util.LinkedList;
+import java.util.ArrayList;
 import java.util.List;
 
 public class HfHotMusicRecommendReq {
@@ -35,7 +35,7 @@ public class HfHotMusicRecommendReq {
      * 热门歌曲
      */
     public CommonResult<NetMusicInfo> getHotMusic(String tag, int page, int limit) {
-        List<NetMusicInfo> r = new LinkedList<>();
+        List<NetMusicInfo> r = new ArrayList<>();
         int t = 0;
         String[] s = Tags.hotSongTags.get(tag);
 
