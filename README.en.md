@@ -1,0 +1,336 @@
+<p align="center">
+    <a href="https://github.com/AffectionParadise/LightMusic/releases/tag/application">
+        <img width="200" height="200" alt="LightMusic" src="https://github.com/user-attachments/assets/a309a0f1-9f28-463e-8521-d11011344c68" />
+    </a>
+</p>
+
+<p align="center">
+    <a href="https://github.com/AffectionParadise/LightMusic/releases/tag/application">
+        <img alt="GitHub release" src="https://img.shields.io/github/v/release/AffectionParadise/LightMusic?display_name=release&amp;style=flat-square" />
+    </a>
+    <a href="https://github.com/AffectionParadise/LightMusic/releases/tag/application">
+        <img alt="Total GitHub downloads" src="https://img.shields.io/github/downloads/AffectionParadise/LightMusic/total?style=flat-square&amp;label=Downloads" />
+    </a>
+    <a href="https://github.com/AffectionParadise/LightMusic">
+        <img alt="GitHub stars" src="https://img.shields.io/github/stars/AffectionParadise/LightMusic?style=flat-square" />
+    </a>
+    <a href="https://github.com/AffectionParadise/LightMusic/forks">
+        <img alt="GitHub forks" src="https://img.shields.io/github/forks/AffectionParadise/LightMusic?style=flat-square" />
+    </a>
+    <a href="https://github.com/AffectionParadise/LightMusic/issues">
+        <img alt="Open GitHub issues" src="https://img.shields.io/github/issues/AffectionParadise/LightMusic?style=flat-square" />
+    </a>
+    <a href="#project-terms">
+        <img alt="License and supplemental project terms" src="https://img.shields.io/github/license/AffectionParadise/LightMusic?style=flat-square" />
+    </a>
+</p>
+
+<h1 align="center">LightMusic</h1>
+
+<p align="center"><a href="README.md">简体中文</a> · <strong>English</strong></p>
+
+<p align="center">A desktop music player built with Java 8, Swing, and JavaFX, with a local music library, multi-source search, and word-by-word lyrics.</p>
+
+<p align="center">
+    <a href="https://github.com/AffectionParadise/LightMusic/releases/tag/application"><strong>Download for Windows</strong></a>
+    · <a href="#user-guide">User guide</a>
+    · <a href="#troubleshooting">Troubleshooting</a>
+    · <a href="#building-from-source">Building from source</a>
+    · <a href="https://github.com/AffectionParadise/LightMusic/issues">Report an issue</a>
+</p>
+
+## Download and launch
+
+Windows 7 and later are the primary supported platforms. Support for macOS and Linux is still in
+development. [Report a compatibility issue](https://github.com/AffectionParadise/LightMusic/issues)
+
+1. Download `LightMusic.zip` under **Assets** on the official release
+   page. [GitHub Releases](https://github.com/AffectionParadise/LightMusic/releases/tag/application)
+2. Extract the entire archive to a writable folder. Keep the bundled resources, plugins, and runtime together.
+3. Run `LightMusic.exe` from the extracted folder and read the first-run guide. You can reopen it from the main menu.
+
+GitHub is the official distribution channel. Copies on other sites are third-party redistributions. **Please do not
+promote LightMusic on social media. The author will discontinue the associated services if promotion draws widespread
+attention.**
+
+## Screenshot
+
+<img width="1713" height="1084" alt="The LightMusic desktop player" src="https://github.com/user-attachments/assets/1e26093d-de90-4f75-8ddf-ec2324f4f9bd" />
+
+The theme, layout, and playback content shown here may differ from the version you use.
+
+## Features
+
+| Feature                    | What you can do                                                                                                                                                    |
+|----------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| Local library              | Add multiple tracks or import a folder, filter and sort tracks, and manage the queue and local playlists                                                           |
+| Online discovery           | Search for tracks across sources and browse recommendations, charts, playlists, albums, artists, radio, music videos, and users                                    |
+| Favorites and playlists    | Save online tracks and playlists, find public playlists on supported sources, and back up or restore local music lists and favorites                               |
+| Playback and audio         | Play in order, repeat a track or playlist, shuffle, or pause when a track ends. Adjust volume, equalizer settings, and channel balance                             |
+| Lyrics                     | Follow the current line with spring animations and word-by-word highlights with a soft glow. View translations, romanization, or desktop lyrics, and adjust timing |
+| Music videos and downloads | Play music videos, set separate quality preferences for playback and downloads, and manage track, lyric, and video downloads                                       |
+| Interface                  | Use mini mode, customize themes, fonts, background effects, and the spectrum display, or hide individual sidebar tabs                                              |
+
+Search results, playlist availability, lyrics, and audio or video quality depend on the source, the track, and the
+service status.
+
+## User guide
+
+### Import local music
+
+In **Local Music**, use **Add tracks** to select multiple files at once or **Add track folders** to import supported
+files from a folder. Import subfolders separately.
+
+Use `Ctrl` to select individual tracks, `Shift` to select a range, and `Ctrl+A` to select all tracks. Depending on the
+list, the context menu lets you queue tracks, add them to favorites, or locate the files.
+
+### Search and save online playlists
+
+1. Open the relevant tab and search for a track, album, artist, or playlist. If the tab has a source selector, choose
+   the source you want to search.
+2. You can save public playlists from supported sources without signing in to those services. Search for the username
+   under **Users**, right-click a result, choose **View playlists**, and save the playlist you want.
+3. If you know the playlist ID, enable **Playlist ID** search under **Playlists** and enter the ID. Results depend on
+   source support and the playlist's access settings.
+
+### Playback, lyrics, and downloads
+
+- As playback moves to a new lyric line, the list scrolls smoothly to follow it. Nearby lines move in sequence and
+  settle with a slight bounce. The current line grows as the previous line returns to its regular size.
+- Highlights advance through individual words or timed segments as the song plays. The text rises slightly, and longer
+  segments gain a glow that softens at the sides and fades in and out as the segment plays.
+- Use the lyric controls to show translations or romanized lyrics when available. LightMusic can also generate
+  romanization for supported Japanese lyrics. If the lyrics run ahead of or behind the vocals, adjust the timing in the
+  lyric context menu.
+- For a local track, put a lyric file with the same base name in the same folder. For example, `track.mp3` can use
+  `track.lml` or `track.lrc`. LightMusic checks LML first, then LRC, then lyrics embedded in the audio file.
+- Under **Settings → Download & Cache**, you can download lyrics with tracks and prefer LML files with word-level
+  timestamps when the source provides them.
+- Set audio and video quality preferences separately under **Playback & History** and **Download & Cache**. Downloads
+  use the versions available from the selected source.
+
+### Settings reference
+
+To switch the app to English, open **设置 → 常规**, choose **English** under **界面语言**, and restart LightMusic.
+
+| Settings tab       | Main options                                                                                                                                          |
+|--------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------|
+| General            | Check for updates on startup, change the interface language and window close behavior, and back up or restore playlists                               |
+| Appearance         | Font, window size, sidebar labels and tabs, playback buttons, desktop lyric lock, lyric alignment, spectrum height, and background effects            |
+| Download & Cache   | Lyric downloads, preferred audio and video quality, track and music video download folders, cache location and size limit, and concurrent task count  |
+| Playback & History | Preferred audio and video quality, main window behavior during video playback, seek interval, channel balance, and playback and search history limits |
+| Hotkey             | Turn shortcuts on or off and change the keys for playback, track navigation, seeking, and video fullscreen                                            |
+
+### Default keyboard shortcuts
+
+These shortcuts work within the app. You can change them in Settings.
+
+| Action                   | Default shortcut             |
+|--------------------------|------------------------------|
+| Play or pause            | `Ctrl+F5`                    |
+| Previous or next track   | `Ctrl+←` or `Ctrl+→`         |
+| Seek backward or forward | `Ctrl+Alt+←` or `Ctrl+Alt+→` |
+| Toggle video fullscreen  | `F11`                        |
+
+## Data, backups, and updates
+
+LightMusic loads resources from its working directory and stores its local configuration there. For the Windows release,
+this is usually the folder containing the executable.
+
+| File or folder                       | Purpose                                                                                        |
+|--------------------------------------|------------------------------------------------------------------------------------------------|
+| `config.lmd`                         | Interface and playback preferences, local music lists, favorites, history, and other app state |
+| `resource/`                          | Fonts, icons, and themes. Custom theme images are stored under `resource/customStyle/`         |
+| `cache/`                             | Default location for cached data such as images. You can change it in Settings                 |
+| `download/music/` and `download/mv/` | Default locations for track and music video downloads. You can change them independently       |
+
+- To back up local music lists and favorites, export them as JSON under **Settings → General**. Move your media files
+  separately when migrating to another computer and make sure the paths stored in your library are accessible.
+- Before moving your app data, exit LightMusic and back up `config.lmd` and any custom theme images. Copy downloads you
+  want to keep.
+- To update, choose **Check for updates** from the main menu. For a manual update, exit LightMusic, back up your data,
+  extract the new release over the app folder, and run `LightMusic.exe` again.
+
+## Troubleshooting
+
+### The app fails to start or interface assets are missing
+
+Extract the full release archive, confirm the app's working directory is the extracted folder, and make sure that folder
+is writable. When running from source, verify your IDE uses a JDK with JavaFX 8 and that `resource/` and `plugin/` are
+in the working directory. Check the IDE console for exceptions.
+
+### The same track sounds different on another source
+
+Sources can offer different recordings, lyrics, and metadata. When one source cannot supply a playable URL, LightMusic
+looks for alternatives using the track title, artist, album, and duration. If it picks a different recording or a
+similarly named track, switch sources manually and check the artist and album.
+
+### FLAC downloads work, but playback requires conversion
+
+When you prefer lossless downloads and the source offers FLAC, LightMusic can save the original file. The app uses
+bundled FFmpeg to convert formats the playback engine cannot decode directly. If a track will not play, check that the
+`plugin/` folder is intact or try a lower preferred playback quality to narrow down the cause.
+
+### How to manage cache usage
+
+Check the cache location and size limit in **Settings → Download & Cache**. To remove cached playback data, choose
+**Clear cache** from the main menu. Downloads are stored in their own configured folders.
+
+## Building from source
+
+### Development environment
+
+| Tool          | Requirements                                                                                                       |
+|---------------|--------------------------------------------------------------------------------------------------------------------|
+| JDK           | Use JDK 8 with JavaFX 8. The player and updater POMs both target Java 8                                            |
+| Maven         | Use Maven to resolve dependencies. When running Maven under JDK 8, choose a compatible version such as Maven 3.9.x |
+| IntelliJ IDEA | The repository includes JAR artifact configurations for the player and updater                                     |
+
+JavaFX availability varies by JDK distribution and update. Check the notes for your chosen
+build. [Oracle JDK 8 release notes](https://www.oracle.com/java/technologies/javase/8all-relnotes.html)
+
+Run `java -version` and `mvn -version` to confirm which Java versions the shell and Maven
+use. [Apache Maven releases and Java requirements](https://maven.apache.org/docs/history.html)
+
+### Run from source
+
+```sh
+git clone https://github.com/AffectionParadise/LightMusic.git
+cd LightMusic
+```
+
+1. Open the repository root in IntelliJ IDEA and import the root [pom.xml](pom.xml).
+2. Set the project SDK and run configuration JRE to JDK 8 with JavaFX 8. Let Maven resolve the dependencies and keep the
+   repository's `lib/` directory.
+3. Run the player entry point [net.doge.App](src/main/java/net/doge/App.java) with the repository root as the working
+   directory so it can find `resource/` and `plugin/`.
+4. The updater is a separate Maven project with its own entry point also named `net.doge.App`. Select the entry point
+   from the main project when running or debugging the player.
+
+### Create a Windows release
+
+1. In IDEA, use **Build → Build Artifacts** to build `LightMusic:jar`. The output is
+   `out/artifacts/LightMusic_jar/LightMusic.jar`.
+2. Open the [LightMusic-Updater](LightMusic-Updater/pom.xml) project separately and build `LightMusic-Updater:jar`. The
+   output is `LightMusic-Updater/out/artifacts/LightMusic_Updater_jar/LightMusic-Updater.jar`.
+3. Use a launcher tool such as exe4j or Launch4j to wrap the JARs as `LightMusic.exe` and `Updater.exe`. Configure the
+   player to use its executable folder as its working directory and a runtime that includes JavaFX 8.
+4. Copy `resource/` and `plugin/` from the repository root and assemble the layout below. If your launcher uses a
+   different JRE path, place the runtime at the configured location.
+
+```text
+LightMusic/
+├── LightMusic.exe
+├── Updater.exe
+├── jre/
+├── plugin/
+└── resource/
+```
+
+The player checks for and downloads updates. It launches `Updater.exe` to install them. To test the package, extract it
+to a clean folder and verify that the app starts, loads themes, plays a local MP3, and opens the lyrics and settings
+screens. The distribution `LightMusic.zip` should include only the program, runtime, and required resources.
+
+**The source code is for personal study only. Commercial use is prohibited.**
+
+## Project layout
+
+| Path                                                                  | Responsibility                                                                        |
+|-----------------------------------------------------------------------|---------------------------------------------------------------------------------------|
+| [`src/main/java/net/doge/ui/`](src/main/java/net/doge/ui)             | Main window, settings, mini mode, desktop lyrics, and custom Swing components         |
+| [`src/main/java/net/doge/entity/`](src/main/java/net/doge/entity)     | Track and resource models, player state, lyric data, and task models                  |
+| [`src/main/java/net/doge/sdk/`](src/main/java/net/doge/sdk)           | Online services and source adapters organized by resource type                        |
+| [`src/main/java/net/doge/constant/`](src/main/java/net/doge/constant) | Playback and interface settings, paths, localized strings, sources, and categories    |
+| [`src/main/java/net/doge/util/`](src/main/java/net/doge/util)         | HTTP, media, image, text, file, logging, and application-data utilities               |
+| [`src/main/resources/`](src/main/resources)                           | Classpath resources such as the JAR manifest                                          |
+| [`resource/`](resource), [`plugin/`](plugin), [`lib/`](lib)           | Runtime resources, external tools, and local JARs referenced by Maven                 |
+| [`font/`](font), [`icon/`](icon), [`style/`](style)                   | Source assets for fonts, icons, and themes                                            |
+| [`LightMusic-Updater/`](LightMusic-Updater)                           | Standalone updater that verifies and extracts update packages and restarts the player |
+
+### Code entry points
+
+- `App` calls `MainFrame.launch()`. The main window initializes the UI and coordinates playback, the library, search,
+  downloads, and
+  settings. [App.java](src/main/java/net/doge/App.java) · [MainFrame.java](src/main/java/net/doge/ui/MainFrame.java)
+- The player uses JavaFX Media for playback, volume, channel balance, and equalizer controls. Media utilities call
+  FFmpeg to convert
+  formats. [MusicPlayer.java](src/main/java/net/doge/entity/core/player/MusicPlayer.java) · [MediaUtil.java](src/main/java/net/doge/util/media/MediaUtil.java)
+- When switching sources, the request layer matches candidate tracks and tries to obtain a playable URL in match
+  order. [MusicUrlReq.java](src/main/java/net/doge/sdk/service/music/info/MusicUrlReq.java) · [MusicSourceMatcher.java](src/main/java/net/doge/sdk/service/music/info/entity/MusicSourceMatcher.java)
+- The lyric pipeline parses line-level and word-level timestamps and aligns secondary lyrics. The list follows the
+  current line with spring animations, and the highlight renderer draws playback progress, text motion, and
+  glow. [LyricData.java](src/main/java/net/doge/entity/core/lyric/LyricData.java) · [LyricList.java](src/main/java/net/doge/ui/widget/list/LyricList.java) · [HighlightLyric.java](src/main/java/net/doge/ui/widget/lyric/HighlightLyric.java)
+- The main window saves and restores app state using the shared configuration
+  keys. [SettingDialog.java](src/main/java/net/doge/ui/widget/dialog/SettingDialog.java) · [ConfigConstants.java](src/main/java/net/doge/constant/core/config/ConfigConstants.java)
+
+### Main dependencies
+
+| Dependency                                 | Purpose                                                                                   |
+|--------------------------------------------|-------------------------------------------------------------------------------------------|
+| Swing, JavaFX, JNA                         | Desktop UI, media playback, and native system calls                                       |
+| OkHttp, Fastjson2, Jsoup                   | HTTP requests, JSON processing, and HTML parsing                                          |
+| jaudiotagger, FFmpeg                       | Audio metadata editing and media format conversion                                        |
+| Thumbnailator, JH Labs, ImageIO extensions | Image resizing, filters, and WebP and JPEG decoding                                       |
+| Kuromoji, OpenCC4J, ICU4J                  | Japanese tokenization, Simplified and Traditional Chinese conversion, and text processing |
+| Lombok                                     | Compile-time generation of methods and constructors                                       |
+
+The Maven configuration specifies versions and dependencies. [Main project pom.xml](pom.xml)
+
+## Reporting issues and contributing
+
+Check the troubleshooting section and search existing issues before opening one. Include the LightMusic version, OS
+version, steps to reproduce, expected behavior, and actual behavior. For online playback, include the source, track,
+artist, and where the issue occurs. For lyric problems, include a small timestamped example. For UI problems, attach a
+screenshot or recording. Include the relevant console output and stack trace if the app fails while running from source.
+Remove account information, cookies, and personal file paths before
+sharing. [Open a bug report or feature request](https://github.com/AffectionParadise/LightMusic/issues/new/choose)
+
+In pull requests, explain why you made the change, its scope, and how you verified it. Include screenshots for UI
+changes and reproducible examples for playback, lyric timing, or source matching
+changes. [Pull requests](https://github.com/AffectionParadise/LightMusic/pulls)
+
+## Acknowledgments
+
+These projects inspired parts of LightMusic. The author studied their source code and reimplemented some of the ideas in
+LightMusic. The list is in no particular order.
+
+- [Binaryify/NeteaseCloudMusicApi](https://github.com/Binaryify/NeteaseCloudMusicApi)
+- [ecitlm/Kugou-api](https://github.com/ecitlm/Kugou-api)
+- [MakcRe/KuGouMusicApi](https://github.com/MakcRe/KuGouMusicApi)
+- [jsososo/QQMusicApi](https://github.com/jsososo/QQMusicApi)
+- [QiuYaohong/kuwoMusicApi](https://github.com/QiuYaohong/kuwoMusicApi)
+- [jsososo/MiguMusicApi](https://github.com/jsososo/MiguMusicApi)
+- [SocialSisterYi/bilibili-API-collect](https://github.com/SocialSisterYi/bilibili-API-collect)
+- [lyswhut/lx-music-source](https://github.com/lyswhut/lx-music-source)
+- [QiuChenlyOpenSource/MusicDownload](https://github.com/QiuChenlyOpenSource/MusicDownload)
+- [CharlesPikachu/musicdl](https://github.com/CharlesPikachu/musicdl)
+
+## Project terms
+
+LightMusic is distributed under the Apache License 2.0. The following terms supplement the license and take precedence
+in the event of a conflict. [License](LICENSE) · [Chinese project terms](README.md#项目协议)
+
+In these terms, “the project” means LightMusic, and “the user” means a person who agrees to these terms. “Official music
+platforms” refers collectively to the official platforms behind the built-in music sources. “Copyrighted data” includes
+images, audio, names, and other data for which third parties hold copyright.
+
+1. The project retrieves data from the public servers of official music platforms, filters and combines it, and presents
+   the results. The project assumes no responsibility for the accuracy of this data.
+2. Using the project may produce copyrighted data. The project does not own that data. To avoid infringement, users must
+   remove any such data generated while using the project within **24 hours**.
+3. The project uses aliases to refer to official music platforms without malicious intent. A platform that objects to
+   its alias may contact the project to request a change or removal.
+4. Some resources used by the project, including fonts and images, come from the internet. If a resource infringes your
+   rights, contact the project to request its removal.
+5. Users are responsible for direct, indirect, special, incidental, or consequential damages of any kind arising from
+   these terms or from use of, or inability to use, the project. These include damages for loss of goodwill, downtime,
+   computer failure or malfunction, and other commercial damages or losses.
+6. The project is free and is published as open source on GitHub for learning and technical exchange worldwide. The
+   project makes no guarantee about whether its technology complies with local laws and regulations. **Use of the
+   project where prohibited by local law or regulation is forbidden.** Users are responsible for violations arising from
+   such use, whether or not they knew it was prohibited. The project assumes no responsibility for resulting direct,
+   indirect, incidental, special, or consequential liability.
+
+By using the project, you agree to these terms.
+
+Please respect copyright and support officially licensed music.
