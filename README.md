@@ -64,7 +64,7 @@ Windows 7 及以上是项目主要支持的平台。macOS 和 Linux 仍在适配
 | 在线发现   | 从多个来源搜索歌曲，浏览推荐、榜单、歌单、专辑、歌手、电台、MV 和用户              |
 | 收藏与歌单 | 收藏在线歌单或曲目，从支持的来源查找并收藏公开歌单，备份和恢复本地音乐列表及收藏   |
 | 播放与音效 | 支持顺序播放、列表循环、单曲循环、随机播放和播完暂停，可调整音量、均衡器和声道平衡 |
-| 歌词       | 随播放进度滚动，支持逐字高亮、可用的翻译与罗马音、桌面歌词和时间偏移调整           |
+| 歌词       | 弹簧式跟随滚动、逐字高亮与光辉效果，支持翻译、罗马音、桌面歌词和时间偏移调整       |
 | MV 与下载  | 播放 MV，设置播放与下载的优先音质或画质，管理音乐、歌词和 MV 下载任务              |
 | 界面       | 支持迷你模式、自定义主题、字体、背景效果和频谱显示，可按需要隐藏侧边栏标签页       |
 
@@ -86,6 +86,8 @@ Windows 7 及以上是项目主要支持的平台。macOS 和 Linux 仍在适配
 
 ### 播放、歌词与下载
 
+- 切换到新的歌词行时，列表会平滑跟随当前行，相邻歌词依次移动并轻微回弹。当前行会放大，上一行会逐渐恢复常规字号。
+- 高亮随播放进度逐字或逐段推进，文字随节奏轻微浮动。持续时间较长的片段会叠加两侧渐隐的光辉，光辉随片段进度淡入淡出。
 - 在线曲目有翻译或罗马音时，可用播放界面的歌词选项切换。支持的日语歌词可在应用内生成罗马音。歌词早于或晚于人声时，可在歌词右键菜单调整偏移量。
 - 为本地歌曲加载歌词时，请将同名的 `.lml` 或 `.lrc` 与音频放在同一目录。例如，`歌曲.mp3` 对应 `歌曲.lml` 或 `歌曲.lrc`
   。读取顺序为 LML、LRC、音频文件中的内嵌歌词。
@@ -224,7 +226,7 @@ MP3，并正常打开歌词和设置界面。发布用的 `LightMusic.zip` 应�
 - **在线换源时**
   ，请求层按曲目信息筛选其他来源的候选，再按匹配结果尝试获取可用地址。[MusicUrlReq.java](src/main/java/net/doge/sdk/service/music/info/MusicUrlReq.java) · [MusicSourceMatcher.java](src/main/java/net/doge/sdk/service/music/info/entity/MusicSourceMatcher.java)
 - **显示歌词时**
-  ，先解析行和逐字时间轴，按时间与顺序匹配带时间轴的子歌词，再由主界面或桌面歌词组件绘制。[LyricData.java](src/main/java/net/doge/entity/core/lyric/LyricData.java) · [歌词组件](src/main/java/net/doge/ui/widget/lyric)
+  ，先解析逐行和逐字时间轴并匹配子歌词，再由歌词列表控制视口跟随和逐行回弹，由高亮组件绘制进度、文字位移和光辉。[LyricData.java](src/main/java/net/doge/entity/core/lyric/LyricData.java) · [LyricList.java](src/main/java/net/doge/ui/widget/list/LyricList.java) · [HighlightLyric.java](src/main/java/net/doge/ui/widget/lyric/HighlightLyric.java)
 - **保存设置时**
   ，主窗口使用集中定义的配置字段保存状态，并在启动后恢复。[SettingDialog.java](src/main/java/net/doge/ui/widget/dialog/SettingDialog.java) · [ConfigConstants.java](src/main/java/net/doge/constant/core/config/ConfigConstants.java)
 
