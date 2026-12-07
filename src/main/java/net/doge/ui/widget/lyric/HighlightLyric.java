@@ -426,6 +426,7 @@ public class HighlightLyric {
 
     // 叠加左右渐隐的光辉，并限制在逐字高亮的绘制范围内
     private void paintWordGlows(Graphics2D g2d, int t) {
+        if (wordGlowImages == null) return;
         int fadeDistance = Math.max(1, height / 6), paintEnd = t + fadeWidth;
         for (int i = 0, len = wordWidths.length; i < len; i++) {
             int wordLeft = shadowHOffset + wordWidthPrefixSums[i];
