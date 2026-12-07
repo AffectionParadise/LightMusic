@@ -8,7 +8,7 @@ import java.awt.event.MouseEvent;
 
 /**
  * @author Doge
- * @description 弹簧列表自定义 UI
+ * @description 普通歌词列表的自定义 UI
  * @date 2020/12/13
  */
 public class LyricListUI extends BasicListUI {

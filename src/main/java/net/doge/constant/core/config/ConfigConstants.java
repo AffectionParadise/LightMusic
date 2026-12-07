@@ -73,6 +73,7 @@ public class ConfigConstants {
     // 是否启用专辑封面悬停倾斜
     public static final String ALBUM_COVER_TILT_ENABLED = "albumCoverTiltEnabled";
     // 歌词对齐方式
+    public static final String LYRIC_LIST_STYLE = "lyricListStyle";
     public static final String LYRIC_ALIGNMENT = "lyricAlignment";
     // 频谱最大高度
     public static final String MAX_BAR_HEIGHT = "maxBarHeight";

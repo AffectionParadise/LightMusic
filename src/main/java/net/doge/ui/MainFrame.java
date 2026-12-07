@@ -37,6 +37,7 @@ import net.doge.constant.core.ui.image.BackgroundEffectConstants;
 import net.doge.constant.core.ui.image.ImageConstants;
 import net.doge.constant.core.ui.list.MvCompSourceType;
 import net.doge.constant.core.ui.lyric.LyricAlignment;
+import net.doge.constant.core.ui.lyric.LyricListStyle;
 import net.doge.constant.core.ui.pane.CenterPaneType;
 import net.doge.constant.core.ui.spectrum.SpectrumConstants;
 import net.doge.constant.core.ui.style.UIStyleConstants;
@@ -92,6 +93,7 @@ import net.doge.ui.widget.list.renderer.core.LyricListRenderer;
 import net.doge.ui.widget.list.renderer.service.*;
 import net.doge.ui.widget.list.ui.LyricListUI;
 import net.doge.ui.widget.lyric.HighlightLyric;
+import net.doge.ui.widget.lyric.folia.FoliaLyricPanel;
 import net.doge.ui.widget.menu.CustomCheckBoxMenuItem;
 import net.doge.ui.widget.menu.CustomMenuItem;
 import net.doge.ui.widget.menu.CustomPopupMenu;
@@ -463,6 +465,8 @@ public class MainFrame extends JFrame {
     private ImageIcon romajiIcon = LMIconManager.getIcon("control.romaji");
     // 歌词翻译图标
     private ImageIcon translationIcon = LMIconManager.getIcon("control.translation");
+    // 歌词样式图标
+    private ImageIcon lyricStyleIcon = LMIconManager.getIcon("control.lyricStyle");
     // 收藏夹图标
     private ImageIcon localPlaylistIcon = LMIconManager.getIcon("toolbar.localPlaylist");
     // 新建收藏夹图标
@@ -675,6 +679,7 @@ public class MainFrame extends JFrame {
     private final String TRANSLATION_TIP = I18n.getText("translationTip");
     private final String ROMA_TIP = I18n.getText("romaTip");
     private final String TRAD_CHINESE_TIP = I18n.getText("tradChineseTip");
+    private final String SWITCH_LYRIC_STYLE_TIP = I18n.getText("switchLyricStyleTip");
     private final String MENU_TIP = I18n.getText("menuTip");
     private final String GO_TO_PLAY_QUEUE_TIP = I18n.getText("goToPlayQueueTip");
     private final String DESKTOP_LYRIC_TIP = I18n.getText("desktopLyricTip");
@@ -932,6 +937,10 @@ public class MainFrame extends JFrame {
     // 歌词列表
     public LyricList<Statement> lyricList = new LyricList<>();
     private CustomScrollPane lyricScrollPane = new CustomScrollPane(lyricList);
+    private static final String FOLIA_LYRIC_CARD = "folia";
+    private final FoliaLyricPanel foliaLyricPanel = new FoliaLyricPanel();
+    private volatile FoliaLyrics foliaLyrics;
+    private volatile LyricListStyle lyricListStyle = LyricListStyle.NORMAL;
     private DefaultListModel<Statement> lyricListModel = new DefaultListModel<>();
     // 频谱面板
     public SpectrumPanel spectrumPanel = new SpectrumPanel(THIS);
@@ -993,11 +1002,15 @@ public class MainFrame extends JFrame {
     private CustomButton goToPlayQueueButton = new CustomButton(goToPlayQueueIcon);
     public CustomButton desktopLyricButton = new CustomButton(desktopLyricOnIcon);
     private CustomButton switchLyricTypeButton = new CustomButton(translationIcon);
+    private CustomButton lyricStyleButton = new CustomButton(lyricStyleIcon);
     // 歌词类型右键菜单
     private CustomPopupMenu lyricTypePopupMenu = new CustomPopupMenu(THIS);
     private CustomMenuItem translationMenuItem = new CustomMenuItem(I18n.getText("translation"));
     private CustomMenuItem romaMenuItem = new CustomMenuItem(I18n.getText("roma"));
     private CustomMenuItem tradChineseMenuItem = new CustomMenuItem(I18n.getText("tradChinese"));
+    // 歌词列表样式弹出菜单
+    private CustomPopupMenu lyricStylePopupMenu = new CustomPopupMenu(THIS);
+    private List<CustomRadioButtonMenuItem> lyricStyleButtonGroup = new ArrayList<>();
 
     // 播放模式右键菜单
     private CustomPopupMenu playModePopupMenu = new CustomPopupMenu(THIS);
@@ -2208,6 +2221,9 @@ public class MainFrame extends JFrame {
     private CustomBox progressBox = new CustomBox(BoxLayout.X_AXIS);
     // 控制面板水平盒子
     private CustomBox controlBox = new CustomBox(BoxLayout.X_AXIS);
+    // 播放页的中心区域，在普通歌词列表和全幅 Folia 歌词之间切换
+    private CardLayout lyricViewLayout = new CardLayout();
+    private CustomPanel lyricViewPanel = new CustomPanel(lyricViewLayout);
     // 歌曲信息和歌词盒子
     private CustomBox infoAndLyricBox = new CustomBox(BoxLayout.X_AXIS);
     // 歌词和频谱盒子
@@ -3100,6 +3116,8 @@ public class MainFrame extends JFrame {
         // 载入是否启用专辑封面悬停倾斜
         albumCoverTiltEnabled = config.getBooleanValue(ConfigConstants.ALBUM_COVER_TILT_ENABLED, true);
         updateAlbumCoverEffects();
+        // 载入歌词列表样式
+        setLyricListStyle(LyricListStyle.fromId(config.getString(ConfigConstants.LYRIC_LIST_STYLE)));
         // 载入歌词对齐方式
         LyricAlignment.lyricAlignmentIndex = config.getIntValue(ConfigConstants.LYRIC_ALIGNMENT, LyricAlignment.lyricAlignmentIndex);
         // 载入频谱最大高度
@@ -3958,6 +3976,8 @@ public class MainFrame extends JFrame {
         config.put(ConfigConstants.ALBUM_COVER_JELLY_ENABLED, albumCoverJellyEnabled);
         // 存入是否启用专辑封面悬停倾斜
         config.put(ConfigConstants.ALBUM_COVER_TILT_ENABLED, albumCoverTiltEnabled);
+        // 存入歌词列表样式
+        config.put(ConfigConstants.LYRIC_LIST_STYLE, lyricListStyle.getId());
         // 存入歌词对齐方式
         config.put(ConfigConstants.LYRIC_ALIGNMENT, LyricAlignment.lyricAlignmentIndex);
         // 存入频谱最大高度
@@ -15856,7 +15876,7 @@ public class MainFrame extends JFrame {
                 }
                 if (first) {
                     // 删除 Tab 面板、歌词面板、乐谱面板，加入评论面板
-                    globalPanel.remove(infoAndLyricBox);
+                    globalPanel.remove(lyricViewPanel);
                     globalPanel.remove(tabbedPane);
                     globalPanel.remove(netSheetBox);
                     globalPanel.add(netCommentBox, BorderLayout.CENTER);
@@ -15909,7 +15929,7 @@ public class MainFrame extends JFrame {
                 }
                 if (first) {
                     // 删除 Tab 面板、歌词面板、评论面板，加入乐谱面板
-                    globalPanel.remove(infoAndLyricBox);
+                    globalPanel.remove(lyricViewPanel);
                     globalPanel.remove(tabbedPane);
                     globalPanel.remove(netCommentBox);
                     globalPanel.add(netSheetBox, BorderLayout.CENTER);
@@ -19388,6 +19408,51 @@ public class MainFrame extends JFrame {
         lyricAndSpecBox.add(lyricScrollPane);
         lyricAndSpecBox.add(spectrumPanel);
         infoAndLyricBox.add(lyricAndSpecBox);
+
+        lyricViewPanel.add(infoAndLyricBox, LyricListStyle.NORMAL.getId());
+        lyricViewPanel.add(foliaLyricPanel, FOLIA_LYRIC_CARD);
+    }
+
+    // 获取用户选定的歌词列表样式，供外观设置回显
+    public LyricListStyle getLyricListStyle() {
+        return lyricListStyle;
+    }
+
+    // 同步快捷菜单的选中项，并在样式改变时切换歌词视图
+    public void setLyricListStyle(LyricListStyle style) {
+        updateMenuItemStatus(lyricStyleButtonGroup, lyricStyleButtonGroup.get(style.ordinal()));
+        if (lyricListStyle == style) return;
+        lyricListStyle = style;
+        refreshLyricListStyle();
+    }
+
+    // 无时间轴或尚无歌词时继续使用普通歌词列表
+    private void refreshLyricListStyle() {
+        LyricListStyle style = lyricListStyle;
+        FoliaLyrics lyrics = foliaLyrics;
+        boolean showFolia = style.isFolia() && lyrics != null;
+        if (showFolia) updateFoliaLyrics(style, lyrics);
+        lyricViewLayout.show(lyricViewPanel, showFolia ? FOLIA_LYRIC_CARD : LyricListStyle.NORMAL.getId());
+        if (!showFolia && nextLyric >= 0) lyricList.updateActiveIndex();
+    }
+
+    // 将样式、歌曲、歌词、主题和播放时钟同步到 Folia 面板
+    private void updateFoliaLyrics(LyricListStyle style, FoliaLyrics lyrics) {
+        UIStyle theme = UIStyleStorage.currUIStyle;
+        foliaLyricPanel.updateTrack(style, lyrics.lines, lyrics.type, player.getMetaMusicInfo(), theme.getTextColor(), theme.getHighlightColor());
+        foliaLyricPanel.updatePosition(player.getCurrTimeSeconds(), currRate, lyricOffset, player.isPlaying());
+    }
+
+    // 保留这批行对应的子歌词类型，防止重载期间与选项错配
+    private static final class FoliaLyrics {
+        private final List<Statement> lines;
+        private final LyricType type;
+
+        // 复制歌词行列表，保留加载时使用的子歌词类型
+        private FoliaLyrics(List<Statement> lines, LyricType type) {
+            this.lines = new ArrayList<>(lines);
+            this.type = type;
+        }
     }
 
     // 更新歌词下坠动画
@@ -19430,6 +19495,8 @@ public class MainFrame extends JFrame {
         });
         final int LYRIC_TIMER_INTERVAL = 10, LYRIC_PIECE = 100 / LYRIC_TIMER_INTERVAL;
         lyricTimer = new Timer(LYRIC_TIMER_INTERVAL, e -> {
+            FoliaLyrics lyrics = foliaLyrics;
+            if (lyrics != null && foliaLyricPanel.isShowing()) updateFoliaLyrics(lyricListStyle, lyrics);
             lyricExecutor.execute(() -> {
                 LyricListRenderer renderer = (LyricListRenderer) lyricList.getCellRenderer();
                 // 更新歌词动画比率
@@ -19539,13 +19606,13 @@ public class MainFrame extends JFrame {
     private void toTabView(Runnable extraOperation, boolean force) {
 //        // 滑入动画之后处理
 //        globalPanel.setOnAfterSlide(() -> {
-//            globalPanel.remove(infoAndLyricBox);
+//            globalPanel.remove(lyricViewPanel);
 //            globalPanel.remove(netCommentBox);
 //            globalPanel.remove(netSheetBox);
 //            globalPanel.add(tabbedPane, BorderLayout.CENTER);
 //            globalPanel.repaint();
 //        });
-//        globalPanel.slideFrom(infoAndLyricBox, tabbedPane, SlideFrom.TOP);
+//        globalPanel.slideFrom(lyricViewPanel, tabbedPane, SlideFrom.TOP);
 //        globalPanel.slideFrom(netCommentBox, tabbedPane, SlideFrom.TOP);
 //        globalPanel.slideFrom(netSheetBox, tabbedPane, SlideFrom.TOP);
         if (componentChangeFadingAnimation != null && componentChangeFadingAnimation.isRunning()) return;
@@ -19602,7 +19669,7 @@ public class MainFrame extends JFrame {
         ComponentChangeHandler onFadingInStopped = (s, t) -> {
             if (nextLyric != NextLyric.BAD_FORMAT) lyricList.updateActiveIndex();
         };
-        componentChangeFadingAnimation = new ComponentChangeFadingAnimation(src, infoAndLyricBox, onFadingOutStopped, onFadingInStopped);
+        componentChangeFadingAnimation = new ComponentChangeFadingAnimation(src, lyricViewPanel, onFadingOutStopped, onFadingInStopped);
         componentChangeFadingAnimation.transition();
     }
 
@@ -19909,6 +19976,27 @@ public class MainFrame extends JFrame {
         lyricTypePopupMenu.add(romaMenuItem);
         lyricTypePopupMenu.add(tradChineseMenuItem);
 
+        // 歌词样式按钮
+        lyricStyleButton.setToolTipText(SWITCH_LYRIC_STYLE_TIP);
+        lyricStyleButton.addMouseListener(new MouseAdapter() {
+            // 在鼠标松开时向上弹出歌词样式菜单
+            @Override
+            public void mouseReleased(MouseEvent e) {
+                lyricStylePopupMenu.showAbove(lyricStyleButton, e.getX(), e.getY());
+            }
+        });
+        // 歌词样式弹出菜单
+        lyricStylePopupMenu.setLayout(new GridLayout(0, 2, ScaleUtil.scale(8), 0));
+        String[] lyricStyleNames = LyricListStyle.getNames();
+        LyricListStyle[] lyricStyles = LyricListStyle.values();
+        for (int i = 0, len = lyricStyleNames.length; i < len; i++) {
+            CustomRadioButtonMenuItem mi = new CustomRadioButtonMenuItem(lyricStyleNames[i]);
+            LyricListStyle style = lyricStyles[i];
+            mi.addActionListener(e -> setLyricListStyle(style));
+            lyricStyleButtonGroup.add(mi);
+            lyricStylePopupMenu.add(mi);
+        }
+
         // 按钮水平隔开一段间距
         HDFlowLayout fl = new HDFlowLayout();
         fl.setHgap(ScaleUtil.scale(3));
@@ -19949,6 +20037,7 @@ public class MainFrame extends JFrame {
         controlLyricPanel.setBorder(new HDEmptyBorder(16, 0, 0, 0));
         controlLyricPanel.add(desktopLyricButton);
         controlLyricPanel.add(switchLyricTypeButton);
+        controlLyricPanel.add(lyricStyleButton);
 
         controlBox.add(changePanePanel);
         controlBox.add(CustomBox.createHorizontalGlue());
@@ -20127,6 +20216,8 @@ public class MainFrame extends JFrame {
         lyricListModel.clear();
         if (statements != null) statements.clear();
         nextLyric = NextLyric.NOT_EXISTS;
+        foliaLyrics = null;
+        if (lyricListStyle.isFolia()) SwingUtilities.invokeLater(this::refreshLyricListStyle);
     }
 
     // 歌词加载中
@@ -20207,6 +20298,8 @@ public class MainFrame extends JFrame {
         lyricList.setModel(lyricListModel);
         lyricList.updateActiveIndex();
         if (reload) seekLyric(player.getCurrTimeSeconds());
+        foliaLyrics = nextLyric >= 0 && ListUtil.notEmpty(statements) ? new FoliaLyrics(statements, lyricType) : null;
+        if (lyricListStyle.isFolia()) SwingUtilities.invokeLater(this::refreshLyricListStyle);
     }
 
     // mp 出错后重置
@@ -20284,7 +20377,10 @@ public class MainFrame extends JFrame {
             }
         });
         // 频谱监听器
-        mp.setAudioSpectrumListener((timestamp, duration, magnitudes, phases) -> player.processMagnitudes(magnitudes, duration));
+        mp.setAudioSpectrumListener((timestamp, duration, magnitudes, phases) -> {
+            player.processMagnitudes(magnitudes, duration);
+            foliaLyricPanel.updateAudio(magnitudes, mp.getAudioSpectrumThreshold());
+        });
         // 播放器状态监听
         mp.statusProperty().addListener((observable, oldValue, newValue) -> {
             // 排除正在销毁的 mp 对象的事件调用
@@ -21244,6 +21340,7 @@ public class MainFrame extends JFrame {
         updateMenuItemStyle(playModePopupMenu);
         updateMenuItemStyle(backgroundEffectPopupMenu);
         updateMenuItemStyle(lyricTypePopupMenu);
+        updateMenuItemStyle(lyricStylePopupMenu);
         updateMenuItemStyle(mainMenu);
         updateMenuItemStyle(musicPopupMenu);
         updateMenuItemStyle(netMusicPopupMenu);
@@ -21931,6 +22028,7 @@ public class MainFrame extends JFrame {
         goToPlayQueueButton.updateIconStyle();
         desktopLyricButton.updateIconStyle();
         switchLyricTypeButton.updateIconStyle();
+        lyricStyleButton.updateIconStyle();
         volumeSlider.setUI(new TimeSliderUI(volumeSlider, style.getSliderColor(), style.getSliderColor(), THIS, player, false));
 
         // 其他标签颜色

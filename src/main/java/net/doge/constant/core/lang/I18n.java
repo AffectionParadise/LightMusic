@@ -206,6 +206,7 @@ public class I18n {
         LANG_MAP.put("translationTip", new String[]{"翻译", "Translation"});
         LANG_MAP.put("romaTip", new String[]{"罗马音", "Roma"});
         LANG_MAP.put("tradChineseTip", new String[]{"繁体", "Traditional Chinese"});
+        LANG_MAP.put("switchLyricStyleTip", new String[]{"切换歌词样式", "Switch lyric style"});
         LANG_MAP.put("menuTip", new String[]{"主菜单", "Main menu"});
         LANG_MAP.put("goToPlayQueueTip", new String[]{"转到播放队列", "Go to playback queue"});
         LANG_MAP.put("desktopLyricTip", new String[]{"桌面歌词", "Desktop lyric"});
@@ -588,6 +589,28 @@ public class I18n {
         LANG_MAP.put("albumCoverJellyEnabled", new String[]{"启用专辑封面果冻动画", "Enable album cover bounce animation"});
         LANG_MAP.put("albumCoverTiltEnabled", new String[]{"启用专辑封面悬停倾斜", "Tilt album cover on hover"});
         LANG_MAP.put("lockDesktopLyric", new String[]{"锁定桌面歌词", "Lock desktop lyric"});
+        LANG_MAP.put("lyricListStyle", new String[]{"歌词列表样式：", "Lyric list style: "});
+        LANG_MAP.put("lyricListStyleNormal", new String[]{"普通", "Normal"});
+        LANG_MAP.put("lyricListStyleSonnet", new String[]{"商籁", "Sonnet"});
+        LANG_MAP.put("lyricListStyleTempera", new String[]{"凝彩", "Tempera"});
+        LANG_MAP.put("lyricListStyleLumiere", new String[]{"绘光", "Lumiere"});
+        LANG_MAP.put("lyricListStyleHanabi", new String[]{"花火", "Hanabi"});
+        LANG_MAP.put("lyricListStyleMachi", new String[]{"町景", "Machi"});
+        LANG_MAP.put("lyricListStyleNebbia", new String[]{"雾笺", "Nebbia"});
+        LANG_MAP.put("lyricListStyleMetaphor", new String[]{"隐喻", "Metaphor"});
+        LANG_MAP.put("lyricListStyleClassic", new String[]{"流光", "Luminous"});
+        LANG_MAP.put("lyricListStyleCadenza", new String[]{"心象", "Mindscape"});
+        LANG_MAP.put("lyricListStylePartita", new String[]{"云阶", "Partita"});
+        LANG_MAP.put("lyricListStyleFume", new String[]{"浮名", "Fume"});
+        LANG_MAP.put("lyricListStyleTilt", new String[]{"倾诉", "Tilt"});
+        LANG_MAP.put("lyricListStyleCladdagh", new String[]{"回环", "Claddagh"});
+        LANG_MAP.put("lyricListStyleMonet", new String[]{"莫奈", "Monet"});
+        LANG_MAP.put("lyricListStylePendolo", new String[]{"时计", "Pendolo"});
+        LANG_MAP.put("lyricListStyleCappella", new String[]{"群唱", "Cappella"});
+        LANG_MAP.put("lyricListStyleDiorama", new String[]{"镜台", "Diorama"});
+        LANG_MAP.put("foliaMissing", new String[]{"当前 LightMusic 构建缺少内置 Folia 歌词资源，请重新构建或更新 LightMusic。",
+                "This LightMusic build is missing the bundled Folia renderer. Rebuild or update LightMusic."});
+        LANG_MAP.put("foliaError", new String[]{"Folia 歌词渲染器启动失败，可切回「普通」样式。", "The Folia renderer could not start. Switch to Normal to view lyrics."});
         LANG_MAP.put("lyricAlignment", new String[]{"歌词对齐方式：", "Lyric alignment: "});
         LANG_MAP.put("left", new String[]{"居左", "Left"});
         LANG_MAP.put("center", new String[]{"居中", "Center"});

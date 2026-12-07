@@ -8,6 +8,7 @@ target/
 /cache/
 /download/
 /config.lmd
+/resource/folia/
 
 ### IntelliJ IDEA ###
 .idea/modules.xml

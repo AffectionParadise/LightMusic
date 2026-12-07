@@ -100,6 +100,9 @@ list, the context menu lets you queue tracks, add them to favorites, or locate t
   when playback resumes. The width and height animate at different rates, giving the cover a jelly-like motion.
 - As playback moves to a new lyric line, the list scrolls smoothly to follow it. Nearby lines move in sequence and
   settle with a slight bounce. The current line grows as the previous line returns to its regular size.
+- Choose **Sonnet** under **Settings → Appearance → Lyric list style** to use the bundled Folia v0.8.2 renderer.
+  LightMusic supplies word timings and subtitles through the local browser source. First use downloads the Chromium
+  runtime. [Renderer source and build](third-party/folia/README.md)
 - Highlights advance through individual words or timed segments as the song plays. The text rises slightly, and longer
   segments gain a glow that softens at the sides and fades in and out as the segment plays.
 - Use the lyric controls to show translations or romanized lyrics when available. LightMusic can also generate
@@ -218,8 +221,8 @@ cd LightMusic
    output is `LightMusic-Updater/out/artifacts/LightMusic_Updater_jar/LightMusic-Updater.jar`.
 3. Use a launcher tool such as exe4j or Launch4j to wrap the JARs as `LightMusic.exe` and `Updater.exe`. Configure the
    player to use its executable folder as its working directory and a runtime that includes JavaFX 8.
-4. Copy `resource/` and `plugin/` from the repository root and assemble the layout below. If your launcher uses a
-   different JRE path, place the runtime at the configured location.
+4. Copy `resource/` and `plugin/` from the repository root, skipping the `resource/folia/` runtime cache. If your
+   launcher uses a different JRE path, place the runtime at the configured location.
 
 ```text
 LightMusic/
@@ -232,9 +235,10 @@ LightMusic/
 
 The player checks for and downloads updates. It launches `Updater.exe` to install them. To test the package, extract it
 to a clean folder and verify that the app starts, loads themes, plays a local MP3, and opens the lyrics and settings
-screens. The distribution `LightMusic.zip` should include only the program, runtime, and required resources.
+screens. The main JAR includes the Sonnet renderer and its license. Provide the corresponding source archive and build
+script alongside a release. [Renderer source and build](third-party/folia/README.md)
 
-**The source code is for personal study only. Commercial use is prohibited.**
+**LightMusic's own source code is for personal study only. Commercial use is prohibited.**
 
 ## Project layout
 
@@ -310,8 +314,10 @@ LightMusic. The list is in no particular order.
 
 ## Project terms
 
-LightMusic is distributed under the Apache License 2.0. The following terms supplement the license and take precedence
-in the event of a conflict. [License](LICENSE) · [Chinese project terms](README.md#项目协议)
+LightMusic's own code is distributed under the Apache License 2.0. The following terms supplement the license and take
+precedence in the event of a conflict. [License](LICENSE) · [Chinese project terms](README.md#项目协议)
+
+The bundled Folia source and renderer are provided under their [AGPL-3.0 license](src/main/resources/folia/LICENSE).
 
 In these terms, “the project” means LightMusic, and “the user” means a person who agrees to these terms. “Official music
 platforms” refers collectively to the official platforms behind the built-in music sources. “Copyrighted data” includes

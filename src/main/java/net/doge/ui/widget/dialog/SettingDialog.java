@@ -12,6 +12,7 @@ import net.doge.constant.core.os.SimplePath;
 import net.doge.constant.core.ui.Fonts;
 import net.doge.constant.core.ui.image.BackgroundEffectConstants;
 import net.doge.constant.core.ui.lyric.LyricAlignment;
+import net.doge.constant.core.ui.lyric.LyricListStyle;
 import net.doge.constant.core.ui.spectrum.SpectrumConstants;
 import net.doge.constant.core.ui.style.UIStyleStorage;
 import net.doge.constant.core.ui.window.CloseWindowOptions;
@@ -132,6 +133,9 @@ public class SettingDialog extends AbstractTitledDialog {
     private CustomCheckBox albumCoverTiltCheckBox = new CustomCheckBox(I18n.getText("albumCoverTiltEnabled"));
     private CustomPanel lockDesktopLyricPanel = new CustomPanel();
     private CustomCheckBox lockDesktopLyricCheckBox = new CustomCheckBox(I18n.getText("lockDesktopLyric"));
+    private CustomPanel lyricListStylePanel = new CustomPanel();
+    private CustomLabel lyricListStyleLabel = new CustomLabel(I18n.getText("lyricListStyle"));
+    private CustomComboBox<String> lyricListStyleComboBox = new CustomComboBox<>();
     private CustomPanel lyricAlignmentPanel = new CustomPanel();
     private CustomLabel lyricAlignmentLabel = new CustomLabel(I18n.getText("lyricAlignment"));
     private CustomComboBox<String> lyricAlignmentComboBox = new CustomComboBox<>();
@@ -363,6 +367,7 @@ public class SettingDialog extends AbstractTitledDialog {
         addSettingRow(appearanceContentBox, albumCoverJellyPanel, albumCoverJellyCheckBox);
         addSettingRow(appearanceContentBox, albumCoverTiltPanel, albumCoverTiltCheckBox);
         addSettingRow(appearanceContentBox, lockDesktopLyricPanel, lockDesktopLyricCheckBox);
+        addComboRow(appearanceContentBox, lyricListStylePanel, lyricListStyleLabel, lyricListStyleComboBox, LyricListStyle.getNames());
         addComboRow(appearanceContentBox, lyricAlignmentPanel, lyricAlignmentLabel, lyricAlignmentComboBox, LyricAlignment.NAMES);
         specMaxHeightTextField.setDocumentFilter(new LimitedDocumentFilter(0, specMaxHeightLimit));
         addSettingRow(appearanceContentBox, specMaxHeightPanel, specMaxHeightLabel, specMaxHeightTextField);
@@ -585,6 +590,7 @@ public class SettingDialog extends AbstractTitledDialog {
         albumCoverJellyCheckBox.setSelected(f.albumCoverJellyEnabled);
         albumCoverTiltCheckBox.setSelected(f.albumCoverTiltEnabled);
         lockDesktopLyricCheckBox.setSelected(f.desktopLyricLocked);
+        lyricListStyleComboBox.setSelectedIndex(f.getLyricListStyle().ordinal());
         lyricAlignmentComboBox.setSelectedIndex(LyricAlignment.lyricAlignmentIndex);
         specMaxHeightTextField.setText(String.valueOf(SpectrumConstants.maxBarHeight));
         gsFactorComboBox.setSelectedIndex(BackgroundEffectConstants.gsFactorIndex);
@@ -683,6 +689,7 @@ public class SettingDialog extends AbstractTitledDialog {
         f.desktopLyricLocked = lockDesktopLyricCheckBox.isSelected();
         f.updateDesktopLyricLocking();
         LyricAlignment.lyricAlignmentIndex = lyricAlignmentComboBox.getSelectedIndex();
+        f.setLyricListStyle(LyricListStyle.values()[lyricListStyleComboBox.getSelectedIndex()]);
 
         SpectrumConstants.maxBarHeight = Integer.parseInt(specMaxHeight);
         f.spectrumPanel.setPreferredSize(new Dimension(f.spectrumPanel.getPreferredSize().width, ScaleUtil.scale(SpectrumConstants.maxBarHeight)));

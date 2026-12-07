@@ -23,7 +23,7 @@ public class MetaMusicInfo {
     // 专辑名称
     private String albumName;
     // 专辑图片
-    private BufferedImage albumImage;
+    private volatile BufferedImage albumImage;
 
     // 封面图加载后的回调函数
     private Runnable invokeLater;

@@ -1,0 +1,305 @@
+package net.doge.ui.widget.lyric.folia;
+
+import com.alibaba.fastjson2.JSONObject;
+import me.friwi.jcefmaven.CefAppBuilder;
+import net.doge.constant.core.async.GlobalExecutors;
+import net.doge.constant.core.lang.I18n;
+import net.doge.constant.core.lyric.LyricType;
+import net.doge.constant.core.ui.image.ImageConstants;
+import net.doge.constant.core.ui.lyric.LyricListStyle;
+import net.doge.entity.core.lyric.Statement;
+import net.doge.entity.core.player.MetaMusicInfo;
+import net.doge.util.core.img.ImageUtil;
+import net.doge.util.core.log.LogUtil;
+import org.cef.CefApp;
+import org.cef.CefBrowserSettings;
+import org.cef.CefClient;
+import org.cef.CefSettings;
+import org.cef.browser.CefBrowser;
+import org.cef.browser.CefFrame;
+import org.cef.browser.CefSwingOsrBrowser;
+import org.cef.callback.CefContextMenuParams;
+import org.cef.callback.CefMenuModel;
+import org.cef.handler.CefContextMenuHandlerAdapter;
+import org.cef.handler.CefLifeSpanHandlerAdapter;
+import org.cef.handler.CefLoadHandlerAdapter;
+import org.cef.handler.CefRequestHandlerAdapter;
+import org.cef.network.CefRequest;
+
+import javax.swing.*;
+import java.awt.*;
+import java.awt.event.HierarchyEvent;
+import java.awt.image.BufferedImage;
+import java.io.File;
+import java.io.FileNotFoundException;
+import java.util.*;
+import java.util.List;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.CompletionException;
+
+// 承载透明的 Folia 歌词画布，并在面板显示期间同步播放数据
+public class FoliaLyricPanel extends JPanel {
+    private static CefApp chromium;
+    private static final String LOADING_CARD = "loading";
+    private static final String BROWSER_CARD = "browser";
+    private static final int MONET_COVER_MAX_EDGE = 640;
+
+    private final CardLayout cards;
+    private final JTextArea status = new JTextArea();
+    private Component browserView;
+    private CefClient client;
+    private volatile FoliaObsSource source;
+    private int generation;
+    private JSONObject config;
+    private LyricListStyle lastStyle;
+    private List<Statement> lastLines;
+    private LyricType lastLyricType;
+    private Color lastForeground;
+    private Color lastAccent;
+    private BufferedImage lastCover;
+    private String coverUrl;
+    private double lastDuration;
+    private double lastTime, lastRate, lastOffset;
+    private boolean lastPlaying;
+    private long lastClockNanos;
+
+    // 初始化透明占位并根据面板可见性启停渲染器
+    public FoliaLyricPanel() {
+        super(new CardLayout());
+        cards = (CardLayout) getLayout();
+        setOpaque(false);
+        status.setEditable(false);
+        status.setFocusable(false);
+        status.setLineWrap(true);
+        status.setWrapStyleWord(true);
+        status.setOpaque(false);
+        status.setBorder(BorderFactory.createEmptyBorder(16, 16, 16, 16));
+        add(status, LOADING_CARD);
+        addHierarchyListener(event -> {
+            if ((event.getChangeFlags() & HierarchyEvent.SHOWING_CHANGED) == 0) return;
+            if (isShowing()) start();
+            else stop();
+        });
+    }
+
+    // 在样式、歌词、字幕、时长、配色或莫奈封面变化时重新发送配置
+    public void updateTrack(LyricListStyle style, List<Statement> lines, LyricType lyricType, MetaMusicInfo track,
+                            Color foreground, Color accent) {
+        double duration = finite(track.getDuration());
+        BufferedImage cover = null;
+        if (style == LyricListStyle.MONET) {
+            cover = track.getAlbumImage();
+            if (cover == null) cover = ImageConstants.DEFAULT_IMG;
+        }
+        boolean coverChanged = cover != lastCover;
+        if (style == lastStyle && lines == lastLines && lyricType == lastLyricType
+                && Objects.equals(foreground, lastForeground) && Objects.equals(accent, lastAccent)
+                && duration == lastDuration && !coverChanged) return;
+        lastStyle = style;
+        lastLines = lines;
+        lastLyricType = lyricType;
+        lastForeground = foreground;
+        lastAccent = accent;
+        lastDuration = duration;
+        status.setForeground(foreground);
+        String id = Integer.toHexString(Objects.hash(track.getName(), track.getArtist(), track.getAlbumName()));
+        config = FoliaTimeline.config(style, lines, lyricType, duration, id, track.getName(), track.getArtist(), track.getAlbumName(),
+                I18n.currLang == 0 ? "zh-CN" : "en", foreground, accent);
+        if (coverChanged) {
+            lastCover = cover;
+            coverUrl = null;
+            if (cover != null) loadCoverUrl(cover);
+        } else if (coverUrl != null) config.put("coverUrl", coverUrl);
+        if (source != null) {
+            source.updateConfig(config);
+            publishClock();
+        }
+    }
+
+    // 在图片线程池中编码封面，完成后仅更新仍在使用这张封面的歌词配置
+    private void loadCoverUrl(BufferedImage cover) {
+        CompletableFuture.supplyAsync(() -> {
+            int edge = Math.max(cover.getWidth(), cover.getHeight());
+            BufferedImage preview = edge > MONET_COVER_MAX_EDGE ? ImageUtil.scale(cover, (double) MONET_COVER_MAX_EDGE / edge) : cover;
+            byte[] png = ImageUtil.toBytes(preview != null ? preview : cover);
+            return "data:image/png;base64," + Base64.getEncoder().encodeToString(png);
+        }, GlobalExecutors.imageExecutor).whenComplete((url, error) -> SwingUtilities.invokeLater(() -> {
+            if (cover != lastCover) return;
+            if (error != null) {
+                LogUtil.error("生成莫奈专辑封面", error);
+                return;
+            }
+            coverUrl = url;
+            config.put("coverUrl", url);
+            if (source != null) source.updateConfig(config);
+        }));
+    }
+
+    // 浏览器尚在初始化时也保留最新的播放位置
+    public void updatePosition(double time, double rate, double offset, boolean playing) {
+        time = finite(time);
+        offset = finite(offset);
+        rate = rate > 0 && Double.isFinite(rate) ? rate : 1;
+        long now = System.nanoTime();
+        boolean changed = playing != lastPlaying || rate != lastRate || offset != lastOffset;
+        long sinceLastClock = now - lastClockNanos;
+        if (!changed && (sinceLastClock < 30_000_000L
+                || time == lastTime && (!playing || sinceLastClock < 150_000_000L))) return;
+        lastTime = time;
+        lastRate = rate;
+        lastOffset = offset;
+        lastPlaying = playing;
+        lastClockNanos = now;
+        publishClock();
+    }
+
+    // 将缓存的进度、时长、倍速、偏移和播放状态发送给浏览器源
+    private void publishClock() {
+        if (source != null) source.updateClock(lastTime, lastDuration, lastRate, lastOffset, lastPlaying);
+    }
+
+    // 将 NaN 和无穷大归零后用于播放状态
+    private static double finite(double value) {
+        return Double.isFinite(value) ? value : 0;
+    }
+
+    // 将 JavaFX 的频谱发送给原版渲染器的音频响应层
+    public void updateAudio(float[] magnitudes, int threshold) {
+        FoliaObsSource current = source;
+        if (current != null && magnitudes.length > 0) current.updateAudio(magnitudes, threshold);
+    }
+
+    // 只在 Folia 歌词面板实际可见时启动 Chromium 和本机浏览器源
+    private void start() {
+        int request = ++generation;
+        status.setText("");
+        CompletableFuture.supplyAsync(() -> {
+            try {
+                FoliaArchive archive = FoliaArchive.loadEmbedded();
+                getChromium();
+                return archive;
+            } catch (Exception | LinkageError error) {
+                throw new CompletionException(error);
+            }
+        }).whenComplete((archive, error) -> SwingUtilities.invokeLater(() -> {
+            if (request != generation || !isShowing()) return;
+            if (error != null) {
+                reportFailure(error.getCause());
+                return;
+            }
+            try {
+                openBrowser(archive);
+            } catch (Exception | LinkageError failure) {
+                stop();
+                reportFailure(failure);
+            }
+        }));
+    }
+
+    // 初始化并复用支持透明离屏渲染的 Chromium 实例
+    private static synchronized CefApp getChromium() throws Exception {
+        if (chromium == null) {
+            CefAppBuilder builder = new CefAppBuilder();
+            builder.setInstallDir(new File("resource/folia/chromium"));
+            List<String> mirrors = new ArrayList<>(builder.getMirrors());
+            Collections.reverse(mirrors);
+            builder.setMirrors(mirrors);
+            // 隔离 Chromium 配置目录，避免与系统中的其他 CEF 应用共用进程锁
+            builder.getCefSettings().root_cache_path = new File("resource/folia/profile").getAbsolutePath();
+            CefSettings settings = builder.getCefSettings();
+            settings.windowless_rendering_enabled = true;
+            settings.background_color = settings.new ColorType(0, 0, 0, 0);
+            chromium = builder.build();
+        }
+        return chromium;
+    }
+
+    // 启动本机浏览器源并创建离屏浏览器
+    private void openBrowser(FoliaArchive archive) throws Exception {
+        source = new FoliaObsSource(archive);
+        if (config != null) source.updateConfig(config);
+        publishClock();
+        String page = source.getPageUrl();
+        client = getChromium().createClient();
+        client.addRequestHandler(new CefRequestHandlerAdapter() {
+            // 将导航限制在本机歌词渲染页
+            @Override
+            public boolean onBeforeBrowse(CefBrowser browser, CefFrame frame, CefRequest request,
+                                          boolean userGesture, boolean redirect) {
+                return !page.equals(request.getURL());
+            }
+        });
+        client.addLifeSpanHandler(new CefLifeSpanHandlerAdapter() {
+            // 阻止渲染页面打开额外的浏览器窗口
+            @Override
+            public boolean onBeforePopup(CefBrowser browser, CefFrame frame, String targetUrl, String targetFrameName) {
+                return true;
+            }
+        });
+        int request = generation;
+        client.addLoadHandler(new CefLoadHandlerAdapter() {
+            // 主页面成功加载后显示画布，HTTP 错误时释放浏览器
+            @Override
+            public void onLoadEnd(CefBrowser browser, CefFrame frame, int statusCode) {
+                if (!frame.isMain() || !page.equals(frame.getURL())) return;
+                SwingUtilities.invokeLater(() -> {
+                    if (request != generation || !isShowing()) return;
+                    if (statusCode >= 400) {
+                        stop();
+                        reportFailure(new IllegalStateException("HTTP " + statusCode));
+                    } else cards.show(FoliaLyricPanel.this, BROWSER_CARD);
+                });
+            }
+
+            // 遇到主页面加载失败时显示错误，忽略主动取消的加载
+            @Override
+            public void onLoadError(CefBrowser browser, CefFrame frame, ErrorCode code, String text, String url) {
+                if (!frame.isMain() || code == ErrorCode.ERR_ABORTED) return;
+                SwingUtilities.invokeLater(() -> {
+                    if (request != generation) return;
+                    stop();
+                    reportFailure(new IllegalStateException(code + ": " + text));
+                });
+            }
+        });
+        client.addContextMenuHandler(new CefContextMenuHandlerAdapter() {
+            // 清空 Chromium 的默认右键菜单
+            @Override
+            public void onBeforeContextMenu(CefBrowser browser, CefFrame frame, CefContextMenuParams params, CefMenuModel model) {
+                model.clear();
+            }
+        });
+        CefBrowserSettings browserSettings = new CefBrowserSettings();
+        browserSettings.windowless_frame_rate = 60;
+        CefSwingOsrBrowser browser = new CefSwingOsrBrowser(client, page, browserSettings);
+        browserView = browser.getUIComponent();
+        add(browserView, BROWSER_CARD);
+        // 隐藏的卡片也要完成布局，确保 Chromium 能以当前窗口尺寸生成首帧
+        doLayout();
+        browser.createImmediately();
+    }
+
+    // 区分资源缺失和渲染失败，显示对应的本地化提示
+    private void reportFailure(Throwable error) {
+        if (!(error instanceof FileNotFoundException)) LogUtil.error("启动 Folia 歌词渲染器", error);
+        status.setText(I18n.getText(error instanceof FileNotFoundException ? "foliaMissing" : "foliaError"));
+    }
+
+    // 离开歌词页或切回普通样式时释放浏览器和事件连接
+    private void stop() {
+        generation++;
+        if (client != null) {
+            client.dispose();
+            client = null;
+        }
+        if (browserView != null) {
+            cards.show(this, LOADING_CARD);
+            remove(browserView);
+            browserView = null;
+        }
+        if (source != null) {
+            source.close();
+            source = null;
+        }
+    }
+}

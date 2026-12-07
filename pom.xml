@@ -26,6 +26,7 @@
         <kuromoji-ipadic.version>0.9.0</kuromoji-ipadic.version>
         <icu4j.version>77.1</icu4j.version>
         <jna.version>5.19.1</jna.version>
+        <jcefmaven.version>152.0.6</jcefmaven.version>
         <hutool.version>5.8.48</hutool.version>
         <okhttp.version>5.5.1</okhttp.version>
     </properties>
@@ -199,6 +200,13 @@
             <groupId>net.java.dev.jna</groupId>
             <artifactId>jna</artifactId>
             <version>${jna.version}</version>
+        </dependency>
+
+        <!-- Chromium 接入 -->
+        <dependency>
+            <groupId>me.friwi</groupId>
+            <artifactId>jcefmaven</artifactId>
+            <version>${jcefmaven.version}</version>
         </dependency>
     </dependencies>
 
