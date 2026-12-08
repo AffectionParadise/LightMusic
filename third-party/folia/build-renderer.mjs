@@ -1,13 +1,15 @@
 // Modified for LightMusic on 2026-12-08. See README.md and the retained Folia license.
 import {readFile} from 'node:fs/promises';
 import {join} from 'node:path';
-import {pathToFileURL} from 'node:url';
+import {fileURLToPath, pathToFileURL} from 'node:url';
 
 const source = process.cwd();
 const outDir = process.argv[2];
 const vite = await import(pathToFileURL(join(source, 'node_modules/vite/dist/node/index.js')).href);
 const nebbiaStrokesDisabled = ['off', '0', 'false'].includes((process.env.FOLIA_NEBBIA_STROKES ?? '').toLowerCase());
 const pixi52HzLicense = await readFile(join(source, 'mods/visualizer52hz/vendor/PIXI-LICENSE'));
+const ironTimeClient = fileURLToPath(new URL('./iron-time/client.mjs', import.meta.url));
+const ironTimeLicense = await readFile(new URL('./iron-time/LICENSE', import.meta.url));
 
 // 上游实现变化时让构建报错，以免丢失与播放器的适配
 function replaceRendererSource(code, target, replacement) {
@@ -22,48 +24,66 @@ await vite.build({
     plugins: [{
         name: 'lightmusic-lyrics',
         enforce: 'pre',
-        // 打包 52Hz 的 PixiJS 许可，离线雾笺使用 Folia 自带的字体骨架笔画
+        // 将仓库内的 IronTime 源码接入固定的 Folia 上游快照
+        resolveId(id) {
+            if (id === 'lightmusic:iron-time') return ironTimeClient;
+        },
+        // 保留内置模组的许可，离线雾笺使用 Folia 自带的字体骨架笔画
         generateBundle() {
             if (nebbiaStrokesDisabled) this.emitFile({type: 'asset', fileName: 'nebbia-strokes.json', source: 'null'});
             this.emitFile({type: 'asset', fileName: 'licenses/pixi-52hz.txt', source: pixi52HzLicense});
+            this.emitFile({type: 'asset', fileName: 'licenses/iron-time.txt', source: ironTimeLicense});
         },
         // 适配 Folia 的歌词渲染和透明背景
         transform(code, id) {
             const path = id.replaceAll('\\', '/');
             if (path.endsWith('/obs/ObsBrowserSourceApp.tsx')) {
-                // 通过 Folium 原生注册表按需加载官方 52Hz 模组
+                // 通过 Folium 原生注册表按需加载随包提供的歌词模组
                 let obs = replaceRendererSource(code, "import VisualizerRenderer from '../visualizer/VisualizerRenderer';",
                     "import BaseVisualizerRenderer from '../visualizer/VisualizerRenderer';");
                 obs = replaceRendererSource(obs, 'const ObsBrowserSourceApp: React.FC = () => {',
-                    `const Renderer52Hz = React.lazy(async () => {
-    const [{ default: activate }, { visualizersRegistry }, fonts] = await Promise.all([
-        import('../../../mods/visualizer52hz/client.mjs'),
+                    `type VisualizerDefinition = import('../../mods/folium/contract').FoliumVisualizerDef;
+type BundledVisualizerApi = {
+    env: { context: 'export' };
+    registries: { visualizers: { register: (definition: VisualizerDefinition) => void } };
+    theme: typeof import('../../mods/folium/sharedHelpers').FOLIUM_THEME_HELPERS;
+    lyrics: typeof import('../../mods/folium/sharedHelpers').FOLIUM_LYRICS_HELPERS;
+};
+
+// Each bundled module registers once, when its style is selected for the first time.
+const loadBundledRenderer = (modId: string, load: () => Promise<{ default: (api: BundledVisualizerApi) => void }>) => React.lazy(async () => {
+    const [{ default: activate }, { visualizersRegistry }, { FOLIUM_THEME_HELPERS, FOLIUM_LYRICS_HELPERS }] = await Promise.all([
+        load(),
         import('../../mods/folium/registries/visualizers'),
-        import('../../utils/fontStacks'),
+        import('../../mods/folium/sharedHelpers'),
     ]);
     activate({
-        env: { context: 'obs' },
+        env: { context: 'export' },
         registries: {
             visualizers: {
-                register: (definition: import('../../mods/folium/contract').FoliumVisualizerDef) =>
-                    visualizersRegistry.register('visualizer52hz', definition),
+                register: definition => { visualizersRegistry.register(modId, definition); },
             },
         },
-        theme: {
-            resolveFontStack: fonts.resolveThemeFontStack,
-            resolveFontWeight: fonts.resolveThemeFontWeight,
-        },
+        theme: FOLIUM_THEME_HELPERS,
+        lyrics: FOLIUM_LYRICS_HELPERS,
     });
     return { default: BaseVisualizerRenderer };
 });
 
-const VisualizerRenderer: typeof BaseVisualizerRenderer = (props) => (
-    props.mode === 'mod:visualizer52hz:rings' ? (
+const bundledRenderers = new Map([
+    ['mod:visualizer52hz:rings', loadBundledRenderer('visualizer52hz', () => import('../../../mods/visualizer52hz/client.mjs'))],
+    ['mod:iron-time:iron-time', loadBundledRenderer('iron-time', () => import('lightmusic:iron-time'))],
+]);
+
+const VisualizerRenderer: typeof BaseVisualizerRenderer = (props) => {
+    const BundledRenderer = bundledRenderers.get(props.mode);
+    if (!BundledRenderer) return <BaseVisualizerRenderer {...props} />;
+    return (
         <React.Suspense fallback={null}>
-            <Renderer52Hz {...props} />
+            <BundledRenderer {...props} />
         </React.Suspense>
-    ) : <BaseVisualizerRenderer {...props} />
-);
+    );
+};
 
 const ObsBrowserSourceApp: React.FC = () => {`);
                 // 等待界面字体加载后再启动画布排版，避免按后备字体测量歌词
@@ -84,6 +104,39 @@ const ObsBrowserSourceApp: React.FC = () => {`);
 
     useObsSourceLanguage(config?.language);`);
                 return replaceRendererSource(obs, '    if (!config) {', '    if (!config || !uiFontReady) {');
+            }
+            if (path === ironTimeClient.replaceAll('\\', '/')) {
+                // 暂停拖动进度时按新时间重绘，保留正常暂停时的画面
+                let iron = replaceRendererSource(code,
+                    'function resolveLineIndex() {\n    const hostIdx = ctx.getLineIndex();',
+                    'function resolveLineIndex(hostIdx = ctx.getLineIndex()) {');
+                iron = replaceRendererSource(iron,
+                    'function buildCurrent(withEntry = true) {\n    const idx = ctx.staticMode && ctx.staticLineIndex != null ? ctx.staticLineIndex : resolveLineIndex();',
+                    'function buildCurrent(withEntry = true, idx = ctx.staticMode && ctx.staticLineIndex != null ? ctx.staticLineIndex : resolveLineIndex()) {');
+                iron = replaceRendererSource(iron, '  let pausedAt = 0;',
+                    '  let pausedAt = 0;\n  let pausedLyricTime = 0;');
+                return replaceRendererSource(iron, `        _lastShake = 'translate3d(0,0,0)';
+      }
+      return;
+    }
+    if (lastPaused) {`, `        _lastShake = 'translate3d(0,0,0)';
+        pausedLyricTime = lyricTime;
+      } else if (Math.abs(lyricTime - pausedLyricTime) > 0.001) {
+        pausedLyricTime = lyricTime;
+        pendingLineIndex = lastIndexSeen = resolveLineIndex(-1);
+        finishing = false;
+        clearDecay();
+        fxctx.clearRect(0, 0, W, H);
+        // renderLayout 复用现有行节点，跳到首句之前只需隐藏文字层。
+        if (pendingLineIndex < 0) currentBox.style.visibility = 'hidden';
+        renderedLineIndex = -2;
+        buildCurrent(false, pendingLineIndex);
+        syncLateLine(pausedAt);
+        paintLyric(lyricTime, pausedAt, 0.016);
+      }
+      return;
+    }
+    if (lastPaused) {`);
             }
             if (path.endsWith('/mods/visualizer52hz/beatDetector.mjs')) {
                 // 按实际频谱分辨率采样低频，供 JavaFX 的频谱驱动 52Hz 节拍

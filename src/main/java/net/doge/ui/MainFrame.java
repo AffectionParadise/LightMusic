@@ -19994,11 +19994,12 @@ public class MainFrame extends JFrame {
             // 在鼠标松开时向上弹出歌词样式菜单
             @Override
             public void mouseReleased(MouseEvent e) {
-                lyricStylePopupMenu.showAbove(lyricStyleButton, e.getX(), e.getY());
+                int x = lyricStyleButton.getWidth() - lyricStylePopupMenu.getPreferredSize().width;
+                lyricStylePopupMenu.showAbove(lyricStyleButton, x, 0);
             }
         });
-        // 歌词样式弹出菜单
-        lyricStylePopupMenu.setLayout(new GridLayout(0, 2, ScaleUtil.scale(8), 0));
+        // 歌词样式三列紧凑排列
+        lyricStylePopupMenu.setLayout(new GridLayout(0, 3, ScaleUtil.scale(4), 0));
         String[] lyricStyleNames = LyricListStyle.getNames();
         LyricListStyle[] lyricStyles = LyricListStyle.values();
         for (int i = 0, len = lyricStyleNames.length; i < len; i++) {

@@ -23,3 +23,8 @@ in `third-party/folia/`.
 52Hz includes PixiJS under the MIT license. Its notice is retained in `dist/licenses/pixi-52hz.txt` inside
 `folia/app.asar`
 and in the Folia source snapshot.
+
+This build also includes **IronTime** v1.0.0 at `9e9fa6c57e9c`, copyright © 2026 voidkio, under the MIT license. The
+upstream client and its license are retained in `third-party/folia/iron-time/`. The renderer bundles the MIT license in
+`dist/licenses/iron-time.txt` inside `folia/app.asar`.
+[IronTime upstream source](https://github.com/voidkio/iron-time/tree/9e9fa6c57e9c)

@@ -615,6 +615,7 @@ public class I18n {
         LANG_MAP.put("lyricListStyleCappella", new String[]{"群唱", "Cappella"});
         LANG_MAP.put("lyricListStyleDiorama", new String[]{"镜台", "Diorama"});
         LANG_MAP.put("lyricListStyle52Hz", new String[]{"52Hz", "52Hz"});
+        LANG_MAP.put("lyricListStyleIronTime", new String[]{"IronTime", "IronTime"});
         LANG_MAP.put("foliaMissing", new String[]{"当前 LightMusic 构建缺少内置 Folia 歌词资源，请重新构建或更新 LightMusic。",
                 "This LightMusic build is missing the bundled Folia renderer. Rebuild or update LightMusic."});
         LANG_MAP.put("foliaError", new String[]{"Folia 歌词渲染器启动失败，可切回「普通」样式。", "The Folia renderer could not start. Switch to Normal to view lyrics."});

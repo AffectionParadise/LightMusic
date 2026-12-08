@@ -9,6 +9,7 @@ import net.doge.constant.core.ui.image.ImageConstants;
 import net.doge.constant.core.ui.lyric.LyricListStyle;
 import net.doge.entity.core.lyric.Statement;
 import net.doge.entity.core.player.MetaMusicInfo;
+import net.doge.util.core.crypto.CryptoUtil;
 import net.doge.util.core.img.ImageUtil;
 import net.doge.util.core.log.LogUtil;
 import org.cef.CefApp;
@@ -32,12 +33,16 @@ import java.awt.event.HierarchyEvent;
 import java.awt.image.BufferedImage;
 import java.io.File;
 import java.io.FileNotFoundException;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
+import java.util.Objects;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionException;
 
-// 承载透明的 Folia 歌词画布，并在面板显示期间同步播放数据
+/**
+ * 承载透明的 Folia 歌词画布，并在面板显示期间同步播放数据
+ */
 public class FoliaLyricPanel extends JPanel {
     private static CefApp chromium;
     private static final String LOADING_CARD = "loading";
@@ -122,7 +127,7 @@ public class FoliaLyricPanel extends JPanel {
             int edge = Math.max(cover.getWidth(), cover.getHeight());
             BufferedImage preview = edge > MONET_COVER_MAX_EDGE ? ImageUtil.scale(cover, (double) MONET_COVER_MAX_EDGE / edge) : cover;
             byte[] png = ImageUtil.toBytes(preview != null ? preview : cover);
-            return "data:image/png;base64," + Base64.getEncoder().encodeToString(png);
+            return "data:image/png;base64," + CryptoUtil.base64Encode(png);
         }, GlobalExecutors.imageExecutor).whenComplete((url, error) -> SwingUtilities.invokeLater(() -> {
             if (cover != lastCover) return;
             if (error != null) {

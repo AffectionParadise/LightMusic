@@ -105,6 +105,10 @@ list, the context menu lets you queue tracks, add them to favorites, or locate t
   character in time with the lyrics and sends rings out from the glyphs on each beat. On instrumental tracks, rings
   start
   from random points. First use downloads the Chromium runtime. [Renderer source and build](third-party/folia/README.md)
+- **IronTime** times hammer strikes, sparks, shockwaves, and cooling fragments to the lyrics. Thanks to voidkio for the
+  mod.
+  [IronTime upstream](https://github.com/voidkio/iron-time)
+- The lyric style button opens a three-column menu.
 - Highlights advance through individual words or timed segments as the song plays. The text rises slightly, and longer
   segments gain a glow that softens at the sides and fades in and out as the segment plays.
 - Use the lyric controls to show translations or romanized lyrics when available. LightMusic can also generate
