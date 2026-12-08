@@ -6,6 +6,8 @@ package net.doge.constant.core.data;
  * @date 2020/12/15
  */
 public class LMDataConstants {
+    // 内置 LM 数据在类路径中的目录
+    public static final String RESOURCE_ROOT = "/lmdata/";
     // 数据文件后缀
     public static final String DATA_FILE_SUFFIX = ".lmd";
     // 图标数据文件名

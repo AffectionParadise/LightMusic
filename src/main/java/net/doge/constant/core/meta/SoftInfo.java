@@ -12,6 +12,10 @@ public class SoftInfo {
     public static final String JDK_VERSION = System.getProperty("java.version");
     // 网址
     public static final String WEBSITE = "https://github.com/AffectionParadise/LightMusic";
+    // 内置歌词渲染器的上游源码
+    public static final String FOLIA_SOURCE = "https://github.com/chthollyphile/folia-major";
+    // GNU AGPL v3 许可证正文
+    public static final String LICENSE = "https://www.gnu.org/licenses/agpl-3.0.html";
     // 发布网址
     public static final String RELEASE = "https://github.com/AffectionParadise/LightMusic/releases/tag/application";
     // 邮箱

@@ -2,7 +2,6 @@ package net.doge.util.lmdata.manager;
 
 import com.alibaba.fastjson2.JSONObject;
 import net.doge.constant.core.data.LMDataConstants;
-import net.doge.constant.core.os.SimplePath;
 import net.doge.util.core.img.ImageUtil;
 import net.doge.util.core.log.LogUtil;
 import net.doge.util.lmdata.LMDataUtil;
@@ -17,7 +16,7 @@ import java.awt.image.BufferedImage;
  * @date 2020/12/15
  */
 public class LMIconManager {
-    private static final JSONObject ICON_DATA = LMDataUtil.readOrCreate(SimplePath.RESOURCE_PATH + LMDataConstants.ICON_DATA_FILE_NAME);
+    private static final JSONObject ICON_DATA = LMDataUtil.readResource(LMDataConstants.ICON_DATA_FILE_NAME);
 
     /**
      * 根据 key 获取 ImageIcon

@@ -15,12 +15,10 @@ public class SimplePath {
         return String.join(SEPARATOR, parts);
     }
 
-    // 插件路径
-    public static String PLUGIN_PATH = buildPath("plugin");
     // 临时路径
     public static String TEMP_PATH = System.getProperty("java.io.tmpdir");
 
-    // 资源路径
+    // 运行时可写资源目录
     public static String RESOURCE_PATH = buildPath("resource");
     // 自定义主题图片
     public static String CUSTOM_STYLE_PATH = buildPath(RESOURCE_PATH, "customStyle");

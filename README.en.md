@@ -20,8 +20,8 @@
     <a href="https://github.com/AffectionParadise/LightMusic/issues">
         <img alt="Open GitHub issues" src="https://img.shields.io/github/issues/AffectionParadise/LightMusic?style=flat-square" />
     </a>
-    <a href="#project-terms">
-        <img alt="License and supplemental project terms" src="https://img.shields.io/github/license/AffectionParadise/LightMusic?style=flat-square" />
+    <a href="#license-and-corresponding-source">
+        <img alt="AGPL-3.0 license" src="https://img.shields.io/badge/license-AGPL--3.0-blue?style=flat-square" />
     </a>
 </p>
 
@@ -46,12 +46,12 @@ development. [Report a compatibility issue](https://github.com/AffectionParadise
 
 1. Download `LightMusic.zip` under **Assets** on the official release
    page. [GitHub Releases](https://github.com/AffectionParadise/LightMusic/releases/tag/application)
-2. Extract the entire archive to a writable folder. Keep the bundled resources, plugins, and runtime together.
+2. Extract the entire archive to a writable folder. Keep the launchers and bundled runtime together.
 3. Run `LightMusic.exe` from the extracted folder and read the first-run guide. You can reopen it from the main menu.
 
-GitHub is the official distribution channel. Copies on other sites are third-party redistributions. **Please do not
-promote LightMusic on social media. The author will discontinue the associated services if promotion draws widespread
-attention.**
+GitHub hosts the official builds. See [License and corresponding source](#license-and-corresponding-source) for source
+and
+redistribution terms.
 
 ## Screenshot
 
@@ -100,9 +100,11 @@ list, the context menu lets you queue tracks, add them to favorites, or locate t
   when playback resumes. The width and height animate at different rates, giving the cover a jelly-like motion.
 - As playback moves to a new lyric line, the list scrolls smoothly to follow it. Nearby lines move in sequence and
   settle with a slight bounce. The current line grows as the previous line returns to its regular size.
-- Choose **Sonnet** under **Settings → Appearance → Lyric list style** to use the bundled Folia v0.8.2 renderer.
-  LightMusic supplies word timings and subtitles through the local browser source. First use downloads the Chromium
-  runtime. [Renderer source and build](third-party/folia/README.md)
+- Choose **Sonnet**, **52Hz**, or another Folia style under **Settings → Appearance → Lyric list style**. 52Hz lights
+  each
+  character in time with the lyrics and sends rings out from the glyphs on each beat. On instrumental tracks, rings
+  start
+  from random points. First use downloads the Chromium runtime. [Renderer source and build](third-party/folia/README.md)
 - Highlights advance through individual words or timed segments as the song plays. The text rises slightly, and longer
   segments gain a glow that softens at the sides and fades in and out as the segment plays.
 - Use the lyric controls to show translations or romanized lyrics when available. LightMusic can also generate
@@ -140,13 +142,14 @@ These shortcuts work within the app. You can change them in Settings.
 
 ## Data, backups, and updates
 
-LightMusic loads resources from its working directory and stores its local configuration there. For the Windows release,
-this is usually the folder containing the executable.
+The main JAR bundles fonts, icons, default themes, Folia renderer assets, and Windows helper tools. LightMusic saves its
+local configuration and data in the working directory. For the Windows release, this is usually the executable folder.
 
 | File or folder                       | Purpose                                                                                        |
 |--------------------------------------|------------------------------------------------------------------------------------------------|
 | `config.lmd`                         | Interface and playback preferences, local music lists, favorites, history, and other app state |
-| `resource/`                          | Fonts, icons, and themes. Custom theme images are stored under `resource/customStyle/`         |
+| `resource/customStyle/`              | User-imported custom theme images                                                              |
+| `resource/folia/`                    | Chromium downloaded on first use of Folia, along with its browser cache                        |
 | `cache/`                             | Default location for cached data such as images. You can change it in Settings                 |
 | `download/music/` and `download/mv/` | Default locations for track and music video downloads. You can change them independently       |
 
@@ -162,8 +165,8 @@ this is usually the folder containing the executable.
 ### The app fails to start or interface assets are missing
 
 Extract the full release archive, confirm the app's working directory is the extracted folder, and make sure that folder
-is writable. When running from source, verify your IDE uses a JDK with JavaFX 8 and that `resource/` and `plugin/` are
-in the working directory. Check the IDE console for exceptions.
+is writable. When running from source, verify that your IDE uses a JDK with JavaFX 8 and marks `src/main/resources`
+as a resource directory. Check the IDE console for exceptions.
 
 ### The same track sounds different on another source
 
@@ -173,9 +176,11 @@ similarly named track, switch sources manually and check the artist and album.
 
 ### FLAC downloads work, but playback requires conversion
 
-When you prefer lossless downloads and the source offers FLAC, LightMusic can save the original file. The app uses
-bundled FFmpeg to convert formats the playback engine cannot decode directly. If a track will not play, check that the
-`plugin/` folder is intact or try a lower preferred playback quality to narrow down the cause.
+When you prefer lossless downloads and the source offers FLAC, LightMusic can save the original file. For formats the
+playback engine cannot decode directly, the app extracts its bundled FFmpeg to the Java temporary directory
+(`java.io.tmpdir`) on first use. If a track will not play, check that this directory is writable or try a lower
+preferred
+playback quality to narrow down the cause.
 
 ### How to manage cache usage
 
@@ -209,7 +214,7 @@ cd LightMusic
 2. Set the project SDK and run configuration JRE to JDK 8 with JavaFX 8. Let Maven resolve the dependencies and keep the
    repository's `lib/` directory.
 3. Run the player entry point [net.doge.App](src/main/java/net/doge/App.java) with the repository root as the working
-   directory so it can find `resource/` and `plugin/`.
+   directory for local settings and data. Maven and IDEA load the bundled assets from `src/main/resources`.
 4. The updater is a separate Maven project with its own entry point also named `net.doge.App`. Select the entry point
    from the main project when running or debugging the player.
 
@@ -221,38 +226,39 @@ cd LightMusic
    output is `LightMusic-Updater/out/artifacts/LightMusic_Updater_jar/LightMusic-Updater.jar`.
 3. Use a launcher tool such as exe4j or Launch4j to wrap the JARs as `LightMusic.exe` and `Updater.exe`. Configure the
    player to use its executable folder as its working directory and a runtime that includes JavaFX 8.
-4. Copy `resource/` and `plugin/` from the repository root, skipping the `resource/folia/` runtime cache. If your
-   launcher uses a different JRE path, place the runtime at the configured location.
+4. Assemble the release using the layout below. The player JAR inside `LightMusic.exe` contains the bundled assets, and
+   the app creates writable directories as needed. Place the JRE at the location configured in the launcher.
 
 ```text
 LightMusic/
 ├── LightMusic.exe
 ├── Updater.exe
-├── jre/
-├── plugin/
-└── resource/
+└── jre/
 ```
 
 The player checks for and downloads updates. It launches `Updater.exe` to install them. To test the package, extract it
-to a clean folder and verify that the app starts, loads themes, plays a local MP3, and opens the lyrics and settings
-screens. The main JAR includes the Sonnet renderer and its license. Provide the corresponding source archive and build
-script alongside a release. [Renderer source and build](third-party/folia/README.md)
-
-**LightMusic's own source code is for personal study only. Commercial use is prohibited.**
+to a clean folder and verify that the app starts, loads themes, plays a local MP3, converts FLAC, and opens the lyrics
+and
+settings screens. On the same release page as the binaries, provide a complete source archive from the exact build
+commit.
+Include the upstream snapshot, adaptations, and build scripts in `third-party/folia/`, plus the launcher configuration
+used
+for that release. Retain the license and attribution notices. [Renderer source and build](third-party/folia/README.md) ·
+[License and corresponding source](#license-and-corresponding-source)
 
 ## Project layout
 
-| Path                                                                  | Responsibility                                                                        |
-|-----------------------------------------------------------------------|---------------------------------------------------------------------------------------|
-| [`src/main/java/net/doge/ui/`](src/main/java/net/doge/ui)             | Main window, settings, mini mode, desktop lyrics, and custom Swing components         |
-| [`src/main/java/net/doge/entity/`](src/main/java/net/doge/entity)     | Track and resource models, player state, lyric data, and task models                  |
-| [`src/main/java/net/doge/sdk/`](src/main/java/net/doge/sdk)           | Online services and source adapters organized by resource type                        |
-| [`src/main/java/net/doge/constant/`](src/main/java/net/doge/constant) | Playback and interface settings, paths, localized strings, sources, and categories    |
-| [`src/main/java/net/doge/util/`](src/main/java/net/doge/util)         | HTTP, media, image, text, file, logging, and application-data utilities               |
-| [`src/main/resources/`](src/main/resources)                           | Classpath resources such as the JAR manifest                                          |
-| [`resource/`](resource), [`plugin/`](plugin), [`lib/`](lib)           | Runtime resources, external tools, and local JARs referenced by Maven                 |
-| [`font/`](font), [`icon/`](icon), [`style/`](style)                   | Source assets for fonts, icons, and themes                                            |
-| [`LightMusic-Updater/`](LightMusic-Updater)                           | Standalone updater that verifies and extracts update packages and restarts the player |
+| Path                                                                         | Responsibility                                                                        |
+|------------------------------------------------------------------------------|---------------------------------------------------------------------------------------|
+| [`src/main/java/net/doge/ui/`](src/main/java/net/doge/ui)                    | Main window, settings, mini mode, desktop lyrics, and custom Swing components         |
+| [`src/main/java/net/doge/entity/`](src/main/java/net/doge/entity)            | Track and resource models, player state, lyric data, and task models                  |
+| [`src/main/java/net/doge/sdk/`](src/main/java/net/doge/sdk)                  | Online services and source adapters organized by resource type                        |
+| [`src/main/java/net/doge/constant/`](src/main/java/net/doge/constant)        | Playback and interface settings, paths, localized strings, sources, and categories    |
+| [`src/main/java/net/doge/util/`](src/main/java/net/doge/util)                | HTTP, media, image, text, file, logging, and application-data utilities               |
+| [`src/main/resources/`](src/main/resources)                                  | JAR manifest, default assets, Windows helper tools, and the Folia renderer            |
+| [`lib/`](lib), [`plugin/curl-impersonate-env/`](plugin/curl-impersonate-env) | Local JARs referenced by Maven and scripts for building curl-impersonate              |
+| [`font/`](font), [`icon/`](icon), [`style/`](style)                          | Source assets used to generate the bundled fonts, icons, and themes                   |
+| [`LightMusic-Updater/`](LightMusic-Updater)                                  | Standalone updater that verifies and extracts update packages and restarts the player |
 
 ### Code entry points
 
@@ -298,6 +304,9 @@ changes. [Pull requests](https://github.com/AffectionParadise/LightMusic/pulls)
 
 ## Acknowledgments
 
+Thanks to the Folia maintainers and contributors for the lyric renderer and 52Hz
+mod. [Folia upstream](https://github.com/chthollyphile/folia-major)
+
 These projects inspired parts of LightMusic. The author studied their source code and reimplemented some of the ideas in
 LightMusic. The list is in no particular order.
 
@@ -312,34 +321,22 @@ LightMusic. The list is in no particular order.
 - [QiuChenlyOpenSource/MusicDownload](https://github.com/QiuChenlyOpenSource/MusicDownload)
 - [CharlesPikachu/musicdl](https://github.com/CharlesPikachu/musicdl)
 
-## Project terms
+## License and corresponding source
 
-LightMusic's own code is distributed under the Apache License 2.0. The following terms supplement the license and take
-precedence in the event of a conflict. [License](LICENSE) · [Chinese project terms](README.md#项目协议)
+LightMusic and LightMusic Updater are distributed under the GNU Affero General Public License, version 3 only
+(`AGPL-3.0-only`). The Apache 2.0 text and copyright notice from earlier releases are retained in the distribution.
+[AGPL-3.0 license](LICENSE) · [Copyright and attribution notice](src/main/resources/META-INF/lightmusic/NOTICE.md)
 
-The bundled Folia source and renderer are provided under their [AGPL-3.0 license](src/main/resources/folia/LICENSE).
+The Folia renderer and official **52Hz** mod retain their upstream AGPL license. The Folia build documentation
+identifies
+the source snapshot, the bundled versions, and LightMusic's build-time changes.
+[Folia upstream](https://github.com/chthollyphile/folia-major) · [52Hz source](https://github.com/chthollyphile/folium-compound/tree/main/mods/official/visualizer52hz) · [Bundled Folia source and build](third-party/folia/README.md)
 
-In these terms, “the project” means LightMusic, and “the user” means a person who agrees to these terms. “Official music
-platforms” refers collectively to the official platforms behind the built-in music sources. “Copyrighted data” includes
-images, audio, names, and other data for which third parties hold copyright.
+For a published binary, use the source archive from its exact build commit. Network deployments covered by AGPL section
+13
+should provide users a way to obtain the Corresponding Source for the version they interact with.
+[LightMusic source](https://github.com/AffectionParadise/LightMusic) · [Release page](https://github.com/AffectionParadise/LightMusic/releases) · [GNU AGPL text](https://www.gnu.org/licenses/agpl-3.0.html)
 
-1. The project retrieves data from the public servers of official music platforms, filters and combines it, and presents
-   the results. The project assumes no responsibility for the accuracy of this data.
-2. Using the project may produce copyrighted data. The project does not own that data. To avoid infringement, users must
-   remove any such data generated while using the project within **24 hours**.
-3. The project uses aliases to refer to official music platforms without malicious intent. A platform that objects to
-   its alias may contact the project to request a change or removal.
-4. Some resources used by the project, including fonts and images, come from the internet. If a resource infringes your
-   rights, contact the project to request its removal.
-5. Users are responsible for direct, indirect, special, incidental, or consequential damages of any kind arising from
-   these terms or from use of, or inability to use, the project. These include damages for loss of goodwill, downtime,
-   computer failure or malfunction, and other commercial damages or losses.
-6. The project is free and is published as open source on GitHub for learning and technical exchange worldwide. The
-   project makes no guarantee about whether its technology complies with local laws and regulations. **Use of the
-   project where prohibited by local law or regulation is forbidden.** Users are responsible for violations arising from
-   such use, whether or not they knew it was prohibited. The project assumes no responsibility for resulting direct,
-   indirect, incidental, special, or consequential liability.
-
-By using the project, you agree to these terms.
-
-Please respect copyright and support officially licensed music.
+Music, lyrics, artwork, fonts, and independent third-party components remain subject to their respective rights and
+terms.
+Please respect copyright and support licensed music.

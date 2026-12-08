@@ -3,6 +3,7 @@ package net.doge.ui.widget.lyric.folia;
 import com.alibaba.fastjson2.JSONObject;
 import com.sun.net.httpserver.HttpExchange;
 import com.sun.net.httpserver.HttpServer;
+import net.doge.constant.core.ui.Fonts;
 
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
@@ -21,6 +22,11 @@ import java.util.regex.Pattern;
  * 在本机提供 Folia 歌词渲染页面、静态资源和实时播放事件
  */
 final class FoliaObsSource implements AutoCloseable {
+    static final String UI_FONT_FAMILY = "LightMusic UI";
+    private static final byte[] UI_FONT = Fonts.getNormalFontBytes();
+    private static final String UI_FONT_PATH = "/lightmusic-ui.ttf";
+    private static final String UI_FONT_STYLE = "<style id=\"lightmusic-ui-font\" data-family=\"" + UI_FONT_FAMILY
+            + "\">@font-face{font-family:'" + UI_FONT_FAMILY + "';src:url('" + UI_FONT_PATH + "') format('truetype')}</style>";
     private static final Pattern HTML_HEAD = Pattern.compile("<head\\b[^>]*>", Pattern.CASE_INSENSITIVE);
     private static final String TRANSPARENT_PAGE_STYLE =
             "<style>html,body{background:transparent!important}"
@@ -120,6 +126,12 @@ final class FoliaObsSource implements AutoCloseable {
                 exchange.getResponseBody().write(obsPage);
                 return;
             }
+            if (path.equals(UI_FONT_PATH) && UI_FONT.length > 0) {
+                exchange.getResponseHeaders().set("Content-Type", "font/ttf");
+                exchange.sendResponseHeaders(200, UI_FONT.length);
+                exchange.getResponseBody().write(UI_FONT);
+                return;
+            }
             JSONObject entry = archive.find(path.substring(1));
             if (entry == null) {
                 exchange.sendResponseHeaders(404, -1);
@@ -133,13 +145,14 @@ final class FoliaObsSource implements AutoCloseable {
         }
     }
 
-    // 在加载网页脚本前去掉默认黑底、启动遮罩和 OBS 连接提示
+    // 加载网页脚本前声明界面字体，并隐藏默认背景和连接提示
     private static byte[] createObsPage(FoliaArchive archive) throws IOException {
         ByteArrayOutputStream html = new ByteArrayOutputStream();
         archive.write(archive.find("index.html"), html);
         Matcher head = HTML_HEAD.matcher(new String(html.toByteArray(), StandardCharsets.UTF_8));
         if (!head.find()) throw new IOException("Folia OBS page is missing its HTML head");
-        return head.replaceFirst("$0" + TRANSPARENT_PAGE_STYLE).getBytes(StandardCharsets.UTF_8);
+        String styles = TRANSPARENT_PAGE_STYLE + (UI_FONT.length == 0 ? "" : UI_FONT_STYLE);
+        return head.replaceFirst("$0" + styles).getBytes(StandardCharsets.UTF_8);
     }
 
     // 向事件流发送更新后的配置、时钟和频谱，并定期发送心跳

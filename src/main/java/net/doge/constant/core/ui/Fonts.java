@@ -58,6 +58,11 @@ public class Fonts {
     public static final List<Font> TYPES_BIG = new ArrayList<>();
     public static final List<Font> TYPES_HUGE = new ArrayList<>();
 
+    // 使用本次启动生效的界面字体，与 Swing 的 NORMAL 字体保持一致
+    public static byte[] getNormalFontBytes() {
+        return NORMAL == null ? new byte[0] : LMFontManager.getFontBytes(NORMAL_NAME);
+    }
+
     static {
         TYPES.add(NORMAL);
         TYPES_BIG.add(NORMAL_BIG);

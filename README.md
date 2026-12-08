@@ -20,8 +20,8 @@
     <a href="https://github.com/AffectionParadise/LightMusic/issues">
         <img alt="GitHub 未关闭的 Issue 数量" src="https://img.shields.io/github/issues/AffectionParadise/LightMusic?style=flat-square" />
     </a>
-    <a href="#项目协议">
-        <img alt="许可证及项目补充条款" src="https://img.shields.io/github/license/AffectionParadise/LightMusic?style=flat-square" />
+    <a href="#许可证与对应源码">
+        <img alt="AGPL-3.0 许可证" src="https://img.shields.io/badge/license-AGPL--3.0-blue?style=flat-square" />
     </a>
 </p>
 
@@ -46,11 +46,10 @@ Windows 7 及以上是项目主要支持的平台。macOS 和 Linux 仍在适配
 
 1. 打开 GitHub 官方发布页，在 **Assets** 下选择
    `LightMusic.zip`。[官方发布页](https://github.com/AffectionParadise/LightMusic/releases/tag/application)
-2. 将压缩包完整解压到有写入权限的目录，保留其中的资源、插件及运行环境。
+2. 将压缩包完整解压到有写入权限的目录，保留其中的启动器及运行环境。
 3. 运行解压目录中的 `LightMusic.exe`，首次启动时阅读应用内的指南。也可通过主菜单的 **指南** 重新打开。
 
-项目通过 GitHub 官方发布，其他渠道均为第三方转载，与本项目无关。
-**请勿在社交媒体推广本软件。若因传播引起大范围关注，作者将停止相关服务。**
+项目通过 GitHub 发布官方构建。源码及再分发条款见[许可证与对应源码](#许可证与对应源码)。
 
 ## 软件截图
 
@@ -91,8 +90,8 @@ Windows 7 及以上是项目主要支持的平台。macOS 和 Linux 仍在适配
 
 - 暂停时，专辑封面向中心缩小并轻微回弹，恢复播放时弹回原尺寸。横向和纵向以不同节奏伸缩，呈现果冻般的形变。
 - 切换到新的歌词行时，列表会平滑跟随当前行，相邻歌词依次移动并轻微回弹。当前行会放大，上一行会逐渐恢复常规字号。
-- 在 **设置 → 外观 → 歌词列表样式** 中可选择 **商籁**。LightMusic 内置 Folia v0.8.2 的渲染器，
-  使用逐字歌词和子歌词来切换分镜、推移镜头和显示底部字幕。首次使用时会下载 Chromium 运行库。
+- 在 **设置 → 外观 → 歌词列表样式** 中可选择 **商籁**、**52Hz** 等 Folia 样式。52Hz 逐字点亮当前行，在每个节拍沿字形轮廓扩散年轮，
+  纯音乐时从随机位置扩散。首次使用 Folia 时会下载 Chromium 运行库。
   [渲染器源码与构建](third-party/folia/README.md)
 - 高亮随播放进度逐字或逐段推进，文字随节奏轻微浮动。持续时间较长的片段会叠加两侧渐隐的光辉，光辉随片段进度淡入淡出。
 - 在线曲目有翻译或罗马音时，可用播放界面的歌词选项切换。支持的日语歌词可在应用内生成罗马音。歌词早于或晚于人声时，可在歌词右键菜单调整偏移量。
@@ -126,14 +125,16 @@ Windows 7 及以上是项目主要支持的平台。macOS 和 Linux 仍在适配
 
 ## 数据、备份与更新
 
-应用从工作目录读取运行资源，并在该目录保存本地配置。使用 Windows 发布包时，通常以解压后的程序目录为工作目录。
+字体、图标、默认主题、Folia 渲染资源和 Windows 辅助工具随主程序 JAR 分发。应用将本地配置和数据保存到工作目录，使用
+Windows 发布包时通常是解压后的程序目录。
 
-| 文件或目录                          | 用途                                                                      |
-|-------------------------------------|---------------------------------------------------------------------------|
-| `config.lmd`                        | 保存界面和播放偏好，以及本地曲库、收藏、历史等应用状态                    |
-| `resource/`                         | 应用使用的字体、图标和主题资源。自定义主题图片保存在其中的 `customStyle/` |
-| `cache/`                            | 默认缓存目录，图片缓存等会写到这里，可在设置中更换目录                    |
-| `download/music/` 和 `download/mv/` | 默认歌曲和 MV 下载目录，可在设置中分别更换                                |
+| 文件或目录                          | 用途                                                   |
+|-------------------------------------|--------------------------------------------------------|
+| `config.lmd`                        | 保存界面和播放偏好，以及本地曲库、收藏、历史等应用状态 |
+| `resource/customStyle/`             | 用户导入的自定义主题图片                               |
+| `resource/folia/`                   | 首次使用 Folia 时下载的 Chromium 及其浏览器缓存        |
+| `cache/`                            | 默认缓存目录，图片缓存等会写到这里，可在设置中更换目录 |
+| `download/music/` 和 `download/mv/` | 默认歌曲和 MV 下载目录，可在设置中分别更换             |
 
 - 在 **设置 → 常规** 中备份本地音乐列表和收藏列表，应用会导出 JSON。换电脑时仍需迁移音视频文件，并保证本地曲库记录的路径可访问。
 - 迁移应用数据前，先退出应用，再备份 `config.lmd` 和自定义主题图片。需要保留的下载文件可一并复制。
@@ -145,7 +146,7 @@ Windows 7 及以上是项目主要支持的平台。macOS 和 Linux 仍在适配
 ### 无法启动或界面资源缺失
 
 确认已经完整解压发布包，程序以解压目录为工作目录，且该目录可写。若从源码启动，请检查 IDE 使用的 JDK 是否包含 JavaFX 8，并确认
-`resource/` 与 `plugin/` 位于工作目录下。从 IDE 运行时可在控制台查看异常堆栈。
+`src/main/resources` 已标记为资源目录。从 IDE 运行时可在控制台查看异常堆栈。
 
 ### 为什么同一首歌在不同音源的表现不一样
 
@@ -153,8 +154,8 @@ Windows 7 及以上是项目主要支持的平台。macOS 和 Linux 仍在适配
 
 ### 为什么可以下载 FLAC，但播放时需要转换
 
-选择无损优先音质后，音源提供 FLAC 时可下载原文件。对于播放引擎无法直接解码的格式，程序需要通过随包提供的 FFmpeg
-转成可播放的格式。遇到此类曲目无法播放时，可检查 `plugin/` 是否完整，或临时调低播放优先音质以确认问题。
+选择无损优先音质后，音源提供 FLAC 时可下载原文件。对于播放引擎无法直接解码的格式，程序会在首次转换时将内置的 FFmpeg 解包到
+Java 系统临时目录（`java.io.tmpdir`）。遇到此类曲目无法播放时，可检查该目录是否可写，或临时调低播放优先音质以确认问题。
 
 ### 如何调整缓存用量
 
@@ -185,8 +186,8 @@ cd LightMusic
 
 1. 用 IntelliJ IDEA 打开仓库根目录，导入根目录的 [pom.xml](pom.xml)。
 2. 将项目 SDK 和运行配置的 JRE 指向含 JavaFX 8 的 JDK 8。检查 Maven 依赖导入完成，并保留仓库中的 `lib/`。
-3. 运行主项目的 [net.doge.App](src/main/java/net/doge/App.java)，将工作目录设为仓库根目录，使程序可以读取相对路径下的
-   `resource/` 和 `plugin/`。
+3. 运行主项目的 [net.doge.App](src/main/java/net/doge/App.java)，将工作目录设为仓库根目录，以便读写该目录下的本地配置和数据。
+   Maven 和 IDEA 从 `src/main/resources` 加载内置资源。
 4. 更新器是拥有独立 POM 的 Maven 项目，其入口同样叫 `net.doge.App`。开发和调试播放器时，请选择主项目的入口。
 
 ### 生成 Windows 发布包
@@ -196,37 +197,35 @@ cd LightMusic
    `LightMusic-Updater/out/artifacts/LightMusic_Updater_jar/LightMusic-Updater.jar`。
 3. 使用 exe4j 或 Launch4j 等工具，将两个 JAR 分别封装成 `LightMusic.exe` 和 `Updater.exe`。设置主程序以可执行文件所在目录为工作目录，并为其配置包含
    JavaFX 8 的运行环境。
-4. 从仓库根目录复制 `resource/` 和 `plugin/`，跳过 `resource/folia/` 运行时缓存，按下列布局组装发布包。启动器如果配置了其他
-   JRE 路径，请按实际配置放置运行环境。
+4. 按下列布局组装发布包。默认资源随 `LightMusic.exe` 内的主程序 JAR 分发，应用按需创建可写目录。启动器如果配置了其他 JRE
+   路径，
+   请按实际配置放置运行环境。
 
 ```text
 LightMusic/
 ├── LightMusic.exe
 ├── Updater.exe
-├── jre/
-├── plugin/
-└── resource/
+└── jre/
 ```
 
 主程序负责检查版本与下载更新，`Updater.exe` 由主程序在安装更新时调用。打包后可将发布包解压到新目录，检查程序能否启动、读取主题、播放本地
-MP3，并正常打开歌词和设置界面。商籁渲染资源和许可证由主程序 JAR 提供。分发时请同时提供对应的源码包和构建脚本。
-[渲染器源码与构建](third-party/folia/README.md)
-
-**LightMusic 自有源码仅供个人学习使用，严禁用于商业用途。**
+MP3，转换 FLAC 并正常打开歌词和设置界面。发布二进制时，在同一发布页提供与构建提交对应的完整源码压缩包及源码入口，
+包括 `third-party/folia/` 中的上游快照、适配和构建脚本，以及本次发布使用的启动器配置。保留发行包中的许可证和归属说明。
+[渲染器源码与构建](third-party/folia/README.md) · [许可证与对应源码](#许可证与对应源码)
 
 ## 项目结构
 
-| 路径                                                                  | 职责                                                   |
-|-----------------------------------------------------------------------|--------------------------------------------------------|
-| [`src/main/java/net/doge/ui/`](src/main/java/net/doge/ui)             | 主窗口、设置、迷你模式、桌面歌词和自定义 Swing 组件    |
-| [`src/main/java/net/doge/entity/`](src/main/java/net/doge/entity)     | 曲目和其他资源模型、播放器状态、歌词数据和任务模型     |
-| [`src/main/java/net/doge/sdk/`](src/main/java/net/doge/sdk)           | 按歌曲、专辑、歌手、歌单等资源组织的在线服务及音源适配 |
-| [`src/main/java/net/doge/constant/`](src/main/java/net/doge/constant) | 播放与界面设置、文件路径、国际化文本、音源与分类定义   |
-| [`src/main/java/net/doge/util/`](src/main/java/net/doge/util)         | HTTP、媒体、图像、文本、文件、日志与应用数据读写       |
-| [`src/main/resources/`](src/main/resources)                           | JAR 启动清单等类路径资源                               |
-| [`resource/`](resource)、[`plugin/`](plugin)、[`lib/`](lib)           | 运行时资源包、外部工具、由 Maven 引用的本地 JAR        |
-| [`font/`](font)、[`icon/`](icon)、[`style/`](style)                   | 字体、图标与主题原始素材                               |
-| [`LightMusic-Updater/`](LightMusic-Updater)                           | 独立更新器，校验、解压更新包并重新启动主程序           |
+| 路径                                                                         | 职责                                                   |
+|------------------------------------------------------------------------------|--------------------------------------------------------|
+| [`src/main/java/net/doge/ui/`](src/main/java/net/doge/ui)                    | 主窗口、设置、迷你模式、桌面歌词和自定义 Swing 组件    |
+| [`src/main/java/net/doge/entity/`](src/main/java/net/doge/entity)            | 曲目和其他资源模型、播放器状态、歌词数据和任务模型     |
+| [`src/main/java/net/doge/sdk/`](src/main/java/net/doge/sdk)                  | 按歌曲、专辑、歌手、歌单等资源组织的在线服务及音源适配 |
+| [`src/main/java/net/doge/constant/`](src/main/java/net/doge/constant)        | 播放与界面设置、文件路径、国际化文本、音源与分类定义   |
+| [`src/main/java/net/doge/util/`](src/main/java/net/doge/util)                | HTTP、媒体、图像、文本、文件、日志与应用数据读写       |
+| [`src/main/resources/`](src/main/resources)                                  | 启动清单、默认资源包、Windows 辅助工具和 Folia 渲染器  |
+| [`lib/`](lib)、[`plugin/curl-impersonate-env/`](plugin/curl-impersonate-env) | Maven 引用的本地 JAR、curl-impersonate 开发脚本        |
+| [`font/`](font)、[`icon/`](icon)、[`style/`](style)                          | 生成内置字体、图标和主题资源包使用的原始素材           |
+| [`LightMusic-Updater/`](LightMusic-Updater)                                  | 独立更新器，校验、解压更新包并重新启动主程序           |
 
 ### 主要流程与代码入口
 
@@ -265,6 +264,8 @@ MP3，并正常打开歌词和设置界面。商籁渲染资源和许可证由�
 
 ## 鸣谢
 
+感谢 Folia 的维护者和贡献者提供歌词渲染器与 52Hz 模组。[Folia 上游项目](https://github.com/chthollyphile/folia-major)
+
 以下是为本项目提供了思路的开源项目(排名不分先后)，本人通过学习他们的源码，用自己的技术重构出一部分代码，为本项目添砖加瓦：
 
 - [Binaryify/NeteaseCloudMusicApi](https://github.com/Binaryify/NeteaseCloudMusicApi)
@@ -278,20 +279,16 @@ MP3，并正常打开歌词和设置界面。商籁渲染资源和许可证由�
 - [QiuChenlyOpenSource/MusicDownload](https://github.com/QiuChenlyOpenSource/MusicDownload)
 - [CharlesPikachu/musicdl](https://github.com/CharlesPikachu/musicdl)
 
-## 项目协议
+## 许可证与对应源码
 
-LightMusic 自有部分基于 [Apache License 2.0](LICENSE) 许可证发行，以下协议是对于 Apache License 2.0 的补充，如有冲突，以以下协议为准。
-内置的 Folia 源码及渲染资源依其 [AGPL-3.0 许可证](src/main/resources/folia/LICENSE) 提供。
+LightMusic 和 LightMusic Updater 按 GNU Affero General Public License 第 3 版（`AGPL-3.0-only`）分发。旧版曾使用的 Apache
+2.0
+许可证正文和版权声明随附保存。[AGPL-3.0 许可证](LICENSE) · [软件版权及归属说明](src/main/resources/META-INF/lightmusic/NOTICE.md)
 
-词语约定：本协议中的“本项目”指轻音(LightMusic)项目；“使用者”指签署本协议的使用者；“官方音乐平台”指对本项目内置的所有音乐源的官方平台统称；“版权数据”指包括但不限于图像、音频、名字等在内的他人拥有所属版权的数据。
+Folia 渲染器及官方 **52Hz** 模组沿用上游 AGPL 许可证。源码快照、具体版本及 LightMusic 的构建改动都记录在 Folia 构建说明中。
+[Folia 上游源码](https://github.com/chthollyphile/folia-major) · [52Hz 模组源码](https://github.com/chthollyphile/folium-compound/tree/main/mods/official/visualizer52hz) · [本项目中的 Folia 源码与构建](third-party/folia/README.md)
 
-1. 本项目的数据音源原理是从各官方音乐平台的公开服务器中拉取数据，经过对数据简单地筛选与合并后进行展示，因此本项目不对数据的准确性负责。
-2. 使用本项目的过程中可能会产生版权数据，对于这些版权数据，本项目不拥有它们的所有权，为了避免造成侵权，使用者务必在**24小时**内清除使用本项目的过程中所产生的版权数据。
-3. 本项目内的官方音乐平台别名为本项目内对官方音乐平台的一个称呼，不包含恶意，如果官方音乐平台觉得不妥，可联系本项目更改或移除。
-4. 本项目内使用的部分包括但不限于字体、图片等资源来源于互联网，如果出现侵权可联系本项目移除。
-5. 由于使用本项目产生的包括由于本协议或由于使用或无法使用本项目而引起的任何性质的任何直接、间接、特殊、偶然或结果性损害（包括但不限于因商誉损失、停工、计算机故障或故障引起的损害赔偿，或任何及所有其他商业损害或损失）由使用者负责。
-6. 本项目完全免费，且开源发布于 GitHub 面向全世界人用作对技术的学习交流，本项目不对项目内的技术可能存在违反当地法律法规的行为作保证，**禁止在违反当地法律法规的情况下使用本项目**，对于使用者在明知或不知当地法律法规不允许的情况下使用本项目所造成的任何违法违规行为由使用者承担，本项目不承担由此造成的任何直接、间接、特殊、偶然或结果性责任。
+获取发布版本的对应源码时，请选择该发布所用提交的源码压缩包。由 AGPL 第 13 条涵盖的网络部署应为交互用户提供取得所运行版本对应源码的入口。
+[LightMusic 源码](https://github.com/AffectionParadise/LightMusic) · [发布页](https://github.com/AffectionParadise/LightMusic/releases) · [GNU AGPL 正文](https://www.gnu.org/licenses/agpl-3.0.html)
 
-若你使用了本项目，将代表你接受以上协议。
-
-音乐平台不易，请尊重版权，支持正版。<br>
+音乐、歌词、封面、字体及独立第三方组件的权利依其各自条款处理。请尊重版权，支持正版音乐。

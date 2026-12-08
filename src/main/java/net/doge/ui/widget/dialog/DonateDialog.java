@@ -1,6 +1,7 @@
 package net.doge.ui.widget.dialog;
 
 import net.doge.constant.core.lang.I18n;
+import net.doge.constant.core.meta.SoftInfo;
 import net.doge.constant.core.ui.style.UIStyleStorage;
 import net.doge.ui.MainFrame;
 import net.doge.ui.core.layout.HDFlowLayout;
@@ -9,7 +10,7 @@ import net.doge.ui.widget.button.DialogButton;
 import net.doge.ui.widget.dialog.base.AbstractTitledDialog;
 import net.doge.ui.widget.label.CustomLabel;
 import net.doge.ui.widget.panel.CustomPanel;
-import net.doge.util.core.text.HtmlUtil;
+import net.doge.util.core.os.DesktopUtil;
 import net.doge.util.lmdata.manager.LMIconManager;
 import net.doge.util.ui.ScaleUtil;
 
@@ -22,19 +23,21 @@ import java.awt.*;
  * @date 2021/1/5
  */
 public class DonateDialog extends AbstractTitledDialog {
-    private DialogButton yes;
+    private static final String[][] THANK_PROJECTS = {
+            {"Folia", SoftInfo.FOLIA_SOURCE},
+            {"NeteaseCloudMusicApi", "https://github.com/Binaryify/NeteaseCloudMusicApi"},
+            {"Kugou-api", "https://github.com/ecitlm/Kugou-api"},
+            {"KuGouMusicApi", "https://github.com/MakcRe/KuGouMusicApi"},
+            {"QQMusicApi", "https://github.com/jsososo/QQMusicApi"},
+            {"kuwoMusicApi", "https://github.com/QiuYaohong/kuwoMusicApi"},
+            {"MiguMusicApi", "https://github.com/jsososo/MiguMusicApi"},
+            {"bilibili-API-collect", "https://github.com/SocialSisterYi/bilibili-API-collect"},
+            {"lx-music-source", "https://github.com/lyswhut/lx-music-source"},
+            {"MusicDownload", "https://github.com/QiuChenlyOpenSource/MusicDownload"},
+            {"musicdl", "https://github.com/CharlesPikachu/musicdl"}
+    };
 
-    private final String THANK_MSG = "同时感谢以下为本项目提供思路的开源项目，世界因你们这些无私的开发者而美丽~~\n\n" +
-            "https://github.com/Binaryify/NeteaseCloudMusicApi\n" +
-            "https://github.com/ecitlm/Kugou-api\n" +
-            "https://github.com/MakcRe/KuGouMusicApi\n" +
-            "https://github.com/jsososo/QQMusicApi\n" +
-            "https://github.com/QiuYaohong/kuwoMusicApi\n" +
-            "https://github.com/jsososo/MiguMusicApi\n" +
-            "https://github.com/SocialSisterYi/bilibili-API-collect\n" +
-            "https://github.com/lyswhut/lx-music-source\n" +
-            "https://github.com/QiuChenlyOpenSource/MusicDownload\n" +
-            "https://github.com/CharlesPikachu/musicdl\n";
+    private DialogButton yes;
 
     // 收款码
     private ImageIcon weixinIcon = LMIconManager.getIcon("dialog.weixin");
@@ -49,7 +52,7 @@ public class DonateDialog extends AbstractTitledDialog {
     private CustomPanel rightPanel = new CustomPanel();
     private CustomLabel alipayLabel = new CustomLabel(I18n.getText("alipay"));
     private CustomPanel thankPanel = new CustomPanel();
-    private CustomLabel thankLabel = new CustomLabel(HtmlUtil.textToHtml(THANK_MSG));
+    private CustomLabel thankTitleLabel = new CustomLabel(I18n.getText("openSourceThanks"));
     private CustomPanel buttonPanel = new CustomPanel();
 
     public DonateDialog(MainFrame f) {
@@ -76,9 +79,8 @@ public class DonateDialog extends AbstractTitledDialog {
         messageLabel.setForeground(textColor);
         weixinLabel.setForeground(textColor);
         alipayLabel.setForeground(textColor);
-        thankLabel.setForeground(textColor);
-
-        thankLabel.setOpacity(0.8f);
+        thankTitleLabel.setForeground(textColor);
+        thankTitleLabel.setOpacity(0.8f);
 
         messagePanel.add(messageLabel);
         messagePanel.setBorder(new HDEmptyBorder(0, 0, 20, 0));
@@ -99,7 +101,21 @@ public class DonateDialog extends AbstractTitledDialog {
         cPanel.add(rightPanel);
 
         thankPanel.setBorder(new HDEmptyBorder(15, 0, 0, 0));
-        thankPanel.add(thankLabel);
+        thankPanel.setLayout(new BoxLayout(thankPanel, BoxLayout.Y_AXIS));
+        thankTitleLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
+        thankPanel.add(thankTitleLabel);
+
+        int projectGap = ScaleUtil.scale(8);
+        CustomPanel projectPanel = new CustomPanel(new GridLayout(0, 3, projectGap, projectGap));
+        projectPanel.setBorder(new HDEmptyBorder(10, 20, 0, 20));
+        projectPanel.setAlignmentX(Component.CENTER_ALIGNMENT);
+        for (String[] project : THANK_PROJECTS) {
+            String name = project[0], url = project[1];
+            DialogButton projectButton = new DialogButton(name, textColor);
+            projectButton.addActionListener(e -> DesktopUtil.browse(url));
+            projectPanel.add(projectButton);
+        }
+        thankPanel.add(projectPanel);
 
         centerPanel.setLayout(new BorderLayout());
         centerPanel.add(messagePanel, BorderLayout.NORTH);

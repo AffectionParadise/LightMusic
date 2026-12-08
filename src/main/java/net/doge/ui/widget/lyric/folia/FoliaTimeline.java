@@ -24,6 +24,7 @@ final class FoliaTimeline {
         String subtitleTrack = lyricType == LyricType.ROMA ? "romanization" : "translation";
         JSONArray lines = new JSONArray(statements.size());
         boolean wordByWord = false;
+        boolean hasSubLyrics = false;
         for (int i = 0; i < statements.size(); i++) {
             Statement line = statements.get(i);
             double start = line.getTime();
@@ -44,21 +45,25 @@ final class FoliaTimeline {
                     "fullText", line.getPlainLyric(), "words", words);
             if (line.hasSubLyric()) {
                 String subtitle = WORD_TIME.matcher(line.getSubLyric()).replaceAll("").trim();
-                if (!subtitle.isEmpty()) entry.put(subtitleTrack, subtitle);
+                if (!subtitle.isEmpty()) {
+                    entry.put(subtitleTrack, subtitle);
+                    hasSubLyrics = true;
+                }
             }
             lines.add(entry);
         }
         boolean daylight = (foreground.getRed() * 3 + foreground.getGreen() * 6 + foreground.getBlue()) < 1280;
         JSONObject theme = JSONObject.of("name", "LightMusic", "backgroundColor", daylight ? "#efedf2" : "#14141c",
                 "primaryColor", rgb(foreground), "secondaryColor", rgb(foreground), "accentColor", rgb(accent),
-                "fontStyle", "sans", "animationIntensity", "normal");
-        return JSONObject.of("activePlaybackContext", "main", "hasTrack", !statements.isEmpty(),
+                "fontStyle", "sans", "fontFamily", FoliaObsSource.UI_FONT_FAMILY, "animationIntensity", "normal");
+        // 整首歌没有子歌词时才使用原生预览，避免个别缺译行在底部闪出后续歌词
+        String subtitleLayout = hasSubLyrics ? subtitleTrack + "|only" : subtitleTrack;
+        return JSONObject.of("activePlaybackContext", "main", "hasTrack", !statements.isEmpty() || style == LyricListStyle.RINGS_52HZ,
                 "song", JSONObject.of("id", trackId, "name", title), "songArtist", artist, "songAlbum", album,
                 "visualizerMode", style.getId(), "lyrics", JSONObject.of("lines", lines, "isWordByWord", wordByWord),
-                "theme", theme, "isDaylight", daylight, "lyricsFontScale", 1, "subtitleFontScale", 1,
-                "visualizerOpacity", 1, "subtitleOverlayOpacity", 1, "subtitleOverlayBackground", false,
-                "showSubtitleTranslation", true, "subtitleContentMode", subtitleTrack,
-                "subtitleOverlayLayout", subtitleTrack + "|only", "staticMode", false, "seed", trackId,
+                "theme", theme, "isDaylight", daylight, "lyricsFontScale", 1, "visualizerOpacity", 1,
+                "subtitleContentMode", subtitleTrack, "subtitleOverlayLayout", subtitleLayout,
+                "staticMode", false, "seed", trackId,
                 "background", JSONObject.of("transparent", true), "language", language);
     }
 

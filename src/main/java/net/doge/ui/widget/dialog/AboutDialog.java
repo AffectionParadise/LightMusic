@@ -11,6 +11,7 @@ import net.doge.ui.widget.dialog.base.AbstractTitledDialog;
 import net.doge.ui.widget.label.CustomLabel;
 import net.doge.ui.widget.panel.CustomPanel;
 import net.doge.util.core.img.ImageUtil;
+import net.doge.util.core.os.DesktopUtil;
 import net.doge.util.lmdata.manager.LMIconManager;
 import net.doge.util.ui.ScaleUtil;
 
@@ -24,6 +25,9 @@ import java.awt.*;
  */
 public class AboutDialog extends AbstractTitledDialog {
     private DialogButton yes;
+    private DialogButton lightMusicSourceButton;
+    private DialogButton foliaSourceButton;
+    private DialogButton licenseButton;
 
     private ImageIcon appIcon = LMIconManager.getIcon("title.title");
 
@@ -40,6 +44,10 @@ public class AboutDialog extends AbstractTitledDialog {
     private CustomLabel websiteLabel = new CustomLabel(I18n.getText("website") + SoftInfo.WEBSITE);
     private CustomPanel mailPanel = new CustomPanel();
     private CustomLabel mailLabel = new CustomLabel(I18n.getText("mail") + SoftInfo.MAIL);
+    private CustomPanel licensePanel = new CustomPanel();
+    private CustomLabel copyrightLabel = new CustomLabel("Copyright © 2023 AffectionParadise");
+    private CustomLabel licenseLabel = new CustomLabel(I18n.getText("aboutLicenseNotice"));
+    private CustomPanel sourcePanel = new CustomPanel();
     private CustomPanel buttonPanel = new CustomPanel();
 
     public AboutDialog(MainFrame f) {
@@ -47,6 +55,9 @@ public class AboutDialog extends AbstractTitledDialog {
 
         Color textColor = UIStyleStorage.currUIStyle.getTextColor();
         yes = new DialogButton(I18n.getText("ok"), textColor);
+        lightMusicSourceButton = new DialogButton(I18n.getText("lightMusicSource"), textColor);
+        foliaSourceButton = new DialogButton(I18n.getText("foliaSource"), textColor);
+        licenseButton = new DialogButton(I18n.getText("agplLicense"), textColor);
     }
 
     public void showDialog() {
@@ -74,6 +85,8 @@ public class AboutDialog extends AbstractTitledDialog {
         technoLabel.setForeground(textColor);
         websiteLabel.setForeground(textColor);
         mailLabel.setForeground(textColor);
+        copyrightLabel.setForeground(textColor);
+        licenseLabel.setForeground(textColor);
 
         float opacity = 0.8f;
         appLabel.setOpacity(opacity);
@@ -82,6 +95,8 @@ public class AboutDialog extends AbstractTitledDialog {
         technoLabel.setOpacity(opacity);
         websiteLabel.setOpacity(opacity);
         mailLabel.setOpacity(opacity);
+        copyrightLabel.setOpacity(opacity);
+        licenseLabel.setOpacity(opacity);
 
         appPanel.add(appLabel);
         versionPanel.add(versionLabel);
@@ -89,6 +104,14 @@ public class AboutDialog extends AbstractTitledDialog {
         technoPanel.add(technoLabel);
         websitePanel.add(websiteLabel);
         mailPanel.add(mailLabel);
+        licensePanel.setLayout(new BoxLayout(licensePanel, BoxLayout.Y_AXIS));
+        copyrightLabel.setAlignmentX(CENTER_ALIGNMENT);
+        licenseLabel.setAlignmentX(CENTER_ALIGNMENT);
+        licensePanel.add(copyrightLabel);
+        licensePanel.add(licenseLabel);
+        sourcePanel.add(lightMusicSourceButton);
+        sourcePanel.add(foliaSourceButton);
+        sourcePanel.add(licenseButton);
 
         HDEmptyBorder eb = new HDEmptyBorder(0, 0, 10, 0);
         appPanel.setBorder(eb);
@@ -97,6 +120,7 @@ public class AboutDialog extends AbstractTitledDialog {
         technoPanel.setBorder(eb);
         websitePanel.setBorder(eb);
         mailPanel.setBorder(eb);
+        licensePanel.setBorder(eb);
 
         centerPanel.setLayout(new BoxLayout(centerPanel, BoxLayout.Y_AXIS));
         centerPanel.add(appPanel);
@@ -105,6 +129,8 @@ public class AboutDialog extends AbstractTitledDialog {
         centerPanel.add(technoPanel);
         centerPanel.add(websitePanel);
         centerPanel.add(mailPanel);
+        centerPanel.add(licensePanel);
+        centerPanel.add(sourcePanel);
 
         HDFlowLayout fl = new HDFlowLayout();
         fl.setHgap(ScaleUtil.scale(20));
@@ -116,5 +142,8 @@ public class AboutDialog extends AbstractTitledDialog {
         globalPanel.add(buttonPanel, BorderLayout.SOUTH);
 
         yes.addActionListener(e -> close());
+        lightMusicSourceButton.addActionListener(e -> DesktopUtil.browse(SoftInfo.WEBSITE));
+        foliaSourceButton.addActionListener(e -> DesktopUtil.browse(SoftInfo.FOLIA_SOURCE));
+        licenseButton.addActionListener(e -> DesktopUtil.browse(SoftInfo.LICENSE));
     }
 }

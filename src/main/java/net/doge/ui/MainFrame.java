@@ -19426,14 +19426,22 @@ public class MainFrame extends JFrame {
         refreshLyricListStyle();
     }
 
-    // 无时间轴或尚无歌词时继续使用普通歌词列表
+    // 根据歌词和当前样式切换播放页，52Hz 支持无歌词时的节拍动画
     private void refreshLyricListStyle() {
         LyricListStyle style = lyricListStyle;
-        FoliaLyrics lyrics = foliaLyrics;
+        FoliaLyrics lyrics = getFoliaLyrics(style);
         boolean showFolia = style.isFolia() && lyrics != null;
         if (showFolia) updateFoliaLyrics(style, lyrics);
         lyricViewLayout.show(lyricViewPanel, showFolia ? FOLIA_LYRIC_CARD : LyricListStyle.NORMAL.getId());
         if (!showFolia && nextLyric >= 0) lyricList.updateActiveIndex();
+    }
+
+    // 为已载入的无歌词歌曲提供 52Hz 需要的空时间轴
+    private FoliaLyrics getFoliaLyrics(LyricListStyle style) {
+        FoliaLyrics lyrics = foliaLyrics;
+        if (lyrics == null && style == LyricListStyle.RINGS_52HZ && player.loadedMusicResource())
+            return FoliaLyrics.INSTRUMENTAL;
+        return lyrics;
     }
 
     // 将样式、歌曲、歌词、主题和播放时钟同步到 Folia 面板
@@ -19445,6 +19453,7 @@ public class MainFrame extends JFrame {
 
     // 保留这批行对应的子歌词类型，防止重载期间与选项错配
     private static final class FoliaLyrics {
+        private static final FoliaLyrics INSTRUMENTAL = new FoliaLyrics(Collections.emptyList(), LyricType.TRANSLATION);
         private final List<Statement> lines;
         private final LyricType type;
 
@@ -19495,8 +19504,11 @@ public class MainFrame extends JFrame {
         });
         final int LYRIC_TIMER_INTERVAL = 10, LYRIC_PIECE = 100 / LYRIC_TIMER_INTERVAL;
         lyricTimer = new Timer(LYRIC_TIMER_INTERVAL, e -> {
-            FoliaLyrics lyrics = foliaLyrics;
-            if (lyrics != null && foliaLyricPanel.isShowing()) updateFoliaLyrics(lyricListStyle, lyrics);
+            if (foliaLyricPanel.isShowing()) {
+                LyricListStyle style = lyricListStyle;
+                FoliaLyrics lyrics = getFoliaLyrics(style);
+                if (lyrics != null) updateFoliaLyrics(style, lyrics);
+            }
             lyricExecutor.execute(() -> {
                 LyricListRenderer renderer = (LyricListRenderer) lyricList.getCellRenderer();
                 // 更新歌词动画比率

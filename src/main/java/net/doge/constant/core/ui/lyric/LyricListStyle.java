@@ -26,7 +26,8 @@ public enum LyricListStyle {
     MONET("monet", "lyricListStyleMonet"),
     PENDOLO("pendolo", "lyricListStylePendolo"),
     CAPPELLA("cappella", "lyricListStyleCappella"),
-    DIORAMA("diorama", "lyricListStyleDiorama");
+    DIORAMA("diorama", "lyricListStyleDiorama"),
+    RINGS_52HZ("mod:visualizer52hz:rings", "lyricListStyle52Hz");
 
     // 获取配置中用于保存样式的固定标识
     @Getter

@@ -2,7 +2,6 @@ package net.doge.util.core.os;
 
 import com.github.houbb.heaven.util.util.OsUtil;
 import net.doge.constant.core.meta.SoftInfo;
-import net.doge.constant.core.os.SimplePath;
 import net.doge.util.core.log.LogUtil;
 
 import java.awt.*;
@@ -94,6 +93,6 @@ public class DesktopUtil {
     }
 
     public static String impersonateGet(String url, String impersonate) {
-        return TerminalUtil.execAsStr(SimplePath.PLUGIN_PATH + String.format("curl-impersonate \"%s\" \"%s\"", url, impersonate));
+        return TerminalUtil.execAsStr(BundledTool.CURL_IMPERSONATE.getExecutablePath(), url, impersonate);
     }
 }

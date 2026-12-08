@@ -1,0 +1,25 @@
+# LightMusic license and source information
+
+LightMusic, copyright © 2023 AffectionParadise, is distributed under the GNU Affero General Public License, version 3
+only. The full text is in the accompanying `LICENSE`. The legacy Apache 2.0 text and copyright notice are retained in
+`APACHE-2.0.txt` for the previously published code.
+
+- [LightMusic source repository](https://github.com/AffectionParadise/LightMusic)
+- [LightMusic releases and corresponding source](https://github.com/AffectionParadise/LightMusic/releases)
+- [GNU AGPL version 3](https://www.gnu.org/licenses/agpl-3.0.html)
+
+This build includes Folia v0.8.2 at `2ac1f6262d2f9f342217ea7a0b3df5bf63c9f72b` and the official 52Hz v1.0.1 visualizer
+by
+Folia Mod Samples. Folia and its bundled mod source are distributed under the upstream AGPL license in `folia/LICENSE`.
+LightMusic modified the renderer for its embedded playback, font and audio interfaces, transparency, subtitle timing,
+and 52Hz registration on 2026-12-08. The corresponding source contains the upstream snapshot and the build-time changes
+in `third-party/folia/`.
+
+- [Folia upstream source](https://github.com/chthollyphile/folia-major)
+- [52Hz official mod listing](https://folium-compound.cielaniska.top/?c=visualizer)
+- [52Hz upstream source](https://github.com/chthollyphile/folium-compound/tree/main/mods/official/visualizer52hz)
+- [Pinned snapshot and LightMusic build instructions](https://github.com/AffectionParadise/LightMusic/tree/master/third-party/folia)
+
+52Hz includes PixiJS under the MIT license. Its notice is retained in `dist/licenses/pixi-52hz.txt` inside
+`folia/app.asar`
+and in the Folia source snapshot.

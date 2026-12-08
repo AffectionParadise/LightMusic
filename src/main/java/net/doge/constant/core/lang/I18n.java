@@ -448,6 +448,11 @@ public class I18n {
         LANG_MAP.put("jdkVersion", new String[]{"JDK 版本：", "JDK Version: "});
         LANG_MAP.put("techno", new String[]{"基于 Swing 与 JavaFX 构建", "Built on Swing and JavaFX"});
         LANG_MAP.put("website", new String[]{"网址：", "Website: "});
+        LANG_MAP.put("lightMusicSource", new String[]{"LightMusic 源码", "LightMusic source"});
+        LANG_MAP.put("foliaSource", new String[]{"Folia 源码", "Folia source"});
+        LANG_MAP.put("agplLicense", new String[]{"AGPL-3.0 许可证", "AGPL-3.0 license"});
+        LANG_MAP.put("aboutLicenseNotice", new String[]{"可依 AGPL-3.0 再分发，软件不提供担保。",
+                "Redistribution is permitted under AGPL-3.0. This software comes without warranty."});
         LANG_MAP.put("mail", new String[]{"邮箱：", "Mail: "});
 
         LANG_MAP.put("presets", new String[]{"预设", "Presets"});
@@ -493,6 +498,7 @@ public class I18n {
         LANG_MAP.put("closeTip", new String[]{"关闭", "Close"});
 
         LANG_MAP.put("donateTitle", new String[]{"捐赠 & 感谢", "Donation & Thanks"});
+        LANG_MAP.put("openSourceThanks", new String[]{"感谢为本项目贡献代码和思路的开源项目", "Thanks to the open-source projects behind LightMusic"});
         LANG_MAP.put("thankMsg", new String[]{"如果您觉得这款软件还不错，可以请作者喝杯咖啡~~", "If you think this software is not bad, you can invite the author to have a cup of coffee :)"});
         LANG_MAP.put("weixin", new String[]{"微信", "Wechat"});
         LANG_MAP.put("alipay", new String[]{"支付宝", "Alipay"});
@@ -608,6 +614,7 @@ public class I18n {
         LANG_MAP.put("lyricListStylePendolo", new String[]{"时计", "Pendolo"});
         LANG_MAP.put("lyricListStyleCappella", new String[]{"群唱", "Cappella"});
         LANG_MAP.put("lyricListStyleDiorama", new String[]{"镜台", "Diorama"});
+        LANG_MAP.put("lyricListStyle52Hz", new String[]{"52Hz", "52Hz"});
         LANG_MAP.put("foliaMissing", new String[]{"当前 LightMusic 构建缺少内置 Folia 歌词资源，请重新构建或更新 LightMusic。",
                 "This LightMusic build is missing the bundled Folia renderer. Rebuild or update LightMusic."});
         LANG_MAP.put("foliaError", new String[]{"Folia 歌词渲染器启动失败，可切回「普通」样式。", "The Folia renderer could not start. Switch to Normal to view lyrics."});

@@ -1,11 +1,14 @@
 package net.doge.util.lmdata;
 
+import com.alibaba.fastjson2.JSON;
 import com.alibaba.fastjson2.JSONObject;
+import net.doge.constant.core.data.LMDataConstants;
 import net.doge.util.core.crypto.CryptoUtil;
 import net.doge.util.core.io.FileUtil;
 
-import java.io.File;
+import java.io.*;
 import java.nio.charset.StandardCharsets;
+import java.util.zip.InflaterInputStream;
 
 /**
  * @author Doge
@@ -13,6 +16,24 @@ import java.nio.charset.StandardCharsets;
  * @date 2020/12/15
  */
 public class LMDataUtil {
+    /**
+     * 直接从类路径加载并解压内置 LM 数据
+     *
+     * @param fileName
+     * @return
+     */
+    public static JSONObject readResource(String fileName) {
+        String path = LMDataConstants.RESOURCE_ROOT + fileName;
+        try (InputStream input = LMDataUtil.class.getResourceAsStream(path)) {
+            if (input == null) throw new FileNotFoundException(path);
+            try (InputStream decoded = new InflaterInputStream(input)) {
+                return JSON.parseObject(decoded, StandardCharsets.UTF_8);
+            }
+        } catch (IOException e) {
+            throw new UncheckedIOException("读取内置资源 " + path, e);
+        }
+    }
+
     /**
      * 从文件读取 LM 数据并转为 Json
      *

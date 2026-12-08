@@ -1,6 +1,5 @@
 package net.doge.util.media;
 
-import net.doge.constant.core.os.SimplePath;
 import net.doge.entity.service.AudioFile;
 import net.doge.entity.service.MediaInfo;
 import net.doge.entity.service.NetMusicInfo;
@@ -8,6 +7,7 @@ import net.doge.util.core.StringUtil;
 import net.doge.util.core.img.ImageUtil;
 import net.doge.util.core.io.FileUtil;
 import net.doge.util.core.log.LogUtil;
+import net.doge.util.core.os.BundledTool;
 import net.doge.util.core.os.TerminalUtil;
 import org.jaudiotagger.audio.AudioFileIO;
 import org.jaudiotagger.audio.AudioHeader;
@@ -298,6 +298,6 @@ public class MediaUtil {
      * @return
      */
     public static void convert(File source, File dest) {
-        TerminalUtil.exec(SimplePath.PLUGIN_PATH + String.format("ffmpeg -i \"%s\" \"%s\"", source.getPath(), dest.getPath()));
+        TerminalUtil.exec(BundledTool.FFMPEG.getExecutablePath(), "-i", source.getAbsolutePath(), dest.getAbsolutePath());
     }
 }

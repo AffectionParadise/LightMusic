@@ -1,3 +1,5 @@
+// Modified for LightMusic on 2026-12-08. See README.md and the retained Folia license.
+import {readFile} from 'node:fs/promises';
 import {join} from 'node:path';
 import {pathToFileURL} from 'node:url';
 
@@ -5,8 +7,9 @@ const source = process.cwd();
 const outDir = process.argv[2];
 const vite = await import(pathToFileURL(join(source, 'node_modules/vite/dist/node/index.js')).href);
 const nebbiaStrokesDisabled = ['off', '0', 'false'].includes((process.env.FOLIA_NEBBIA_STROKES ?? '').toLowerCase());
+const pixi52HzLicense = await readFile(join(source, 'mods/visualizer52hz/vendor/PIXI-LICENSE'));
 
-// 上游实现变化时让构建报错，以免打包失去透明背景的渲染器
+// 上游实现变化时让构建报错，以免丢失与播放器的适配
 function replaceRendererSource(code, target, replacement) {
     if (!code.includes(target)) throw new Error(`Folia renderer changed around ${target}`);
     return code.replace(target, replacement);
@@ -19,13 +22,157 @@ await vite.build({
     plugins: [{
         name: 'lightmusic-lyrics',
         enforce: 'pre',
-        // 离线构建的雾笺使用 Folia 自带的字体骨架笔画
+        // 打包 52Hz 的 PixiJS 许可，离线雾笺使用 Folia 自带的字体骨架笔画
         generateBundle() {
             if (nebbiaStrokesDisabled) this.emitFile({type: 'asset', fileName: 'nebbia-strokes.json', source: 'null'});
+            this.emitFile({type: 'asset', fileName: 'licenses/pixi-52hz.txt', source: pixi52HzLicense});
         },
-        // 保留 Folia 的前景效果，让透明模式透出播放器背景
+        // 适配 Folia 的歌词渲染和透明背景
         transform(code, id) {
             const path = id.replaceAll('\\', '/');
+            if (path.endsWith('/obs/ObsBrowserSourceApp.tsx')) {
+                // 通过 Folium 原生注册表按需加载官方 52Hz 模组
+                let obs = replaceRendererSource(code, "import VisualizerRenderer from '../visualizer/VisualizerRenderer';",
+                    "import BaseVisualizerRenderer from '../visualizer/VisualizerRenderer';");
+                obs = replaceRendererSource(obs, 'const ObsBrowserSourceApp: React.FC = () => {',
+                    `const Renderer52Hz = React.lazy(async () => {
+    const [{ default: activate }, { visualizersRegistry }, fonts] = await Promise.all([
+        import('../../../mods/visualizer52hz/client.mjs'),
+        import('../../mods/folium/registries/visualizers'),
+        import('../../utils/fontStacks'),
+    ]);
+    activate({
+        env: { context: 'obs' },
+        registries: {
+            visualizers: {
+                register: (definition: import('../../mods/folium/contract').FoliumVisualizerDef) =>
+                    visualizersRegistry.register('visualizer52hz', definition),
+            },
+        },
+        theme: {
+            resolveFontStack: fonts.resolveThemeFontStack,
+            resolveFontWeight: fonts.resolveThemeFontWeight,
+        },
+    });
+    return { default: BaseVisualizerRenderer };
+});
+
+const VisualizerRenderer: typeof BaseVisualizerRenderer = (props) => (
+    props.mode === 'mod:visualizer52hz:rings' ? (
+        <React.Suspense fallback={null}>
+            <Renderer52Hz {...props} />
+        </React.Suspense>
+    ) : <BaseVisualizerRenderer {...props} />
+);
+
+const ObsBrowserSourceApp: React.FC = () => {`);
+                // 等待界面字体加载后再启动画布排版，避免按后备字体测量歌词
+                obs = replaceRendererSource(obs, '    const [connected, setConnected] = useState(false);',
+                    `    const [connected, setConnected] = useState(false);
+    const [uiFontReady, setUiFontReady] = useState(() => !document.getElementById('lightmusic-ui-font'));`);
+                obs = replaceRendererSource(obs, '    useObsSourceLanguage(config?.language);',
+                    `    useEffect(() => {
+        const font = document.getElementById('lightmusic-ui-font')?.dataset.family;
+        if (!font) return;
+        let active = true;
+        const finishLoading = () => {
+            if (active) setUiFontReady(true);
+        };
+        void document.fonts.load('16px "' + font + '"').then(finishLoading, finishLoading);
+        return () => { active = false; };
+    }, []);
+
+    useObsSourceLanguage(config?.language);`);
+                return replaceRendererSource(obs, '    if (!config) {', '    if (!config || !uiFontReady) {');
+            }
+            if (path.endsWith('/mods/visualizer52hz/beatDetector.mjs')) {
+                // 按实际频谱分辨率采样低频，供 JavaFX 的频谱驱动 52Hz 节拍
+                let detector = replaceRendererSource(code,
+                    `const LOW_BIN_START = 1;       // ~21 Hz per bin at the host's FFT size
+const LOW_BIN_END = 12;        // up to ~260 Hz: kick and bass`,
+                    `const LOW_START_HZ = 20;
+const LOW_END_HZ = 260;
+const NYQUIST_HZ = 22050;`);
+                detector = replaceRendererSource(detector,
+                    '    if (spectrum && spectrum.length > LOW_BIN_END) {\n      const count = LOW_BIN_END - LOW_BIN_START + 1;',
+                    `    const binsPerHz = (spectrum?.length ?? 0) / NYQUIST_HZ;
+    const firstBin = Math.max(1, Math.ceil(LOW_START_HZ * binsPerHz));
+    const lastBin = Math.floor(LOW_END_HZ * binsPerHz);
+    if (spectrum && lastBin >= firstBin) {
+      const count = lastBin - firstBin + 1;`);
+                detector = replaceRendererSource(detector, 'if (!previousBins) previousBins = new Float32Array(count);',
+                    'if (previousBins?.length !== count) previousBins = new Float32Array(count);');
+                return replaceRendererSource(detector, 'spectrum[LOW_BIN_START + i]', 'spectrum[firstBin + i]');
+            }
+            if (path.endsWith('/utils/appPlaybackHelpers.ts')) {
+                // 用与字幕一致的退场时间，并且不重新激活与新句重叠的旧歌词
+                const playback = replaceRendererSource(code, "import { getLineRenderHints } from './lyrics/renderHints';",
+                    "import { getLineRenderEndTime, getLineRenderHints } from './lyrics/renderHints';");
+                return replaceRendererSource(playback,
+                    `        if (time <= (line.renderHints?.renderEndTime ?? line.endTime)) {
+            return index;
+        }`,
+                    `        if (time <= getLineRenderEndTime(line)) {
+            return index;
+        }
+        break;`);
+            }
+            if (path.endsWith('/cappella/cappellaMessageLayout.ts')) {
+                let layout = replaceRendererSource(code, "import { mixColors } from '../../../utils/colorMix';",
+                    "import { mixColors } from '../../../utils/colorMix';\n"
+                    + "import { getContrastRatio } from '../../../utils/themeColorMath';");
+                layout = replaceRendererSource(layout, 'export const getBubbleColors =',
+                    `// 对比度不足时选取更清晰的黑色或白色文字
+const getBubbleTextColor = (preferred: string, background: string) => {
+    if (getContrastRatio(preferred, background) >= 4.5) return preferred;
+    return getContrastRatio('#000000', background) >= getContrastRatio('#ffffff', background)
+        ? '#000000' : '#ffffff';
+};
+
+export const getBubbleColors =`);
+                layout = replaceRendererSource(layout,
+                    `    if (message.side === 'right') {
+        return {
+            backgroundColor: mixColors(theme.accentColor, theme.primaryColor, 0.18, 0.94),`,
+                    `    if (message.side === 'right') {
+        const backgroundColor = mixColors(theme.accentColor, theme.primaryColor, 0.18, 0.94);
+        return {
+            backgroundColor,`);
+                layout = replaceRendererSource(layout, 'textColor: theme.backgroundColor,',
+                    'textColor: getBubbleTextColor(theme.backgroundColor, backgroundColor),');
+                layout = replaceRendererSource(layout,
+                    `    return {
+        backgroundColor: mixColors(theme.secondaryColor, theme.accentColor, accentMix, 1),`,
+                    `    const backgroundColor = mixColors(theme.secondaryColor, theme.accentColor, accentMix, 1);
+    return {
+        backgroundColor,`);
+                return replaceRendererSource(layout, 'textColor: theme.primaryColor,',
+                    'textColor: getBubbleTextColor(theme.primaryColor, backgroundColor),');
+            }
+            if (path.endsWith('/cappella/cappellaBubbleMetrics.ts')) {
+                const metrics = replaceRendererSource(code, 'const getBubbleMetricsCacheKey =',
+                    `const bubbleLineKeys = new WeakMap<Line, number>();
+let nextBubbleLineKey = 0;
+
+// 按歌词行区分缓存，避免换歌后复用时间轴相同的旧气泡
+const getBubbleLineKey = (line: Line) => {
+    let key = bubbleLineKeys.get(line);
+    if (key === undefined) {
+        key = ++nextBubbleLineKey;
+        bubbleLineKeys.set(line, key);
+    }
+    return key;
+};
+
+const getBubbleMetricsCacheKey =`);
+                return replaceRendererSource(metrics, '    line.startTime,\n    line.endTime,',
+                    '    getBubbleLineKey(line),\n    line.startTime,\n    line.endTime,');
+            }
+            if (path.endsWith('/cappella/cappellaReveal.ts')) {
+                // 逐字淡入和气泡测量使用同一组字素，保留组合字符后的全部歌词
+                return replaceRendererSource(code, 'const characters = Array.from(line.fullText);',
+                    'const characters = getLineCharacters(line);');
+            }
             if (path.endsWith('/monet/VisualizerMonet.tsx')) {
                 // 窄窗口保留右侧专辑封面，并随窗口缩小封面栏和文字留白
                 let monet = replaceRendererSource(code,
