@@ -58,7 +58,7 @@ public class CustomComboPopup extends BasicComboPopup implements ExtendedOpacity
     }
 
     // 淡入
-    public void fadeIn() {
+    private void fadeIn() {
         setTreeExtendedOpacity(0f);
         if (fadingInTimer.isRunning()) return;
         fadingInTimer.start();

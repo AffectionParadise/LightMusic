@@ -1355,7 +1355,7 @@ public class MainFrame extends JFrame {
     // 歌曲数量标签
     private final CustomLabel netMusicCountLabel = new CustomLabel();
     // 在线音乐关键词面板
-    public final KeywordsPanel netMusicKeywordsPanel = new KeywordsPanel();
+    private final KeywordsPanel netMusicKeywordsPanel = new KeywordsPanel();
     private final CustomScrollPane netMusicKeywordsPanelScrollPane = new CustomScrollPane(netMusicKeywordsPanel);
     // 在线音乐搜索建议面板
     private final CustomPanel netMusicSearchSuggestionPanel = new CustomPanel();
@@ -1378,7 +1378,7 @@ public class MainFrame extends JFrame {
     // 在线音乐热搜面板 内部面板2
     private final CustomPanel netMusicHotSearchInnerPanel2 = new CustomPanel();
     // 在线音乐搜索历史面板
-    public final CustomPanel netMusicHistorySearchPanel = new CustomPanel();
+    private final CustomPanel netMusicHistorySearchPanel = new CustomPanel();
     // 在线音乐搜索历史面板 内部面板1
     private final CustomPanel netMusicHistorySearchInnerPanel1 = new CustomPanel();
     // 在线音乐搜索历史标签
@@ -1469,10 +1469,10 @@ public class MainFrame extends JFrame {
     // 歌单数量标签
     private final CustomLabel netPlaylistCountLabel = new CustomLabel();
     // 歌单关键词面板
-    public final KeywordsPanel netPlaylistKeywordsPanel = new KeywordsPanel();
+    private final KeywordsPanel netPlaylistKeywordsPanel = new KeywordsPanel();
     private final CustomScrollPane netPlaylistKeywordsPanelScrollPane = new CustomScrollPane(netPlaylistKeywordsPanel);
     // 歌单搜索历史面板
-    public final CustomPanel netPlaylistHistorySearchPanel = new CustomPanel();
+    private final CustomPanel netPlaylistHistorySearchPanel = new CustomPanel();
     // 歌单搜索历史面板 内部面板1
     private final CustomPanel netPlaylistHistorySearchInnerPanel1 = new CustomPanel();
     // 歌单搜索历史标签
@@ -1541,10 +1541,10 @@ public class MainFrame extends JFrame {
     // 专辑数量标签
     private final CustomLabel netAlbumCountLabel = new CustomLabel();
     // 专辑关键词面板
-    public final KeywordsPanel netAlbumKeywordsPanel = new KeywordsPanel();
+    private final KeywordsPanel netAlbumKeywordsPanel = new KeywordsPanel();
     private final CustomScrollPane netAlbumKeywordsPanelScrollPane = new CustomScrollPane(netAlbumKeywordsPanel);
     // 专辑搜索历史面板
-    public final CustomPanel netAlbumHistorySearchPanel = new CustomPanel();
+    private final CustomPanel netAlbumHistorySearchPanel = new CustomPanel();
     // 专辑搜索历史面板 内部面板1
     private final CustomPanel netAlbumHistorySearchInnerPanel1 = new CustomPanel();
     // 专辑搜索历史标签
@@ -1627,10 +1627,10 @@ public class MainFrame extends JFrame {
     // 歌手数量标签
     private final CustomLabel netArtistCountLabel = new CustomLabel();
     // 歌手关键词面板
-    public final KeywordsPanel netArtistKeywordsPanel = new KeywordsPanel();
+    private final KeywordsPanel netArtistKeywordsPanel = new KeywordsPanel();
     private final CustomScrollPane netArtistKeywordsPanelScrollPane = new CustomScrollPane(netArtistKeywordsPanel);
     // 歌手搜索历史面板
-    public final CustomPanel netArtistHistorySearchPanel = new CustomPanel();
+    private final CustomPanel netArtistHistorySearchPanel = new CustomPanel();
     // 歌手搜索历史面板 内部面板1
     private final CustomPanel netArtistHistorySearchInnerPanel1 = new CustomPanel();
     // 歌手搜索历史标签
@@ -1707,10 +1707,10 @@ public class MainFrame extends JFrame {
     // 电台数量标签
     private final CustomLabel netRadioCountLabel = new CustomLabel();
     // 电台关键词面板
-    public final KeywordsPanel netRadioKeywordsPanel = new KeywordsPanel();
+    private final KeywordsPanel netRadioKeywordsPanel = new KeywordsPanel();
     private final CustomScrollPane netRadioKeywordsPanelScrollPane = new CustomScrollPane(netRadioKeywordsPanel);
     // 电台搜索历史面板
-    public final CustomPanel netRadioHistorySearchPanel = new CustomPanel();
+    private final CustomPanel netRadioHistorySearchPanel = new CustomPanel();
     // 电台搜索历史面板 内部面板1
     private final CustomPanel netRadioHistorySearchInnerPanel1 = new CustomPanel();
     // 电台搜索历史标签
@@ -1775,10 +1775,10 @@ public class MainFrame extends JFrame {
     //  MV 数量标签
     private final CustomLabel netMvCountLabel = new CustomLabel();
     // MV 关键词面板
-    public final KeywordsPanel netMvKeywordsPanel = new KeywordsPanel();
+    private final KeywordsPanel netMvKeywordsPanel = new KeywordsPanel();
     private final CustomScrollPane netMvKeywordsPanelScrollPane = new CustomScrollPane(netMvKeywordsPanel);
     // MV 搜索历史面板
-    public final CustomPanel netMvHistorySearchPanel = new CustomPanel();
+    private final CustomPanel netMvHistorySearchPanel = new CustomPanel();
     // MV 搜索历史面板 内部面板1
     private final CustomPanel netMvHistorySearchInnerPanel1 = new CustomPanel();
     // MV 搜索历史标签
@@ -1905,10 +1905,10 @@ public class MainFrame extends JFrame {
     // 用户数量标签
     private final CustomLabel netUserCountLabel = new CustomLabel();
     // 用户关键词面板
-    public final KeywordsPanel netUserKeywordsPanel = new KeywordsPanel();
+    private final KeywordsPanel netUserKeywordsPanel = new KeywordsPanel();
     private final CustomScrollPane netUserKeywordsPanelScrollPane = new CustomScrollPane(netUserKeywordsPanel);
     // 用户搜索历史面板
-    public final CustomPanel netUserHistorySearchPanel = new CustomPanel();
+    private final CustomPanel netUserHistorySearchPanel = new CustomPanel();
     // 用户搜索历史面板 内部面板1
     private final CustomPanel netUserHistorySearchInnerPanel1 = new CustomPanel();
     // 用户搜索历史标签
@@ -2339,9 +2339,9 @@ public class MainFrame extends JFrame {
     private NetMusicInfo currSheetMusicInfo;
 
     // 收藏打开事件
-    Runnable openCollectionItemAction;
+    private Runnable openCollectionItemAction;
     // 推荐打开事件
-    Runnable openRecommendItemAction;
+    private Runnable openRecommendItemAction;
 
     // 当前均衡器索引
     public int currEqualizer;
@@ -2439,7 +2439,7 @@ public class MainFrame extends JFrame {
     // 歌词到新行的延迟滚动
     private Timer lyricDelayScrollTimer;
     // 滚动条动画
-    public Timer startWaitingLyricScrollingTimer;
+    private Timer startWaitingLyricScrollingTimer;
     private boolean lyricScrollWaiting;
     // 背景图切换动画
     private Timer globalPanelTimer;
@@ -2940,7 +2940,7 @@ public class MainFrame extends JFrame {
     public List<Integer> backwardKeys;
     public List<Integer> forwardKeys;
     public List<Integer> videoFullScreenKeys;
-    public final List<Integer> currKeys = new ArrayList<>();
+    private final List<Integer> currKeys = new ArrayList<>();
 
     // 加载全局快捷键监听器，AWTEventListener
     private void loadHotKeyListener() {
@@ -3138,12 +3138,9 @@ public class MainFrame extends JFrame {
         FileUtil.mkDir(SimplePath.downloadMvPath);
         // 载入缓存路径
         String cachePath = config.getString(ConfigConstants.CACHE_PATH);
-        if (StringUtil.notEmpty(cachePath)) {
-            SimplePath.cachePath = cachePath;
-            SimplePath.imgCachePath = cachePath + (cachePath.endsWith(File.separator) ? "" : File.separator) + "img" + File.separator;
-        }
+        if (StringUtil.notEmpty(cachePath)) SimplePath.cachePath = cachePath;
         FileUtil.mkDir(SimplePath.cachePath);
-        FileUtil.mkDir(SimplePath.imgCachePath);
+        FileUtil.mkDir(SimplePath.getImageCacheDirectory());
         // 载入最大缓存大小
         maxCacheSize = config.getLongValue(ConfigConstants.MAX_CACHE_SIZE, 1024);
         // 载入最大播放历史数量
@@ -3361,18 +3358,7 @@ public class MainFrame extends JFrame {
                     musicInfo.setId(jo.getString(ConfigConstants.NET_MUSIC_ID));
                     musicInfo.setName(jo.getString(ConfigConstants.NET_MUSIC_NAME));
                     musicInfo.setArtist(jo.getString(ConfigConstants.NET_MUSIC_ARTIST));
-                    task = new Task(downloadList, type, musicInfo);
-
-                    task.setOnFinished(() -> {
-                        String destMusicPath = SimplePath.downloadMusicPath + musicInfo.toDownloadFileName();
-                        String destLyricPath = SimplePath.downloadMusicPath + (verbatimTimeline ? musicInfo.toDownloadLmlFileName() : musicInfo.toDownloadLyricFileName());
-                        // 写入歌曲信息
-                        MediaUtil.writeAudioFileInfo(destMusicPath, musicInfo);
-                        // 自动下载歌词
-                        String lyricStr = LyricUtil.getAppropriateLyricStr(musicInfo.getLyric(), verbatimTimeline);
-                        if (autoDownloadLyric && StringUtil.notEmpty(lyricStr))
-                            FileUtil.writeStr(lyricStr, destLyricPath);
-                    });
+                    task = createMusicDownloadTask(musicInfo);
                 } else if (type == TaskType.MV) {
                     JSONObject jo = jsonObject.getJSONObject(ConfigConstants.TASK_MV_INFO);
                     NetMvInfo mvInfo = new NetMvInfo();
@@ -4470,7 +4456,7 @@ public class MainFrame extends JFrame {
                 String updateInfo = StringUtil.notEmpty(detail) ? UPDATE_INFO_MSG + detail : "";
                 // 有新版本
                 if (VersionUtil.isGreaterVersion(latest, now)) {
-                    File packageFile = new File(SimplePath.TEMP_PATH + SoftInfo.PACKAGE_FILE_NAME);
+                    File packageFile = new File(SimplePath.TEMP_PATH, SoftInfo.PACKAGE_FILE_NAME);
                     boolean packageFileValid = packageFile.exists() && keyMD5.equalsIgnoreCase(CryptoUtil.md5Hex(packageFile));
                     // 启动时，若更新包存在且 MD5 值相同，直接更新
                     if (mute && packageFileValid) startUpdate(true, keyMD5);
@@ -16566,9 +16552,7 @@ public class MainFrame extends JFrame {
                         List<NetMusicInfo> musicInfos = result.data;
                         int total = result.total;
                         netMusicInRecommendMaxPage = PageUtil.totalPageAtLeastOne(total, limit);
-                        recommendCountLabel.setText(String.format(PAGINATION_MSG, page, netMusicInRecommendMaxPage));
-                        // 解决数量标签文字显示不全问题
-                        recommendCountPanel.add(recommendCountLabel, recommendCountPanel.getComponentIndex(recommendCountLabel));
+                        updateRecommendPageLabel(page, netMusicInRecommendMaxPage);
                         // 添加数据建议在更新数量显示之后，不然有时候会出现显示不出来的情况！
                         netMusicList.setModel(emptyListModel);
                         netMusicListForPlaylistRecommendModel.clear();
@@ -16593,9 +16577,7 @@ public class MainFrame extends JFrame {
                         List<NetMusicInfo> musicInfos = result.data;
                         int total = result.total;
                         netMusicInRecommendMaxPage = PageUtil.totalPageAtLeastOne(total, limit);
-                        recommendCountLabel.setText(String.format(PAGINATION_MSG, page, netMusicInRecommendMaxPage));
-                        // 解决数量标签文字显示不全问题
-                        recommendCountPanel.add(recommendCountLabel, recommendCountPanel.getComponentIndex(recommendCountLabel));
+                        updateRecommendPageLabel(page, netMusicInRecommendMaxPage);
                         // 添加数据建议在更新数量显示之后，不然有时候会出现显示不出来的情况！
                         netMusicList.setModel(emptyListModel);
                         netMusicListForAlbumRecommendModel.clear();
@@ -16620,9 +16602,7 @@ public class MainFrame extends JFrame {
                         List<NetMusicInfo> musicInfos = result.data;
                         int total = result.total;
                         netMusicInRecommendMaxPage = PageUtil.totalPageAtLeastOne(total, limit);
-                        recommendCountLabel.setText(String.format(PAGINATION_MSG, page, netMusicInRecommendMaxPage));
-                        // 解决数量标签文字显示不全问题
-                        recommendCountPanel.add(recommendCountLabel, recommendCountPanel.getComponentIndex(recommendCountLabel));
+                        updateRecommendPageLabel(page, netMusicInRecommendMaxPage);
                         // 添加数据建议在更新数量显示之后，不然有时候会出现显示不出来的情况！
                         netMusicList.setModel(emptyListModel);
                         netMusicListForArtistRecommendModel.clear();
@@ -16648,9 +16628,7 @@ public class MainFrame extends JFrame {
                         List<NetMusicInfo> musicInfos = result.data;
                         Integer total = result.total;
                         netMusicInRecommendMaxPage = PageUtil.totalPageAtLeastOne(total, limit);
-                        recommendCountLabel.setText(String.format(PAGINATION_MSG, page, netMusicInRecommendMaxPage));
-                        // 解决数量标签文字显示不全问题
-                        recommendCountPanel.add(recommendCountLabel, recommendCountPanel.getComponentIndex(recommendCountLabel));
+                        updateRecommendPageLabel(page, netMusicInRecommendMaxPage);
                         // 添加数据建议在更新数量显示之后，不然有时候会出现显示不出来的情况！
                         netMusicList.setModel(emptyListModel);
                         netMusicListForRadioRecommendModel.clear();
@@ -16688,9 +16666,7 @@ public class MainFrame extends JFrame {
                     List<NetPlaylistInfo> playlistInfos = result.data;
                     int total = result.total;
                     netRecommendMaxPage = PageUtil.totalPageAtLeastOne(total, limit);
-                    recommendCountLabel.setText(String.format(PAGINATION_MSG, page, netRecommendMaxPage));
-                    // 解决数量标签文字显示不全问题
-                    recommendCountPanel.add(recommendCountLabel, recommendCountPanel.getComponentIndex(recommendCountLabel));
+                    updateRecommendPageLabel(page, netRecommendMaxPage);
                     // 添加数据建议在更新数量显示之后，不然有时候会出现显示不出来的情况！
                     itemRecommendList.setModel(emptyListModel);
                     playlistRecommendListModel.clear();
@@ -16734,9 +16710,7 @@ public class MainFrame extends JFrame {
                     List<NetPlaylistInfo> playlistInfos = result.data;
                     int total = result.total;
                     netRecommendMaxPage = PageUtil.totalPageAtLeastOne(total, limit);
-                    recommendCountLabel.setText(String.format(PAGINATION_MSG, page, netRecommendMaxPage));
-                    // 解决数量标签文字显示不全问题
-                    recommendCountPanel.add(recommendCountLabel, recommendCountPanel.getComponentIndex(recommendCountLabel));
+                    updateRecommendPageLabel(page, netRecommendMaxPage);
                     // 添加数据建议在更新数量显示之后，不然有时候会出现显示不出来的情况！
                     itemRecommendList.setModel(emptyListModel);
                     playlistRecommendListModel.clear();
@@ -16780,9 +16754,7 @@ public class MainFrame extends JFrame {
                     List<NetMusicInfo> musicInfos = result.data;
                     int total = result.total;
                     netRecommendMaxPage = PageUtil.totalPageAtLeastOne(total, limit);
-                    recommendCountLabel.setText(String.format(PAGINATION_MSG, page, netRecommendMaxPage));
-                    // 解决数量标签文字显示不全问题
-                    recommendCountPanel.add(recommendCountLabel, recommendCountPanel.getComponentIndex(recommendCountLabel));
+                    updateRecommendPageLabel(page, netRecommendMaxPage);
                     // 添加数据建议在更新数量显示之后，不然有时候会出现显示不出来的情况！
                     netMusicList.setModel(emptyListModel);
                     netMusicRecommendListModel.clear();
@@ -16816,9 +16788,7 @@ public class MainFrame extends JFrame {
                     List<NetMusicInfo> musicInfos = result.data;
                     int total = result.total;
                     netRecommendMaxPage = PageUtil.totalPageAtLeastOne(total, limit);
-                    recommendCountLabel.setText(String.format(PAGINATION_MSG, page, netRecommendMaxPage));
-                    // 解决数量标签文字显示不全问题
-                    recommendCountPanel.add(recommendCountLabel, recommendCountPanel.getComponentIndex(recommendCountLabel));
+                    updateRecommendPageLabel(page, netRecommendMaxPage);
                     // 添加数据建议在更新数量显示之后，不然有时候会出现显示不出来的情况！
                     netMusicList.setModel(emptyListModel);
                     netMusicRecommendListModel.clear();
@@ -16853,9 +16823,7 @@ public class MainFrame extends JFrame {
                     int total = result.total;
                     netRecommendMaxPage = PageUtil.totalPageAtLeastOne(total, limit);
                     // 更新数量显示
-                    recommendCountLabel.setText(String.format(PAGINATION_MSG, page, netRecommendMaxPage));
-                    // 解决数量标签文字显示不全问题
-                    recommendCountPanel.add(recommendCountLabel, recommendCountPanel.getComponentIndex(recommendCountLabel));
+                    updateRecommendPageLabel(page, netRecommendMaxPage);
                     // 添加数据建议在更新数量显示之后，不然有时候会出现显示不出来的情况！
                     itemRecommendList.setModel(emptyListModel);
                     albumRecommendListModel.clear();
@@ -16900,9 +16868,7 @@ public class MainFrame extends JFrame {
                     int total = result.total;
                     netRecommendMaxPage = PageUtil.totalPageAtLeastOne(total, limit);
                     // 更新数量显示
-                    recommendCountLabel.setText(String.format(PAGINATION_MSG, page, netRecommendMaxPage));
-                    // 解决数量标签文字显示不全问题
-                    recommendCountPanel.add(recommendCountLabel, recommendCountPanel.getComponentIndex(recommendCountLabel));
+                    updateRecommendPageLabel(page, netRecommendMaxPage);
                     // 添加数据建议在更新数量显示之后，不然有时候会出现显示不出来的情况！
                     itemRecommendList.setModel(emptyListModel);
                     artistRecommendListModel.clear();
@@ -16947,9 +16913,7 @@ public class MainFrame extends JFrame {
                     int total = result.total;
                     netRecommendMaxPage = PageUtil.totalPageAtLeastOne(total, limit);
                     // 更新数量显示
-                    recommendCountLabel.setText(String.format(PAGINATION_MSG, page, netRecommendMaxPage));
-                    // 解决数量标签文字显示不全问题
-                    recommendCountPanel.add(recommendCountLabel, recommendCountPanel.getComponentIndex(recommendCountLabel));
+                    updateRecommendPageLabel(page, netRecommendMaxPage);
                     // 添加数据建议在更新数量显示之后，不然有时候会出现显示不出来的情况！
                     itemRecommendList.setModel(emptyListModel);
                     radioRecommendListModel.clear();
@@ -16994,9 +16958,7 @@ public class MainFrame extends JFrame {
                     int total = result.total;
                     netRecommendMaxPage = PageUtil.totalPageAtLeastOne(total, limit);
                     // 更新数量显示
-                    recommendCountLabel.setText(String.format(PAGINATION_MSG, page, netRecommendMaxPage));
-                    // 解决数量标签文字显示不全问题
-                    recommendCountPanel.add(recommendCountLabel, recommendCountPanel.getComponentIndex(recommendCountLabel));
+                    updateRecommendPageLabel(page, netRecommendMaxPage);
                     // 添加数据建议在更新数量显示之后，不然有时候会出现显示不出来的情况！
                     itemRecommendList.setModel(emptyListModel);
                     radioRecommendListModel.clear();
@@ -17040,9 +17002,7 @@ public class MainFrame extends JFrame {
                     List<NetMusicInfo> musicInfos = result.data;
                     int total = result.total;
                     netRecommendMaxPage = PageUtil.totalPageAtLeastOne(total, limit);
-                    recommendCountLabel.setText(String.format(PAGINATION_MSG, page, netRecommendMaxPage));
-                    // 解决数量标签文字显示不全问题
-                    recommendCountPanel.add(recommendCountLabel, recommendCountPanel.getComponentIndex(recommendCountLabel));
+                    updateRecommendPageLabel(page, netRecommendMaxPage);
                     // 添加数据建议在更新数量显示之后，不然有时候会出现显示不出来的情况！
                     netMusicList.setModel(emptyListModel);
                     netMusicRecommendListModel.clear();
@@ -17077,9 +17037,7 @@ public class MainFrame extends JFrame {
                     int total = result.total;
                     netRecommendMaxPage = PageUtil.totalPageAtLeastOne(total, limit);
                     // 更新数量显示
-                    recommendCountLabel.setText(String.format(PAGINATION_MSG, page, netRecommendMaxPage));
-                    // 解决数量标签文字显示不全问题
-                    recommendCountPanel.add(recommendCountLabel, recommendCountPanel.getComponentIndex(recommendCountLabel));
+                    updateRecommendPageLabel(page, netRecommendMaxPage);
                     // 添加数据建议在更新数量显示之后，不然有时候会出现显示不出来的情况！
                     itemRecommendList.setModel(emptyListModel);
                     mvRecommendListModel.clear();
@@ -17112,6 +17070,12 @@ public class MainFrame extends JFrame {
         }
     }
 
+    // 更新推荐页码并重新计算数量栏布局
+    private void updateRecommendPageLabel(int page, int maxPage) {
+        recommendCountLabel.setText(String.format(PAGINATION_MSG, page, maxPage));
+        recommendCountPanel.revalidate();
+    }
+
     // 初始化推荐工具条
     private void initRecommendToolBar() {
         // 只能输入数字
@@ -17135,9 +17099,7 @@ public class MainFrame extends JFrame {
             recommendLeftBox.remove(musicRecommendToolBar);
             recommendLeftBox.add(recommendToolBar, 0);
             // 更新歌单/专辑/歌手/电台数量显示
-            recommendCountLabel.setText(String.format(PAGINATION_MSG, netRecommendCurrPage, netRecommendMaxPage));
-            // 解决数量标签文字显示不全问题
-            recommendCountPanel.add(recommendCountLabel, recommendCountPanel.getComponentIndex(recommendCountLabel));
+            updateRecommendPageLabel(netRecommendCurrPage, netRecommendMaxPage);
             recommendBackwardButton.setEnabled(false);
             netRecommendSourceComboBox.setVisible(true);
             netRecommendSortTypeComboBox.setVisible(false);
@@ -17302,9 +17264,7 @@ public class MainFrame extends JFrame {
                     Integer total = result.total;
                     netRecommendMaxPage = PageUtil.totalPageAtLeastOne(total, limit);
                     // 更新数量显示
-                    recommendCountLabel.setText(String.format(PAGINATION_MSG, netRecommendCurrPage, netRecommendMaxPage));
-                    // 解决数量标签文字显示不全问题
-                    recommendCountPanel.add(recommendCountLabel, recommendCountPanel.getComponentIndex(recommendCountLabel));
+                    updateRecommendPageLabel(netRecommendCurrPage, netRecommendMaxPage);
                     recommendCountPanel.setVisible(true);
                     itemRecommendList.setModel(emptyListModel);
                     playlistRecommendListModel.clear();
@@ -17362,9 +17322,7 @@ public class MainFrame extends JFrame {
                     Integer total = result.total;
                     netRecommendMaxPage = PageUtil.totalPageAtLeastOne(total, limit);
                     // 更新数量显示
-                    recommendCountLabel.setText(String.format(PAGINATION_MSG, netRecommendCurrPage, netRecommendMaxPage));
-                    // 解决数量标签文字显示不全问题
-                    recommendCountPanel.add(recommendCountLabel, recommendCountPanel.getComponentIndex(recommendCountLabel));
+                    updateRecommendPageLabel(netRecommendCurrPage, netRecommendMaxPage);
                     recommendCountPanel.setVisible(true);
                     itemRecommendList.setModel(emptyListModel);
                     playlistRecommendListModel.clear();
@@ -17422,9 +17380,7 @@ public class MainFrame extends JFrame {
                     int total = result.total;
                     netRecommendMaxPage = PageUtil.totalPageAtLeastOne(total, limit);
                     // 更新数量显示
-                    recommendCountLabel.setText(String.format(PAGINATION_MSG, netRecommendCurrPage, netRecommendMaxPage));
-                    // 解决数量标签文字显示不全问题
-                    recommendCountPanel.add(recommendCountLabel, recommendCountPanel.getComponentIndex(recommendCountLabel));
+                    updateRecommendPageLabel(netRecommendCurrPage, netRecommendMaxPage);
                     recommendCountPanel.setVisible(true);
                     netMusicList.setModel(emptyListModel);
                     netMusicRecommendListModel.clear();
@@ -17472,9 +17428,7 @@ public class MainFrame extends JFrame {
                     int total = result.total;
                     netRecommendMaxPage = PageUtil.totalPageAtLeastOne(total, limit);
                     // 更新数量显示
-                    recommendCountLabel.setText(String.format(PAGINATION_MSG, netRecommendCurrPage, netRecommendMaxPage));
-                    // 解决数量标签文字显示不全问题
-                    recommendCountPanel.add(recommendCountLabel, recommendCountPanel.getComponentIndex(recommendCountLabel));
+                    updateRecommendPageLabel(netRecommendCurrPage, netRecommendMaxPage);
                     recommendCountPanel.setVisible(true);
                     netMusicList.setModel(emptyListModel);
                     netMusicRecommendListModel.clear();
@@ -17522,9 +17476,7 @@ public class MainFrame extends JFrame {
                     int total = result.total;
                     netRecommendMaxPage = PageUtil.totalPageAtLeastOne(total, limit);
                     // 更新数量显示
-                    recommendCountLabel.setText(String.format(PAGINATION_MSG, netRecommendCurrPage, netRecommendMaxPage));
-                    // 解决数量标签文字显示不全问题
-                    recommendCountPanel.add(recommendCountLabel, recommendCountPanel.getComponentIndex(recommendCountLabel));
+                    updateRecommendPageLabel(netRecommendCurrPage, netRecommendMaxPage);
                     recommendCountPanel.setVisible(true);
                     itemRecommendList.setModel(emptyListModel);
                     albumRecommendListModel.clear();
@@ -17581,9 +17533,7 @@ public class MainFrame extends JFrame {
                     int total = result.total;
                     netRecommendMaxPage = PageUtil.totalPageAtLeastOne(total, limit);
                     // 更新数量显示
-                    recommendCountLabel.setText(String.format(PAGINATION_MSG, netRecommendCurrPage, netRecommendMaxPage));
-                    // 解决数量标签文字显示不全问题
-                    recommendCountPanel.add(recommendCountLabel, recommendCountPanel.getComponentIndex(recommendCountLabel));
+                    updateRecommendPageLabel(netRecommendCurrPage, netRecommendMaxPage);
                     recommendCountPanel.setVisible(true);
                     itemRecommendList.setModel(emptyListModel);
                     artistRecommendListModel.clear();
@@ -17633,9 +17583,7 @@ public class MainFrame extends JFrame {
                     int total = result.total;
                     netRecommendMaxPage = PageUtil.totalPageAtLeastOne(total, limit);
                     // 更新数量显示
-                    recommendCountLabel.setText(String.format(PAGINATION_MSG, netRecommendCurrPage, netRecommendMaxPage));
-                    // 解决数量标签文字显示不全问题
-                    recommendCountPanel.add(recommendCountLabel, recommendCountPanel.getComponentIndex(recommendCountLabel));
+                    updateRecommendPageLabel(netRecommendCurrPage, netRecommendMaxPage);
                     recommendCountPanel.setVisible(true);
                     itemRecommendList.setModel(emptyListModel);
                     radioRecommendListModel.clear();
@@ -17692,9 +17640,7 @@ public class MainFrame extends JFrame {
                     int total = result.total;
                     netRecommendMaxPage = PageUtil.totalPageAtLeastOne(total, limit);
                     // 更新数量显示
-                    recommendCountLabel.setText(String.format(PAGINATION_MSG, netRecommendCurrPage, netRecommendMaxPage));
-                    // 解决数量标签文字显示不全问题
-                    recommendCountPanel.add(recommendCountLabel, recommendCountPanel.getComponentIndex(recommendCountLabel));
+                    updateRecommendPageLabel(netRecommendCurrPage, netRecommendMaxPage);
                     recommendCountPanel.setVisible(true);
                     itemRecommendList.setModel(emptyListModel);
                     radioRecommendListModel.clear();
@@ -17751,9 +17697,7 @@ public class MainFrame extends JFrame {
                     int total = result.total;
                     netRecommendMaxPage = PageUtil.totalPageAtLeastOne(total, limit);
                     // 更新数量显示
-                    recommendCountLabel.setText(String.format(PAGINATION_MSG, netRecommendCurrPage, netRecommendMaxPage));
-                    // 解决数量标签文字显示不全问题
-                    recommendCountPanel.add(recommendCountLabel, recommendCountPanel.getComponentIndex(recommendCountLabel));
+                    updateRecommendPageLabel(netRecommendCurrPage, netRecommendMaxPage);
                     recommendCountPanel.setVisible(true);
                     netMusicList.setModel(emptyListModel);
                     netMusicRecommendListModel.clear();
@@ -17801,9 +17745,7 @@ public class MainFrame extends JFrame {
                     int total = result.total;
                     netRecommendMaxPage = PageUtil.totalPageAtLeastOne(total, limit);
                     // 更新数量显示
-                    recommendCountLabel.setText(String.format(PAGINATION_MSG, netRecommendCurrPage, netRecommendMaxPage));
-                    // 解决数量标签文字显示不全问题
-                    recommendCountPanel.add(recommendCountLabel, recommendCountPanel.getComponentIndex(recommendCountLabel));
+                    updateRecommendPageLabel(netRecommendCurrPage, netRecommendMaxPage);
                     recommendCountPanel.setVisible(true);
                     itemRecommendList.setModel(emptyListModel);
                     mvRecommendListModel.clear();
@@ -18061,7 +18003,7 @@ public class MainFrame extends JFrame {
                             int total = result.total;
                             netMusicInRecommendMaxPage = PageUtil.totalPageAtLeastOne(total, limit);
                             // 更新歌单歌曲数量显示
-                            recommendCountLabel.setText(String.format(PAGINATION_MSG, netMusicInRecommendCurrPage, netMusicInRecommendMaxPage));
+                            updateRecommendPageLabel(netMusicInRecommendCurrPage, netMusicInRecommendMaxPage);
                             recommendItemListCountBox.add(recommendCountPanel);
                             recommendItemListBox.add(recommendItemListCountBox);
                             // 歌单列表切换到在线音乐列表
@@ -18145,7 +18087,7 @@ public class MainFrame extends JFrame {
                             int total = result.total;
                             netMusicInRecommendMaxPage = PageUtil.totalPageAtLeastOne(total, limit);
                             // 更新专辑歌曲数量显示
-                            recommendCountLabel.setText(String.format(PAGINATION_MSG, netMusicInRecommendCurrPage, netMusicInRecommendMaxPage));
+                            updateRecommendPageLabel(netMusicInRecommendCurrPage, netMusicInRecommendMaxPage);
                             recommendItemListCountBox.add(recommendCountPanel);
                             recommendItemListBox.add(recommendItemListCountBox);
                             // 专辑列表切换到在线音乐列表
@@ -18232,7 +18174,7 @@ public class MainFrame extends JFrame {
                             int total = result.total;
                             netMusicInRecommendMaxPage = PageUtil.totalPageAtLeastOne(total, limit);
                             // 更新歌手歌曲数量显示
-                            recommendCountLabel.setText(String.format(PAGINATION_MSG, netMusicInRecommendCurrPage, netMusicInRecommendMaxPage));
+                            updateRecommendPageLabel(netMusicInRecommendCurrPage, netMusicInRecommendMaxPage);
                             recommendItemListCountBox.add(recommendCountPanel);
                             recommendItemListBox.add(recommendItemListCountBox);
                             // 歌手列表切换到在线音乐列表
@@ -18320,7 +18262,7 @@ public class MainFrame extends JFrame {
                             int total = result.total;
                             netMusicInRecommendMaxPage = PageUtil.totalPageAtLeastOne(total, limit);
                             // 更新电台歌曲数量显示
-                            recommendCountLabel.setText(String.format(PAGINATION_MSG, netMusicInRecommendCurrPage, netMusicInRecommendMaxPage));
+                            updateRecommendPageLabel(netMusicInRecommendCurrPage, netMusicInRecommendMaxPage);
                             recommendItemListCountBox.add(recommendCountPanel);
                             recommendItemListBox.add(recommendItemListCountBox);
                             // 电台列表切换到在线音乐列表
@@ -18623,9 +18565,13 @@ public class MainFrame extends JFrame {
         // 打开文件所在位置菜单项
         downloadLocateFileMenuItem.addActionListener(e -> {
             Task task = downloadList.getSelectedValue();
-            File file = new File(task.getDest());
-            DesktopUtil.explore(file.exists() ? file :
-                    task.isMusic() ? new File(SimplePath.downloadMusicPath) : new File(SimplePath.downloadMvPath));
+            if (task == null) return;
+            File file = new File(task.getDest()).getAbsoluteFile();
+            File directory = file.getParentFile();
+            if (file.exists()) DesktopUtil.explore(file);
+            else if (directory != null && directory.isDirectory()) DesktopUtil.explore(directory);
+            else
+                DesktopUtil.explore(new File(task.isMusic() ? SimplePath.downloadMusicPath : SimplePath.downloadMvPath));
         });
         // 编辑歌曲信息菜单项
         downloadEditInfoMenuItem.addActionListener(e -> {
@@ -18668,10 +18614,9 @@ public class MainFrame extends JFrame {
                 // 删除歌词文件
                 String dest = task.getDest();
                 if (task.isMusic()) {
-                    NetMusicInfo musicInfo = (NetMusicInfo) task.getResource();
-                    FileUtil.delete(SimplePath.downloadMusicPath + musicInfo.toDownloadLyricFileName());
-                    FileUtil.delete(SimplePath.downloadMusicPath + musicInfo.toDownloadLmlFileName());
                     AudioFile audioFile = new AudioFile(dest);
+                    FileUtil.delete(audioFile.toLyricFile());
+                    FileUtil.delete(audioFile.toLmlFile());
                     // 卸载正在播放的文件
                     if (player.loadedAudioFile(audioFile)) unload();
                 }
@@ -19160,7 +19105,7 @@ public class MainFrame extends JFrame {
             if (player.loadedNetMusic()) {
                 NetMusicInfo musicInfo = player.getMusicInfo();
                 String lyricFileName = verbatimTimeline ? musicInfo.toCacheLmlFileName() : musicInfo.toCacheLyricFileName();
-                lyricFile = new File(SimplePath.cachePath + lyricFileName);
+                lyricFile = new File(SimplePath.cachePath, lyricFileName);
                 String lyricStr = LyricUtil.getAppropriateLyricStr(musicInfo.getLyric(), verbatimTimeline);
                 FileUtil.writeStr(lyricStr, lyricFile);
             }
@@ -20767,7 +20712,7 @@ public class MainFrame extends JFrame {
                 // 另外 flac 格式文件先下载 flac 文件，转为 mp3 格式再播放
                 if (url.endsWith(Format.WAV) || musicInfo.isFlacPlayFormat()) {
                     String fileName = musicInfo.toCacheFileName();
-                    file = new AudioFile(SimplePath.cachePath + fileName);
+                    file = new AudioFile(FileUtil.resolvePath(SimplePath.cachePath, fileName));
                     AudioFile tmpFile = new AudioFile(FileUtil.replaceSuffix(file, Format.MP3));
                     if (!tmpFile.exists()) {
                         // 下载歌曲
@@ -22170,7 +22115,7 @@ public class MainFrame extends JFrame {
     }
 
     // 播放/暂停按钮执行
-    public void playOrPause() {
+    private void playOrPause() {
         switch (player.getStatus()) {
             // 空状态，载入选择的音乐并播放
             case EMPTY:
@@ -22256,9 +22201,12 @@ public class MainFrame extends JFrame {
     private void downloadLyric(NetMusicInfo musicInfo) {
         globalExecutor.execute(() -> {
             try {
-                FileUtil.mkDir(SimplePath.downloadMusicPath);
-                String lyricStr = LyricUtil.getAppropriateLyricStr(musicInfo.getLyric(), verbatimTimeline);
-                FileUtil.writeStr(lyricStr, SimplePath.downloadMusicPath + (verbatimTimeline ? musicInfo.toDownloadLmlFileName() : musicInfo.toDownloadLyricFileName()));
+                boolean verbatim = verbatimTimeline;
+                String fileName = verbatim ? musicInfo.toDownloadLmlFileName() : musicInfo.toDownloadLyricFileName();
+                File dest = new File(SimplePath.downloadMusicPath, fileName);
+                FileUtil.mkDir(dest.getParentFile());
+                String lyricStr = LyricUtil.getAppropriateLyricStr(musicInfo.getLyric(), verbatim);
+                FileUtil.writeStr(lyricStr, dest);
                 new TipDialog(THIS, DOWNLOAD_COMPLETED_MSG).showDialog();
             } catch (Exception e) {
                 ExceptionUtil.handleResourceException(e, THIS);
@@ -22266,20 +22214,24 @@ public class MainFrame extends JFrame {
         });
     }
 
-    // 下载歌曲(单首)
-    private void singleDownload(NetMusicInfo musicInfo) {
-        // 创建下载任务，并加入队列
+    // 写入歌曲标签并将歌词保存到下载任务实际使用的路径旁
+    private Task createMusicDownloadTask(NetMusicInfo musicInfo) {
         Task task = new Task(downloadList, TaskType.MUSIC, musicInfo);
         task.setOnFinished(() -> {
-            String destMusicPath = SimplePath.downloadMusicPath + musicInfo.toDownloadFileName();
-            String destLyricPath = SimplePath.downloadMusicPath + (verbatimTimeline ? musicInfo.toDownloadLmlFileName() : musicInfo.toDownloadLyricFileName());
-            // 写入歌曲信息
-            MediaUtil.writeAudioFileInfo(destMusicPath, musicInfo);
-            // 自动下载歌词
-            String lyricStr = LyricUtil.getAppropriateLyricStr(musicInfo.getLyric(), verbatimTimeline);
-            if (autoDownloadLyric && StringUtil.notEmpty(lyricStr))
-                FileUtil.writeStr(lyricStr, destLyricPath);
+            AudioFile file = new AudioFile(task.getDest());
+            MediaUtil.writeAudioFileInfo(file.getPath(), musicInfo);
+            if (!autoDownloadLyric) return;
+            boolean verbatim = verbatimTimeline;
+            String lyricStr = LyricUtil.getAppropriateLyricStr(musicInfo.getLyric(), verbatim);
+            if (StringUtil.notEmpty(lyricStr))
+                FileUtil.writeStr(lyricStr, verbatim ? file.toLmlFile() : file.toLyricFile());
         });
+        return task;
+    }
+
+    // 下载歌曲(单首)
+    private void singleDownload(NetMusicInfo musicInfo) {
+        Task task = createMusicDownloadTask(musicInfo);
         task.start();
         downloadListModel.add(0, task);
         new TipDialog(this, TASK_ADDED_MSG).showDialog();
@@ -22293,20 +22245,8 @@ public class MainFrame extends JFrame {
         for (int i = musicInfos.size() - 1; i >= 0; i--) {
             MusicResource resource = (MusicResource) musicInfos.get(i);
             if (!(resource instanceof NetMusicInfo)) continue;
-            NetMusicInfo musicInfo = (NetMusicInfo) resource;
-
             // 创建下载任务，并加入队列
-            Task task = new Task(downloadList, TaskType.MUSIC, musicInfo);
-            task.setOnFinished(() -> {
-                String destMusicPath = SimplePath.downloadMusicPath + musicInfo.toDownloadFileName();
-                String destLyricPath = SimplePath.downloadMusicPath + (verbatimTimeline ? musicInfo.toDownloadLmlFileName() : musicInfo.toDownloadLyricFileName());
-                // 写入歌曲信息
-                MediaUtil.writeAudioFileInfo(destMusicPath, musicInfo);
-                // 自动下载歌词
-                String lyricStr = LyricUtil.getAppropriateLyricStr(musicInfo.getLyric(), verbatimTimeline);
-                if (autoDownloadLyric && StringUtil.notEmpty(lyricStr))
-                    FileUtil.writeStr(lyricStr, destLyricPath);
-            });
+            Task task = createMusicDownloadTask((NetMusicInfo) resource);
             tasks.add(task);
             downloadListModel.add(0, task);
         }
@@ -22418,7 +22358,7 @@ public class MainFrame extends JFrame {
                 // 不支持的格式转为 mp4 格式再播放
                 if (!mvInfo.isMp4PlayFormat()) {
                     String fileName = mvInfo.toCacheFileName();
-                    file = new File(SimplePath.cachePath + fileName);
+                    file = new File(SimplePath.cachePath, fileName);
                     // 转为 mp4 再播放
                     File tmpFile = FileUtil.replaceSuffix(file, Format.MP4);
                     if (!tmpFile.exists()) {
@@ -22852,7 +22792,7 @@ public class MainFrame extends JFrame {
     }
 
     // 退出应用
-    public void exit() {
+    private void exit() {
         // 先暂停播放
         player.pause();
         // 缓存超出最大值时清理

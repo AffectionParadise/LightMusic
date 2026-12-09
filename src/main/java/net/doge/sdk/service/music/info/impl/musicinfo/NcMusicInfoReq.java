@@ -3,7 +3,6 @@ package net.doge.sdk.service.music.info.impl.musicinfo;
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
 import net.doge.constant.core.async.GlobalExecutors;
-import net.doge.constant.core.os.SimplePath;
 import net.doge.entity.service.NetMusicInfo;
 import net.doge.sdk.common.SdkCommon;
 import net.doge.sdk.common.opt.nc.NcReqOptEnum;
@@ -11,8 +10,6 @@ import net.doge.sdk.common.opt.nc.NcReqOptsBuilder;
 import net.doge.sdk.service.music.info.impl.musicinfo.lyric.nc.NcLyricReq;
 import net.doge.sdk.util.SdkUtil;
 import net.doge.util.core.http.constant.Method;
-import net.doge.util.core.img.ImageUtil;
-import net.doge.util.core.io.FileUtil;
 import net.doge.util.core.json.JsonUtil;
 
 import java.awt.image.BufferedImage;
@@ -56,8 +53,7 @@ public class NcMusicInfoReq {
             if (!musicInfo.hasAlbumImage()) {
                 GlobalExecutors.imageExecutor.execute(() -> {
                     BufferedImage albumImage = SdkUtil.getImageFromUrl(songJson.getString("coverUrl"));
-                    FileUtil.mkDir(SimplePath.imgCachePath);
-                    ImageUtil.toFile(albumImage, SimplePath.imgCachePath + musicInfo.toAlbumImageFileName());
+                    musicInfo.cacheAlbumImage(albumImage);
                     musicInfo.callback();
                 });
             }
@@ -78,8 +74,7 @@ public class NcMusicInfoReq {
             if (!musicInfo.hasAlbumImage()) {
                 GlobalExecutors.imageExecutor.execute(() -> {
                     BufferedImage albumImage = SdkUtil.getImageFromUrl(albumJson.getString("picUrl"));
-                    FileUtil.mkDir(SimplePath.imgCachePath);
-                    ImageUtil.toFile(albumImage, SimplePath.imgCachePath + musicInfo.toAlbumImageFileName());
+                    musicInfo.cacheAlbumImage(albumImage);
                     musicInfo.callback();
                 });
             }

@@ -158,7 +158,7 @@ public class VideoDialog extends AbstractTitledDialog {
     private final int y = 0x3f3f3f3f;
 
     private Media media;
-    public MediaPlayer mp;
+    MediaPlayer mp;
     private MediaView mediaView;
 
     // 全局字体
@@ -178,7 +178,7 @@ public class VideoDialog extends AbstractTitledDialog {
         initUI();
     }
 
-    public void initUI() {
+    private void initUI() {
         // 取消桌面歌词置顶避免遮挡视线
         f.desktopLyricDialog.setAlwaysOnTop(false);
 

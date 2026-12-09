@@ -5,7 +5,7 @@ import net.doge.util.core.log.LogUtil;
 
 import javax.swing.*;
 
-public class UIPreProcessor {
+class UIPreProcessor {
     // 虚拟机图形参数
     private static void initGraphicsConfig() {
         // 全局字体抗锯齿，必须在初始化 UIManager 之前调用！
@@ -48,7 +48,7 @@ public class UIPreProcessor {
         UIManager.put("TabbedPane.tabInsets", new HDInsetsUIResource(0, 4, 0, 4));
     }
 
-    public static void process() {
+    static void process() {
         initGraphicsConfig();
         initLAF();
         initUIManagerConfig();

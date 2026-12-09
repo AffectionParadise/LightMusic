@@ -30,9 +30,9 @@ public class KgReqBuilder {
     public static final String mid = "16249512204336365674023395779019";
     public static final String uuid = "15e772e1213bdd0718d0c1d10d64e06f";
     // 安卓 key
-    public static final String androidSignKey = "OIlwieks28dk2k092lksi2UIkp";
+    private static final String androidSignKey = "OIlwieks28dk2k092lksi2UIkp";
     // Web key
-    public static final String webSignKey = "NVPh5oo715z5DIWAeQlhMDsWXXQV4hwt";
+    private static final String webSignKey = "NVPh5oo715z5DIWAeQlhMDsWXXQV4hwt";
 
     public HttpRequest buildRequest(Map<String, Object> params, String data, Map<KgReqOptEnum, Object> options) {
         String url = (String) options.getOrDefault(KgReqOptEnum.URL, "");

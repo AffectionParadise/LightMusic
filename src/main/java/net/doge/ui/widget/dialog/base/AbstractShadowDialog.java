@@ -56,7 +56,7 @@ public abstract class AbstractShadowDialog extends BaseDialog {
     protected class DialogPanel extends JPanel {
         private BufferedImage bgImg;
 
-        public DialogPanel() {
+        private DialogPanel() {
             initBorder();
         }
 
@@ -69,7 +69,7 @@ public abstract class AbstractShadowDialog extends BaseDialog {
             setBorder(null);
         }
 
-        public void setBgImg(BufferedImage bgImg) {
+        private void setBgImg(BufferedImage bgImg) {
             this.bgImg = bgImg;
             repaint();
         }

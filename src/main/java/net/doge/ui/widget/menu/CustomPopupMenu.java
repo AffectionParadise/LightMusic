@@ -56,7 +56,7 @@ public class CustomPopupMenu extends JPopupMenu implements ExtendedOpacitySuppor
     }
 
     // 淡入
-    public void fadeIn() {
+    private void fadeIn() {
         setTreeExtendedOpacity(0f);
         if (fadingInTimer.isRunning()) return;
         fadingInTimer.start();

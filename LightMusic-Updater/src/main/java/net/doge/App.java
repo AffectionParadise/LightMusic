@@ -13,10 +13,10 @@ public class App {
         if (args.length == 0) return;
         // 校验更新包
         String keyMD5 = args[0];
-        File zipIn = new File(SimplePath.TEMP_PATH + SoftInfo.PACKAGE_FILE_NAME);
+        File zipIn = new File(SimplePath.TEMP_PATH, SoftInfo.PACKAGE_FILE_NAME);
         if (!keyMD5.equalsIgnoreCase(FileUtil.hashMD5(zipIn))) return;
         // 解压更新包
-        File zipOut = new File("../" + SoftInfo.OUTPUT_DIR);
+        File zipOut = new File("..", SoftInfo.OUTPUT_DIR);
         FileUtil.unzip(zipIn, zipOut);
         // 删除更新包
         zipIn.delete();

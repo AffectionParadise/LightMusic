@@ -53,8 +53,8 @@ public class LyricListRenderer extends CustomListCellRenderer implements StableC
     // 高亮最大不透明度
     private final float highlightMaxOpacity = 1f;
     // 普通歌词最大最小不透明度
-    public final float normalMaxOpacity = 0.4f;
-    public final float normalMinOpacity = 0.1f;
+    private final float normalMaxOpacity = 0.4f;
+    private final float normalMinOpacity = 0.1f;
     private Timer fontTimer;
 
     private final int LYRIC_GAP = ScaleUtil.scale(10);

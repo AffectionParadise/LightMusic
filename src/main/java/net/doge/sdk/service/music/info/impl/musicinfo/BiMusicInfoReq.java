@@ -2,13 +2,10 @@ package net.doge.sdk.service.music.info.impl.musicinfo;
 
 import com.alibaba.fastjson2.JSONObject;
 import net.doge.constant.core.async.GlobalExecutors;
-import net.doge.constant.core.os.SimplePath;
 import net.doge.entity.service.NetMusicInfo;
 import net.doge.sdk.common.SdkCommon;
 import net.doge.sdk.util.SdkUtil;
 import net.doge.util.core.http.HttpRequest;
-import net.doge.util.core.img.ImageUtil;
-import net.doge.util.core.io.FileUtil;
 
 import java.awt.image.BufferedImage;
 import java.util.HashMap;
@@ -49,8 +46,7 @@ public class BiMusicInfoReq {
         if (!musicInfo.hasAlbumImage()) {
             GlobalExecutors.imageExecutor.execute(() -> {
                 BufferedImage albumImage = SdkUtil.getImageFromUrl(data.getString("cover"));
-                FileUtil.mkDir(SimplePath.imgCachePath);
-                ImageUtil.toFile(albumImage, SimplePath.imgCachePath + musicInfo.toAlbumImageFileName());
+                musicInfo.cacheAlbumImage(albumImage);
                 musicInfo.callback();
             });
         }

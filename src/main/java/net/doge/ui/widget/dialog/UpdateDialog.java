@@ -118,14 +118,13 @@ public class UpdateDialog extends AbstractShadowDialog {
 
     // 准备更新包
     private void prepareUpdate() {
-        String dest = SimplePath.TEMP_PATH + SoftInfo.PACKAGE_FILE_NAME;
-        File packageFile = new File(dest);
+        File packageFile = new File(SimplePath.TEMP_PATH, SoftInfo.PACKAGE_FILE_NAME);
         try {
             String releaseBody = HttpRequest.get(SoftInfo.RELEASE_ASSET).executeAsStr();
             Document doc = Jsoup.parse(releaseBody);
             Element a = doc.select("li a").first();
             String url = "https://github.com" + a.attr("href");
-            HttpUtil.download(url, dest, new DownloadListener() {
+            HttpUtil.download(url, packageFile.getPath(), new DownloadListener() {
                 @Override
                 public void progress(long finishedSize, long totalSize) {
                     msgLabel.setText(String.format(DOWNLOAD_MSG + "(%s / %s)", FileUtil.getUnitString(finishedSize), FileUtil.getUnitString(totalSize)));

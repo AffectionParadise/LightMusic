@@ -147,7 +147,7 @@ public class AlbumCoverLabel extends CustomLabel {
     }
 
     // compressed 决定是否压缩，animate 决定是否动画过渡
-    public void setCompressed(boolean compressed, boolean animate) {
+    private void setCompressed(boolean compressed, boolean animate) {
         double target = compressed ? COMPRESSED_SCALE : 1;
         if (!jellyAnimationEnabled || !animate || getIcon() == null || !isShowing()) {
             targetScale = target;

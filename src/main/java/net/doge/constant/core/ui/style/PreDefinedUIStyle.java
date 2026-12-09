@@ -9,8 +9,8 @@ import net.doge.entity.core.ui.UIStyle;
  * @description 预设主题
  * @date 2020/12/12
  */
-public class PreDefinedUIStyle {
-    public static final UIStyle[] STYLES = {
+class PreDefinedUIStyle {
+    static final UIStyle[] STYLES = {
             new UIStyle(UIStyleConstants.PRE, I18n.getText("default"), "default",
                     Colors.LIGHT_GRAY, Colors.GRAY, Colors.LIGHT_GRAY, Colors.LIGHT_GRAY, Colors.LIGHT_GRAY,
                     Colors.LIGHT_GRAY, Colors.LIGHT_GRAY, Colors.LIGHT_GRAY, Colors.LIGHT_GRAY, Colors.LIGHT_GRAY),

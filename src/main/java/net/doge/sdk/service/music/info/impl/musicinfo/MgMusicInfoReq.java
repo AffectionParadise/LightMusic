@@ -3,13 +3,10 @@ package net.doge.sdk.service.music.info.impl.musicinfo;
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
 import net.doge.constant.core.async.GlobalExecutors;
-import net.doge.constant.core.os.SimplePath;
 import net.doge.entity.service.NetMusicInfo;
 import net.doge.sdk.service.music.info.impl.musicinfo.lyric.mg.MgLyricReq;
 import net.doge.sdk.util.SdkUtil;
 import net.doge.util.core.http.HttpRequest;
-import net.doge.util.core.img.ImageUtil;
-import net.doge.util.core.io.FileUtil;
 import net.doge.util.core.json.JsonUtil;
 import net.doge.util.media.DurationUtil;
 
@@ -61,8 +58,7 @@ public class MgMusicInfoReq {
             GlobalExecutors.imageExecutor.execute(() -> {
                 JSONArray imgArray = data.getJSONArray("albumImgs");
                 BufferedImage albumImage = SdkUtil.getImageFromUrl(JsonUtil.isEmpty(imgArray) ? "" : JsonUtil.findObject(imgArray, "imgSizeType", "03").getString("img"));
-                FileUtil.mkDir(SimplePath.imgCachePath);
-                ImageUtil.toFile(albumImage, SimplePath.imgCachePath + musicInfo.toAlbumImageFileName());
+                musicInfo.cacheAlbumImage(albumImage);
                 musicInfo.callback();
             });
         }

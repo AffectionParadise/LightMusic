@@ -16,6 +16,7 @@ import net.doge.util.core.http.listener.DownloadListener;
 import net.doge.util.core.io.FileUtil;
 
 import javax.swing.*;
+import java.io.File;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.concurrent.Future;
@@ -61,8 +62,9 @@ public class Task {
         this.type = type;
         this.resource = resource;
         this.name = type == TaskType.MUSIC ? ((NetMusicInfo) resource).toSimpleString() : ((NetMvInfo) resource).toSimpleString();
-        this.dest = type == TaskType.MUSIC ? SimplePath.downloadMusicPath + ((NetMusicInfo) resource).toDownloadFileName()
-                : SimplePath.downloadMvPath + ((NetMvInfo) resource).toDownloadFileName();
+        this.dest = type == TaskType.MUSIC
+                ? FileUtil.resolvePath(SimplePath.downloadMusicPath, ((NetMusicInfo) resource).toDownloadFileName())
+                : FileUtil.resolvePath(SimplePath.downloadMvPath, ((NetMvInfo) resource).toDownloadFileName());
         this.format = type == TaskType.MUSIC ? ((NetMusicInfo) resource).getDownFormat() : ((NetMvInfo) resource).getDownFormat();
     }
 
@@ -100,8 +102,8 @@ public class Task {
         setStatus(TaskStatus.WAITING);
         future = GlobalExecutors.downloadExecutor.submit(() -> {
             try {
-                ensureDir();
                 prepareInfo();
+                FileUtil.mkDir(new File(dest).getAbsoluteFile().getParentFile());
                 setStatus(TaskStatus.RUNNING);
                 HttpUtil.download(url, dest, getHeaders(), new DownloadListener() {
                     @Override
@@ -182,18 +184,13 @@ public class Task {
             MusicServerUtil.fillMusicUrl(musicInfo, true);
             MusicServerUtil.fillLyric(musicInfo);
             url = musicInfo.getDownUrl();
-            dest = SimplePath.downloadMusicPath + musicInfo.toDownloadFileName();
+            dest = FileUtil.resolvePath(SimplePath.downloadMusicPath, musicInfo.toDownloadFileName());
         } else if (type == TaskType.MV) {
             NetMvInfo mvInfo = (NetMvInfo) resource;
             MusicServerUtil.fillMvInfo(mvInfo, true);
             url = mvInfo.getDownUrl();
-            dest = SimplePath.downloadMvPath + mvInfo.toDownloadFileName();
+            dest = FileUtil.resolvePath(SimplePath.downloadMvPath, mvInfo.toDownloadFileName());
         }
-    }
-
-    private void ensureDir() {
-        FileUtil.mkDir(SimplePath.downloadMusicPath);
-        FileUtil.mkDir(SimplePath.downloadMvPath);
     }
 
     @Override

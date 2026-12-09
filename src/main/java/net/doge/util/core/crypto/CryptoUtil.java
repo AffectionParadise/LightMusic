@@ -210,7 +210,7 @@ public class CryptoUtil {
     }
 
     // AES GCM 加解密
-    public static byte[] aesGcm(byte[] data, byte[] key, int tLen, byte[] iv, int mode) {
+    private static byte[] aesGcm(byte[] data, byte[] key, int tLen, byte[] iv, int mode) {
         try {
             Cipher cipher = Cipher.getInstance("AES/GCM/NoPadding");
             SecretKeySpec secretKeySpec = new SecretKeySpec(key, "AES");

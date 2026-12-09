@@ -12,7 +12,7 @@ import java.io.File;
  * 生成 icon 数据文件
  */
 public class LMDataGenerator {
-    private static final String OUTPUT_PATH = "src/main/resources" + LMDataConstants.RESOURCE_ROOT;
+    private static final String OUTPUT_PATH = FileUtil.resolvePath("src/main/resources", LMDataConstants.RESOURCE_DIRECTORY);
     private static JSONObject data;
     private static String prefix;
 
@@ -26,24 +26,24 @@ public class LMDataGenerator {
         data = new JSONObject();
         File iconDir = new File("icon");
         walk(iconDir, false, true);
-        LMDataUtil.toFile(data, OUTPUT_PATH + LMDataConstants.ICON_DATA_FILE_NAME);
+        LMDataUtil.toFile(data, FileUtil.resolvePath(OUTPUT_PATH, LMDataConstants.ICON_DATA_FILE_NAME));
     }
 
     static void style() {
         data = new JSONObject();
         File dir = new File("style");
         walk(dir, false, false);
-        LMDataUtil.toFile(data, OUTPUT_PATH + LMDataConstants.STYLE_DATA_FILE_NAME);
+        LMDataUtil.toFile(data, FileUtil.resolvePath(OUTPUT_PATH, LMDataConstants.STYLE_DATA_FILE_NAME));
     }
 
     static void font() {
         data = new JSONObject();
         File dir = new File("font");
         walk(dir, false, false);
-        LMDataUtil.toFile(data, OUTPUT_PATH + LMDataConstants.FONT_DATA_FILE_NAME);
+        LMDataUtil.toFile(data, FileUtil.resolvePath(OUTPUT_PATH, LMDataConstants.FONT_DATA_FILE_NAME));
     }
 
-    public static void walk(File dir, boolean inner, boolean deeper) {
+    private static void walk(File dir, boolean inner, boolean deeper) {
         prefix = inner ? dir.getName() + "." : "";
         File[] files = dir.listFiles();
         for (File f : files) {

@@ -26,7 +26,7 @@ public class FsReqBuilder {
     public static final String mid = "bd36e74b7a2d9de815fe597d46706a0e";
     public static final String uuid = "bd36e74b7a2d9de815fe597d46706a0e";
     // 5sing 的签名算法和 kugou 一致，只不过 key 不一样
-    public static final String signKey = "5uytoxQewcvIc1gn1PlNF0T2jbbOzRl5";
+    private static final String signKey = "5uytoxQewcvIc1gn1PlNF0T2jbbOzRl5";
 
     public HttpRequest buildRequest(Map<String, Object> params, String data, Map<FsReqOptEnum, Object> options) {
         String url = (String) options.getOrDefault(FsReqOptEnum.URL, "");

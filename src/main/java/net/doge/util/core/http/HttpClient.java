@@ -14,10 +14,10 @@ import java.util.concurrent.TimeUnit;
 /**
  * Client 封装
  */
-public class HttpClient {
+class HttpClient {
     private static final int TIMEOUT = 6;
     // 全局单例 Client
-    public static final OkHttpClient CLIENT = new OkHttpClient.Builder()
+    static final OkHttpClient CLIENT = new OkHttpClient.Builder()
             .connectTimeout(TIMEOUT, TimeUnit.SECONDS)
             .readTimeout(TIMEOUT, TimeUnit.SECONDS)
             .writeTimeout(TIMEOUT, TimeUnit.SECONDS)

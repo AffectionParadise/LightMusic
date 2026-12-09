@@ -334,7 +334,7 @@ public class ColorChooserDialog extends AbstractTitledDialog implements Document
         return modelComboBox.getSelectedIndex() == 1;
     }
 
-    public boolean isHSL() {
+    private boolean isHSL() {
         return modelComboBox.getSelectedIndex() == 2;
     }
 
@@ -350,7 +350,7 @@ public class ColorChooserDialog extends AbstractTitledDialog implements Document
         return ColorUtil.hslToColor(h, s, l);
     }
 
-    public Color makeColor() {
+    private Color makeColor() {
         return isRGB() ? makeColorFromRgb(r, g, b) : isHSV() ? makeColorFromHsv(h, s, v) : makeColorFromHsl(nh, ns, nl);
     }
 

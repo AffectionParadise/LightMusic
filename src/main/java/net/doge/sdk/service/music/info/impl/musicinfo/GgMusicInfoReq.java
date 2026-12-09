@@ -2,14 +2,11 @@ package net.doge.sdk.service.music.info.impl.musicinfo;
 
 import com.alibaba.fastjson2.JSONObject;
 import net.doge.constant.core.async.GlobalExecutors;
-import net.doge.constant.core.os.SimplePath;
 import net.doge.entity.service.NetMusicInfo;
 import net.doge.sdk.util.SdkUtil;
 import net.doge.util.core.RegexUtil;
 import net.doge.util.core.StringUtil;
 import net.doge.util.core.http.HttpRequest;
-import net.doge.util.core.img.ImageUtil;
-import net.doge.util.core.io.FileUtil;
 import org.jsoup.Jsoup;
 import org.jsoup.nodes.Document;
 import org.jsoup.nodes.Element;
@@ -64,8 +61,7 @@ public class GgMusicInfoReq {
                     if (!picUrl.startsWith("http")) picUrl = "http://www.gggmusic.com/" + picUrl;
                 }
                 BufferedImage albumImage = SdkUtil.getImageFromUrl(picUrl);
-                FileUtil.mkDir(SimplePath.imgCachePath);
-                ImageUtil.toFile(albumImage, SimplePath.imgCachePath + musicInfo.toAlbumImageFileName());
+                musicInfo.cacheAlbumImage(albumImage);
                 musicInfo.callback();
             });
         }

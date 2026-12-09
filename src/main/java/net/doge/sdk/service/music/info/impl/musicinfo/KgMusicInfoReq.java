@@ -2,7 +2,6 @@ package net.doge.sdk.service.music.info.impl.musicinfo;
 
 import com.alibaba.fastjson2.JSONObject;
 import net.doge.constant.core.async.GlobalExecutors;
-import net.doge.constant.core.os.SimplePath;
 import net.doge.entity.service.NetMusicInfo;
 import net.doge.sdk.common.SdkCommon;
 import net.doge.sdk.common.builder.KgReqBuilder;
@@ -10,8 +9,6 @@ import net.doge.sdk.common.opt.kg.KgReqOptEnum;
 import net.doge.sdk.common.opt.kg.KgReqOptsBuilder;
 import net.doge.sdk.service.music.info.impl.musicinfo.lyric.kg.KgLyricReq;
 import net.doge.sdk.util.SdkUtil;
-import net.doge.util.core.img.ImageUtil;
-import net.doge.util.core.io.FileUtil;
 
 import java.awt.image.BufferedImage;
 import java.util.Map;
@@ -86,8 +83,7 @@ public class KgMusicInfoReq {
         if (!musicInfo.hasAlbumImage()) {
             GlobalExecutors.imageExecutor.execute(() -> {
                 BufferedImage albumImage = SdkUtil.getImageFromUrl(info.getString("image").replace("/{size}", ""));
-                FileUtil.mkDir(SimplePath.imgCachePath);
-                ImageUtil.toFile(albumImage, SimplePath.imgCachePath + musicInfo.toAlbumImageFileName());
+                musicInfo.cacheAlbumImage(albumImage);
                 musicInfo.callback();
             });
         }

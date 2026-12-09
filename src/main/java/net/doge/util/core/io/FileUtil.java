@@ -22,21 +22,45 @@ public class FileUtil {
      */
     public static String getPathWithoutSuffix(File file) {
         String path = file.getPath();
-        return path.substring(0, path.lastIndexOf('.'));
+        String name = file.getName();
+        int dot = name.lastIndexOf('.');
+        return dot > 0 ? path.substring(0, path.length() - name.length() + dot) : path;
     }
 
     /**
-     * 获得不带后缀的文件名
+     * 获得主文件名
      */
     public static String getPrefix(File file) {
         return cn.hutool.core.io.FileUtil.getPrefix(file);
     }
 
     /**
-     * 获得文件后缀名
+     * 获得文件后缀名，不带"."
      */
     public static String getSuffix(File file) {
         return cn.hutool.core.io.FileUtil.getSuffix(file);
+    }
+
+    /**
+     * 解析文件路径字符串
+     *
+     * @param parent
+     * @param child
+     * @return
+     */
+    public static String resolvePath(String parent, String child) {
+        return new File(parent, child).getPath();
+    }
+
+    /**
+     * 解析文件绝对路径字符串
+     *
+     * @param parent
+     * @param child
+     * @return
+     */
+    public static String resolveAbsolutePath(String parent, String child) {
+        return new File(parent, child).getAbsolutePath();
     }
 
     /**
@@ -64,10 +88,8 @@ public class FileUtil {
      * 替换文件扩展名
      */
     public static File replaceSuffix(File file, String suffix) {
-        String path = file.getPath();
-        int i = path.lastIndexOf('.');
-        if (i == -1) return file;
-        return new File(path.substring(0, i + 1) + suffix);
+        String basePath = getPathWithoutSuffix(file);
+        return basePath.equals(file.getPath()) ? file : new File(basePath + "." + suffix);
     }
 
     /**

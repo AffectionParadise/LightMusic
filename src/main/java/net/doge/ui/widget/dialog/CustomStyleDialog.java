@@ -268,22 +268,20 @@ public class CustomStyleDialog extends AbstractTitledDialog implements DocumentL
             boolean isAdd = okButton.getPlainText().contains(I18n.getText("addStyle"));
             for (UIStyle style : styles) {
                 // 添加时，名称一定不相等；编辑时，只允许同一样式名称相等
-                if (style.getName().equals(results[0])
-                        && (style != shownStyle || isAdd)) {
+                if (style.getName().equals(results[0]) && (style != shownStyle || isAdd)) {
                     new TipDialog(f, STYLE_NAME_DUPLICATE_MSG, true).showDialog();
                     return;
                 }
             }
             // 文件夹不存在就创建
-            File dir = new File(SimplePath.CUSTOM_STYLE_PATH);
-            FileUtil.mkDir(dir);
+            FileUtil.mkDir(SimplePath.CUSTOM_STYLE_PATH);
             // 图片路径
             if (results[1] instanceof String) {
                 String str = (String) results[1];
                 // 图片 key
                 if (LMStyleManager.contains(str)) {
                     BufferedImage img = LMStyleManager.getImage(str);
-                    String dest = SimplePath.CUSTOM_STYLE_PATH + System.currentTimeMillis() + "." + Format.JPG;
+                    String dest = FileUtil.resolvePath(SimplePath.CUSTOM_STYLE_PATH, System.currentTimeMillis() + "." + Format.JPG);
                     ImageUtil.toFile(img, dest);
                     // 设置路径
                     results[1] = dest;
@@ -292,7 +290,8 @@ public class CustomStyleDialog extends AbstractTitledDialog implements DocumentL
                 else {
                     File imgFile = new File(str);
                     if (imgFile.exists()) {
-                        String newPath = SimplePath.CUSTOM_STYLE_PATH + System.currentTimeMillis() + "." + FileUtil.getSuffix(imgFile);
+                        String newPath = FileUtil.resolvePath(SimplePath.CUSTOM_STYLE_PATH,
+                                System.currentTimeMillis() + "." + FileUtil.getSuffix(imgFile));
                         FileUtil.copy(imgFile.getPath(), newPath);
                         // 设置新的路径
                         results[1] = newPath;

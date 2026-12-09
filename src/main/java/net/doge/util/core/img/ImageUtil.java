@@ -152,7 +152,7 @@ public class ImageUtil {
      * @param imgUrl 图片 url
      * @return
      */
-    public static InputStream getStream(String imgUrl) {
+    private static InputStream getStream(String imgUrl) {
         if (StringUtil.isEmpty(imgUrl)) return null;
         try {
             return HttpRequest.get(imgUrl)

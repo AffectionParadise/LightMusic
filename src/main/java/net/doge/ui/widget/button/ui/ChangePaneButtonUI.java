@@ -21,9 +21,9 @@ import java.awt.image.BufferedImage;
 public class ChangePaneButtonUI extends BasicButtonUI {
     private boolean drawMask;
     private boolean drawMaskIncreasing;
-    protected final Timer drawMaskTimer;
-    protected float maskAlpha;
-    protected final float destMaskAlpha = 0.3f;
+    private final Timer drawMaskTimer;
+    private float maskAlpha;
+    private final float destMaskAlpha = 0.3f;
     private static BufferedImage frameImg = LMIconManager.getImage("control.frame");
 
     public ChangePaneButtonUI(ChangePaneButton button) {

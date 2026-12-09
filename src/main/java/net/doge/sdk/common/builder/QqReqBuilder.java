@@ -22,7 +22,7 @@ public class QqReqBuilder {
     }
 
     // 需要签名的 QQ API
-    public static final String SIGNED_MAIN_QQ_API = "https://u.y.qq.com/cgi-bin/musics.fcg";
+    private static final String SIGNED_MAIN_QQ_API = "https://u.y.qq.com/cgi-bin/musics.fcg";
 
     public HttpRequest buildRequest(String data) {
         String sign = QqCrypto.getInstance().zzcSign(data);

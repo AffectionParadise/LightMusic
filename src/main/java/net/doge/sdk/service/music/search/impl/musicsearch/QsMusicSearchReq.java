@@ -100,7 +100,7 @@ public class QsMusicSearchReq {
     /**
      * 根据关键词获取歌曲(兜底)
      */
-    public CommonResult<NetMusicInfo> searchMusicFallback(String keyword, int page, int limit) {
+    private CommonResult<NetMusicInfo> searchMusicFallback(String keyword, int page, int limit) {
         List<NetMusicInfo> r = new ArrayList<>();
         int t;
 

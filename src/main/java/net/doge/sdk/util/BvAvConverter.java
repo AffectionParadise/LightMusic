@@ -5,7 +5,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Map.Entry;
 
-public class BvAvConverter {
+class BvAvConverter {
     private static BvAvConverter instance;
 
     private BvAvConverter() {
@@ -17,11 +17,11 @@ public class BvAvConverter {
         return instance;
     }
 
-    public final Map<Character, String> CHAR_MAP = new HashMap<>();
-    public final BigInteger BASE = new BigInteger("58");
-    public final BigInteger SUB_V = new BigInteger("100618342136696320");
-    public final BigInteger XOR_V = new BigInteger("1010100100111011001100100100", 2);
-    public final int[] POWER = {6, 2, 4, 8, 5, 9, 3, 7, 1, 0};
+    private final Map<Character, String> CHAR_MAP = new HashMap<>();
+    private final BigInteger BASE = new BigInteger("58");
+    private final BigInteger SUB_V = new BigInteger("100618342136696320");
+    private final BigInteger XOR_V = new BigInteger("1010100100111011001100100100", 2);
+    private final int[] POWER = {6, 2, 4, 8, 5, 9, 3, 7, 1, 0};
 
     private void initCharMap() {
         CHAR_MAP.put('1', "13");

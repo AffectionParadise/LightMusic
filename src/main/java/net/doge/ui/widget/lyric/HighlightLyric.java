@@ -87,7 +87,7 @@ public class HighlightLyric {
     private final double glowX = 0.3;
     private final double glowY = 0.8;
     // 每个字(也有可能是一段)的光辉透明度
-    public float[] wordGlowOpacities = EMPTY_FLOATS;
+    private float[] wordGlowOpacities = EMPTY_FLOATS;
 
     // 每个字(也有可能是一段)的宽度
     private int[] wordWidths = EMPTY_INTS;

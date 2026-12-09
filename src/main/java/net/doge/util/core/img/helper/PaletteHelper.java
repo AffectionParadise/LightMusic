@@ -171,12 +171,12 @@ public class PaletteHelper {
     }
 
     private static class Candidate {
-        public final double[] rgb;
-        public final Color color;
-        public final float[] hsb;
-        public final double weight;
+        private final double[] rgb;
+        private final Color color;
+        private final float[] hsb;
+        private final double weight;
 
-        public Candidate(double[] center) {
+        private Candidate(double[] center) {
             rgb = center;
             color = new Color((int) Math.round(center[0]), (int) Math.round(center[1]),
                     (int) Math.round(center[2]));

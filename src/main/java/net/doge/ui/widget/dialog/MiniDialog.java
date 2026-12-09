@@ -44,7 +44,7 @@ public class MiniDialog extends AbstractMiniDialog {
     public final CustomButton playOrPauseButton = new CustomButton();
     public final CustomButton playLastButton = new CustomButton();
     public final CustomButton playNextButton = new CustomButton();
-    public final CustomButton closeButton = new CustomButton();
+    private final CustomButton closeButton = new CustomButton();
 
     public final ExecutorService globalExecutor = Executors.newSingleThreadExecutor();
     private Timer locationTimer;
@@ -105,7 +105,7 @@ public class MiniDialog extends AbstractMiniDialog {
         }
     }
 
-    public void initUI() {
+    private void initUI() {
         // 解决 setUndecorated(true) 后窗口不能拖动的问题
         Point origin = new Point();
         globalPanel.addMouseListener(new MouseAdapter() {

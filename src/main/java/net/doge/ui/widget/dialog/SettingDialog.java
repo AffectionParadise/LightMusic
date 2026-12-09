@@ -204,13 +204,13 @@ public class SettingDialog extends AbstractTitledDialog {
     private final CustomTextField maxSearchHistoryCountTextField = new CustomTextField(10);
 
     // 快捷键
-    public final List<Integer> playOrPauseKeys = new ArrayList<>();
-    public final List<Integer> playLastKeys = new ArrayList<>();
-    public final List<Integer> playNextKeys = new ArrayList<>();
-    public final List<Integer> backwardKeys = new ArrayList<>();
-    public final List<Integer> forwardKeys = new ArrayList<>();
-    public final List<Integer> videoFullScreenKeys = new ArrayList<>();
-    public final List<Integer> currKeys = new ArrayList<>();
+    private final List<Integer> playOrPauseKeys = new ArrayList<>();
+    private final List<Integer> playLastKeys = new ArrayList<>();
+    private final List<Integer> playNextKeys = new ArrayList<>();
+    private final List<Integer> backwardKeys = new ArrayList<>();
+    private final List<Integer> forwardKeys = new ArrayList<>();
+    private final List<Integer> videoFullScreenKeys = new ArrayList<>();
+    private final List<Integer> currKeys = new ArrayList<>();
     private final CustomPanel keyPanel = new CustomPanel();
     private final CustomLabel keyLabel = new CustomLabel(I18n.getText("key"));
     private final CustomCheckBox enableKeyCheckBox = new CustomCheckBox(I18n.getText("enableKey"));
@@ -708,11 +708,10 @@ public class SettingDialog extends AbstractTitledDialog {
         f.verbatimTimeline = verbatimTimelineCheckBox.isSelected();
         AudioQuality.downQuality = audioDownQualityComboBox.getSelectedIndex();
         VideoQuality.downQuality = videoDownQualityComboBox.getSelectedIndex();
-        SimplePath.downloadMusicPath = musicDir.getAbsolutePath() + File.separator;
-        SimplePath.downloadMvPath = mvDir.getAbsolutePath() + File.separator;
-        SimplePath.cachePath = cacheDir.getAbsolutePath() + File.separator;
-        SimplePath.imgCachePath = SimplePath.cachePath + File.separator + "img" + File.separator;
-        FileUtil.mkDir(SimplePath.imgCachePath);
+        SimplePath.downloadMusicPath = musicDir.getAbsolutePath();
+        SimplePath.downloadMvPath = mvDir.getAbsolutePath();
+        SimplePath.cachePath = cacheDir.getAbsolutePath();
+        FileUtil.mkDir(SimplePath.getImageCacheDirectory());
         f.maxCacheSize = Long.parseLong(maxCacheSize);
         GlobalExecutors.downloadExecutor = (ThreadPoolExecutor) Executors.newFixedThreadPool(Integer.parseInt(maxConcurrentTaskCount));
 

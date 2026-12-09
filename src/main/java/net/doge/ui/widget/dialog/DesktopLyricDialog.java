@@ -46,7 +46,7 @@ public class DesktopLyricDialog extends BaseDialog {
     private final MainFrame f;
     private Color foreColor;
     private final CustomPanel lyricPanel = new CustomPanel();
-    public final LyricLabel lyricLabel = new LyricLabel();
+    private final LyricLabel lyricLabel = new LyricLabel();
     private final CustomLabel tempLabel = new CustomLabel();
     private final MainPanel mainPanel = new MainPanel();
     private final CustomPanel buttonPanel = new CustomPanel();

@@ -5,6 +5,7 @@ import me.friwi.jcefmaven.CefAppBuilder;
 import net.doge.constant.core.async.GlobalExecutors;
 import net.doge.constant.core.lang.I18n;
 import net.doge.constant.core.lyric.LyricType;
+import net.doge.constant.core.os.SimplePath;
 import net.doge.constant.core.ui.image.ImageConstants;
 import net.doge.constant.core.ui.lyric.LyricListStyle;
 import net.doge.entity.core.lyric.Statement;
@@ -13,6 +14,7 @@ import net.doge.ui.widget.label.CustomLabel;
 import net.doge.ui.widget.panel.CustomPanel;
 import net.doge.util.core.crypto.CryptoUtil;
 import net.doge.util.core.img.ImageUtil;
+import net.doge.util.core.io.FileUtil;
 import net.doge.util.core.log.LogUtil;
 import org.cef.CefApp;
 import org.cef.CefBrowserSettings;
@@ -217,12 +219,13 @@ public class FoliaLyricPanel extends CustomPanel {
     private static synchronized CefApp getChromium() throws Exception {
         if (chromium == null) {
             CefAppBuilder builder = new CefAppBuilder();
-            builder.setInstallDir(new File("resource/folia/chromium"));
+            String foliaPath = FileUtil.resolvePath(SimplePath.RESOURCE_PATH, "folia");
+            builder.setInstallDir(new File(foliaPath, "chromium"));
             List<String> mirrors = new ArrayList<>(builder.getMirrors());
             Collections.reverse(mirrors);
             builder.setMirrors(mirrors);
             // 隔离 Chromium 配置目录，避免与系统中的其他 CEF 应用共用进程锁
-            builder.getCefSettings().root_cache_path = new File("resource/folia/profile").getAbsolutePath();
+            builder.getCefSettings().root_cache_path = FileUtil.resolveAbsolutePath(foliaPath, "profile");
             CefSettings settings = builder.getCefSettings();
             settings.windowless_rendering_enabled = true;
             settings.background_color = settings.new ColorType(0, 0, 0, 0);

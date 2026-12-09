@@ -108,7 +108,7 @@ public class MusicUrlReq {
     /**
      * 从匹配的歌曲中查找可用音源
      */
-    public void fillAvailableMusicUrl(NetMusicInfo musicInfo, boolean forDownload) {
+    private void fillAvailableMusicUrl(NetMusicInfo musicInfo, boolean forDownload) {
         MusicSourceMatcher matcher = new MusicSourceMatcher(musicInfo);
         Set<String> attemptedTracks = new HashSet<>();
         String keywords = musicInfo.toKeywords();

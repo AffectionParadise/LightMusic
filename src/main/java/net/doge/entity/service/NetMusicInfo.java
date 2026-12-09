@@ -74,8 +74,19 @@ public class NetMusicInfo implements MusicResource, NetResource, Downloadable {
     private static final String SEPARATOR = " - ";
 
     public BufferedImage getAlbumImage() {
-        File imgFile = new File(SimplePath.imgCachePath + toAlbumImageFileName());
-        return ImageUtil.read(imgFile);
+        return ImageUtil.read(albumImageFile());
+    }
+
+    // 将封面写入当前缓存目录，并按实际文件路径创建父目录
+    public void cacheAlbumImage(BufferedImage albumImage) {
+        File file = albumImageFile();
+        FileUtil.mkDir(file.getParentFile());
+        ImageUtil.toFile(albumImage, file);
+    }
+
+    // 封面读写使用同一个文件路径
+    private File albumImageFile() {
+        return new File(SimplePath.getImageCacheDirectory(), toAlbumImageFileName());
     }
 
     public void callback() {
@@ -136,7 +147,7 @@ public class NetMusicInfo implements MusicResource, NetResource, Downloadable {
     }
 
     public boolean hasAlbumImage() {
-        File imgFile = new File(SimplePath.imgCachePath + toAlbumImageFileName());
+        File imgFile = albumImageFile();
         return imgFile.exists() && imgFile.length() != 0;
     }
 

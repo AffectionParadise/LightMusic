@@ -41,7 +41,6 @@ public class CustomLabel extends JLabel implements ExtendedOpacitySupported {
     public CustomLabel(String text, Icon icon) {
         super(text, icon, CENTER);
         setFont(Fonts.NORMAL);
-        setHorizontalAlignment(CENTER);
         setVerticalAlignment(CENTER);
 
         opacityTimer = new Timer(0, e -> {

@@ -70,7 +70,7 @@ public class TipDialog extends AbstractShadowDialog {
         setSize(new Dimension(sw + ScaleUtil.scale(60) + 2 * pixels, sh + ScaleUtil.scale(40) + 2 * pixels));
     }
 
-    public void updateView(boolean resetLocation) {
+    private void updateView(boolean resetLocation) {
         updateSize();
         updateBgImg();
         if (resetLocation) setLocationRelativeTo(null);
