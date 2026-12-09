@@ -46,7 +46,7 @@ public class CatalogListRenderer extends CustomListCellRenderer {
         nameLabel.setForeground(textColor);
 
         int lw = list.getVisibleRect().width - ScaleUtil.scale(10), maxWidth = (lw - (outerPanel.getComponentCount() - 1) * ((GridLayout) outerPanel.getLayout()).getHgap()) / outerPanel.getComponentCount();
-        String name = HtmlUtil.textToHtml(HtmlUtil.wrapLineByWidth(file.getAbsolutePath(), maxWidth));
+        String name = HtmlUtil.renderFontFallback(HtmlUtil.wrapLineByWidth(file.getAbsolutePath(), maxWidth));
 
         nameLabel.setText(name);
 

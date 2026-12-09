@@ -110,13 +110,13 @@ public class DownloadListRenderer extends CustomListCellRenderer {
         }
 
         int lw = list.getVisibleRect().width - ScaleUtil.scale(10), maxWidth = (lw - (outerPanel.getComponentCount() - 1) * ((GridLayout) outerPanel.getLayout()).getHgap()) / outerPanel.getComponentCount();
-        String type = HtmlUtil.textToHtml(TaskType.NAMES[task.getType()]);
-        String name = HtmlUtil.textToHtml(HtmlUtil.wrapLineByWidth(StringUtil.shorten(task.getName(), RendererConstants.STRING_MAX_LENGTH), maxWidth));
+        String type = HtmlUtil.renderFontFallback(TaskType.NAMES[task.getType()]);
+        String name = HtmlUtil.renderFontFallback(HtmlUtil.wrapLineByWidth(StringUtil.shorten(task.getName(), RendererConstants.STRING_MAX_LENGTH), maxWidth));
         double percent = task.isProcessing() ? task.getPercent() : task.isFinished() ? 100 : 0;
-        String percentStr = HtmlUtil.textToHtml(String.format("%.1f%%", percent).replace(".0", ""));
-        String size = HtmlUtil.textToHtml(HtmlUtil.wrapLineByWidth(
+        String percentStr = HtmlUtil.renderFontFallback(String.format("%.1f%%", percent).replace(".0", ""));
+        String size = HtmlUtil.renderFontFallback(HtmlUtil.wrapLineByWidth(
                 String.format("%s / %s", FileUtil.getUnitString(task.getFinished()), FileUtil.getUnitString(task.getTotal())), maxWidth));
-        String status = HtmlUtil.textToHtml(TaskStatus.NAMES[task.getStatus()]);
+        String status = HtmlUtil.renderFontFallback(TaskStatus.NAMES[task.getStatus()]);
 
         nameLabel.setText(name);
         typeLabel.setText(type);

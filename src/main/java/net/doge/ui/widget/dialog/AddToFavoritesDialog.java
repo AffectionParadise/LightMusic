@@ -212,7 +212,7 @@ public class AddToFavoritesDialog extends AbstractTitledDialog {
             @Override
             public void mouseReleased(MouseEvent e) {
                 // 左键进行复选
-                if (e.getButton() == MouseEvent.BUTTON1) {
+                if (SwingUtilities.isLeftMouseButton(e)) {
                     switchLocalPlaylistSelection(localPlaylistList.getSelectedValue());
                 }
             }

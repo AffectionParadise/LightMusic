@@ -97,10 +97,10 @@ public class NetArtistListRenderer extends CustomListCellRenderer {
 
         int pw = RendererConstants.CELL_WIDTH, tw = RendererConstants.TEXT_WIDTH;
         String source = "<html></html>";
-        String name = artistInfo.hasName() ? HtmlUtil.textToHtml(HtmlUtil.wrapLineByWidth(StringUtil.shorten(artistInfo.getName(), RendererConstants.STRING_MAX_LENGTH), tw)) : "";
-        String songNum = artistInfo.hasSongNum() ? HtmlUtil.textToHtml(artistInfo.fromME() ? artistInfo.getSongNum() + " 电台" : artistInfo.getSongNum() + " 歌曲") : "";
-        String albumNum = artistInfo.hasAlbumNum() ? HtmlUtil.textToHtml(artistInfo.getAlbumNum() + " 专辑") : "";
-        String mvNum = artistInfo.hasMvNum() ? HtmlUtil.textToHtml(artistInfo.getMvNum() + " MV") : "";
+        String name = artistInfo.hasName() ? HtmlUtil.renderFontFallback(HtmlUtil.wrapLineByWidth(StringUtil.shorten(artistInfo.getName(), RendererConstants.STRING_MAX_LENGTH), tw)) : "";
+        String songNum = artistInfo.hasSongNum() ? HtmlUtil.renderFontFallback(artistInfo.fromME() ? artistInfo.getSongNum() + " 电台" : artistInfo.getSongNum() + " 歌曲") : "";
+        String albumNum = artistInfo.hasAlbumNum() ? HtmlUtil.renderFontFallback(artistInfo.getAlbumNum() + " 专辑") : "";
+        String mvNum = artistInfo.hasMvNum() ? HtmlUtil.renderFontFallback(artistInfo.getMvNum() + " MV") : "";
 
         iconLabel.setText(source);
         nameLabel.setText(name);

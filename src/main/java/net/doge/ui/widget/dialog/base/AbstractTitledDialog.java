@@ -44,7 +44,7 @@ public abstract class AbstractTitledDialog extends AbstractShadowDialog {
         topPanel.addMouseListener(new MouseAdapter() {
             @Override
             public void mousePressed(MouseEvent e) {
-                if (e.getButton() != MouseEvent.BUTTON1) return;
+                if (!SwingUtilities.isLeftMouseButton(e)) return;
                 origin.x = e.getX();
                 origin.y = e.getY();
             }

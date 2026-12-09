@@ -150,48 +150,5 @@ public class CustomTextField extends JTextField implements ExtendedOpacitySuppor
         g2d.fillRoundRect(0, 0, w, h, arc, arc);
         GraphicsUtil.srcOver(g2d, extendedOpacity);
         super.paintComponent(g);
-
-        // 画文字(由于 JTextField 只支持纯文本，对于特殊字符不支持显示，因此以下代码用于画出特殊字符，此方法无法准确推测特殊字符的位置，弃用)
-//        String text = getText();
-//        FontMetrics fontMetrics = getFontMetrics(getFont());
-//        int stringHeight = fontMetrics.getHeight();
-//        g2d.setColor(foreColor);
-//
-//        FontMetrics[] metrics = new FontMetrics[Fonts.TYPES.size()];
-//        for (int i = 0, len = metrics.length; i < len; i++) {
-//            metrics[i] = getFontMetrics(Fonts.TYPES.get(i));
-//        }
-//
-//        // 计算宽度
-//        int stringWidth = 0;
-//        for (int i = 0, len = text.length(); i < len; i++) {
-//            int codePoint = text.codePointAt(i);
-//            char[] chars = Character.toChars(codePoint);
-//            String str = new String(chars);
-//            for (int j = 0, l = metrics.length; j < l; j++) {
-//                if (!Fonts.TYPES.get(j).canDisplay(codePoint)) continue;
-//                stringWidth += metrics[j].stringWidth(str);
-//                i += chars.length - 1;
-//                break;
-//            }
-//        }
-//
-//        int widthDrawn = 0;
-//        for (int i = 0, len = text.length(); i < len; i++) {
-//            int codePoint = text.codePointAt(i);
-//            char[] chars = Character.toChars(codePoint);
-//            String str = new String(chars);
-//            for (int j = 0, l = metrics.length; j < l; j++) {
-//                if (!Fonts.TYPES.get(j).canDisplay(codePoint)) continue;
-//                // 只画普通字体显示不出来的文字
-//                if (j != 0) {
-//                    g2d.setFont(Fonts.TYPES.get(j));
-//                    g2d.drawString(str, (w - stringWidth) / 2 + widthDrawn, (h - stringHeight) / 2 + 16);
-//                }
-//                widthDrawn += metrics[j].stringWidth(str);
-//                i += chars.length - 1;
-//                break;
-//            }
-//        }
     }
 }

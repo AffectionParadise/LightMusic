@@ -87,9 +87,9 @@ public class StyleListRenderer extends CustomListCellRenderer {
 
         int pw = RendererConstants.CELL_WIDTH, tw = RendererConstants.TEXT_WIDTH;
         String source = "<html></html>";
-        String name = HtmlUtil.textToHtml(HtmlUtil.wrapLineByWidth(StringUtil.shorten(style.getName(), RendererConstants.STRING_MAX_LENGTH), tw));
-        String type = HtmlUtil.textToHtml(style.isCustom() ? CUSTOM : PRESET);
-        String inUse = HtmlUtil.textToHtml(UIStyleStorage.currUIStyle == style ? IN_USE : "");
+        String name = HtmlUtil.renderFontFallback(HtmlUtil.wrapLineByWidth(StringUtil.shorten(style.getName(), RendererConstants.STRING_MAX_LENGTH), tw));
+        String type = HtmlUtil.renderFontFallback(style.isCustom() ? CUSTOM : PRESET);
+        String inUse = HtmlUtil.renderFontFallback(UIStyleStorage.currUIStyle == style ? IN_USE : "");
 
         iconLabel.setText(source);
         nameLabel.setText(name);

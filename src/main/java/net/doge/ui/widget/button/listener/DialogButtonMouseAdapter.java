@@ -5,6 +5,7 @@ import net.doge.entity.core.ui.UIStyle;
 import net.doge.ui.widget.button.DialogButton;
 import net.doge.util.ui.ColorUtil;
 
+import javax.swing.*;
 import java.awt.*;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
@@ -42,7 +43,7 @@ public class DialogButtonMouseAdapter extends MouseAdapter {
 
     @Override
     public void mousePressed(MouseEvent e) {
-        if (e.getButton() != MouseEvent.BUTTON1) return;
+        if (!SwingUtilities.isLeftMouseButton(e)) return;
         UIStyle style = UIStyleStorage.currUIStyle;
         Color textColor = style.getTextColor();
         Color dtc = ColorUtil.darker(textColor);

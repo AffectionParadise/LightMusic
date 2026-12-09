@@ -99,11 +99,11 @@ public class NetPlaylistListRenderer extends CustomListCellRenderer {
 
         int pw = RendererConstants.CELL_WIDTH, tw = RendererConstants.TEXT_WIDTH;
         String source = "<html></html>";
-        String name = playlistInfo.hasName() ? HtmlUtil.textToHtml(HtmlUtil.wrapLineByWidth(StringUtil.shorten(playlistInfo.getName(), RendererConstants.STRING_MAX_LENGTH), tw)) : "";
-        String creator = playlistInfo.hasCreator() ? HtmlUtil.textToHtml(HtmlUtil.wrapLineByWidth(
+        String name = playlistInfo.hasName() ? HtmlUtil.renderFontFallback(HtmlUtil.wrapLineByWidth(StringUtil.shorten(playlistInfo.getName(), RendererConstants.STRING_MAX_LENGTH), tw)) : "";
+        String creator = playlistInfo.hasCreator() ? HtmlUtil.renderFontFallback(HtmlUtil.wrapLineByWidth(
                 StringUtil.shorten(playlistInfo.getCreator(), RendererConstants.STRING_MAX_LENGTH), tw)) : "";
-        String playCount = playlistInfo.hasPlayCount() ? HtmlUtil.textToHtml(LangUtil.formatNumber(playlistInfo.getPlayCount()) + " 播放") : "";
-        String trackCount = playlistInfo.hasTrackCount() ? HtmlUtil.textToHtml(playlistInfo.getTrackCount() + " 歌曲") : "";
+        String playCount = playlistInfo.hasPlayCount() ? HtmlUtil.renderFontFallback(LangUtil.formatNumber(playlistInfo.getPlayCount()) + " 播放") : "";
+        String trackCount = playlistInfo.hasTrackCount() ? HtmlUtil.renderFontFallback(playlistInfo.getTrackCount() + " 歌曲") : "";
 
         iconLabel.setText(source);
         nameLabel.setText(name);

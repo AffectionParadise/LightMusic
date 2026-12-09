@@ -16,6 +16,7 @@ import net.doge.util.core.crypto.CryptoUtil;
 import net.doge.util.core.img.ImageUtil;
 import net.doge.util.core.io.FileUtil;
 import net.doge.util.core.log.LogUtil;
+import net.doge.util.core.text.HtmlUtil;
 import org.cef.CefApp;
 import org.cef.CefBrowserSettings;
 import org.cef.CefClient;
@@ -305,7 +306,7 @@ public class FoliaLyricPanel extends CustomPanel {
     // 区分资源缺失和渲染失败，显示对应的本地化提示
     private void reportFailure(Throwable error) {
         if (!(error instanceof FileNotFoundException)) LogUtil.error("启动 Folia 歌词渲染器", error);
-        status.setText("<html>" + I18n.getText(error instanceof FileNotFoundException ? "foliaMissing" : "foliaError") + "</html>");
+        status.setText(HtmlUtil.renderFontFallback(I18n.getText(error instanceof FileNotFoundException ? "foliaMissing" : "foliaError")));
     }
 
     // 离开歌词页或切回普通样式时释放浏览器和事件连接

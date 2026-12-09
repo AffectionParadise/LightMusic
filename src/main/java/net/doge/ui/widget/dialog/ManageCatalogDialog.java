@@ -194,7 +194,7 @@ public class ManageCatalogDialog extends AbstractTitledDialog {
             @Override
             public void mouseReleased(MouseEvent e) {
                 // 鼠标左键双击打开资源管理器
-                if (e.getClickCount() == 2 && e.getButton() == MouseEvent.BUTTON1) {
+                if (e.getClickCount() == 2 && SwingUtilities.isLeftMouseButton(e)) {
                     locateButton.doClick();
                 }
             }

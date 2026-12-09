@@ -49,7 +49,7 @@ public class LocalPlaylistListRenderer extends CustomListCellRenderer {
         nameLabel.setOpacity(item.isSelected() ? 0.5f : 1f);
 
         int lw = list.getVisibleRect().width - ScaleUtil.scale(10), maxWidth = (lw - (outerPanel.getComponentCount() - 1) * ((GridLayout) outerPanel.getLayout()).getHgap()) / outerPanel.getComponentCount();
-        String name = HtmlUtil.textToHtml(HtmlUtil.wrapLineByWidth(playlist.getName(), maxWidth));
+        String name = HtmlUtil.renderFontFallback(HtmlUtil.wrapLineByWidth(playlist.getName(), maxWidth));
 
         nameLabel.setText(name);
 

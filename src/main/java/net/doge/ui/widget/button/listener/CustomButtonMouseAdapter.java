@@ -5,6 +5,7 @@ import net.doge.entity.core.ui.UIStyle;
 import net.doge.ui.widget.button.CustomButton;
 import net.doge.util.ui.ColorUtil;
 
+import javax.swing.*;
 import java.awt.*;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
@@ -46,7 +47,7 @@ public class CustomButtonMouseAdapter extends MouseAdapter {
 
     @Override
     public void mousePressed(MouseEvent e) {
-        if (e.getButton() != MouseEvent.BUTTON1) return;
+        if (!SwingUtilities.isLeftMouseButton(e)) return;
         UIStyle style = UIStyleStorage.currUIStyle;
         Color iconColor = style.getIconColor();
         Color textColor = style.getTextColor();

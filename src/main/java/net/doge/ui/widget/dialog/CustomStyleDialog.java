@@ -219,7 +219,7 @@ public class CustomStyleDialog extends AbstractTitledDialog implements DocumentL
                 label.addMouseListener(new MouseAdapter() {
                     @Override
                     public void mouseReleased(MouseEvent e) {
-                        if (e.getButton() == MouseEvent.BUTTON1) {
+                        if (SwingUtilities.isLeftMouseButton(e)) {
                             ColorChooserDialog d = new ColorChooserDialog(f, (Color) results[finalI]);
                             d.showDialog();
                             if (!d.isConfirmed()) return;

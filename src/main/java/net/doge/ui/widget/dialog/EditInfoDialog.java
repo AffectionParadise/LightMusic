@@ -224,7 +224,7 @@ public class EditInfoDialog extends AbstractTitledDialog {
             if (components[i] instanceof CustomLabel) {
                 CustomLabel label = (CustomLabel) components[i];
                 label.setForeground(textColor);
-                label.setText(HtmlUtil.textToHtml((String) results[i]));
+                label.setText(HtmlUtil.renderFontFallback((String) results[i]));
             } else if (components[i] instanceof CustomTextField) {
                 CustomTextField textField = (CustomTextField) components[i];
                 textField.setForeground(textColor);
@@ -263,7 +263,7 @@ public class EditInfoDialog extends AbstractTitledDialog {
                 label.addMouseListener(new MouseAdapter() {
                     @Override
                     public void mouseReleased(MouseEvent e) {
-                        if (e.getButton() == MouseEvent.BUTTON3) {
+                        if (SwingUtilities.isRightMouseButton(e)) {
                             if (!hasAlbumImg) return;
                             results[finalI] = null;
                             label.setIcon(null);

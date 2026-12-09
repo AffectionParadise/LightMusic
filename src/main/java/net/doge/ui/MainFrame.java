@@ -2,6 +2,7 @@ package net.doge.ui;
 
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
+import com.ibm.icu.text.BreakIterator;
 import javafx.animation.KeyFrame;
 import javafx.animation.KeyValue;
 import javafx.animation.Timeline;
@@ -887,7 +888,6 @@ public class MainFrame extends JFrame {
 
     // 标题部分
     private final CustomPanel topPanel = new CustomPanel();
-    private final CustomLabel titleLabel = new CustomLabel();
     private final CustomPanel windowCtrlPanel = new CustomPanel();
     // 窗口控制按钮
     private final CustomButton hideDetailButton = new CustomButton(hideDetailIcon);
@@ -2191,8 +2191,6 @@ public class MainFrame extends JFrame {
     // 歌词控制面板 Panel
     private final CustomPanel controlLyricPanel = new CustomPanel();
 
-    // 顶部盒子
-    private final CustomBox topBox = new CustomBox(BoxLayout.X_AXIS);
     // 左部工具条和歌曲列表盒子
     private final CustomBox leftBox = new CustomBox(BoxLayout.Y_AXIS);
     private final CustomBox netLeftBox = new CustomBox(BoxLayout.Y_AXIS);
@@ -2492,13 +2490,14 @@ public class MainFrame extends JFrame {
     private void updateMotto() {
         globalExecutor.execute(() -> {
             try {
-                motto = MusicServerUtil.getMotto();
-                if (player.loadedMusicResource()) return;
-                titleLabel.setVisible(false);
-                titleLabel.setText(HtmlUtil.textToHtml(TITLE + "\n" + motto));
-                titleLabel.setVisible(true);
+                String quote = MusicServerUtil.getMotto();
+                if (quote == null || quote.trim().isEmpty()) return;
+                SwingUtilities.invokeLater(() -> {
+                    motto = quote;
+                    if (player.isEmpty()) updatePlaybackCard();
+                });
             } catch (Exception e) {
-                titleLabel.setText(TITLE);
+                LogUtil.error("刷新一言", e);
             }
         });
     }
@@ -2595,43 +2594,6 @@ public class MainFrame extends JFrame {
                 });
             }
         });
-        // 解决 setUndecorated(true) 后窗口不能拖动的问题
-        Point origin = new Point();
-        topBox.addMouseListener(new MouseAdapter() {
-            @Override
-            public void mousePressed(MouseEvent e) {
-                if (e.getButton() != MouseEvent.BUTTON1 || windowState == WindowState.MAXIMIZED) return;
-                origin.x = e.getX();
-                origin.y = e.getY();
-            }
-        });
-        topBox.addMouseMotionListener(new MouseMotionAdapter() {
-            @Override
-            public void mouseDragged(MouseEvent e) {
-                // mouseDragged 不能正确返回 button 值，需要借助此方法
-                if (!SwingUtilities.isLeftMouseButton(e) || windowState == WindowState.MAXIMIZED) return;
-                Point p = getLocation();
-                setLocation(x = p.x + e.getX() - origin.x, y = p.y + e.getY() - origin.y);
-            }
-        });
-        titleLabel.addMouseListener(new MouseAdapter() {
-            @Override
-            public void mousePressed(MouseEvent e) {
-                if (e.getButton() != MouseEvent.BUTTON1 || windowState == WindowState.MAXIMIZED) return;
-                origin.x = e.getX();
-                origin.y = e.getY();
-            }
-        });
-        titleLabel.addMouseMotionListener(new MouseMotionAdapter() {
-            @Override
-            public void mouseDragged(MouseEvent e) {
-                // mouseDragged 不能正确返回 button 值，需要借助此方法
-                if (!SwingUtilities.isLeftMouseButton(e) || windowState == WindowState.MAXIMIZED) return;
-                Point p = getLocation();
-                setLocation(x = p.x + e.getX() - origin.x, y = p.y + e.getY() - origin.y);
-            }
-        });
-
         // 主面板
         setContentPane(globalPanel);
 
@@ -2800,30 +2762,6 @@ public class MainFrame extends JFrame {
 
     // 初始化标题栏
     private void initTitleBar() {
-        titleLabel.setFont(Fonts.NORMAL_TITLE2);
-        titleLabel.setText(TITLE);
-        titleLabel.setIcon(titleIcon);
-        titleLabel.setIconTextGap(ScaleUtil.scale(15));
-        titleLabel.setOpacity(0.5f);
-        titleLabel.setHorizontalTextPosition(SwingConstants.RIGHT);
-        titleLabel.setHorizontalAlignment(SwingConstants.LEFT);
-        titleLabel.addMouseListener(new MouseAdapter() {
-            @Override
-            public void mouseReleased(MouseEvent e) {
-                if (e.getButton() != MouseEvent.BUTTON3 || !player.isEmpty()) return;
-                mottoPopupMenu.show(titleLabel, e.getX(), e.getY());
-            }
-        });
-
-        // 复制格言
-        copyMottoMenuItem.addActionListener(e -> copyToClipboard(motto));
-        // 下一条格言
-        nextMottoMenuItem.addActionListener(e -> updateMotto());
-
-        mottoPopupMenu.add(copyMottoMenuItem);
-        mottoPopupMenu.addSeparator();
-        mottoPopupMenu.add(nextMottoMenuItem);
-
         // 隐藏歌曲详情
         hideDetailButton.addActionListener(e -> changePaneButton.doClick());
         // 换肤按钮
@@ -2831,7 +2769,7 @@ public class MainFrame extends JFrame {
         styleToolButton.addMouseListener(new MouseAdapter() {
             @Override
             public void mouseReleased(MouseEvent e) {
-                if (e.getButton() == MouseEvent.BUTTON1) {
+                if (SwingUtilities.isLeftMouseButton(e)) {
                     stylePopupMenu.show(styleToolButton, e.getX(), e.getY());
                 }
             }
@@ -2851,6 +2789,7 @@ public class MainFrame extends JFrame {
             dispose();
             miniButton.transitionDrawBg(false);
             miniDialog = new MiniDialog(THIS);
+            updatePlaybackCard();
             miniDialog.showDialog();
             miniButton.setIcon(ImageUtil.dye(miniIcon, UIStyleStorage.currUIStyle.getIconColor()));
         });
@@ -2911,11 +2850,7 @@ public class MainFrame extends JFrame {
         maximizeButton.setToolTipText(MAXIMIZE_WINDOW_TIP);
         closeButton.setToolTipText(CLOSE_WINDOW_TIP);
 
-        HDFlowLayout fl = new HDFlowLayout(HDFlowLayout.RIGHT);
-        fl.setHgap(ScaleUtil.scale(14));
-        windowCtrlPanel.setLayout(fl);
-        windowCtrlPanel.setBorder(new HDEmptyBorder(3, 0, 0, 0));
-        windowCtrlPanel.setMinimumSize(new HDDimension(360, 10));
+        windowCtrlPanel.setLayout(new HDFlowLayout(FlowLayout.RIGHT, 8, 0));
         windowCtrlPanel.add(hideDetailButton);
         windowCtrlPanel.add(styleToolButton);
         windowCtrlPanel.add(mainMenuButton);
@@ -2924,13 +2859,37 @@ public class MainFrame extends JFrame {
         windowCtrlPanel.add(minimizeButton);
         windowCtrlPanel.add(maximizeButton);
         windowCtrlPanel.add(closeButton);
-        topPanel.setLayout(new BoxLayout(topPanel, BoxLayout.X_AXIS));
-        topPanel.add(titleLabel);
-        topPanel.add(CustomBox.createHorizontalGlue());
-        topPanel.add(windowCtrlPanel);
-        topBox.add(topPanel);
-        topBox.setBorder(new HDEmptyBorder(10, 20, 10, 10));
-        globalPanel.add(topBox, BorderLayout.NORTH);
+
+        topPanel.setLayout(new BorderLayout());
+        topPanel.setBorder(new HDEmptyBorder(3, 0, 3, 8));
+        topPanel.add(windowCtrlPanel, BorderLayout.EAST);
+        globalPanel.add(topPanel, BorderLayout.NORTH);
+
+        // 在无边框窗口的标题栏空白处按住左键拖动
+        MouseAdapter windowDrag = new MouseAdapter() {
+            private Point offset;
+
+            @Override
+            public void mousePressed(MouseEvent e) {
+                if (!SwingUtilities.isLeftMouseButton(e) || windowState == WindowState.MAXIMIZED) return;
+                offset = new Point(e.getXOnScreen() - getX(), e.getYOnScreen() - getY());
+            }
+
+            @Override
+            public void mouseDragged(MouseEvent e) {
+                if (offset == null || windowState == WindowState.MAXIMIZED) return;
+                setLocation(x = e.getXOnScreen() - offset.x, y = e.getYOnScreen() - offset.y);
+            }
+
+            @Override
+            public void mouseReleased(MouseEvent e) {
+                if (SwingUtilities.isLeftMouseButton(e)) offset = null;
+            }
+        };
+        topPanel.addMouseListener(windowDrag);
+        topPanel.addMouseMotionListener(windowDrag);
+        windowCtrlPanel.addMouseListener(windowDrag);
+        windowCtrlPanel.addMouseMotionListener(windowDrag);
     }
 
     public boolean keyEnabled;
@@ -3458,7 +3417,7 @@ public class MainFrame extends JFrame {
                 b.addMouseListener(new MouseAdapter() {
                     @Override
                     public void mouseReleased(MouseEvent e) {
-                        if (e.getButton() != MouseEvent.BUTTON3) return;
+                        if (!SwingUtilities.isRightMouseButton(e)) return;
                         netMusicHistorySearchInnerPanel2.remove(b);
                         netMusicHistorySearchInnerPanel2.repaint();
                     }
@@ -3487,7 +3446,7 @@ public class MainFrame extends JFrame {
                 b.addMouseListener(new MouseAdapter() {
                     @Override
                     public void mouseReleased(MouseEvent e) {
-                        if (e.getButton() != MouseEvent.BUTTON3) return;
+                        if (!SwingUtilities.isRightMouseButton(e)) return;
                         netPlaylistHistorySearchInnerPanel2.remove(b);
                         netPlaylistHistorySearchInnerPanel2.repaint();
                     }
@@ -3516,7 +3475,7 @@ public class MainFrame extends JFrame {
                 b.addMouseListener(new MouseAdapter() {
                     @Override
                     public void mouseReleased(MouseEvent e) {
-                        if (e.getButton() != MouseEvent.BUTTON3) return;
+                        if (!SwingUtilities.isRightMouseButton(e)) return;
                         netAlbumHistorySearchInnerPanel2.remove(b);
                         netAlbumHistorySearchInnerPanel2.repaint();
                     }
@@ -3545,7 +3504,7 @@ public class MainFrame extends JFrame {
                 b.addMouseListener(new MouseAdapter() {
                     @Override
                     public void mouseReleased(MouseEvent e) {
-                        if (e.getButton() != MouseEvent.BUTTON3) return;
+                        if (!SwingUtilities.isRightMouseButton(e)) return;
                         netArtistHistorySearchInnerPanel2.remove(b);
                         netArtistHistorySearchInnerPanel2.repaint();
                     }
@@ -3574,7 +3533,7 @@ public class MainFrame extends JFrame {
                 b.addMouseListener(new MouseAdapter() {
                     @Override
                     public void mouseReleased(MouseEvent e) {
-                        if (e.getButton() != MouseEvent.BUTTON3) return;
+                        if (!SwingUtilities.isRightMouseButton(e)) return;
                         netRadioHistorySearchInnerPanel2.remove(b);
                         netRadioHistorySearchInnerPanel2.repaint();
                     }
@@ -3603,7 +3562,7 @@ public class MainFrame extends JFrame {
                 b.addMouseListener(new MouseAdapter() {
                     @Override
                     public void mouseReleased(MouseEvent e) {
-                        if (e.getButton() != MouseEvent.BUTTON3) return;
+                        if (!SwingUtilities.isRightMouseButton(e)) return;
                         netMvHistorySearchInnerPanel2.remove(b);
                         netMvHistorySearchInnerPanel2.repaint();
                     }
@@ -3632,7 +3591,7 @@ public class MainFrame extends JFrame {
                 b.addMouseListener(new MouseAdapter() {
                     @Override
                     public void mouseReleased(MouseEvent e) {
-                        if (e.getButton() != MouseEvent.BUTTON3) return;
+                        if (!SwingUtilities.isRightMouseButton(e)) return;
                         netUserHistorySearchInnerPanel2.remove(b);
                         netUserHistorySearchInnerPanel2.repaint();
                     }
@@ -4525,8 +4484,7 @@ public class MainFrame extends JFrame {
         trayIconImg.addMouseListener(new MouseAdapter() {
             @Override
             public void mouseReleased(MouseEvent e) {
-                int btn = e.getButton();
-                if (btn == MouseEvent.BUTTON1) {
+                if (SwingUtilities.isLeftMouseButton(e)) {
                     if (videoDialog != null || miniDialog != null) return;
                     // 从托盘还原窗口
                     setExtendedState(NORMAL);
@@ -4534,7 +4492,7 @@ public class MainFrame extends JFrame {
                     setVisible(true);
                 }
                 // 右键弹出菜单
-                else if (btn == MouseEvent.BUTTON3) {
+                else if (SwingUtilities.isRightMouseButton(e)) {
                     if (!e.isPopupTrigger()) return;
                     trayPopupMenu.setLocation(e.getX(), e.getY() - trayPopupMenu.getPreferredSize().height);
                     trayPopupMenu.setInvoker(trayPopupMenu);
@@ -5758,11 +5716,11 @@ public class MainFrame extends JFrame {
                             try {
                                 MusicServerUtil.fillPlaylistInfo(playlistInfo);
                                 updateRenderer(collectionList);
-                                collectionItemCoverAndNameLabel.setText(HtmlUtil.textToHtml(playlistInfo.getName()));
+                                collectionItemCoverAndNameLabel.setText(HtmlUtil.renderFontFallback(playlistInfo.getName()));
                                 if (playlistInfo.getTag() != null)
-                                    collectionItemTagLabel.setText(HtmlUtil.textToHtml(playlistInfo.getTag().isEmpty() ? "" : "标签：" + playlistInfo.getTag()));
+                                    collectionItemTagLabel.setText(HtmlUtil.renderFontFallback(playlistInfo.getTag().isEmpty() ? "" : "标签：" + playlistInfo.getTag()));
                                 if (playlistInfo.getDescription() != null)
-                                    collectionItemDescriptionLabel.setText(HtmlUtil.textToHtml(playlistInfo.getDescription()));
+                                    collectionItemDescriptionLabel.setText(HtmlUtil.renderFontFallback(playlistInfo.getDescription()));
                                 if (playlistInfo.hasCoverImg()) {
                                     collectionItemCoverAndNameLabel.setIcon(new ImageIcon(
                                             ImageUtil.borderShadow(ImageUtil.radius(ImageUtil.width(playlistInfo.getCoverImg(), coverImageWidth), MIDDLE_ARC))
@@ -5842,9 +5800,9 @@ public class MainFrame extends JFrame {
                             try {
                                 MusicServerUtil.fillAlbumInfo(albumInfo);
                                 updateRenderer(collectionList);
-                                collectionItemCoverAndNameLabel.setText(HtmlUtil.textToHtml(albumInfo.getName()));
+                                collectionItemCoverAndNameLabel.setText(HtmlUtil.renderFontFallback(albumInfo.getName()));
                                 if (albumInfo.getDescription() != null)
-                                    collectionItemDescriptionLabel.setText(HtmlUtil.textToHtml(albumInfo.getDescription()));
+                                    collectionItemDescriptionLabel.setText(HtmlUtil.renderFontFallback(albumInfo.getDescription()));
                                 if (albumInfo.hasCoverImg()) {
                                     collectionItemCoverAndNameLabel.setIcon(new ImageIcon(
                                             ImageUtil.borderShadow(ImageUtil.radius(ImageUtil.width(albumInfo.getCoverImg(), coverImageWidth), MIDDLE_ARC))
@@ -5923,11 +5881,11 @@ public class MainFrame extends JFrame {
                             try {
                                 MusicServerUtil.fillArtistInfo(artistInfo);
                                 updateRenderer(collectionList);
-                                collectionItemCoverAndNameLabel.setText(HtmlUtil.textToHtml(artistInfo.getName()));
+                                collectionItemCoverAndNameLabel.setText(HtmlUtil.renderFontFallback(artistInfo.getName()));
                                 if (artistInfo.getTag() != null)
-                                    collectionItemTagLabel.setText(HtmlUtil.textToHtml(artistInfo.getTag().isEmpty() ? "" : artistInfo.getTag()));
+                                    collectionItemTagLabel.setText(HtmlUtil.renderFontFallback(artistInfo.getTag().isEmpty() ? "" : artistInfo.getTag()));
                                 if (artistInfo.getDescription() != null)
-                                    collectionItemDescriptionLabel.setText(HtmlUtil.textToHtml(artistInfo.getDescription()));
+                                    collectionItemDescriptionLabel.setText(HtmlUtil.renderFontFallback(artistInfo.getDescription()));
                                 if (artistInfo.hasCoverImg()) {
                                     collectionItemCoverAndNameLabel.setIcon(new ImageIcon(
                                             ImageUtil.borderShadow(ImageUtil.radius(ImageUtil.width(artistInfo.getCoverImg(), coverImageWidth), MIDDLE_ARC))
@@ -6007,11 +5965,11 @@ public class MainFrame extends JFrame {
                             try {
                                 MusicServerUtil.fillRadioInfo(radioInfo);
                                 updateRenderer(collectionList);
-                                collectionItemCoverAndNameLabel.setText(HtmlUtil.textToHtml(radioInfo.getName()));
+                                collectionItemCoverAndNameLabel.setText(HtmlUtil.renderFontFallback(radioInfo.getName()));
                                 if (radioInfo.getTag() != null)
-                                    collectionItemTagLabel.setText(HtmlUtil.textToHtml(radioInfo.getTag().isEmpty() ? "" : "标签：" + radioInfo.getTag()));
+                                    collectionItemTagLabel.setText(HtmlUtil.renderFontFallback(radioInfo.getTag().isEmpty() ? "" : "标签：" + radioInfo.getTag()));
                                 if (radioInfo.getDescription() != null)
-                                    collectionItemDescriptionLabel.setText(HtmlUtil.textToHtml(radioInfo.getDescription()));
+                                    collectionItemDescriptionLabel.setText(HtmlUtil.renderFontFallback(radioInfo.getDescription()));
                                 if (radioInfo.hasCoverImg()) {
                                     collectionItemCoverAndNameLabel.setIcon(new ImageIcon(
                                             ImageUtil.borderShadow(ImageUtil.radius(ImageUtil.width(radioInfo.getCoverImg(), coverImageWidth), MIDDLE_ARC))
@@ -6094,9 +6052,9 @@ public class MainFrame extends JFrame {
                             try {
                                 MusicServerUtil.fillRankInfo(rankInfo);
                                 updateRenderer(collectionList);
-                                collectionItemCoverAndNameLabel.setText(HtmlUtil.textToHtml(rankInfo.getName()));
+                                collectionItemCoverAndNameLabel.setText(HtmlUtil.renderFontFallback(rankInfo.getName()));
                                 if (rankInfo.getDescription() != null)
-                                    collectionItemDescriptionLabel.setText(HtmlUtil.textToHtml(rankInfo.getDescription()));
+                                    collectionItemDescriptionLabel.setText(HtmlUtil.renderFontFallback(rankInfo.getDescription()));
                                 if (rankInfo.hasCoverImg()) {
                                     collectionItemCoverAndNameLabel.setIcon(new ImageIcon(
                                             ImageUtil.borderShadow(ImageUtil.radius(ImageUtil.width(rankInfo.getCoverImg(), coverImageWidth), MIDDLE_ARC))
@@ -6177,10 +6135,10 @@ public class MainFrame extends JFrame {
                             try {
                                 MusicServerUtil.fillUserInfo(userInfo);
                                 updateRenderer(collectionList);
-                                collectionItemCoverAndNameLabel.setText(HtmlUtil.textToHtml(userInfo.getName()));
-                                collectionItemTagLabel.setText(HtmlUtil.textToHtml(userInfo.getTag()));
+                                collectionItemCoverAndNameLabel.setText(HtmlUtil.renderFontFallback(userInfo.getName()));
+                                collectionItemTagLabel.setText(HtmlUtil.renderFontFallback(userInfo.getTag()));
                                 if (userInfo.getSign() != null)
-                                    collectionItemDescriptionLabel.setText(HtmlUtil.textToHtml(userInfo.getSign()));
+                                    collectionItemDescriptionLabel.setText(HtmlUtil.renderFontFallback(userInfo.getSign()));
                                 if (userInfo.hasAvatar()) {
                                     collectionItemCoverAndNameLabel.setIcon(new ImageIcon(
                                             ImageUtil.borderShadow(ImageUtil.radius(ImageUtil.width(userInfo.getAvatar(), coverImageWidth), MIDDLE_ARC))
@@ -6279,12 +6237,12 @@ public class MainFrame extends JFrame {
             @Override
             public void mouseReleased(MouseEvent e) {
                 // 鼠标左键双击打开歌单/专辑/歌手/电台/MV
-                if (e.getClickCount() == 2 && e.getButton() == MouseEvent.BUTTON1) {
+                if (e.getClickCount() == 2 && SwingUtilities.isLeftMouseButton(e)) {
                     openCollectionItemAction.run();
                 }
 
                 // 右键收藏列表
-                else if (e.getButton() == MouseEvent.BUTTON3) {
+                else if (SwingUtilities.isRightMouseButton(e)) {
                     if (collectionList.getModel().getSize() != 0) {
                         // 得到鼠标光标所在的选项并选中
                         int index = collectionList.locationToIndex(e.getPoint());
@@ -6354,7 +6312,7 @@ public class MainFrame extends JFrame {
         MouseAdapter leftInfoMenuListener = new MouseAdapter() {
             @Override
             public void mouseReleased(MouseEvent e) {
-                if (e.getButton() != MouseEvent.BUTTON3 || !player.loadedMusicResource()) return;
+                if (!SwingUtilities.isRightMouseButton(e) || !player.loadedMusicResource()) return;
                 leftInfoPopupMenu.show(e.getComponent(), e.getX(), e.getY());
             }
         };
@@ -6381,9 +6339,9 @@ public class MainFrame extends JFrame {
 
             @Override
             public void mouseReleased(MouseEvent e) {
-                if (e.getButton() == MouseEvent.BUTTON3) {
+                if (SwingUtilities.isRightMouseButton(e)) {
                     leftInfoPopupMenu.show(artistLabel, e.getX(), e.getY());
-                } else if (e.getButton() == MouseEvent.BUTTON1 && player.loadedNetMusic()) {
+                } else if (SwingUtilities.isLeftMouseButton(e) && player.loadedNetMusic()) {
                     artistLabel.transitionOpacity(opacity);
                     netMusicAuthorMenuItem.doClick();
                     toTabView(true);
@@ -6403,9 +6361,9 @@ public class MainFrame extends JFrame {
 
             @Override
             public void mouseReleased(MouseEvent e) {
-                if (e.getButton() == MouseEvent.BUTTON3) {
+                if (SwingUtilities.isRightMouseButton(e)) {
                     leftInfoPopupMenu.show(albumLabel, e.getX(), e.getY());
-                } else if (e.getButton() == MouseEvent.BUTTON1 && player.loadedNetMusic()) {
+                } else if (SwingUtilities.isLeftMouseButton(e) && player.loadedNetMusic()) {
                     albumLabel.transitionOpacity(opacity);
                     netMusicAlbumMenuItem.doClick();
                     toTabView(true);
@@ -6689,7 +6647,7 @@ public class MainFrame extends JFrame {
         localPlaylistToolButton.addMouseListener(new MouseAdapter() {
             @Override
             public void mouseReleased(MouseEvent e) {
-                if (e.getButton() != MouseEvent.BUTTON1) return;
+                if (!SwingUtilities.isLeftMouseButton(e)) return;
                 localPlaylistPopupMenu.show(localPlaylistToolButton, e.getX(), e.getY());
             }
         });
@@ -6714,7 +6672,7 @@ public class MainFrame extends JFrame {
         addToolButton.addMouseListener(new MouseAdapter() {
             @Override
             public void mouseReleased(MouseEvent e) {
-                if (e.getButton() != MouseEvent.BUTTON1) return;
+                if (!SwingUtilities.isLeftMouseButton(e)) return;
                 addPopupMenu.show(addToolButton, e.getX(), e.getY());
             }
         });
@@ -7020,7 +6978,7 @@ public class MainFrame extends JFrame {
         sortToolButton.addMouseListener(new MouseAdapter() {
             @Override
             public void mouseReleased(MouseEvent e) {
-                if (e.getButton() != MouseEvent.BUTTON1) return;
+                if (!SwingUtilities.isLeftMouseButton(e)) return;
                 sortPopupMenu.show(sortToolButton, e.getX(), e.getY());
             }
         });
@@ -7263,11 +7221,11 @@ public class MainFrame extends JFrame {
             @Override
             public void mouseReleased(MouseEvent e) {
                 // 鼠标左键双击播放
-                if (e.getClickCount() == 2 && e.getButton() == MouseEvent.BUTTON1) {
+                if (e.getClickCount() == 2 && SwingUtilities.isLeftMouseButton(e)) {
                     playExecutor.execute(() -> playSelected(musicList, false));
                 }
                 // 鼠标右键弹出菜单
-                else if (e.getButton() == MouseEvent.BUTTON3) {
+                else if (SwingUtilities.isRightMouseButton(e)) {
                     if (musicList.getModel().getSize() != 0) {
                         // 得到鼠标光标所在的选项并选中
                         int index = musicList.locationToIndex(e.getPoint());
@@ -7620,7 +7578,7 @@ public class MainFrame extends JFrame {
             b.addMouseListener(new MouseAdapter() {
                 @Override
                 public void mouseReleased(MouseEvent e) {
-                    if (e.getButton() != MouseEvent.BUTTON3) return;
+                    if (!SwingUtilities.isRightMouseButton(e)) return;
                     netMusicHistorySearchInnerPanel2.remove(b);
                     netMusicHistorySearchInnerPanel2.repaint();
                 }
@@ -7841,11 +7799,11 @@ public class MainFrame extends JFrame {
             @Override
             public void mouseReleased(MouseEvent e) {
                 // 鼠标左键双击播放
-                if (e.getClickCount() == 2 && e.getButton() == MouseEvent.BUTTON1) {
+                if (e.getClickCount() == 2 && SwingUtilities.isLeftMouseButton(e)) {
                     playExecutor.execute(() -> playSelected(netMusicList, false));
                 }
                 // 右键弹出菜单
-                else if (e.getButton() == MouseEvent.BUTTON3) {
+                else if (SwingUtilities.isRightMouseButton(e)) {
                     if (netMusicList.getModel().getSize() != 0) {
                         // 得到鼠标光标所在的选项并选中
                         int index = netMusicList.locationToIndex(e.getPoint());
@@ -7950,7 +7908,7 @@ public class MainFrame extends JFrame {
                     List<NetMusicInfo> musicInfos = result.data;
                     netMusicCurrPage = netMusicMaxPage = 1;
                     // 标题
-                    netMusicTitleLabel.setText(HtmlUtil.textToHtml(musicInfo.toSimpleString() + I18n.getText("similarTrackSuffix")));
+                    netMusicTitleLabel.setText(HtmlUtil.renderFontFallback(musicInfo.toSimpleString() + I18n.getText("similarTrackSuffix")));
                     netMusicToolBar.removeAll();
                     netMusicToolBar.add(netMusicBackwardButton);
                     netMusicToolBar.add(CustomBox.createHorizontalGlue());
@@ -8010,7 +7968,7 @@ public class MainFrame extends JFrame {
                     List<NetPlaylistInfo> playlistInfos = result.data;
                     netPlaylistCurrPage = netPlaylistMaxPage = 1;
                     // 标题
-                    netPlaylistTitleLabel.setText(HtmlUtil.textToHtml(musicInfo.toSimpleString() + I18n.getText("relatedPlaylistSuffix")));
+                    netPlaylistTitleLabel.setText(HtmlUtil.renderFontFallback(musicInfo.toSimpleString() + I18n.getText("relatedPlaylistSuffix")));
                     netPlaylistToolBar.removeAll();
                     netPlaylistToolBar.add(netPlaylistBackwardButton);
                     netPlaylistToolBar.add(CustomBox.createHorizontalGlue());
@@ -8078,7 +8036,7 @@ public class MainFrame extends JFrame {
                         List<NetUserInfo> userInfos = result.data;
                         netUserCurrPage = netUserMaxPage = 1;
                         // 标题
-                        netUserTitleLabel.setText(HtmlUtil.textToHtml(musicInfo.toSimpleString() + I18n.getText("authorSuffix")));
+                        netUserTitleLabel.setText(HtmlUtil.renderFontFallback(musicInfo.toSimpleString() + I18n.getText("authorSuffix")));
                         netUserToolBar.removeAll();
                         netUserToolBar.add(netUserBackwardButton);
                         netUserToolBar.add(CustomBox.createHorizontalGlue());
@@ -8127,7 +8085,7 @@ public class MainFrame extends JFrame {
                         List<NetArtistInfo> artistInfos = result.data;
                         netArtistCurrPage = netArtistMaxPage = 1;
                         // 标题
-                        netArtistTitleLabel.setText(HtmlUtil.textToHtml(currArtistMusicInfo.toSimpleString() + I18n.getText("artistSuffix")));
+                        netArtistTitleLabel.setText(HtmlUtil.renderFontFallback(currArtistMusicInfo.toSimpleString() + I18n.getText("artistSuffix")));
                         netArtistToolBar.removeAll();
                         netArtistToolBar.add(netArtistBackwardButton);
                         netArtistToolBar.add(CustomBox.createHorizontalGlue());
@@ -8197,7 +8155,7 @@ public class MainFrame extends JFrame {
                         int total = result.total;
                         netRadioMaxPage = PageUtil.totalPageAtLeastOne(total, limit);
                         // 标题
-                        netRadioTitleLabel.setText(HtmlUtil.textToHtml(musicInfo.toSimpleString() + I18n.getText("radioSuffix")));
+                        netRadioTitleLabel.setText(HtmlUtil.renderFontFallback(musicInfo.toSimpleString() + I18n.getText("radioSuffix")));
                         netRadioToolBar.removeAll();
                         netRadioToolBar.add(netRadioBackwardButton);
                         netRadioToolBar.add(CustomBox.createHorizontalGlue());
@@ -8247,7 +8205,7 @@ public class MainFrame extends JFrame {
                         Integer total = result.total;
                         netAlbumMaxPage = PageUtil.totalPageAtLeastOne(total, limit);
                         // 标题
-                        netAlbumTitleLabel.setText(HtmlUtil.textToHtml(musicInfo.toSimpleString() + I18n.getText("albumSuffix")));
+                        netAlbumTitleLabel.setText(HtmlUtil.renderFontFallback(musicInfo.toSimpleString() + I18n.getText("albumSuffix")));
                         netAlbumToolBar.removeAll();
                         netAlbumToolBar.add(netAlbumBackwardButton);
                         netAlbumToolBar.add(CustomBox.createHorizontalGlue());
@@ -8312,7 +8270,7 @@ public class MainFrame extends JFrame {
                     int total = result.total;
                     netRadioMaxPage = PageUtil.totalPageAtLeastOne(total, limit);
                     // 标题
-                    netRadioTitleLabel.setText(HtmlUtil.textToHtml(musicInfo.toSimpleString() + I18n.getText("recRadioSuffix")));
+                    netRadioTitleLabel.setText(HtmlUtil.renderFontFallback(musicInfo.toSimpleString() + I18n.getText("recRadioSuffix")));
                     netRadioToolBar.removeAll();
                     netRadioToolBar.add(netRadioBackwardButton);
                     netRadioToolBar.add(CustomBox.createHorizontalGlue());
@@ -8376,7 +8334,7 @@ public class MainFrame extends JFrame {
                     Integer total = result.total;
                     netMvMaxPage = PageUtil.totalPageAtLeastOne(total, limit);
                     // 标题
-                    netMvTitleLabel.setText(HtmlUtil.textToHtml(musicInfo.toSimpleString() + I18n.getText("relatedMvSuffix")));
+                    netMvTitleLabel.setText(HtmlUtil.renderFontFallback(musicInfo.toSimpleString() + I18n.getText("relatedMvSuffix")));
                     netMvToolBar.removeAll();
                     netMvToolBar.add(netMvBackwardButton);
                     netMvToolBar.add(CustomBox.createHorizontalGlue());
@@ -8644,7 +8602,7 @@ public class MainFrame extends JFrame {
         playlistCoverAndNameLabel.addMouseListener(new MouseAdapter() {
             @Override
             public void mouseReleased(MouseEvent e) {
-                if (e.getButton() != MouseEvent.BUTTON1 || e.getClickCount() != 2) return;
+                if (!SwingUtilities.isLeftMouseButton(e) || e.getClickCount() != 2) return;
                 NetPlaylistInfo playlistInfo = netPlaylistList.getSelectedValue();
                 String url = playlistInfo.hasCoverImgUrl() ? playlistInfo.getCoverImgUrl() : playlistInfo.getCoverImgThumbUrl();
                 if (StringUtil.isEmpty(url)) return;
@@ -8672,7 +8630,7 @@ public class MainFrame extends JFrame {
         albumCoverAndNameLabel.addMouseListener(new MouseAdapter() {
             @Override
             public void mouseReleased(MouseEvent e) {
-                if (e.getButton() != MouseEvent.BUTTON1 || e.getClickCount() != 2) return;
+                if (!SwingUtilities.isLeftMouseButton(e) || e.getClickCount() != 2) return;
                 NetAlbumInfo albumInfo = netAlbumList.getSelectedValue();
                 String url = albumInfo.hasCoverImgUrl() ? albumInfo.getCoverImgUrl() : albumInfo.getCoverImgThumbUrl();
                 if (StringUtil.isEmpty(url)) return;
@@ -8700,7 +8658,7 @@ public class MainFrame extends JFrame {
         artistCoverAndNameLabel.addMouseListener(new MouseAdapter() {
             @Override
             public void mouseReleased(MouseEvent e) {
-                if (e.getButton() != MouseEvent.BUTTON1 || e.getClickCount() != 2) return;
+                if (!SwingUtilities.isLeftMouseButton(e) || e.getClickCount() != 2) return;
                 NetArtistInfo artistInfo = netArtistList.getSelectedValue();
                 String url = artistInfo.hasCoverImgUrl() ? artistInfo.getCoverImgUrl() : artistInfo.getCoverImgThumbUrl();
                 if (StringUtil.isEmpty(url)) return;
@@ -8728,7 +8686,7 @@ public class MainFrame extends JFrame {
         radioCoverAndNameLabel.addMouseListener(new MouseAdapter() {
             @Override
             public void mouseReleased(MouseEvent e) {
-                if (e.getButton() != MouseEvent.BUTTON1 || e.getClickCount() != 2) return;
+                if (!SwingUtilities.isLeftMouseButton(e) || e.getClickCount() != 2) return;
                 NetRadioInfo radioInfo = netRadioList.getSelectedValue();
                 String url = radioInfo.hasCoverImgUrl() ? radioInfo.getCoverImgUrl() : radioInfo.getCoverImgThumbUrl();
                 if (StringUtil.isEmpty(url)) return;
@@ -8756,7 +8714,7 @@ public class MainFrame extends JFrame {
         rankCoverAndNameLabel.addMouseListener(new MouseAdapter() {
             @Override
             public void mouseReleased(MouseEvent e) {
-                if (e.getButton() != MouseEvent.BUTTON1 || e.getClickCount() != 2) return;
+                if (!SwingUtilities.isLeftMouseButton(e) || e.getClickCount() != 2) return;
                 NetRankInfo rankInfo = netRankList.getSelectedValue();
                 String url = rankInfo.getCoverImgUrl();
                 if (StringUtil.isEmpty(url)) return;
@@ -8784,7 +8742,7 @@ public class MainFrame extends JFrame {
         userCoverAndNameLabel.addMouseListener(new MouseAdapter() {
             @Override
             public void mouseReleased(MouseEvent e) {
-                if (e.getButton() != MouseEvent.BUTTON1 || e.getClickCount() != 2) return;
+                if (!SwingUtilities.isLeftMouseButton(e) || e.getClickCount() != 2) return;
                 NetUserInfo userInfo = netUserList.getSelectedValue();
                 String url = userInfo.hasAvatarUrl() ? userInfo.getAvatarUrl() : userInfo.getAvatarThumbUrl();
                 if (StringUtil.isEmpty(url)) return;
@@ -8812,7 +8770,7 @@ public class MainFrame extends JFrame {
         userDescriptionLabel.addMouseListener(new MouseAdapter() {
             @Override
             public void mouseReleased(MouseEvent e) {
-                if (e.getButton() != MouseEvent.BUTTON1 || e.getClickCount() != 2) return;
+                if (!SwingUtilities.isLeftMouseButton(e) || e.getClickCount() != 2) return;
                 NetUserInfo userInfo = netUserList.getSelectedValue();
                 String url = userInfo.getBgImgUrl();
                 if (StringUtil.isEmpty(url)) return;
@@ -8840,7 +8798,7 @@ public class MainFrame extends JFrame {
         recommendItemCoverAndNameLabel.addMouseListener(new MouseAdapter() {
             @Override
             public void mouseReleased(MouseEvent e) {
-                if (e.getButton() != MouseEvent.BUTTON1 || e.getClickCount() != 2) return;
+                if (!SwingUtilities.isLeftMouseButton(e) || e.getClickCount() != 2) return;
                 NetResource resource = itemRecommendList.getSelectedValue();
                 String url = null;
                 if (resource instanceof NetPlaylistInfo) {
@@ -8882,7 +8840,7 @@ public class MainFrame extends JFrame {
         collectionItemCoverAndNameLabel.addMouseListener(new MouseAdapter() {
             @Override
             public void mouseReleased(MouseEvent e) {
-                if (e.getButton() != MouseEvent.BUTTON1 || e.getClickCount() != 2) return;
+                if (!SwingUtilities.isLeftMouseButton(e) || e.getClickCount() != 2) return;
                 NetResource resource = collectionList.getSelectedValue();
                 String url = null;
                 if (resource instanceof NetPlaylistInfo) {
@@ -8930,7 +8888,7 @@ public class MainFrame extends JFrame {
         collectionItemDescriptionLabel.addMouseListener(new MouseAdapter() {
             @Override
             public void mouseReleased(MouseEvent e) {
-                if (e.getButton() != MouseEvent.BUTTON1 || e.getClickCount() != 2) return;
+                if (!SwingUtilities.isLeftMouseButton(e) || e.getClickCount() != 2) return;
                 NetResource resource = collectionList.getSelectedValue();
                 if (!(resource instanceof NetUserInfo)) return;
                 String url = ((NetUserInfo) resource).getBgImgUrl();
@@ -9514,7 +9472,7 @@ public class MainFrame extends JFrame {
             b.addMouseListener(new MouseAdapter() {
                 @Override
                 public void mouseReleased(MouseEvent e) {
-                    if (e.getButton() != MouseEvent.BUTTON3) return;
+                    if (!SwingUtilities.isRightMouseButton(e)) return;
                     netPlaylistHistorySearchInnerPanel2.remove(b);
                     netPlaylistHistorySearchInnerPanel2.repaint();
                 }
@@ -9809,11 +9767,11 @@ public class MainFrame extends JFrame {
                         try {
                             MusicServerUtil.fillPlaylistInfo(playlistInfo);
                             updateRenderer(netPlaylistList);
-                            playlistCoverAndNameLabel.setText(HtmlUtil.textToHtml(playlistInfo.getName()));
+                            playlistCoverAndNameLabel.setText(HtmlUtil.renderFontFallback(playlistInfo.getName()));
                             if (playlistInfo.getTag() != null)
-                                playlistTagLabel.setText(HtmlUtil.textToHtml(playlistInfo.getTag().isEmpty() ? "" : "标签：" + playlistInfo.getTag()));
+                                playlistTagLabel.setText(HtmlUtil.renderFontFallback(playlistInfo.getTag().isEmpty() ? "" : "标签：" + playlistInfo.getTag()));
                             if (playlistInfo.getDescription() != null)
-                                playlistDescriptionLabel.setText(HtmlUtil.textToHtml(playlistInfo.getDescription()));
+                                playlistDescriptionLabel.setText(HtmlUtil.renderFontFallback(playlistInfo.getDescription()));
                             if (playlistInfo.hasCoverImg()) {
                                 playlistCoverAndNameLabel.setIcon(new ImageIcon(
                                         ImageUtil.borderShadow(ImageUtil.radius(ImageUtil.width(playlistInfo.getCoverImg(), coverImageWidth), MIDDLE_ARC))
@@ -9843,7 +9801,7 @@ public class MainFrame extends JFrame {
                         int total = result.total;
                         netMusicInPlaylistMaxPage = PageUtil.totalPageAtLeastOne(total, limit);
                         // 更新歌单歌曲数量显示
-//                            netCurrPlaylistLabel.setText(StringUtils.textToHtml(playlistInfo.getName()));
+//                            netCurrPlaylistLabel.setText(HtmlUtil.renderFontFallback(playlistInfo.getName()));
                         netPlaylistCountLabel.setText(String.format(PAGINATION_MSG, netMusicInPlaylistCurrPage, netMusicInPlaylistMaxPage));
                         playlistListCountBox.add(netPlaylistCountPanel);
                         playlistListBox.add(playlistListCountBox);
@@ -9903,11 +9861,11 @@ public class MainFrame extends JFrame {
             @Override
             public void mouseReleased(MouseEvent e) {
                 // 鼠标左键双击打开歌单
-                if (e.getClickCount() == 2 && e.getButton() == MouseEvent.BUTTON1) {
+                if (e.getClickCount() == 2 && SwingUtilities.isLeftMouseButton(e)) {
                     openPlaylistAction.run();
                 }
                 // 右键弹出菜单
-                else if (e.getButton() == MouseEvent.BUTTON3) {
+                else if (SwingUtilities.isRightMouseButton(e)) {
                     if (netPlaylistList.getModel().getSize() != 0) {
                         // 得到鼠标光标所在的选项并选中
                         int index = netPlaylistList.locationToIndex(e.getPoint());
@@ -10026,7 +9984,7 @@ public class MainFrame extends JFrame {
                     List<NetPlaylistInfo> playlistInfos = result.data;
                     netPlaylistCurrPage = netPlaylistMaxPage = 1;
                     // 标题
-                    netPlaylistTitleLabel.setText(HtmlUtil.textToHtml(playlistInfo.getName() + I18n.getText("similarPlaylistSuffix")));
+                    netPlaylistTitleLabel.setText(HtmlUtil.renderFontFallback(playlistInfo.getName() + I18n.getText("similarPlaylistSuffix")));
                     netPlaylistToolBar.removeAll();
                     netPlaylistToolBar.add(netPlaylistBackwardButton);
                     netPlaylistToolBar.add(CustomBox.createHorizontalGlue());
@@ -10087,7 +10045,7 @@ public class MainFrame extends JFrame {
                     List<NetUserInfo> userInfos = result.data;
                     netUserCurrPage = netUserMaxPage = 1;
                     // 标题
-                    netUserTitleLabel.setText(HtmlUtil.textToHtml(playlistInfo.getName() + I18n.getText("creatorSuffix")));
+                    netUserTitleLabel.setText(HtmlUtil.renderFontFallback(playlistInfo.getName() + I18n.getText("creatorSuffix")));
                     netUserToolBar.removeAll();
                     netUserToolBar.add(netUserBackwardButton);
                     netUserToolBar.add(CustomBox.createHorizontalGlue());
@@ -10149,7 +10107,7 @@ public class MainFrame extends JFrame {
                     Integer total = result.total;
                     netUserMaxPage = PageUtil.totalPageAtLeastOne(total, limit);
                     // 标题
-                    netUserTitleLabel.setText(HtmlUtil.textToHtml(playlistInfo.getName() + I18n.getText("collectorSuffix")));
+                    netUserTitleLabel.setText(HtmlUtil.renderFontFallback(playlistInfo.getName() + I18n.getText("collectorSuffix")));
                     netUserToolBar.removeAll();
                     netUserToolBar.add(netUserBackwardButton);
                     netUserToolBar.add(CustomBox.createHorizontalGlue());
@@ -10442,7 +10400,7 @@ public class MainFrame extends JFrame {
             b.addMouseListener(new MouseAdapter() {
                 @Override
                 public void mouseReleased(MouseEvent e) {
-                    if (e.getButton() != MouseEvent.BUTTON3) return;
+                    if (!SwingUtilities.isRightMouseButton(e)) return;
                     netAlbumHistorySearchInnerPanel2.remove(b);
                     netAlbumHistorySearchInnerPanel2.repaint();
                 }
@@ -10733,9 +10691,9 @@ public class MainFrame extends JFrame {
                         try {
                             MusicServerUtil.fillAlbumInfo(albumInfo);
                             updateRenderer(netAlbumList);
-                            albumCoverAndNameLabel.setText(HtmlUtil.textToHtml(albumInfo.getName()));
+                            albumCoverAndNameLabel.setText(HtmlUtil.renderFontFallback(albumInfo.getName()));
                             if (albumInfo.getDescription() != null)
-                                albumDescriptionLabel.setText(HtmlUtil.textToHtml(albumInfo.getDescription()));
+                                albumDescriptionLabel.setText(HtmlUtil.renderFontFallback(albumInfo.getDescription()));
                             if (albumInfo.hasCoverImg()) {
                                 albumCoverAndNameLabel.setIcon(new ImageIcon(
                                         ImageUtil.borderShadow(ImageUtil.radius(ImageUtil.width(albumInfo.getCoverImg(), coverImageWidth), MIDDLE_ARC))
@@ -10764,7 +10722,7 @@ public class MainFrame extends JFrame {
                         int total = result.total;
                         netMusicInAlbumMaxPage = PageUtil.totalPageAtLeastOne(total, limit);
                         // 更新专辑歌曲数量显示
-//                            netCurrAlbumLabel.setText(StringUtils.textToHtml(albumInfo.getName()));
+//                            netCurrAlbumLabel.setText(HtmlUtil.renderFontFallback(albumInfo.getName()));
                         netAlbumCountLabel.setText(String.format(PAGINATION_MSG, netMusicInAlbumCurrPage, netMusicInAlbumMaxPage));
                         albumListCountBox.add(netAlbumCountPanel);
                         albumListBox.add(albumListCountBox);
@@ -10826,11 +10784,11 @@ public class MainFrame extends JFrame {
             @Override
             public void mouseReleased(MouseEvent e) {
                 // 鼠标左键双击打开专辑
-                if (e.getClickCount() == 2 && e.getButton() == MouseEvent.BUTTON1) {
+                if (e.getClickCount() == 2 && SwingUtilities.isLeftMouseButton(e)) {
                     openAlbumAction.run();
                 }
                 // 右键弹出菜单
-                else if (e.getButton() == MouseEvent.BUTTON3) {
+                else if (SwingUtilities.isRightMouseButton(e)) {
                     if (netAlbumList.getModel().getSize() != 0) {
                         // 得到鼠标光标所在的选项并选中
                         int index = netAlbumList.locationToIndex(e.getPoint());
@@ -10951,7 +10909,7 @@ public class MainFrame extends JFrame {
                         List<NetUserInfo> userInfos = result.data;
                         netUserCurrPage = netUserMaxPage = 1;
                         // 标题
-                        netUserTitleLabel.setText(HtmlUtil.textToHtml(albumInfo.toSimpleString() + I18n.getText("authorSuffix")));
+                        netUserTitleLabel.setText(HtmlUtil.renderFontFallback(albumInfo.toSimpleString() + I18n.getText("authorSuffix")));
                         netUserToolBar.removeAll();
                         netUserToolBar.add(netUserBackwardButton);
                         netUserToolBar.add(CustomBox.createHorizontalGlue());
@@ -11000,7 +10958,7 @@ public class MainFrame extends JFrame {
                         List<NetArtistInfo> artistInfos = result.data;
                         netArtistCurrPage = netArtistMaxPage = 1;
                         // 标题
-                        netArtistTitleLabel.setText(HtmlUtil.textToHtml(albumInfo.toSimpleString() + I18n.getText("artistSuffix")));
+                        netArtistTitleLabel.setText(HtmlUtil.renderFontFallback(albumInfo.toSimpleString() + I18n.getText("artistSuffix")));
                         netArtistToolBar.removeAll();
                         netArtistToolBar.add(netArtistBackwardButton);
                         netArtistToolBar.add(CustomBox.createHorizontalGlue());
@@ -11062,7 +11020,7 @@ public class MainFrame extends JFrame {
                     List<NetAlbumInfo> albumInfos = result.data;
                     netAlbumCurrPage = netAlbumMaxPage = 1;
                     // 标题
-                    netAlbumTitleLabel.setText(HtmlUtil.textToHtml(albumInfo.getName() + I18n.getText("similarAlbumSuffix")));
+                    netAlbumTitleLabel.setText(HtmlUtil.renderFontFallback(albumInfo.getName() + I18n.getText("similarAlbumSuffix")));
                     netAlbumToolBar.removeAll();
                     netAlbumToolBar.add(netAlbumBackwardButton);
                     netAlbumToolBar.add(CustomBox.createHorizontalGlue());
@@ -11394,7 +11352,7 @@ public class MainFrame extends JFrame {
             b.addMouseListener(new MouseAdapter() {
                 @Override
                 public void mouseReleased(MouseEvent e) {
-                    if (e.getButton() != MouseEvent.BUTTON3) return;
+                    if (!SwingUtilities.isRightMouseButton(e)) return;
                     netArtistHistorySearchInnerPanel2.remove(b);
                     netArtistHistorySearchInnerPanel2.repaint();
                 }
@@ -11686,11 +11644,11 @@ public class MainFrame extends JFrame {
                         try {
                             MusicServerUtil.fillArtistInfo(artistInfo);
                             updateRenderer(netArtistList);
-                            artistCoverAndNameLabel.setText(HtmlUtil.textToHtml(artistInfo.getName()));
+                            artistCoverAndNameLabel.setText(HtmlUtil.renderFontFallback(artistInfo.getName()));
                             if (artistInfo.getTag() != null)
-                                artistTagLabel.setText(HtmlUtil.textToHtml(artistInfo.getTag().isEmpty() ? "" : artistInfo.getTag()));
+                                artistTagLabel.setText(HtmlUtil.renderFontFallback(artistInfo.getTag().isEmpty() ? "" : artistInfo.getTag()));
                             if (artistInfo.getDescription() != null)
-                                artistDescriptionLabel.setText(HtmlUtil.textToHtml(artistInfo.getDescription()));
+                                artistDescriptionLabel.setText(HtmlUtil.renderFontFallback(artistInfo.getDescription()));
                             if (artistInfo.hasCoverImg()) {
                                 artistCoverAndNameLabel.setIcon(new ImageIcon(
                                         ImageUtil.borderShadow(ImageUtil.radius(ImageUtil.width(artistInfo.getCoverImg(), coverImageWidth), MIDDLE_ARC))
@@ -11720,7 +11678,7 @@ public class MainFrame extends JFrame {
                         int total = result.total;
                         netMusicInArtistMaxPage = PageUtil.totalPageAtLeastOne(total, limit);
                         // 更新歌手歌曲数量显示
-//                            netCurrArtistLabel.setText(StringUtils.textToHtml(artistInfo.getName()));
+//                            netCurrArtistLabel.setText(HtmlUtil.renderFontFallback(artistInfo.getName()));
                         netArtistCountLabel.setText(String.format(PAGINATION_MSG, netMusicInArtistCurrPage, netMusicInArtistMaxPage));
                         artistListCountBox.add(netArtistCountPanel);
                         artistListBox.add(artistListCountBox);
@@ -11782,11 +11740,11 @@ public class MainFrame extends JFrame {
             @Override
             public void mouseReleased(MouseEvent e) {
                 // 鼠标左键双击打开歌手
-                if (e.getClickCount() == 2 && e.getButton() == MouseEvent.BUTTON1) {
+                if (e.getClickCount() == 2 && SwingUtilities.isLeftMouseButton(e)) {
                     openArtistAction.run();
                 }
                 // 右键弹出菜单
-                else if (e.getButton() == MouseEvent.BUTTON3) {
+                else if (SwingUtilities.isRightMouseButton(e)) {
                     if (netArtistList.getModel().getSize() != 0) {
                         // 得到鼠标光标所在的选项并选中
                         int index = netArtistList.locationToIndex(e.getPoint());
@@ -11900,7 +11858,7 @@ public class MainFrame extends JFrame {
                     Integer total = result.total;
                     netAlbumMaxPage = PageUtil.totalPageAtLeastOne(total, limit);
                     // 标题
-                    netAlbumTitleLabel.setText(HtmlUtil.textToHtml(artistInfo.getName() + I18n.getText("albumSuffix")));
+                    netAlbumTitleLabel.setText(HtmlUtil.renderFontFallback(artistInfo.getName() + I18n.getText("albumSuffix")));
                     netAlbumToolBar.removeAll();
                     netAlbumToolBar.add(netAlbumBackwardButton);
                     netAlbumToolBar.add(CustomBox.createHorizontalGlue());
@@ -11963,7 +11921,7 @@ public class MainFrame extends JFrame {
                     Integer total = result.total;
                     netMvMaxPage = PageUtil.totalPageAtLeastOne(total, limit);
                     // 标题
-                    netMvTitleLabel.setText(HtmlUtil.textToHtml(artistInfo.getName() + I18n.getText("mvSuffix")));
+                    netMvTitleLabel.setText(HtmlUtil.renderFontFallback(artistInfo.getName() + I18n.getText("mvSuffix")));
                     netMvToolBar.removeAll();
                     netMvToolBar.add(netMvBackwardButton);
                     netMvToolBar.add(CustomBox.createHorizontalGlue());
@@ -12022,7 +11980,7 @@ public class MainFrame extends JFrame {
                     Integer total = result.total;
                     netArtistMaxPage = PageUtil.totalPageAtLeastOne(total, limit);
                     // 标题
-                    netArtistTitleLabel.setText(HtmlUtil.textToHtml(artistInfo.getName() + I18n.getText("similarArtistSuffix")));
+                    netArtistTitleLabel.setText(HtmlUtil.renderFontFallback(artistInfo.getName() + I18n.getText("similarArtistSuffix")));
                     netArtistToolBar.removeAll();
                     netArtistToolBar.add(netArtistBackwardButton);
                     netArtistToolBar.add(CustomBox.createHorizontalGlue());
@@ -12084,7 +12042,7 @@ public class MainFrame extends JFrame {
                     Integer total = result.total;
                     netUserMaxPage = PageUtil.totalPageAtLeastOne(total, limit);
                     // 标题
-                    netUserTitleLabel.setText(HtmlUtil.textToHtml(artistInfo.getName() + I18n.getText("fanSuffix")));
+                    netUserTitleLabel.setText(HtmlUtil.renderFontFallback(artistInfo.getName() + I18n.getText("fanSuffix")));
                     netUserToolBar.removeAll();
                     netUserToolBar.add(netUserBackwardButton);
                     netUserToolBar.add(CustomBox.createHorizontalGlue());
@@ -12146,7 +12104,7 @@ public class MainFrame extends JFrame {
                     Integer total = result.total;
                     netArtistMaxPage = PageUtil.totalPageAtLeastOne(total, limit);
                     // 标题
-                    netArtistTitleLabel.setText(HtmlUtil.textToHtml(artistInfo.getName() + I18n.getText("buddySuffix")));
+                    netArtistTitleLabel.setText(HtmlUtil.renderFontFallback(artistInfo.getName() + I18n.getText("buddySuffix")));
                     netArtistToolBar.removeAll();
                     netArtistToolBar.add(netArtistBackwardButton);
                     netArtistToolBar.add(CustomBox.createHorizontalGlue());
@@ -12207,7 +12165,7 @@ public class MainFrame extends JFrame {
                     int total = result.total;
                     netRadioMaxPage = PageUtil.totalPageAtLeastOne(total, limit);
                     // 标题
-                    netRadioTitleLabel.setText(HtmlUtil.textToHtml(artistInfo.getName() + I18n.getText("radioSuffix")));
+                    netRadioTitleLabel.setText(HtmlUtil.renderFontFallback(artistInfo.getName() + I18n.getText("radioSuffix")));
                     netRadioToolBar.removeAll();
                     netRadioToolBar.add(netRadioBackwardButton);
                     netRadioToolBar.add(CustomBox.createHorizontalGlue());
@@ -12539,7 +12497,7 @@ public class MainFrame extends JFrame {
             b.addMouseListener(new MouseAdapter() {
                 @Override
                 public void mouseReleased(MouseEvent e) {
-                    if (e.getButton() != MouseEvent.BUTTON3) return;
+                    if (!SwingUtilities.isRightMouseButton(e)) return;
                     netRadioHistorySearchInnerPanel2.remove(b);
                     netRadioHistorySearchInnerPanel2.repaint();
                 }
@@ -12843,11 +12801,11 @@ public class MainFrame extends JFrame {
                         try {
                             MusicServerUtil.fillRadioInfo(radioInfo);
                             updateRenderer(netRadioList);
-                            radioCoverAndNameLabel.setText(HtmlUtil.textToHtml(radioInfo.getName()));
+                            radioCoverAndNameLabel.setText(HtmlUtil.renderFontFallback(radioInfo.getName()));
                             if (radioInfo.getTag() != null)
-                                radioTagLabel.setText(HtmlUtil.textToHtml(radioInfo.getTag().isEmpty() ? "" : "标签：" + radioInfo.getTag()));
+                                radioTagLabel.setText(HtmlUtil.renderFontFallback(radioInfo.getTag().isEmpty() ? "" : "标签：" + radioInfo.getTag()));
                             if (radioInfo.getDescription() != null)
-                                radioDescriptionLabel.setText(HtmlUtil.textToHtml(radioInfo.getDescription()));
+                                radioDescriptionLabel.setText(HtmlUtil.renderFontFallback(radioInfo.getDescription()));
                             if (radioInfo.hasCoverImg()) {
                                 radioCoverAndNameLabel.setIcon(new ImageIcon(
                                         ImageUtil.borderShadow(ImageUtil.radius(ImageUtil.width(radioInfo.getCoverImg(), coverImageWidth), MIDDLE_ARC))
@@ -12877,7 +12835,7 @@ public class MainFrame extends JFrame {
                         int total = result.total;
                         netMusicInRadioMaxPage = PageUtil.totalPageAtLeastOne(total, limit);
                         // 更新电台歌曲数量显示
-//                            netCurrRadioLabel.setText(StringUtils.textToHtml(radioInfo.getName()));
+//                            netCurrRadioLabel.setText(HtmlUtil.renderFontFallback(radioInfo.getName()));
                         netRadioCountLabel.setText(String.format(PAGINATION_MSG, netMusicInRadioCurrPage, netMusicInRadioMaxPage));
                         radioListCountBox.add(netRadioCountPanel);
                         radioListCountBox.add(netMusicScrollPane);
@@ -12941,11 +12899,11 @@ public class MainFrame extends JFrame {
             @Override
             public void mouseReleased(MouseEvent e) {
                 // 鼠标左键双击打开电台
-                if (e.getClickCount() == 2 && e.getButton() == MouseEvent.BUTTON1) {
+                if (e.getClickCount() == 2 && SwingUtilities.isLeftMouseButton(e)) {
                     openRadioAction.run();
                 }
                 // 右键弹出菜单
-                else if (e.getButton() == MouseEvent.BUTTON3) {
+                else if (SwingUtilities.isRightMouseButton(e)) {
                     if (netRadioList.getModel().getSize() != 0) {
                         // 得到鼠标光标所在的选项并选中
                         int index = netRadioList.locationToIndex(e.getPoint());
@@ -13066,7 +13024,7 @@ public class MainFrame extends JFrame {
                     List<NetUserInfo> userInfos = result.data;
                     netUserCurrPage = netUserMaxPage = 1;
                     // 标题
-                    netUserTitleLabel.setText(HtmlUtil.textToHtml(radioInfo.getName() + I18n.getText("djSuffix")));
+                    netUserTitleLabel.setText(HtmlUtil.renderFontFallback(radioInfo.getName() + I18n.getText("djSuffix")));
                     netUserToolBar.removeAll();
                     netUserToolBar.add(netUserBackwardButton);
                     netUserToolBar.add(CustomBox.createHorizontalGlue());
@@ -13128,7 +13086,7 @@ public class MainFrame extends JFrame {
                     Integer total = result.total;
                     netUserMaxPage = PageUtil.totalPageAtLeastOne(total, limit);
                     // 标题
-                    netUserTitleLabel.setText(HtmlUtil.textToHtml(radioInfo.getName() + I18n.getText("subscriberSuffix")));
+                    netUserTitleLabel.setText(HtmlUtil.renderFontFallback(radioInfo.getName() + I18n.getText("subscriberSuffix")));
                     netUserToolBar.removeAll();
                     netUserToolBar.add(netUserBackwardButton);
                     netUserToolBar.add(CustomBox.createHorizontalGlue());
@@ -13190,7 +13148,7 @@ public class MainFrame extends JFrame {
                     int total = result.total;
                     netRadioCurrPage = netRadioMaxPage = 1;
                     // 标题
-                    netRadioTitleLabel.setText(HtmlUtil.textToHtml(radioInfo.getName() + I18n.getText("similarRadioSuffix")));
+                    netRadioTitleLabel.setText(HtmlUtil.renderFontFallback(radioInfo.getName() + I18n.getText("similarRadioSuffix")));
                     netRadioToolBar.removeAll();
                     netRadioToolBar.add(netRadioBackwardButton);
                     netRadioToolBar.add(CustomBox.createHorizontalGlue());
@@ -13251,7 +13209,7 @@ public class MainFrame extends JFrame {
                     List<NetArtistInfo> artistInfos = result.data;
                     netArtistCurrPage = netArtistMaxPage = 1;
                     // 标题
-                    netArtistTitleLabel.setText(HtmlUtil.textToHtml(radioInfo.getName() + I18n.getText("castSuffix")));
+                    netArtistTitleLabel.setText(HtmlUtil.renderFontFallback(radioInfo.getName() + I18n.getText("castSuffix")));
                     netArtistToolBar.removeAll();
                     netArtistToolBar.add(netArtistBackwardButton);
                     netArtistToolBar.add(CustomBox.createHorizontalGlue());
@@ -13527,7 +13485,7 @@ public class MainFrame extends JFrame {
             b.addMouseListener(new MouseAdapter() {
                 @Override
                 public void mouseReleased(MouseEvent e) {
-                    if (e.getButton() != MouseEvent.BUTTON3) return;
+                    if (!SwingUtilities.isRightMouseButton(e)) return;
                     netMvHistorySearchInnerPanel2.remove(b);
                     netMvHistorySearchInnerPanel2.repaint();
                 }
@@ -13752,11 +13710,11 @@ public class MainFrame extends JFrame {
             @Override
             public void mouseReleased(MouseEvent e) {
                 // 鼠标左键双击打开 MV
-                if (e.getClickCount() == 2 && e.getButton() == MouseEvent.BUTTON1) {
+                if (e.getClickCount() == 2 && SwingUtilities.isLeftMouseButton(e)) {
                     playMvAction.run();
                 }
                 // 右键弹出菜单
-                else if (e.getButton() == MouseEvent.BUTTON3) {
+                else if (SwingUtilities.isRightMouseButton(e)) {
                     if (netMvList.getModel().getSize() != 0) {
                         // 得到鼠标光标所在的选项并选中
                         int index = netMvList.locationToIndex(e.getPoint());
@@ -13845,7 +13803,7 @@ public class MainFrame extends JFrame {
                     List<NetMvInfo> mvInfos = result.data;
                     netMvCurrPage = netMvMaxPage = 1;
                     // 标题
-                    netMvTitleLabel.setText(HtmlUtil.textToHtml(mvInfo.toSimpleString() + I18n.getText("similarMvSuffix")));
+                    netMvTitleLabel.setText(HtmlUtil.renderFontFallback(mvInfo.toSimpleString() + I18n.getText("similarMvSuffix")));
                     netMvToolBar.removeAll();
                     netMvToolBar.add(netMvBackwardButton);
                     netMvToolBar.add(CustomBox.createHorizontalGlue());
@@ -13906,7 +13864,7 @@ public class MainFrame extends JFrame {
                     Integer total = result.total;
                     netMvMaxPage = PageUtil.totalPageAtLeastOne(total, limit);
                     // 标题
-                    netMvTitleLabel.setText(HtmlUtil.textToHtml(mvInfo.toSimpleString() + I18n.getText("episodeSuffix")));
+                    netMvTitleLabel.setText(HtmlUtil.renderFontFallback(mvInfo.toSimpleString() + I18n.getText("episodeSuffix")));
                     netMvToolBar.removeAll();
                     netMvToolBar.add(netMvBackwardButton);
                     netMvToolBar.add(CustomBox.createHorizontalGlue());
@@ -13968,7 +13926,7 @@ public class MainFrame extends JFrame {
                         List<NetArtistInfo> artistInfos = result.data;
                         netArtistCurrPage = netArtistMaxPage = 1;
                         // 标题
-                        netArtistTitleLabel.setText(HtmlUtil.textToHtml(mvInfo.toSimpleString() + I18n.getText("artistSuffix")));
+                        netArtistTitleLabel.setText(HtmlUtil.renderFontFallback(mvInfo.toSimpleString() + I18n.getText("artistSuffix")));
                         netArtistToolBar.removeAll();
                         netArtistToolBar.add(netArtistBackwardButton);
                         netArtistToolBar.add(CustomBox.createHorizontalGlue());
@@ -14015,7 +13973,7 @@ public class MainFrame extends JFrame {
                         List<NetUserInfo> userInfos = result.data;
                         netUserCurrPage = netUserMaxPage = 1;
                         // 标题
-                        netUserTitleLabel.setText(HtmlUtil.textToHtml(mvInfo.getName() + I18n.getText("publisherSuffix")));
+                        netUserTitleLabel.setText(HtmlUtil.renderFontFallback(mvInfo.getName() + I18n.getText("publisherSuffix")));
                         netUserToolBar.removeAll();
                         netUserToolBar.add(netUserBackwardButton);
                         netUserToolBar.add(CustomBox.createHorizontalGlue());
@@ -14449,9 +14407,9 @@ public class MainFrame extends JFrame {
                         try {
                             MusicServerUtil.fillRankInfo(rankInfo);
                             updateRenderer(netRankList);
-                            rankCoverAndNameLabel.setText(HtmlUtil.textToHtml(rankInfo.getName()));
+                            rankCoverAndNameLabel.setText(HtmlUtil.renderFontFallback(rankInfo.getName()));
                             if (rankInfo.getDescription() != null)
-                                rankDescriptionLabel.setText(HtmlUtil.textToHtml(rankInfo.getDescription()));
+                                rankDescriptionLabel.setText(HtmlUtil.renderFontFallback(rankInfo.getDescription()));
                             if (rankInfo.hasCoverImg()) {
                                 rankCoverAndNameLabel.setIcon(new ImageIcon(
                                         ImageUtil.borderShadow(ImageUtil.radius(ImageUtil.width(rankInfo.getCoverImg(), coverImageWidth), MIDDLE_ARC))
@@ -14481,7 +14439,7 @@ public class MainFrame extends JFrame {
                         Integer total = result.total;
                         netMusicInRankMaxPage = PageUtil.totalPageAtLeastOne(total, limit);
                         // 更新榜单歌曲数量显示
-//                            netCurrRankLabel.setText(StringUtils.textToHtml(RankInfo.getName()));
+//                            netCurrRankLabel.setText(HtmlUtil.renderFontFallback(RankInfo.getName()));
                         netRankCountLabel.setText(String.format(PAGINATION_MSG, netMusicInRankCurrPage, netMusicInRankMaxPage));
                         rankListCountBox.add(netRankCountPanel);
                         rankListBox.add(rankListCountBox);
@@ -14537,11 +14495,11 @@ public class MainFrame extends JFrame {
             @Override
             public void mouseReleased(MouseEvent e) {
                 // 鼠标左键双击打开榜单
-                if (e.getClickCount() == 2 && e.getButton() == MouseEvent.BUTTON1) {
+                if (e.getClickCount() == 2 && SwingUtilities.isLeftMouseButton(e)) {
                     openRankAction.run();
                 }
                 // 右键弹出菜单
-                else if (e.getButton() == MouseEvent.BUTTON3) {
+                else if (SwingUtilities.isRightMouseButton(e)) {
                     if (netRankList.getModel().getSize() != 0) {
                         // 得到鼠标光标所在的选项并选中
                         int index = netRankList.locationToIndex(e.getPoint());
@@ -14871,7 +14829,7 @@ public class MainFrame extends JFrame {
             b.addMouseListener(new MouseAdapter() {
                 @Override
                 public void mouseReleased(MouseEvent e) {
-                    if (e.getButton() != MouseEvent.BUTTON3) return;
+                    if (!SwingUtilities.isRightMouseButton(e)) return;
                     netUserHistorySearchInnerPanel2.remove(b);
                     netUserHistorySearchInnerPanel2.repaint();
                 }
@@ -15182,10 +15140,10 @@ public class MainFrame extends JFrame {
                         try {
                             MusicServerUtil.fillUserInfo(userInfo);
                             updateRenderer(netUserList);
-                            userCoverAndNameLabel.setText(HtmlUtil.textToHtml(userInfo.getName()));
-                            userTagLabel.setText(HtmlUtil.textToHtml(userInfo.getTag()));
+                            userCoverAndNameLabel.setText(HtmlUtil.renderFontFallback(userInfo.getName()));
+                            userTagLabel.setText(HtmlUtil.renderFontFallback(userInfo.getTag()));
                             if (userInfo.getSign() != null)
-                                userDescriptionLabel.setText(HtmlUtil.textToHtml(userInfo.getSign()));
+                                userDescriptionLabel.setText(HtmlUtil.renderFontFallback(userInfo.getSign()));
                             if (userInfo.hasAvatar()) {
                                 userCoverAndNameLabel.setIcon(new ImageIcon(
                                         ImageUtil.borderShadow(ImageUtil.radius(ImageUtil.width(userInfo.getAvatar(), coverImageWidth), MIDDLE_ARC))
@@ -15297,11 +15255,11 @@ public class MainFrame extends JFrame {
             @Override
             public void mouseReleased(MouseEvent e) {
                 // 鼠标左键双击打开用户
-                if (e.getClickCount() == 2 && e.getButton() == MouseEvent.BUTTON1) {
+                if (e.getClickCount() == 2 && SwingUtilities.isLeftMouseButton(e)) {
                     openUserAction.run();
                 }
                 // 右键弹出菜单
-                else if (e.getButton() == MouseEvent.BUTTON3) {
+                else if (SwingUtilities.isRightMouseButton(e)) {
                     if (netUserList.getModel().getSize() != 0) {
                         // 得到鼠标光标所在的选项并选中
                         int index = netUserList.locationToIndex(e.getPoint());
@@ -15410,7 +15368,7 @@ public class MainFrame extends JFrame {
                     int total = result.total;
                     netPlaylistMaxPage = PageUtil.totalPageAtLeastOne(total, limit);
                     // 标题
-                    netPlaylistTitleLabel.setText(HtmlUtil.textToHtml(userInfo.getName() + I18n.getText("playlistSuffix")));
+                    netPlaylistTitleLabel.setText(HtmlUtil.renderFontFallback(userInfo.getName() + I18n.getText("playlistSuffix")));
                     netPlaylistToolBar.removeAll();
                     netPlaylistToolBar.add(netPlaylistBackwardButton);
                     netPlaylistToolBar.add(CustomBox.createHorizontalGlue());
@@ -15469,7 +15427,7 @@ public class MainFrame extends JFrame {
                     Integer total = result.total;
                     netAlbumMaxPage = PageUtil.totalPageAtLeastOne(total, limit);
                     // 标题
-                    netAlbumTitleLabel.setText(HtmlUtil.textToHtml(userInfo.getName() + I18n.getText("albumSuffix")));
+                    netAlbumTitleLabel.setText(HtmlUtil.renderFontFallback(userInfo.getName() + I18n.getText("albumSuffix")));
                     netAlbumToolBar.removeAll();
                     netAlbumToolBar.add(netAlbumBackwardButton);
                     netAlbumToolBar.add(CustomBox.createHorizontalGlue());
@@ -15527,7 +15485,7 @@ public class MainFrame extends JFrame {
                     int total = result.total;
                     netRadioMaxPage = PageUtil.totalPageAtLeastOne(total, limit);
                     // 标题
-                    netRadioTitleLabel.setText(HtmlUtil.textToHtml(userInfo.getName() + I18n.getText("radioSuffix")));
+                    netRadioTitleLabel.setText(HtmlUtil.renderFontFallback(userInfo.getName() + I18n.getText("radioSuffix")));
                     netRadioToolBar.removeAll();
                     netRadioToolBar.add(netRadioBackwardButton);
                     netRadioToolBar.add(CustomBox.createHorizontalGlue());
@@ -15589,7 +15547,7 @@ public class MainFrame extends JFrame {
                     mvCursor = result.cursor;
                     netMvMaxPage = PageUtil.totalPageAtLeastOne(total, limit);
                     // 标题
-                    netMvTitleLabel.setText(HtmlUtil.textToHtml(userInfo.getName() + I18n.getText("videoSuffix")));
+                    netMvTitleLabel.setText(HtmlUtil.renderFontFallback(userInfo.getName() + I18n.getText("videoSuffix")));
                     netMvToolBar.removeAll();
                     netMvToolBar.add(netMvBackwardButton);
                     netMvToolBar.add(CustomBox.createHorizontalGlue());
@@ -15648,7 +15606,7 @@ public class MainFrame extends JFrame {
                     Integer total = result.total;
                     netUserMaxPage = PageUtil.totalPageAtLeastOne(total, limit);
                     // 标题
-                    netUserTitleLabel.setText(HtmlUtil.textToHtml(userInfo.getName() + I18n.getText("followSuffix")));
+                    netUserTitleLabel.setText(HtmlUtil.renderFontFallback(userInfo.getName() + I18n.getText("followSuffix")));
                     netUserToolBar.removeAll();
                     netUserToolBar.add(netUserBackwardButton);
                     netUserToolBar.add(CustomBox.createHorizontalGlue());
@@ -15708,7 +15666,7 @@ public class MainFrame extends JFrame {
                     Integer total = result.total;
                     netUserMaxPage = PageUtil.totalPageAtLeastOne(total, limit);
                     // 标题
-                    netUserTitleLabel.setText(HtmlUtil.textToHtml(userInfo.getName() + I18n.getText("fanSuffix")));
+                    netUserTitleLabel.setText(HtmlUtil.renderFontFallback(userInfo.getName() + I18n.getText("fanSuffix")));
                     netUserToolBar.removeAll();
                     netUserToolBar.add(netUserBackwardButton);
                     netUserToolBar.add(CustomBox.createHorizontalGlue());
@@ -15838,7 +15796,7 @@ public class MainFrame extends JFrame {
                 else if (resource instanceof NetRadioInfo) s = ((NetRadioInfo) resource).toSimpleString();
                 else if (resource instanceof NetMvInfo) s = ((NetMvInfo) resource).toSimpleString();
                 else if (resource instanceof NetRankInfo) s = ((NetRankInfo) resource).toSimpleString();
-                netCommentTitleLabel.setText(HtmlUtil.textToHtml(s + I18n.getText("commentSuffix")));
+                netCommentTitleLabel.setText(HtmlUtil.renderFontFallback(s + I18n.getText("commentSuffix")));
                 netCommentCountLabel.setText(String.format(PAGINATION_MSG, netCommentCurrPage, netCommentMaxPage));
                 netCommentCountPanel.setVisible(true);
                 // 添加数据建议在更新数量显示之后，不然有时候会出现显示不出来的情况！
@@ -15891,7 +15849,7 @@ public class MainFrame extends JFrame {
                 List<NetSheetInfo> sheetInfos = result.data;
                 netSheetCurrPage = netSheetMaxPage = 1;
                 // 更新标题和数量显示
-                netSheetTitleLabel.setText(HtmlUtil.textToHtml(info.toSimpleString() + I18n.getText("sheetSuffix")));
+                netSheetTitleLabel.setText(HtmlUtil.renderFontFallback(info.toSimpleString() + I18n.getText("sheetSuffix")));
                 netSheetCountLabel.setText(String.format(PAGINATION_MSG, netSheetCurrPage, netSheetMaxPage));
                 netSheetCountPanel.setVisible(true);
                 // 添加数据建议在更新数量显示之后，不然有时候会出现显示不出来的情况！
@@ -16091,7 +16049,7 @@ public class MainFrame extends JFrame {
             @Override
             public void mouseReleased(MouseEvent e) {
                 // 右键弹出菜单
-                if (e.getButton() == MouseEvent.BUTTON3) {
+                if (SwingUtilities.isRightMouseButton(e)) {
                     if (netCommentList.getModel().getSize() != 0) {
                         // 得到鼠标光标所在的选项并选中
                         int index = netCommentList.locationToIndex(e.getPoint());
@@ -16200,7 +16158,7 @@ public class MainFrame extends JFrame {
                     int total = result.total;
                     netPlaylistMaxPage = PageUtil.totalPageAtLeastOne(total, limit);
                     // 标题
-                    netPlaylistTitleLabel.setText(HtmlUtil.textToHtml(commentInfo.getUsername() + I18n.getText("playlistSuffix")));
+                    netPlaylistTitleLabel.setText(HtmlUtil.renderFontFallback(commentInfo.getUsername() + I18n.getText("playlistSuffix")));
                     netPlaylistToolBar.removeAll();
                     netPlaylistToolBar.add(netPlaylistBackwardButton);
                     netPlaylistToolBar.add(CustomBox.createHorizontalGlue());
@@ -16258,7 +16216,7 @@ public class MainFrame extends JFrame {
                     Integer total = result.total;
                     netAlbumMaxPage = PageUtil.totalPageAtLeastOne(total, limit);
                     // 标题
-                    netAlbumTitleLabel.setText(HtmlUtil.textToHtml(commentInfo.getUsername() + I18n.getText("albumSuffix")));
+                    netAlbumTitleLabel.setText(HtmlUtil.renderFontFallback(commentInfo.getUsername() + I18n.getText("albumSuffix")));
                     netAlbumToolBar.removeAll();
                     netAlbumToolBar.add(netAlbumBackwardButton);
                     netAlbumToolBar.add(CustomBox.createHorizontalGlue());
@@ -16474,11 +16432,11 @@ public class MainFrame extends JFrame {
             @Override
             public void mouseReleased(MouseEvent e) {
                 // 鼠标左键双击打开乐谱
-                if (e.getClickCount() == 2 && e.getButton() == MouseEvent.BUTTON1) {
+                if (e.getClickCount() == 2 && SwingUtilities.isLeftMouseButton(e)) {
                     netSheetBrowseMenuItem.doClick();
                 }
                 // 右键弹出菜单
-                else if (e.getButton() == MouseEvent.BUTTON3) {
+                else if (SwingUtilities.isRightMouseButton(e)) {
                     if (netSheetList.getModel().getSize() != 0) {
                         // 得到鼠标光标所在的选项并选中
                         int index = netSheetList.locationToIndex(e.getPoint());
@@ -17970,11 +17928,11 @@ public class MainFrame extends JFrame {
                             try {
                                 MusicServerUtil.fillPlaylistInfo(playlistInfo);
                                 updateRenderer(itemRecommendList);
-                                recommendItemCoverAndNameLabel.setText(HtmlUtil.textToHtml(playlistInfo.getName()));
+                                recommendItemCoverAndNameLabel.setText(HtmlUtil.renderFontFallback(playlistInfo.getName()));
                                 if (playlistInfo.getTag() != null)
-                                    recommendItemTagLabel.setText(HtmlUtil.textToHtml(playlistInfo.getTag().isEmpty() ? "" : "标签：" + playlistInfo.getTag()));
+                                    recommendItemTagLabel.setText(HtmlUtil.renderFontFallback(playlistInfo.getTag().isEmpty() ? "" : "标签：" + playlistInfo.getTag()));
                                 if (playlistInfo.getDescription() != null)
-                                    recommendItemDescriptionLabel.setText(HtmlUtil.textToHtml(playlistInfo.getDescription()));
+                                    recommendItemDescriptionLabel.setText(HtmlUtil.renderFontFallback(playlistInfo.getDescription()));
                                 if (playlistInfo.hasCoverImg()) {
                                     recommendItemCoverAndNameLabel.setIcon(new ImageIcon(
                                             ImageUtil.borderShadow(ImageUtil.radius(ImageUtil.width(playlistInfo.getCoverImg(), coverImageWidth), MIDDLE_ARC))
@@ -18057,9 +18015,9 @@ public class MainFrame extends JFrame {
                             try {
                                 MusicServerUtil.fillAlbumInfo(albumInfo);
                                 updateRenderer(itemRecommendList);
-                                recommendItemCoverAndNameLabel.setText(HtmlUtil.textToHtml(albumInfo.getName()));
+                                recommendItemCoverAndNameLabel.setText(HtmlUtil.renderFontFallback(albumInfo.getName()));
                                 if (albumInfo.getDescription() != null)
-                                    recommendItemDescriptionLabel.setText(HtmlUtil.textToHtml(albumInfo.getDescription()));
+                                    recommendItemDescriptionLabel.setText(HtmlUtil.renderFontFallback(albumInfo.getDescription()));
                                 if (albumInfo.hasCoverImg()) {
                                     recommendItemCoverAndNameLabel.setIcon(new ImageIcon(
                                             ImageUtil.borderShadow(ImageUtil.radius(ImageUtil.width(albumInfo.getCoverImg(), coverImageWidth), MIDDLE_ARC))
@@ -18141,11 +18099,11 @@ public class MainFrame extends JFrame {
                             try {
                                 MusicServerUtil.fillArtistInfo(artistInfo);
                                 updateRenderer(itemRecommendList);
-                                recommendItemCoverAndNameLabel.setText(HtmlUtil.textToHtml(artistInfo.getName()));
+                                recommendItemCoverAndNameLabel.setText(HtmlUtil.renderFontFallback(artistInfo.getName()));
                                 if (artistInfo.getTag() != null)
-                                    recommendItemTagLabel.setText(HtmlUtil.textToHtml(artistInfo.getTag().isEmpty() ? "" : artistInfo.getTag()));
+                                    recommendItemTagLabel.setText(HtmlUtil.renderFontFallback(artistInfo.getTag().isEmpty() ? "" : artistInfo.getTag()));
                                 if (artistInfo.getDescription() != null)
-                                    recommendItemDescriptionLabel.setText(HtmlUtil.textToHtml(artistInfo.getDescription()));
+                                    recommendItemDescriptionLabel.setText(HtmlUtil.renderFontFallback(artistInfo.getDescription()));
                                 if (artistInfo.hasCoverImg()) {
                                     recommendItemCoverAndNameLabel.setIcon(new ImageIcon(
                                             ImageUtil.borderShadow(ImageUtil.radius(ImageUtil.width(artistInfo.getCoverImg(), coverImageWidth), MIDDLE_ARC))
@@ -18228,11 +18186,11 @@ public class MainFrame extends JFrame {
                             try {
                                 MusicServerUtil.fillRadioInfo(radioInfo);
                                 updateRenderer(itemRecommendList);
-                                recommendItemCoverAndNameLabel.setText(HtmlUtil.textToHtml(radioInfo.getName()));
+                                recommendItemCoverAndNameLabel.setText(HtmlUtil.renderFontFallback(radioInfo.getName()));
                                 if (radioInfo.getTag() != null)
-                                    recommendItemTagLabel.setText(HtmlUtil.textToHtml(radioInfo.getTag().isEmpty() ? "" : "标签：" + radioInfo.getTag()));
+                                    recommendItemTagLabel.setText(HtmlUtil.renderFontFallback(radioInfo.getTag().isEmpty() ? "" : "标签：" + radioInfo.getTag()));
                                 if (radioInfo.getDescription() != null)
-                                    recommendItemDescriptionLabel.setText(HtmlUtil.textToHtml(radioInfo.getDescription()));
+                                    recommendItemDescriptionLabel.setText(HtmlUtil.renderFontFallback(radioInfo.getDescription()));
                                 if (radioInfo.hasCoverImg()) {
                                     recommendItemCoverAndNameLabel.setIcon(new ImageIcon(
                                             ImageUtil.borderShadow(ImageUtil.radius(ImageUtil.width(radioInfo.getCoverImg(), coverImageWidth), MIDDLE_ARC))
@@ -18323,12 +18281,12 @@ public class MainFrame extends JFrame {
             @Override
             public void mouseReleased(MouseEvent e) {
                 // 鼠标左键双击打开歌单/专辑/歌手/电台/MV
-                if (e.getClickCount() == 2 && e.getButton() == MouseEvent.BUTTON1) {
+                if (e.getClickCount() == 2 && SwingUtilities.isLeftMouseButton(e)) {
                     openRecommendItemAction.run();
                 }
 
                 // 右键推荐列表
-                else if (e.getButton() == MouseEvent.BUTTON3) {
+                else if (SwingUtilities.isRightMouseButton(e)) {
                     if (itemRecommendList.getModel().getSize() == 0) return;
                     // 得到鼠标光标所在的选项并选中
                     int index = itemRecommendList.locationToIndex(e.getPoint());
@@ -18519,11 +18477,11 @@ public class MainFrame extends JFrame {
             @Override
             public void mouseReleased(MouseEvent e) {
                 // 鼠标左键双击播放
-                if (e.getClickCount() == 2 && e.getButton() == MouseEvent.BUTTON1) {
+                if (e.getClickCount() == 2 && SwingUtilities.isLeftMouseButton(e)) {
                     downloadPlayMenuItem.doClick();
                 }
                 // 鼠标右键弹出菜单
-                if (e.getButton() == MouseEvent.BUTTON3) {
+                if (SwingUtilities.isRightMouseButton(e)) {
                     if (downloadList.getModel().getSize() != 0) {
                         // 得到鼠标光标所在的选项并选中
                         int index = downloadList.locationToIndex(e.getPoint());
@@ -18839,11 +18797,11 @@ public class MainFrame extends JFrame {
             @Override
             public void mouseReleased(MouseEvent e) {
                 // 鼠标左键双击播放
-                if (e.getClickCount() == 2 && e.getButton() == MouseEvent.BUTTON1) {
+                if (e.getClickCount() == 2 && SwingUtilities.isLeftMouseButton(e)) {
                     playExecutor.execute(() -> playSelected(playQueue, false));
                 }
                 // 鼠标右键弹出菜单
-                else if (e.getButton() == MouseEvent.BUTTON3) {
+                else if (SwingUtilities.isRightMouseButton(e)) {
                     if (playQueue.getModel().getSize() != 0) {
                         // 得到鼠标光标所在的选项并选中
                         int index = playQueue.locationToIndex(e.getPoint());
@@ -19200,7 +19158,7 @@ public class MainFrame extends JFrame {
         lyricList.addMouseListener(new MouseAdapter() {
             @Override
             public void mouseReleased(MouseEvent e) {
-                if (e.getButton() == MouseEvent.BUTTON3) {
+                if (SwingUtilities.isRightMouseButton(e)) {
                     if (lyricList.getModel().getSize() == 0) return;
                     int index = lyricList.locationToIndex(e.getPoint());
                     if (index == -1) return;
@@ -19216,13 +19174,13 @@ public class MainFrame extends JFrame {
                     lyricPopupMenu.show(lyricList, e.getX(), e.getY());
                 }
                 // 双击定位歌词时间
-                else if (!lyricListDragged && e.getButton() == MouseEvent.BUTTON1 && e.getClickCount() == 2) {
+                else if (!lyricListDragged && SwingUtilities.isLeftMouseButton(e) && e.getClickCount() == 2) {
                     String plainLyric = lyricList.getSelectedValue().getPlainLyric();
                     if (plainLyric.trim().isEmpty()) return;
                     if (nextLyric >= 0) locateLyricMenuItem.doClick();
                 }
                 // 拖拽释放启动歌词滚动延时动画
-                if (e.getButton() == MouseEvent.BUTTON1 && lyricListDragged) {
+                if (SwingUtilities.isLeftMouseButton(e) && lyricListDragged) {
                     lyricListDragged = false;
                     startWaitingLyricScrolling.run();
                 }
@@ -19230,7 +19188,7 @@ public class MainFrame extends JFrame {
 
             @Override
             public void mousePressed(MouseEvent e) {
-                if (e.getButton() != MouseEvent.BUTTON1) return;
+                if (!SwingUtilities.isLeftMouseButton(e)) return;
                 lastLyricDragYOnScreen = e.getYOnScreen();
             }
         });
@@ -19340,7 +19298,7 @@ public class MainFrame extends JFrame {
         spectrumPanel.addMouseListener(new MouseAdapter() {
             @Override
             public void mouseReleased(MouseEvent e) {
-                if (e.getButton() != MouseEvent.BUTTON3) return;
+                if (!SwingUtilities.isRightMouseButton(e)) return;
                 spectrumPopupMenu.show(spectrumPanel, e.getX(), e.getY());
             }
         });
@@ -19600,7 +19558,7 @@ public class MainFrame extends JFrame {
             hideDetailButton.setVisible(false);
             // 防止事件不起作用
             globalPanel.requestFocus();
-            changePaneButton.setToolTipText(CHANGE_TO_LYRIC_VIEW_TIP);
+            updatePlaybackCard();
         };
         componentChangeFadingAnimation = new ComponentChangeFadingAnimation(src, tabbedPane, onFadingOutStopped);
         if (force) componentChangeFadingAnimation.force();
@@ -19629,7 +19587,7 @@ public class MainFrame extends JFrame {
             hideDetailButton.setVisible(true);
             // 防止事件不起作用
             globalPanel.requestFocus();
-            changePaneButton.setToolTipText(CHANGE_TO_TAB_VIEW_TIP);
+            updatePlaybackCard();
         };
         // 有时切换到歌词面板，歌词自动滚动失败，在动画结束后再试
         ComponentChangeHandler onFadingInStopped = (s, t) -> {
@@ -19664,10 +19622,10 @@ public class MainFrame extends JFrame {
     // 初始化控制面板
     private void initControlPanel() {
         // changePaneButton 图标遮罩 UI
-        changePaneButton.setToolTipText(CHANGE_TO_LYRIC_VIEW_TIP);
+        changePaneButton.setFont(globalFont);
+        changePaneButton.setHorizontalAlignment(SwingConstants.LEADING);
         changePaneButton.setIconTextGap(ScaleUtil.scale(10));
         changePaneButton.setPreferredSize(new HDDimension(280, 66));
-        changePaneButton.setText(NO_LYRIC_MSG);
         changePaneButton.setIcon(new ImageIcon(ImageUtil.radius(ImageUtil.width(ImageConstants.DEFAULT_IMG, changePaneImageWidth), TINY_ARC)));
         changePaneButton.addActionListener(e -> {
             // 动画状态无响应
@@ -19677,6 +19635,20 @@ public class MainFrame extends JFrame {
                 // 列表切到歌词页面
             else if (currPaneType == CenterPaneType.TAB || lastPaneType == CenterPaneType.TAB) toLyricView();
         });
+        // 空闲时从左下角歌曲卡片复制或刷新一言
+        copyMottoMenuItem.addActionListener(e -> copyToClipboard(motto));
+        nextMottoMenuItem.addActionListener(e -> updateMotto());
+        mottoPopupMenu.add(copyMottoMenuItem);
+        mottoPopupMenu.addSeparator();
+        mottoPopupMenu.add(nextMottoMenuItem);
+        changePaneButton.addMouseListener(new MouseAdapter() {
+            @Override
+            public void mouseReleased(MouseEvent e) {
+                if (SwingUtilities.isRightMouseButton(e) && player.isEmpty())
+                    mottoPopupMenu.showAbove(changePaneButton, e.getX(), 0);
+            }
+        });
+        updatePlaybackCard();
         // MV
         mvButton.setToolTipText(MV_TIP);
         mvButton.setEnabled(false);
@@ -20029,17 +20001,65 @@ public class MainFrame extends JFrame {
         currSong = -1;
     }
 
-    private String statusText = "";
+    private volatile String statusText = "";
 
-    // 更新标题文字
-    private void updateTitle(String st) {
-        synchronized (statusText) {
-            statusText = st;
-            String title = String.format(TITLE + "（%s%s）", st,
-                    player.loadedNetMusic() ? player.getMusicInfo().toSimpleString() : player.getAudioFile());
-            titleLabel.setText(HtmlUtil.textToHtml(StringUtil.shorten(title, 80)));
-            setTitle(title);
+    // 在界面线程显示最新的播放状态
+    private void updatePlaybackStatus(String status) {
+        statusText = status;
+        if (SwingUtilities.isEventDispatchThread()) updatePlaybackCard();
+        else SwingUtilities.invokeLater(this::updatePlaybackCard);
+    }
+
+    // 在歌曲卡片显示曲目和状态，空闲时显示一言
+    private void updatePlaybackCard() {
+        NetMusicInfo musicInfo = player.getMusicInfo();
+        AudioFile audioFile = player.getAudioFile();
+        boolean hasTrack = musicInfo != null || audioFile != null;
+        boolean hasMotto = StringUtil.notEmpty(motto);
+        String summary = hasTrack ? (musicInfo != null ? musicInfo.toSimpleString() : audioFile.toString())
+                : (hasMotto ? motto : NO_LYRIC_MSG);
+        String status = statusText;
+        setTitle(hasTrack ? TITLE + "（" + status + summary + "）" : TITLE);
+        String singleLine = summary.replaceAll("\\s+", " ").trim();
+        String detail = hasTrack ? status.trim().replaceFirst("[：:]$", "") : "";
+        String visible = fitPlaybackCardLine(changePaneButton, changePaneButton.getIconTextGap(), singleLine);
+        changePaneButton.setText(playbackCardHtml(visible, detail));
+        copyMottoMenuItem.setEnabled(hasMotto);
+
+        String tip = currPaneType == CenterPaneType.LYRIC ? CHANGE_TO_TAB_VIEW_TIP : CHANGE_TO_LYRIC_VIEW_TIP;
+        if (!visible.equals(singleLine) || !hasTrack && hasMotto) {
+            String wrapped = HtmlUtil.wrapLineByWidth(singleLine, ScaleUtil.scale(340), Fonts.NORMAL_TINY.getSize());
+            tip = HtmlUtil.renderFontFallback(wrapped + "\n" + tip);
         }
+        changePaneButton.setToolTipText(tip);
+        if (miniDialog != null) {
+            CustomLabel info = miniDialog.infoLabel;
+            info.setText(playbackCardHtml(fitPlaybackCardLine(info, info.getIconTextGap(), singleLine), detail));
+        }
+    }
+
+    // 使用界面字体，并对缺少的字形选择回退字体
+    private String playbackCardHtml(String title, String detail) {
+        return HtmlUtil.renderFontFallback(detail.isEmpty() ? title : title + "\n" + detail);
+    }
+
+    // 预留封面的位置，并按字体宽度截断文字
+    private String fitPlaybackCardLine(JComponent card, int iconTextGap, String text) {
+        Insets insets = card.getInsets();
+        int width = card.getPreferredSize().width - changePaneImageWidth - iconTextGap
+                - insets.left - insets.right - ScaleUtil.scale(4);
+        FontMetrics metrics = card.getFontMetrics(card.getFont());
+        if (metrics.stringWidth(text) <= width) return text;
+        int usedWidth = metrics.charWidth('…');
+        BreakIterator breaks = BreakIterator.getCharacterInstance(Locale.ROOT);
+        breaks.setText(text);
+        int end = breaks.first();
+        for (int next = breaks.next(); next != BreakIterator.DONE; next = breaks.next()) {
+            usedWidth += metrics.stringWidth(text.substring(end, next));
+            if (usedWidth > width) break;
+            end = next;
+        }
+        return text.substring(0, end) + "…";
     }
 
     // 更新时间标签
@@ -20056,8 +20076,8 @@ public class MainFrame extends JFrame {
 
     // 界面加载新文件
     private void loadUI(AudioFile file, NetMusicInfo musicInfo) {
-        // 设置标题
-        updateTitle(LOAD_TRACK);
+        // 显示曲目加载状态
+        updatePlaybackStatus(LOAD_TRACK);
         // 重置当前播放时间
         timeBar.setValue(0);
         if (!timeElapsedMode) currTimeLabel.setText(player.getDurationString());
@@ -20082,13 +20102,6 @@ public class MainFrame extends JFrame {
 
         boolean isNetMusic = musicInfo != null;
 
-        // 设置切换面板文字
-        final int maxLen = 34;
-        if (isNetMusic)
-            changePaneButton.setText(HtmlUtil.textToHtml(StringUtil.shorten(musicInfo.toSimpleString(), maxLen)));
-        else
-            changePaneButton.setText(HtmlUtil.textToHtml(StringUtil.shorten(file.toString(), maxLen)));
-        if (miniDialog != null) miniDialog.infoLabel.setText(changePaneButton.getText());
         // 设置 MV、收藏、下载、评论、乐谱按钮
         mvButton.setEnabled(isNetMusic && musicInfo.hasMv());
         collectButton.setEnabled(true);
@@ -20105,23 +20118,23 @@ public class MainFrame extends JFrame {
 
         MetaMusicInfo metaMusicInfo = player.getMetaMusicInfo();
         // 设置歌曲名称
-        songNameLabel.setText(HtmlUtil.textToHtml(metaMusicInfo.getName()));
+        songNameLabel.setText(HtmlUtil.renderFontFallback(metaMusicInfo.getName()));
         songNameLabel.revalidate();
         // 设置艺术家
-        artistLabel.setText(HtmlUtil.textToHtml(StringUtil.shorten(metaMusicInfo.getArtist(), 50)));
+        artistLabel.setText(HtmlUtil.renderFontFallback(StringUtil.shorten(metaMusicInfo.getArtist(), 50)));
         artistLabel.setCursor(Cursor.getPredefinedCursor(isNetMusic ? Cursor.HAND_CURSOR : Cursor.DEFAULT_CURSOR));
         artistLabel.revalidate();
         // 设置专辑名称
-        albumLabel.setText(HtmlUtil.textToHtml(metaMusicInfo.getAlbumName()));
+        albumLabel.setText(HtmlUtil.renderFontFallback(metaMusicInfo.getAlbumName()));
         albumLabel.setCursor(Cursor.getPredefinedCursor(isNetMusic ? Cursor.HAND_CURSOR : Cursor.DEFAULT_CURSOR));
         albumLabel.revalidate();
     }
 
     // 界面关闭文件
     private void unloadUI() {
-        // 重置标题
+        // 恢复空闲时的歌曲卡片
+        updatePlaybackStatus("");
         updateMotto();
-        setTitle(TITLE);
         // 重置总时间
         durationLabel.setText(DEFAULT_TIME);
         // 重置为“播放”
@@ -20142,10 +20155,8 @@ public class MainFrame extends JFrame {
         albumImageLabel.setIcon(null);
         albumImageLabel.forceCompress();
         changePaneButton.setIcon(new ImageIcon(ImageUtil.radius(ImageUtil.width(ImageConstants.DEFAULT_IMG, changePaneImageWidth), TINY_ARC)));
-        changePaneButton.setText(NO_LYRIC_MSG);
         if (miniDialog != null) {
             miniDialog.infoLabel.setIcon(changePaneButton.getIcon());
-            miniDialog.infoLabel.setText(changePaneButton.getText());
         }
         // 恢复背景
         updateBgImg();
@@ -20360,7 +20371,7 @@ public class MainFrame extends JFrame {
             player.countsMpError();
             if (player.mpErrorExceeded()) {
                 LogUtil.error("播放器重试后仍失败", mp.getError());
-                updateTitle(LOAD_TRACK_FAILED);
+                updatePlaybackStatus(LOAD_TRACK_FAILED);
                 return;
             }
 
@@ -20375,8 +20386,8 @@ public class MainFrame extends JFrame {
             else if (type == MediaException.Type.MEDIA_INACCESSIBLE
                     || type == MediaException.Type.MEDIA_UNAVAILABLE
                     || type == MediaException.Type.UNKNOWN) {
-                // 重置标题
-                updateTitle(REFRESH_URL);
+                // 显示正在刷新播放链接
+                updatePlaybackStatus(REFRESH_URL);
                 playExecutor.execute(() -> {
                     musicInfo.setPlayUrl("");
                     MusicServerUtil.fillMusicUrl(musicInfo, false);
@@ -20393,9 +20404,9 @@ public class MainFrame extends JFrame {
         mp.statusProperty().addListener((observable, oldValue, newValue) -> {
             // 排除正在销毁的 mp 对象的事件调用
             if (mp != player.getMp()) return;
-            if (player.isLoaded() && !READY.equals(statusText)) updateTitle(READY);
-            else if (player.isPlaying() && !PLAYING.equals(statusText)) updateTitle(PLAYING);
-            else if (player.isPaused() && !PAUSING.equals(statusText)) updateTitle(PAUSING);
+            if (player.isLoaded() && !READY.equals(statusText)) updatePlaybackStatus(READY);
+            else if (player.isPlaying() && !PLAYING.equals(statusText)) updatePlaybackStatus(PLAYING);
+            else if (player.isPaused() && !PAUSING.equals(statusText)) updatePlaybackStatus(PAUSING);
         });
         // 缓冲时间改变后刷新时间条
         mp.bufferProgressTimeProperty().addListener((observable, oldValue, newValue) -> timeBar.repaint());
@@ -20501,8 +20512,8 @@ public class MainFrame extends JFrame {
 
     // 播放载入的歌曲
     private void playLoaded(boolean replay) {
-        // 播放器停止后重新播放需要手动设置标题
-        if (player.isStopped()) updateTitle(PLAYING);
+        // 播放器停止后重新播放需要手动同步状态
+        if (player.isStopped()) updatePlaybackStatus(PLAYING);
         if (replay) player.replay();
         else if (!player.play()) return;
         // 开始播放，若播放成功则更新 UI
@@ -20756,7 +20767,7 @@ public class MainFrame extends JFrame {
             return true;
         } catch (Exception e) {
             applyLoadedLyrics(lyricRequest, null, currLyricType, false);
-            updateTitle(LOAD_TRACK_FAILED);
+            updatePlaybackStatus(LOAD_TRACK_FAILED);
             ExceptionUtil.handlePlaybackException(e, THIS);
         }
         if (allowRetry) retryPlay();
@@ -21054,8 +21065,6 @@ public class MainFrame extends JFrame {
         Color highlightColor = style.getHighlightColor();
 
         // 标题栏
-        titleLabel.setForeground(textColor);
-        titleLabel.updateIconStyle();
         hideDetailButton.updateIconStyle();
         styleToolButton.updateIconStyle();
         mainMenuButton.updateIconStyle();
@@ -22167,7 +22176,7 @@ public class MainFrame extends JFrame {
 
     // 停止播放
     private void stopPlayback() {
-        updateTitle(STOPPED);
+        updatePlaybackStatus(STOPPED);
         player.stop();
         playOrPauseButton.setIcon(ImageUtil.dye(playIcon, UIStyleStorage.currUIStyle.getIconColor()));
         playOrPauseButton.setToolTipText(PLAY_TIP);

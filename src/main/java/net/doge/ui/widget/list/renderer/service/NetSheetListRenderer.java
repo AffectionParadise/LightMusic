@@ -115,13 +115,13 @@ public class NetSheetListRenderer extends CustomListCellRenderer {
 
         int pw = RendererConstants.CELL_WIDTH, tw = RendererConstants.TEXT_WIDTH;
         String source = "<html></html>";
-        String name = sheetInfo.hasName() ? HtmlUtil.textToHtml(HtmlUtil.wrapLineByWidth(StringUtil.shorten(sheetInfo.getName(), RendererConstants.STRING_MAX_LENGTH), tw)) : "";
-        String difficulty = sheetInfo.hasDifficulty() ? HtmlUtil.textToHtml(sheetInfo.getDifficulty() + "难度") : "";
-        String musicKey = sheetInfo.hasMusicKey() ? HtmlUtil.textToHtml(sheetInfo.getMusicKey() + "调") : "";
-        String playVersion = sheetInfo.hasPlayVersion() ? HtmlUtil.textToHtml(sheetInfo.getPlayVersion()) : "";
-        String chordName = sheetInfo.hasChordName() ? HtmlUtil.textToHtml(sheetInfo.getChordName()) : "";
-        String bpm = sheetInfo.hasBpm() ? HtmlUtil.textToHtml(sheetInfo.getBpm() + " 拍/分钟") : "";
-        String pageSize = sheetInfo.hasPageSize() ? HtmlUtil.textToHtml(sheetInfo.getPageSize() + " 页") : "";
+        String name = sheetInfo.hasName() ? HtmlUtil.renderFontFallback(HtmlUtil.wrapLineByWidth(StringUtil.shorten(sheetInfo.getName(), RendererConstants.STRING_MAX_LENGTH), tw)) : "";
+        String difficulty = sheetInfo.hasDifficulty() ? HtmlUtil.renderFontFallback(sheetInfo.getDifficulty() + "难度") : "";
+        String musicKey = sheetInfo.hasMusicKey() ? HtmlUtil.renderFontFallback(sheetInfo.getMusicKey() + "调") : "";
+        String playVersion = sheetInfo.hasPlayVersion() ? HtmlUtil.renderFontFallback(sheetInfo.getPlayVersion()) : "";
+        String chordName = sheetInfo.hasChordName() ? HtmlUtil.renderFontFallback(sheetInfo.getChordName()) : "";
+        String bpm = sheetInfo.hasBpm() ? HtmlUtil.renderFontFallback(sheetInfo.getBpm() + " 拍/分钟") : "";
+        String pageSize = sheetInfo.hasPageSize() ? HtmlUtil.renderFontFallback(sheetInfo.getPageSize() + " 页") : "";
 
         iconLabel.setText(source);
         nameLabel.setText(name);

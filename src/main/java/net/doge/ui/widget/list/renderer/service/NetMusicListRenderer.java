@@ -107,14 +107,14 @@ public class NetMusicListRenderer extends CustomListCellRenderer {
         durationLabel.setForeground(textColor);
 
         int lw = list.getVisibleRect().width - ScaleUtil.scale(10), maxWidth = (lw - (innerPanel.getComponentCount() - 1) * ((GridLayout) innerPanel.getLayout()).getHgap()) / innerPanel.getComponentCount();
-        String source = HtmlUtil.textToHtml(NetResourceSource.NAMES[musicInfo.getSource()]
+        String source = HtmlUtil.renderFontFallback(NetResourceSource.NAMES[musicInfo.getSource()]
                 + (musicInfo.hasQualityType() ? " " + AudioQuality.QT_NAMES[musicInfo.getQualityType()] : ""));
-        String name = musicInfo.hasName() ? HtmlUtil.textToHtml(HtmlUtil.wrapLineByWidth(StringUtil.shorten(musicInfo.getName(), RendererConstants.STRING_MAX_LENGTH), maxWidth)) : "";
-        String artist = musicInfo.hasArtist() ? HtmlUtil.textToHtml(HtmlUtil.wrapLineByWidth(
+        String name = musicInfo.hasName() ? HtmlUtil.renderFontFallback(HtmlUtil.wrapLineByWidth(StringUtil.shorten(musicInfo.getName(), RendererConstants.STRING_MAX_LENGTH), maxWidth)) : "";
+        String artist = musicInfo.hasArtist() ? HtmlUtil.renderFontFallback(HtmlUtil.wrapLineByWidth(
                 StringUtil.shorten(musicInfo.getArtist(), RendererConstants.STRING_MAX_LENGTH), maxWidth)) : "";
-        String albumName = musicInfo.hasAlbumName() ? HtmlUtil.textToHtml(HtmlUtil.wrapLineByWidth(
+        String albumName = musicInfo.hasAlbumName() ? HtmlUtil.renderFontFallback(HtmlUtil.wrapLineByWidth(
                 StringUtil.shorten(musicInfo.getAlbumName(), RendererConstants.STRING_MAX_LENGTH), maxWidth)) : "";
-        String duration = HtmlUtil.textToHtml(musicInfo.hasDuration() ? DurationUtil.format(musicInfo.getDuration()) : "--:--");
+        String duration = HtmlUtil.renderFontFallback(musicInfo.hasDuration() ? DurationUtil.format(musicInfo.getDuration()) : "--:--");
 
         iconLabel.setText(source);
         nameLabel.setText(name);
@@ -131,7 +131,7 @@ public class NetMusicListRenderer extends CustomListCellRenderer {
         outerPanel.add(innerPanel, BorderLayout.CENTER);
 
         if (musicInfo.hasLyricMatch()) {
-            String lyricMatch = HtmlUtil.textToHtml(HtmlUtil.wrapLineByWidth(musicInfo.getLyricMatch(), lw));
+            String lyricMatch = HtmlUtil.renderFontFallback(HtmlUtil.wrapLineByWidth(musicInfo.getLyricMatch(), lw));
             lyricMatchLabel.setText(lyricMatch);
             lyricMatchLabel.setForeground(textColor);
             Dimension p = lyricMatchLabel.getPreferredSize();

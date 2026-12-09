@@ -167,7 +167,7 @@ public class VideoDialog extends AbstractTitledDialog {
     private final NetMvInfo mvInfo;
 
     public VideoDialog(NetMvInfo mvInfo, String dest, MainFrame f) {
-        super(f, HtmlUtil.textToHtml(StringUtil.shorten(mvInfo.toSimpleString(), ScaleUtil.scale(60))));
+        super(f, HtmlUtil.renderFontFallback(StringUtil.shorten(mvInfo.toSimpleString(), ScaleUtil.scale(60))));
         this.isLocal = dest != null;
         this.mvInfo = mvInfo;
         this.uri = isLocal ? dest : mvInfo.getPlayUrl();
@@ -504,8 +504,8 @@ public class VideoDialog extends AbstractTitledDialog {
             @Override
             public void mouseReleased(MouseEvent e) {
                 // 右键或者左键双击切换全屏
-                if (fullScreen && e.getButton() == MouseEvent.BUTTON3
-                        || e.getClickCount() == 2 && e.getButton() == MouseEvent.BUTTON1) {
+                if (fullScreen && SwingUtilities.isRightMouseButton(e)
+                        || e.getClickCount() == 2 && SwingUtilities.isLeftMouseButton(e)) {
                     switchWindow();
                 }
             }

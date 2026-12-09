@@ -299,7 +299,7 @@ public class ManageCustomStyleDialog extends AbstractTitledDialog {
             @Override
             public void mouseReleased(MouseEvent e) {
                 // 鼠标左键双击应用主题
-                if (e.getClickCount() == 2 && e.getButton() == MouseEvent.BUTTON1) {
+                if (e.getClickCount() == 2 && SwingUtilities.isLeftMouseButton(e)) {
                     applyButton.doClick();
                 }
             }

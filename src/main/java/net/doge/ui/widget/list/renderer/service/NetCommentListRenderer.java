@@ -84,7 +84,7 @@ public class NetCommentListRenderer extends CustomListCellRenderer {
             profileIcon.setImage(profile);
             iconLabel.setIcon(profileIcon);
         } else iconLabel.setIcon(defaultProfile);
-        textLabel.setText(HtmlUtil.textToHtmlWithSpace(HtmlUtil.wrapLineByWidth(commentInfo.toString(), lw - ScaleUtil.scale(sub ? 235 : 160))));
+        textLabel.setText(HtmlUtil.renderFontFallback(HtmlUtil.wrapLineByWidth(commentInfo.toString(), lw - ScaleUtil.scale(sub ? 235 : 160)), true, false));
 
         // 缩进
         outerPanel.setBorder(new HDEmptyBorder(6, sub ? 120 : 45, 0, 0));
@@ -157,12 +157,12 @@ public class NetCommentListRenderer extends CustomListCellRenderer {
 //
 //        int lw = list.getVisibleRect().width - 10;
 //
-//        String name = StringUtil.textToHtml(commentInfo.getUsername());
+//        String name = HtmlUtil.renderFontFallback(commentInfo.getUsername());
 //        String time = commentInfo.getTime();
-//        String content = StringUtil.textToHtml(commentInfo.getContent());
+//        String content = HtmlUtil.renderFontFallback(commentInfo.getContent());
 //        String likedCount = String.valueOf(commentInfo.getLikedCount());
 //
-////        label.setText(StringUtil.textToHtmlWithSpace(StringUtil.wrapLineByWidth(commentInfo.toString(), lw - (sub ? 235 : 160))));
+////        label.setText(HtmlUtil.renderFontFallback(HtmlUtil.wrapLineByWidth(commentInfo.toString(), lw - (sub ? 235 : 160)), true, false));
 ////        label.setBorder(new HDEmptyBorder(0, sub ? 120 : 45, 0, 0));
 ////        label.setFont(customFont);
 ////        label.setIcon(profile != null ? new ImageIcon(profile) : defaultProfile);

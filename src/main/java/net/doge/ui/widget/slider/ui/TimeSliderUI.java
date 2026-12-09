@@ -130,7 +130,7 @@ public class TimeSliderUI extends BasicSliderUI {
                     String lyric = isMusic ? f.getTimeLyric(cSec) : "";
                     dialog.setMessage(String.format("%s / %s", DurationUtil.format(cSec), dStr));
                     if (lyricDialog != null) {
-                        lyricDialog.setMessage(HtmlUtil.textToHtml(lyric));
+                        lyricDialog.setMessage(HtmlUtil.renderFontFallback(lyric));
                         lyricDialog.updateSize();
                         // 将把手坐标转为屏幕上的坐标，确定歌词对话框位置
                         Point p = new Point(thumbRect.x, thumbRect.y);

@@ -39,7 +39,7 @@ public class DialogButton extends BaseButton implements ExtendedOpacitySupported
 
     // 常规按钮
     public DialogButton(String text, Color foreground, boolean htmlMode) {
-        super(htmlMode ? HtmlUtil.textToHtml(text) : text);
+        super(htmlMode ? HtmlUtil.renderFontFallback(text) : text);
         setForeground(foreground);
         init();
     }
@@ -91,48 +91,5 @@ public class DialogButton extends BaseButton implements ExtendedOpacitySupported
         g2d.fillRoundRect(0, 0, getWidth(), getHeight(), arc, arc);
         GraphicsUtil.srcOver(g2d, extendedOpacity);
         super.paintComponent(g);
-
-//        // 画文字
-//        String text = getText();
-//        FontMetrics fontMetrics = getFontMetrics(getFont());
-//        int stringHeight = fontMetrics.getHeight();
-//        g2d.setColor(foreColor);
-//        GraphicsUtil.srcOver(g2d);
-//
-//        FontMetrics[] metrics = new FontMetrics[Fonts.TYPES.size()];
-//        for (int i = 0, len = metrics.length; i < len; i++) {
-//            metrics[i] = getFontMetrics(Fonts.TYPES.get(i));
-//        }
-//
-//        // 计算宽度
-//        int stringWidth = 0;
-//        for (int i = 0, len = text.length(); i < len; i++) {
-//            int codePoint = text.codePointAt(i);
-//            char[] chars = Character.toChars(codePoint);
-//            String str = new String(chars);
-//            for (int j = 0, l = metrics.length; j < l; j++) {
-//                if (!Fonts.TYPES.get(j).canDisplay(codePoint)) continue;
-//                    stringWidth += metrics[j].stringWidth(str);
-//                    i += chars.length - 1;
-//                    break;
-//            }
-//        }
-//
-//        int widthDrawn = 0, width = getWidth(), height = getHeight();
-//        for (int i = 0, len = text.length(); i < len; i++) {
-//            int codePoint = text.codePointAt(i);
-//            char[] chars = Character.toChars(codePoint);
-//            String str = new String(chars);
-//            for (int j = 0, l = metrics.length; j < l; j++) {
-//                if (!Fonts.TYPES.get(j).canDisplay(codePoint)) continue;
-//                    // 只画显示不出的文字
-//                    if (j == 0) continue;
-//                    g2d.setFont(Fonts.TYPES.get(j));
-//                    g2d.drawString(str, (width - stringWidth) / 2 + widthDrawn, (height - stringHeight) / 2 + 16);
-//                    widthDrawn += metrics[j].stringWidth(str);
-//                    i += chars.length - 1;
-//                    break;
-//            }
-//        }
     }
 }

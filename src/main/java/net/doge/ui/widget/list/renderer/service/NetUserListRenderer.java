@@ -110,16 +110,16 @@ public class NetUserListRenderer extends CustomListCellRenderer {
 
         int pw = RendererConstants.CELL_WIDTH, tw = RendererConstants.TEXT_WIDTH;
         String source = "<html></html>";
-        String name = userInfo.hasName() ? HtmlUtil.textToHtml(HtmlUtil.wrapLineByWidth(StringUtil.shorten(userInfo.getName(), RendererConstants.STRING_MAX_LENGTH), tw)) : "";
-        String gender = userInfo.hasGender() ? HtmlUtil.textToHtml(userInfo.getGender()) : "";
+        String name = userInfo.hasName() ? HtmlUtil.renderFontFallback(HtmlUtil.wrapLineByWidth(StringUtil.shorten(userInfo.getName(), RendererConstants.STRING_MAX_LENGTH), tw)) : "";
+        String gender = userInfo.hasGender() ? HtmlUtil.renderFontFallback(userInfo.getGender()) : "";
         boolean hasRadioCount = userInfo.hasRadioCount(), hasProgramCount = userInfo.hasProgramCount();
-        String playlistCount = userInfo.hasPlaylistCount() ? HtmlUtil.textToHtml(userInfo.getPlaylistCount() + " 歌单")
-                : hasRadioCount && hasProgramCount ? HtmlUtil.textToHtml(userInfo.getRadioCount() + " 电台，" + userInfo.getProgramCount() + " 节目")
-                : hasRadioCount ? HtmlUtil.textToHtml(userInfo.getRadioCount() + " 电台")
-                : hasProgramCount ? HtmlUtil.textToHtml(userInfo.getProgramCount() + (userInfo.fromDt() ? " 专辑" : userInfo.fromBI() ? " 视频" : " 节目"))
+        String playlistCount = userInfo.hasPlaylistCount() ? HtmlUtil.renderFontFallback(userInfo.getPlaylistCount() + " 歌单")
+                : hasRadioCount && hasProgramCount ? HtmlUtil.renderFontFallback(userInfo.getRadioCount() + " 电台，" + userInfo.getProgramCount() + " 节目")
+                : hasRadioCount ? HtmlUtil.renderFontFallback(userInfo.getRadioCount() + " 电台")
+                : hasProgramCount ? HtmlUtil.renderFontFallback(userInfo.getProgramCount() + (userInfo.fromDt() ? " 专辑" : userInfo.fromBI() ? " 视频" : " 节目"))
                 : "";
-        String follow = userInfo.hasFollow() ? HtmlUtil.textToHtml(LangUtil.formatNumber(userInfo.getFollow()) + " 关注") : "";
-        String fan = userInfo.hasFan() ? HtmlUtil.textToHtml(LangUtil.formatNumber(userInfo.getFan()) + " 粉丝") : "";
+        String follow = userInfo.hasFollow() ? HtmlUtil.renderFontFallback(LangUtil.formatNumber(userInfo.getFollow()) + " 关注") : "";
+        String fan = userInfo.hasFan() ? HtmlUtil.renderFontFallback(LangUtil.formatNumber(userInfo.getFan()) + " 粉丝") : "";
 
         avatarLabel.setText(source);
         nameLabel.setText(name);

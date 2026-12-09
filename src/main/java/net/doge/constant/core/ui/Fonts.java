@@ -7,7 +7,6 @@ import net.doge.util.ui.ScaleUtil;
 import java.awt.*;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Locale;
 
 /**
  * @author Doge
@@ -71,7 +70,7 @@ public class Fonts {
         TYPES_BIG.add(EMOJI_BIG);
         TYPES_HUGE.add(EMOJI_HUGE);
         // 加载所有安装的字体
-        String[] names = GraphicsEnvironment.getLocalGraphicsEnvironment().getAvailableFontFamilyNames(Locale.ENGLISH);
+        String[] names = GraphicsEnvironment.getLocalGraphicsEnvironment().getAvailableFontFamilyNames();
         for (String name : names) {
             TYPES.add(new Font(name, Font.BOLD, FONT_SIZE));
             TYPES_BIG.add(new Font(name, Font.BOLD, BIG_SIZE));

@@ -1,9 +1,13 @@
 package net.doge.util.core.text;
 
+import com.ibm.icu.lang.UCharacter;
+import com.ibm.icu.lang.UProperty;
+import com.ibm.icu.text.BreakIterator;
 import net.doge.constant.core.ui.Fonts;
 import net.doge.util.core.StringUtil;
 import org.jsoup.Jsoup;
 import org.jsoup.nodes.Element;
+import org.jsoup.nodes.Entities;
 import org.jsoup.nodes.Node;
 import org.jsoup.nodes.TextNode;
 
@@ -12,6 +16,7 @@ import java.awt.*;
 import java.util.HashMap;
 import java.util.Locale;
 import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * @author Doge
@@ -19,14 +24,8 @@ import java.util.Map;
  * @date 2020/12/15
  */
 public class HtmlUtil {
-    private static final Map<Character, String> cMap = new HashMap<>();
-
-    static {
-        cMap.put(' ', "&nbsp;");
-        cMap.put('<', "&lt;");
-        cMap.put('>', "&gt;");
-        cMap.put('\n', "<br>");
-    }
+    private static final Font LOGICAL_FONT = new Font(Font.DIALOG, Font.PLAIN, 12);
+    private static final Map<Locale, Map<Font, String>> SWING_FONT_FAMILIES = new ConcurrentHashMap<>();
 
     /**
      * 从元素提取文本，替换 <br><li><p><dd> 为 \n
@@ -50,78 +49,158 @@ public class HtmlUtil {
         return sb.toString();
     }
 
-    /**
-     * 将无法显示的字符通过 HTML 换种字体显示
-     *
-     * @param text
-     * @return
-     */
-    public static String textToHtmlWithSpace(String text) {
-        return textToHtml(text, true, false);
+    // 按默认空格与折行规则为纯文本应用字体回退
+    public static String renderFontFallback(String text) {
+        return renderFontFallback(text, false, false);
     }
 
     /**
-     * 将无法显示的字符通过 HTML 换种字体显示
+     * 生成适合 Swing 的 HTML，为文本中的完整字符簇选择回退字体
      *
-     * @param text
-     * @return
+     * @param text       待显示的纯文本
+     * @param withSpace  是否将普通空格转义为不间断空格
+     * @param noAutoWrap 是否禁止自动折行，原文换行仍会显示
+     * @return 转义后的 Swing HTML，空文本原样返回
      */
-    public static String textToHtmlNoWrap(String text) {
-        return textToHtml(text, false, true);
-    }
-
-    /**
-     * 将无法显示的字符通过 HTML 换种字体显示
-     *
-     * @param text
-     * @return
-     */
-    public static String textToHtml(String text) {
-        return textToHtml(text, false, false);
-    }
-
-    /**
-     * 将无法显示的字符通过 HTML 换种字体显示，不替换空格
-     *
-     * @param text
-     * @return
-     */
-    public static String textToHtml(String text, boolean withSpace, boolean noWrap) {
-        if (text == null || text.startsWith("<html>") || text.trim().isEmpty()) return text;
-        StringBuilder sb = new StringBuilder();
-        sb.append(String.format("<html><div style=\"%sfont-family:%s\">", noWrap ? "white-space:nowrap;" : "", Fonts.NORMAL.getFontName(Locale.ENGLISH)));
-        for (int i = 0, len = text.length(); i < len; i++) {
-            int codePoint = text.codePointAt(i);
-            char[] chars = Character.toChars(codePoint);
-            String str = new String(chars);
-            if ((withSpace || chars[0] != ' ') && cMap.containsKey(chars[0])) {
-                sb.append(cMap.get(chars[0]));
+    public static String renderFontFallback(String text, boolean withSpace, boolean noAutoWrap) {
+        if (StringUtil.isEmpty(text)) return text;
+        Font defaultFont = Fonts.NORMAL != null ? Fonts.NORMAL : LOGICAL_FONT;
+        Font currentFont = defaultFont;
+        StringBuilder html = new StringBuilder(text.length() + 64);
+        html.append("<html><div");
+        appendFontStyle(html, defaultFont, noAutoWrap);
+        BreakIterator breaks = BreakIterator.getCharacterInstance(Locale.ROOT);
+        breaks.setText(text);
+        for (int start = breaks.first(), end = breaks.next(); end != BreakIterator.DONE; start = end, end = breaks.next()) {
+            if (isLineBreak(text.codePointAt(start))) {
+                if (currentFont != defaultFont) html.append("</span>");
+                currentFont = defaultFont;
+                html.append("<br>");
                 continue;
             }
-            for (int j = 0, l = Fonts.TYPES.size(); j < l; j++) {
-                if (!Fonts.TYPES.get(j).canDisplay(codePoint)) continue;
-                // 默认字体
-                if (j == 0) sb.append(chars[0]);
-                else
-                    sb.append(String.format("<span style=\"font-family:%s\">%s</span>", Fonts.TYPES.get(j).getFontName(), str));
-                i += chars.length - 1;
-                break;
+            Font font = findDisplayFont(text, start, end, currentFont);
+            if (font != currentFont) {
+                if (currentFont != defaultFont) html.append("</span>");
+                if (font != defaultFont) appendFontStyle(html.append("<span"), font, noAutoWrap);
+                currentFont = font;
+            }
+            for (int offset = start; offset < end; ) {
+                int codePoint = text.codePointAt(offset);
+                appendHtmlCodePoint(html, codePoint, withSpace);
+                offset += Character.charCount(codePoint);
             }
         }
-        sb.append("</div></html>");
-        return sb.toString();
+        if (currentFont != defaultFont) html.append("</span>");
+        return html.append("</div></html>").toString();
+    }
+
+    // 设置字族，字号和颜色由控件继承
+    private static void appendFontStyle(StringBuilder html, Font font, boolean noAutoWrap) {
+        Locale locale = Locale.getDefault();
+        String family = SWING_FONT_FAMILIES.computeIfAbsent(locale, key -> new ConcurrentHashMap<>())
+                .computeIfAbsent(font, key -> resolveSwingFontFamily(key, locale))
+                .replace("\\", "\\\\").replace("'", "\\'");
+        html.append(" style=\"font-family:'").append(escape(family).replace("\"", "&quot;")).append("';");
+        if (noAutoWrap) html.append("white-space:nowrap;");
+        html.append("\">");
+    }
+
+    // Swing HTML 会按名称重新查找字体，选择能解析回原字面的名称
+    private static String resolveSwingFontFamily(Font font, Locale locale) {
+        String family = font.getFamily(locale);
+        String face = font.getFontName(Locale.ENGLISH);
+        String[] candidates = {family, font.getName(), font.getFamily(Locale.ENGLISH), face};
+        for (String candidate : candidates) {
+            Font resolved = new Font(candidate, font.getStyle(), font.getSize());
+            if (resolved.getFontName(Locale.ENGLISH).equals(face)) return candidate;
+        }
+        return family;
+    }
+
+    // 优先使用能覆盖整个字符簇的字体，找不到时保留基字符的字体
+    private static Font findDisplayFont(String text, int start, int end, Font currentFont) {
+        int first = start;
+        while (first < end) {
+            int codePoint = text.codePointAt(first);
+            if (needsGlyph(codePoint)) break;
+            first += Character.charCount(codePoint);
+        }
+        if (first == end) return currentFont;
+
+        int base = text.codePointAt(first);
+        int remaining = first + Character.charCount(base);
+        Font baseFont = null;
+        for (Font font : Fonts.TYPES) {
+            if (font == null || !font.canDisplay(base)) continue;
+            if (baseFont == null) baseFont = font;
+            int offset = remaining;
+            while (offset < end) {
+                int codePoint = text.codePointAt(offset);
+                if (needsGlyph(codePoint) && !font.canDisplay(codePoint)) break;
+                offset += Character.charCount(codePoint);
+            }
+            if (offset == end) return font;
+        }
+        return baseFont != null ? baseFont : (Fonts.NORMAL != null ? Fonts.NORMAL : LOGICAL_FONT);
+    }
+
+    // 连接符、变体选择符和方向控制符随字符簇保留，无需各自具有字形
+    private static boolean needsGlyph(int codePoint) {
+        return !Character.isISOControl(codePoint)
+                && !UCharacter.hasBinaryProperty(codePoint, UProperty.DEFAULT_IGNORABLE_CODE_POINT);
+    }
+
+    // 识别 Windows、Unix 和 Unicode 的显式换行
+    private static boolean isLineBreak(int codePoint) {
+        return codePoint == '\n' || codePoint == '\r' || codePoint == '\u000B' || codePoint == '\f'
+                || codePoint == '\u0085' || codePoint == '\u2028' || codePoint == '\u2029';
+    }
+
+    // 转义纯文本中的 HTML 字符，并替换无效的 UTF-16 代理项和控制字符
+    private static void appendHtmlCodePoint(StringBuilder html, int codePoint, boolean withSpace) {
+        switch (codePoint) {
+            case ' ':
+                html.append(withSpace ? "&nbsp;" : " ");
+                break;
+            case '<':
+                html.append("&lt;");
+                break;
+            case '>':
+                html.append("&gt;");
+                break;
+            case '&':
+                html.append("&amp;");
+                break;
+            case '"':
+                html.append("&quot;");
+                break;
+            case '\'':
+                html.append("&#39;");
+                break;
+            case '\t':
+                html.append(withSpace ? "&nbsp;&nbsp;&nbsp;&nbsp;" : "\t");
+                break;
+            case '\u00A0':
+                html.append("&nbsp;");
+                break;
+            default:
+                if (Character.isISOControl(codePoint)
+                        || codePoint >= Character.MIN_SURROGATE && codePoint <= Character.MAX_SURROGATE)
+                    html.append('\uFFFD');
+                else html.appendCodePoint(codePoint);
+        }
     }
 
     /**
      * 去掉字符串中所有 HTML 标签，并将转义后的符号还原
      *
-     * @param s
+     * @param html
      * @return
      */
-    public static String stripHtml(String s) {
-        if (StringUtil.isEmpty(s)) return s;
+    public static String stripHtml(String html) {
+        if (StringUtil.isEmpty(html)) return html;
         StringBuilder result = new StringBuilder();
-        appendText(Jsoup.parseBodyFragment(s).body(), result);
+        appendText(Jsoup.parseBodyFragment(html).body(), result);
         return result.toString();
     }
 
@@ -141,45 +220,50 @@ public class HtmlUtil {
         }
     }
 
+    /**
+     * 转义 HTML 特殊字符
+     *
+     * @param text
+     * @return
+     */
+    public static String escape(String text) {
+        if (StringUtil.isEmpty(text)) return text;
+        return Entities.escape(text);
+    }
+
+    // 按默认字号测宽，在返回的纯文本中插入换行
     public static String wrapLineByWidth(String text, int thresholdWidth) {
         return wrapLineByWidth(text, thresholdWidth, Fonts.FONT_SIZE);
     }
 
-    /**
-     * 字符串宽度 thresholdWidth 加 <br/> 换行
-     *
-     * @param text
-     * @param thresholdWidth
-     * @return
-     */
+    // 使用与字体回退渲染相同的字符簇边界和字体顺序测宽
     public static String wrapLineByWidth(String text, int thresholdWidth, int fontSize) {
-        if (thresholdWidth < 0) return text;
-        StringBuilder sb = new StringBuilder();
-        int sw = 0;
+        if (thresholdWidth < 0 || StringUtil.isEmpty(text)) return text;
+        StringBuilder wrapped = new StringBuilder(text.length());
+        int lineWidth = 0;
         JLabel label = new JLabel();
-        for (int i = 0, len = text.length(); i < len; i++) {
-            int codePoint = text.codePointAt(i);
-            char[] chars = Character.toChars(codePoint);
-            String str = new String(chars);
-
-            for (int j = 0, l = Fonts.TYPES.size(); j < l; j++) {
-                Font font = Fonts.TYPES.get(j);
-                // 不同字体大小对应的字符宽度不同
-                if (font.getSize() != fontSize) font = font.deriveFont((float) fontSize);
-                if (!font.canDisplay(codePoint)) continue;
-                if (chars[0] != '\n') {
-                    int tw = label.getFontMetrics(font).stringWidth(str);
-                    sw += tw;
-                    if (sw >= thresholdWidth) {
-                        sb.append('\n');
-                        sw = tw;
-                    }
-                } else sw = 0;
-                sb.append(str);
-                i += chars.length - 1;
-                break;
+        Map<Font, FontMetrics> metrics = new HashMap<>();
+        Font defaultFont = Fonts.NORMAL != null ? Fonts.NORMAL : LOGICAL_FONT;
+        Font currentFont = defaultFont;
+        BreakIterator breaks = BreakIterator.getCharacterInstance(Locale.ROOT);
+        breaks.setText(text);
+        for (int start = breaks.first(), end = breaks.next(); end != BreakIterator.DONE; start = end, end = breaks.next()) {
+            if (isLineBreak(text.codePointAt(start))) {
+                wrapped.append(text, start, end);
+                lineWidth = 0;
+                currentFont = defaultFont;
+                continue;
             }
+            currentFont = findDisplayFont(text, start, end, currentFont);
+            FontMetrics fm = metrics.computeIfAbsent(currentFont, font -> label.getFontMetrics(font.deriveFont((float) fontSize)));
+            int clusterWidth = fm.stringWidth(text.substring(start, end));
+            if (lineWidth > 0 && lineWidth + clusterWidth > thresholdWidth) {
+                wrapped.append('\n');
+                lineWidth = 0;
+            }
+            wrapped.append(text, start, end);
+            lineWidth += clusterWidth;
         }
-        return sb.toString();
+        return wrapped.toString();
     }
 }

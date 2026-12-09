@@ -143,7 +143,7 @@ public class LyricListRenderer extends CustomListCellRenderer implements StableC
         else {
             lyricLabel.setFont(index == lRow ? shrinkFont : normalLyricTargetFont);
             // 对长歌词手动添加 <br> 换行，由于排版问题取消自动换行
-            lyricLabel.setText(HtmlUtil.textToHtmlNoWrap(HtmlUtil.wrapLineByWidth(plainLyric, maxWidth, normalLyricTargetFont.getSize())));
+            lyricLabel.setText(HtmlUtil.renderFontFallback(HtmlUtil.wrapLineByWidth(plainLyric, maxWidth, normalLyricTargetFont.getSize()), false, true));
             lyricLabel.setIcon(null);
         }
 
@@ -158,7 +158,7 @@ public class LyricListRenderer extends CustomListCellRenderer implements StableC
             if (index == row) subLyricLabel.setOpacity(highlightMaxOpacity);
             else if (index < row) subLyricLabel.setOpacity(normalMinOpacity);
             else subLyricLabel.setOpacity(normalMaxOpacity);
-            subLyricLabel.setText(HtmlUtil.textToHtmlNoWrap(HtmlUtil.wrapLineByWidth(subLyric, maxWidth, normalLyricTargetFont.getSize())));
+            subLyricLabel.setText(HtmlUtil.renderFontFallback(HtmlUtil.wrapLineByWidth(subLyric, maxWidth, normalLyricTargetFont.getSize()), false, true));
         } else {
             subLyricLabel.setText("");
         }
@@ -194,7 +194,7 @@ public class LyricListRenderer extends CustomListCellRenderer implements StableC
     private int measureLyricHeight(String text, Font font, int width) {
         JLabel probe = new JLabel();
         probe.setFont(font);
-        probe.setText(HtmlUtil.textToHtmlNoWrap(HtmlUtil.wrapLineByWidth(text, width, font.getSize())));
+        probe.setText(HtmlUtil.renderFontFallback(HtmlUtil.wrapLineByWidth(text, width, font.getSize()), false, true));
         return probe.getPreferredSize().height;
     }
 

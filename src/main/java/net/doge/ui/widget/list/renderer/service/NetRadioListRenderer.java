@@ -107,12 +107,12 @@ public class NetRadioListRenderer extends CustomListCellRenderer {
 
         int pw = RendererConstants.CELL_WIDTH, tw = RendererConstants.TEXT_WIDTH;
         String source = "<html></html>";
-        String name = radioInfo.hasName() ? HtmlUtil.textToHtml(HtmlUtil.wrapLineByWidth(StringUtil.shorten(radioInfo.getName(), RendererConstants.STRING_MAX_LENGTH), tw)) : "";
-        String dj = HtmlUtil.textToHtml(HtmlUtil.wrapLineByWidth(
+        String name = radioInfo.hasName() ? HtmlUtil.renderFontFallback(HtmlUtil.wrapLineByWidth(StringUtil.shorten(radioInfo.getName(), RendererConstants.STRING_MAX_LENGTH), tw)) : "";
+        String dj = HtmlUtil.renderFontFallback(HtmlUtil.wrapLineByWidth(
                 StringUtil.shorten(radioInfo.hasDj() ? radioInfo.getDj() : "", RendererConstants.STRING_MAX_LENGTH), tw));
-        String category = radioInfo.hasCategory() ? HtmlUtil.textToHtml(radioInfo.getCategory()) : "";
-        String trackCount = radioInfo.hasTrackCount() ? HtmlUtil.textToHtml(radioInfo.getTrackCount() + " 节目") : "";
-        String playCount = radioInfo.hasPlayCount() ? HtmlUtil.textToHtml(LangUtil.formatNumber(radioInfo.getPlayCount()) + " 播放") : "";
+        String category = radioInfo.hasCategory() ? HtmlUtil.renderFontFallback(radioInfo.getCategory()) : "";
+        String trackCount = radioInfo.hasTrackCount() ? HtmlUtil.renderFontFallback(radioInfo.getTrackCount() + " 节目") : "";
+        String playCount = radioInfo.hasPlayCount() ? HtmlUtil.renderFontFallback(LangUtil.formatNumber(radioInfo.getPlayCount()) + " 播放") : "";
 //        String createTime = radioInfo.hasCreateTime() ? radioInfo.getCreateTime() : "";
 
         iconLabel.setText(source);

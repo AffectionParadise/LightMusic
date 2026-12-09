@@ -240,7 +240,7 @@ public class DesktopLyricDialog extends BaseDialog {
             @Override
             public void mousePressed(MouseEvent e) {
                 if (f.desktopLyricLocked) return;
-                if (e.getButton() != MouseEvent.BUTTON1) return;
+                if (!SwingUtilities.isLeftMouseButton(e)) return;
                 origin.x = e.getX();
                 origin.y = e.getY();
             }

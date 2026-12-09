@@ -133,7 +133,7 @@
 //        else {
 //            label.setFont(index == lRow ? shrinkFont : defaultFont);
 //            // 对长歌词手动添加 <br> 换行，由于排版问题取消自动换行
-//            label.setText(HtmlUtil.textToHtmlNoWrap(HtmlUtil.wrapLineByWidth(plainLyric, maxWidth, defaultFont.getSize())));
+//            label.setText(HtmlUtil.renderFontFallback(HtmlUtil.wrapLineByWidth(plainLyric, maxWidth, defaultFont.getSize()), false, true));
 //            label.setIcon(null);
 //        }
 //        // 设置 list 对应行的高度

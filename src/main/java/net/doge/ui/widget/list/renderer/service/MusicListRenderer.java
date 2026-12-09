@@ -120,18 +120,18 @@ public class MusicListRenderer extends CustomListCellRenderer {
         durationLabel.setForeground(textColor);
 
         int lw = list.getVisibleRect().width - ScaleUtil.scale(10), maxWidth = (lw - (outerPanel.getComponentCount() - 1) * ((GridLayout) outerPanel.getLayout()).getHgap()) / outerPanel.getComponentCount();
-        String source = HtmlUtil.textToHtml(isFile ? "  " : NetResourceSource.NAMES[musicInfo.getSource()]
+        String source = HtmlUtil.renderFontFallback(isFile ? "  " : NetResourceSource.NAMES[musicInfo.getSource()]
                 + (musicInfo.hasQualityType() ? " " + AudioQuality.QT_NAMES[musicInfo.getQualityType()] : ""));
-        String name = HtmlUtil.textToHtml(HtmlUtil.wrapLineByWidth(
+        String name = HtmlUtil.renderFontFallback(HtmlUtil.wrapLineByWidth(
                 StringUtil.shorten(isFile ? file.hasSongName() ? file.getSongName() : file.toString() : musicInfo.hasName() ? musicInfo.getName() : "", RendererConstants.STRING_MAX_LENGTH),
                 maxWidth));
-        String artist = HtmlUtil.textToHtml(HtmlUtil.wrapLineByWidth(
+        String artist = HtmlUtil.renderFontFallback(HtmlUtil.wrapLineByWidth(
                 StringUtil.shorten(isFile ? file.hasArtist() ? file.getArtist() : "" : musicInfo.hasArtist() ? musicInfo.getArtist() : "", RendererConstants.STRING_MAX_LENGTH),
                 maxWidth));
-        String albumName = HtmlUtil.textToHtml(HtmlUtil.wrapLineByWidth(
+        String albumName = HtmlUtil.renderFontFallback(HtmlUtil.wrapLineByWidth(
                 StringUtil.shorten(isFile ? (file.hasAlbum() ? file.getAlbum() : "") : musicInfo.hasAlbumName() ? musicInfo.getAlbumName() : "", RendererConstants.STRING_MAX_LENGTH),
                 maxWidth));
-        String duration = HtmlUtil.textToHtml(isFile ? file.hasDuration() ? DurationUtil.format(file.getDuration()) : "--:--"
+        String duration = HtmlUtil.renderFontFallback(isFile ? file.hasDuration() ? DurationUtil.format(file.getDuration()) : "--:--"
                 : musicInfo.hasDuration() ? DurationUtil.format(musicInfo.getDuration()) : "--:--");
 
         iconLabel.setText(source);
