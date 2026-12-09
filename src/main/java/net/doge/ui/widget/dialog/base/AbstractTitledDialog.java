@@ -61,7 +61,7 @@ public abstract class AbstractTitledDialog extends AbstractShadowDialog {
 
         titleLabel.setFont(Fonts.NORMAL_TITLE2);
         titleLabel.setText(title);
-        setTitle(HtmlUtil.stripHtml(title));
+        setTitle(HtmlUtil.strip(title));
 
         UIStyle style = UIStyleStorage.currUIStyle;
         Color textColor = style.getTextColor();

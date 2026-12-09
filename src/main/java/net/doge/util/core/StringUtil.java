@@ -78,7 +78,7 @@ public class StringUtil {
      */
     public static String shortenBlank(String s) {
         if (s == null) return null;
-        return s.replaceAll(" +", " ");
+        return s.replaceAll("(?U)\\s+", " ");
     }
 
     /**

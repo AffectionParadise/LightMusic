@@ -53,8 +53,8 @@ public class MeArtistInfoReq {
             JSONObject data = artistInfoJson.getJSONObject("info").getJSONObject("organization");
 
             String coverImgUrl = data.getString("avatar");
-            String intro = HtmlUtil.stripHtml(data.getString("intro"));
-            String announcement = HtmlUtil.stripHtml(data.getString("announcement"));
+            String intro = HtmlUtil.strip(data.getString("intro"));
+            String announcement = HtmlUtil.strip(data.getString("announcement"));
 
             if (!artistInfo.hasDescription()) artistInfo.setDescription(intro + "\n\n" + announcement);
 

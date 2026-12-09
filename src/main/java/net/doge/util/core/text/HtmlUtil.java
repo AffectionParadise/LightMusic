@@ -197,7 +197,7 @@ public class HtmlUtil {
      * @param html
      * @return
      */
-    public static String stripHtml(String html) {
+    public static String strip(String html) {
         if (StringUtil.isEmpty(html)) return html;
         StringBuilder result = new StringBuilder();
         appendText(Jsoup.parseBodyFragment(html).body(), result);

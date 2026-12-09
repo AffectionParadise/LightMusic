@@ -15,20 +15,29 @@ import java.awt.*;
 
 /**
  * @author Doge
- * @description 自定义淡入淡出式对话框
+ * @description 自定义淡入淡出 Toast 式对话框
  * @date 2021/1/5
  */
 public class TipDialog extends AbstractShadowDialog {
+    private static final int TOP_MARGIN = ScaleUtil.scale(64);
+    private static final int SLIDE_DISTANCE = ScaleUtil.scale(18);
+    private static final long FADE_IN_DURATION_NANOS = 190_000_000L;
+    private static final long FADE_OUT_DURATION_NANOS = 150_000_000L;
+
     private final Font font = Fonts.NORMAL_MEDIUM;
     @Setter
     private int ms;
     private boolean closing;
+    private boolean useDefaultLocation;
+    private long animationStart;
+    private float startProgress;
+    private float progress;
 
     private String message = "";
     private final CustomLabel messageLabel = new CustomLabel(message);
 
-    private Timer opacityTimer;
-    private Timer closeTimer;
+    private final Timer animationTimer = new Timer(15, e -> updateAnimation());
+    private final Timer closeTimer = new Timer(0, e -> transitionClose());
 
     public TipDialog(MainFrame f, int ms) {
         this(f, null, ms);
@@ -51,11 +60,12 @@ public class TipDialog extends AbstractShadowDialog {
         setMessage(message);
         this.ms = ms;
         initView();
+        closeTimer.setRepeats(false);
         setAlwaysOnTop(onTop);
     }
 
     public boolean notEmpty() {
-        return StringUtil.notEmpty(HtmlUtil.stripHtml(message));
+        return StringUtil.notEmpty(HtmlUtil.strip(message));
     }
 
     public void setMessage(String message) {
@@ -66,14 +76,8 @@ public class TipDialog extends AbstractShadowDialog {
 
     public void updateSize() {
         FontMetrics metrics = messageLabel.getFontMetrics(font);
-        int sw = metrics.stringWidth(HtmlUtil.stripHtml(message)), sh = metrics.getHeight();
+        int sw = metrics.stringWidth(HtmlUtil.strip(message)), sh = metrics.getHeight();
         setSize(new Dimension(sw + ScaleUtil.scale(60) + 2 * pixels, sh + ScaleUtil.scale(40) + 2 * pixels));
-    }
-
-    private void updateView(boolean resetLocation) {
-        updateSize();
-        updateBgImg();
-        if (resetLocation) setLocationRelativeTo(null);
     }
 
     private void initView() {
@@ -81,28 +85,41 @@ public class TipDialog extends AbstractShadowDialog {
         messageLabel.setForeground(textColor);
         messageLabel.setFont(font);
         globalPanel.add(messageLabel, BorderLayout.CENTER);
-
-        initTimer();
     }
 
-    private void initTimer() {
-        opacityTimer = new Timer(2, e -> {
-            // 渐隐效果
-            float opacity = getOpacity();
-            if (closing) opacity = Math.max(0f, opacity - 0.02f);
-            else opacity = Math.min(1f, opacity + 0.02f);
-            setOpacity(opacity);
-            if (closing && opacity <= 0f || !closing && opacity >= 1f) {
-                opacityTimer.stop();
-                if (closing) close();
-                else if (ms > 0) closeTimer.start();
-            }
-        });
-        // 停留时间
-        closeTimer = new Timer(ms, ev -> {
-            transitionClose();
-            closeTimer.stop();
-        });
+    // 从当前进度继续动画，快速关闭或重新弹出时保持位置连续
+    private void startAnimation(boolean closing) {
+        this.closing = closing;
+        startProgress = progress;
+        animationStart = System.nanoTime();
+        animationTimer.start();
+    }
+
+    // 按实际耗时推进进出场动画，完全出现后开始计算停留时间
+    private void updateAnimation() {
+        long duration = closing ? FADE_OUT_DURATION_NANOS : FADE_IN_DURATION_NANOS;
+        float elapsed = (float) (System.nanoTime() - animationStart) / duration;
+        progress = closing ? Math.max(0f, startProgress - elapsed) : Math.min(1f, startProgress + elapsed);
+        applyAnimationFrame();
+        if (closing ? progress > 0f : progress < 1f) return;
+
+        animationTimer.stop();
+        if (closing) close();
+        else if (ms > 0) {
+            closeTimer.setInitialDelay(ms);
+            closeTimer.restart();
+        }
+    }
+
+    // 默认提示相对主窗口上沿滑动，手动定位的提示只更新透明度
+    private void applyAnimationFrame() {
+        float eased = progress * progress * (3f - 2f * progress);
+        if (useDefaultLocation) {
+            int x = f.getX() + (f.getWidth() - getWidth()) / 2;
+            int y = f.getY() + TOP_MARGIN - Math.round((1f - eased) * SLIDE_DISTANCE);
+            if (x != getX() || y != getY()) setLocation(x, y);
+        }
+        setOpacity(eased);
     }
 
     public void showDialog() {
@@ -110,16 +127,33 @@ public class TipDialog extends AbstractShadowDialog {
     }
 
     public void showDialog(boolean resetLocation) {
-        updateView(resetLocation);
+        if (!SwingUtilities.isEventDispatchThread()) {
+            SwingUtilities.invokeLater(() -> showDialog(resetLocation));
+            return;
+        }
+        if (isVisible()) {
+            if (closing) startAnimation(false);
+            else if (closeTimer.isRunning()) closeTimer.restart();
+            return;
+        }
+
+        updateSize();
+        updateBgImg();
+        useDefaultLocation = resetLocation;
+        progress = 0f;
+        applyAnimationFrame();
         f.currDialogs.add(this);
-        setOpacity(0);
         setVisible(true);
-        closing = false;
-        opacityTimer.start();
+        startAnimation(false);
     }
 
     public void transitionClose() {
-        closing = true;
-        opacityTimer.start();
+        if (!SwingUtilities.isEventDispatchThread()) {
+            SwingUtilities.invokeLater(this::transitionClose);
+            return;
+        }
+        if (!isVisible() || closing) return;
+        closeTimer.stop();
+        startAnimation(true);
     }
 }

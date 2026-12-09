@@ -149,6 +149,12 @@ import javax.swing.event.DocumentEvent;
 import javax.swing.event.DocumentListener;
 import javax.swing.event.ListDataEvent;
 import javax.swing.event.ListDataListener;
+import javax.swing.plaf.basic.BasicHTML;
+import javax.swing.text.SimpleAttributeSet;
+import javax.swing.text.StyleConstants;
+import javax.swing.text.View;
+import javax.swing.text.html.HTML;
+import javax.swing.text.html.HTMLDocument;
 import java.awt.*;
 import java.awt.datatransfer.Clipboard;
 import java.awt.datatransfer.StringSelection;
@@ -2789,6 +2795,7 @@ public class MainFrame extends JFrame {
             dispose();
             miniButton.transitionDrawBg(false);
             miniDialog = new MiniDialog(THIS);
+            initPlaybackCardStatusStyle(miniDialog.infoLabel);
             updatePlaybackCard();
             miniDialog.showDialog();
             miniButton.setIcon(ImageUtil.dye(miniIcon, UIStyleStorage.currUIStyle.getIconColor()));
@@ -9079,7 +9086,7 @@ public class MainFrame extends JFrame {
             else if (si == TabIndex.NET_RANK) l = rankCoverAndNameLabel;
             else if (si == TabIndex.NET_USER) l = userCoverAndNameLabel;
             else if (si == TabIndex.RECOMMEND) l = recommendItemCoverAndNameLabel;
-            copyToClipboard(HtmlUtil.stripHtml(l.getText()));
+            copyToClipboard(HtmlUtil.strip(l.getText()));
         });
         copyDescTagMenuItem.addActionListener(e -> {
             CustomLabel l = null;
@@ -9091,7 +9098,7 @@ public class MainFrame extends JFrame {
             else if (si == TabIndex.NET_USER) l = userTagLabel;
             else if (si == TabIndex.RECOMMEND) l = recommendItemTagLabel;
             if (l == null || l.isTextEmpty()) return;
-            copyToClipboard(HtmlUtil.stripHtml(l.getText()));
+            copyToClipboard(HtmlUtil.strip(l.getText()));
         });
         copyDescMenuItem.addActionListener(e -> {
             CustomLabel l = null;
@@ -9105,7 +9112,7 @@ public class MainFrame extends JFrame {
             else if (si == TabIndex.NET_USER) l = userDescriptionLabel;
             else if (si == TabIndex.RECOMMEND) l = recommendItemDescriptionLabel;
             if (l.isTextEmpty()) return;
-            copyToClipboard(HtmlUtil.stripHtml(l.getText()));
+            copyToClipboard(HtmlUtil.strip(l.getText()));
         });
 
         // 滚动条监听器
@@ -19626,6 +19633,7 @@ public class MainFrame extends JFrame {
         changePaneButton.setHorizontalAlignment(SwingConstants.LEADING);
         changePaneButton.setIconTextGap(ScaleUtil.scale(10));
         changePaneButton.setPreferredSize(new HDDimension(280, 66));
+        initPlaybackCardStatusStyle(changePaneButton);
         changePaneButton.setIcon(new ImageIcon(ImageUtil.radius(ImageUtil.width(ImageConstants.DEFAULT_IMG, changePaneImageWidth), TINY_ARC)));
         changePaneButton.addActionListener(e -> {
             // 动画状态无响应
@@ -20020,8 +20028,9 @@ public class MainFrame extends JFrame {
                 : (hasMotto ? motto : NO_LYRIC_MSG);
         String status = statusText;
         setTitle(hasTrack ? TITLE + "（" + status + summary + "）" : TITLE);
-        String singleLine = summary.replaceAll("\\s+", " ").trim();
-        String detail = hasTrack ? status.trim().replaceFirst("[：:]$", "") : "";
+        String singleLine = StringUtil.shortenBlank(summary).trim();
+        boolean showStatus = hasTrack && !READY.equals(status) && !PLAYING.equals(status) && !PAUSING.equals(status) && !STOPPED.equals(status);
+        String detail = showStatus ? status.trim().replaceFirst("[：:]$", "") : "";
         String visible = fitPlaybackCardLine(changePaneButton, changePaneButton.getIconTextGap(), singleLine);
         changePaneButton.setText(playbackCardHtml(visible, detail));
         copyMottoMenuItem.setEnabled(hasMotto);
@@ -20041,6 +20050,49 @@ public class MainFrame extends JFrame {
     // 使用界面字体，并对缺少的字形选择回退字体
     private String playbackCardHtml(String title, String detail) {
         return HtmlUtil.renderFontFallback(detail.isEmpty() ? title : title + "\n" + detail);
+    }
+
+    // Swing 在文本、字号或主题色改变时重建 HTML 视图，需要重新应用状态样式
+    private void initPlaybackCardStatusStyle(JComponent card) {
+        card.addPropertyChangeListener(BasicHTML.propertyKey, e -> applyPlaybackCardStatusStyle(card));
+        applyPlaybackCardStatusStyle(card);
+    }
+
+    // 只调整曲名之后的状态行，保留曲名和图标的样式
+    private void applyPlaybackCardStatusStyle(JComponent card) {
+        View view = (View) card.getClientProperty(BasicHTML.propertyKey);
+        if (view == null) return;
+        HTMLDocument document = (HTMLDocument) view.getDocument();
+        HTMLDocument.Iterator lineBreak = document.getIterator(HTML.Tag.BR);
+        if (!lineBreak.isValid()) return;
+        int start = lineBreak.getEndOffset();
+        int length = document.getLength() - start;
+        if (length <= 0) return;
+
+        SimpleAttributeSet style = new SimpleAttributeSet();
+        StyleConstants.setFontSize(style, Math.max(1, Math.round(card.getFont().getSize2D() * 0.75f)));
+        StyleConstants.setForeground(style, ColorUtil.deriveAlpha(card.getForeground(), 0.5f));
+        // BasicHTML 不会自行转发文档属性变化，手动将本次更新传给视图
+        DocumentListener listener = new DocumentListener() {
+            @Override
+            public void insertUpdate(DocumentEvent e) {
+            }
+
+            @Override
+            public void removeUpdate(DocumentEvent e) {
+            }
+
+            @Override
+            public void changedUpdate(DocumentEvent e) {
+                view.changedUpdate(e, null, view.getViewFactory());
+            }
+        };
+        document.addDocumentListener(listener);
+        try {
+            document.setCharacterAttributes(start, length, style, false);
+        } finally {
+            document.removeDocumentListener(listener);
+        }
     }
 
     // 预留封面的位置，并按字体宽度截断文字

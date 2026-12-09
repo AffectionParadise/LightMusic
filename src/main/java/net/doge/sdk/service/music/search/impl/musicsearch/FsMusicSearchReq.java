@@ -56,8 +56,8 @@ public class FsMusicSearchReq {
 
                     String songId = songJson.getString("songId");
                     String songType = songJson.getString("typeEname");
-                    String songName = HtmlUtil.stripHtml(songJson.getString("songName"));
-                    String artist = HtmlUtil.stripHtml(songJson.getString("singer"));
+                    String songName = HtmlUtil.strip(songJson.getString("songName"));
+                    String artist = HtmlUtil.strip(songJson.getString("singer"));
                     String artistId = songJson.getString("singerId");
 
                     NetMusicInfo musicInfo = new NetMusicInfo();
