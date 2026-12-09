@@ -227,11 +227,11 @@ public class FoliaLyricPanel extends JPanel {
         String page = source.getPageUrl();
         client = getChromium().createClient();
         client.addRequestHandler(new CefRequestHandlerAdapter() {
-            // 将导航限制在本机歌词渲染页
+            // 只允许本机歌词页和 LIZI 样式的沙箱内嵌文档
             @Override
             public boolean onBeforeBrowse(CefBrowser browser, CefFrame frame, CefRequest request,
                                           boolean userGesture, boolean redirect) {
-                return !page.equals(request.getURL());
+                return frame.isMain() ? !page.equals(request.getURL()) : !"about:srcdoc".equals(request.getURL());
             }
         });
         client.addLifeSpanHandler(new CefLifeSpanHandlerAdapter() {

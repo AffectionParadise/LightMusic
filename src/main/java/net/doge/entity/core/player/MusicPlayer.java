@@ -396,7 +396,9 @@ public class MusicPlayer {
 
     // 获取当前播放时间
     public double getCurrTimeSeconds() {
-        return mp != null ? mp.getCurrentTime().toSeconds() : 0;
+        if (mp == null) return 0;
+        Duration currentTime = mp.getCurrentTime();
+        return currentTime != null ? currentTime.toSeconds() : 0;
     }
 
     // 获取总时间秒

@@ -67,6 +67,7 @@ Windows 7 及以上是项目主要支持的平台。macOS 和 Linux 仍在适配
 | 播放与音效 | 支持顺序播放、列表循环、单曲循环、随机播放和播完暂停，可调整音量、均衡器和声道平衡 |
 | 封面动画   | 播放页的专辑封面在暂停和恢复播放时呈现果冻式缩放                                   |
 | 歌词       | 弹簧式跟随滚动、逐字高亮与光辉效果，支持翻译、罗马音、桌面歌词和时间偏移调整       |
+| 歌词样式   | 在普通样式及 40 种 Folia 动效之间切换，包含 52Hz、IronTime 和 21 种 LIZI 效果      |
 | MV 与下载  | 播放 MV，设置播放与下载的优先音质或画质，管理音乐、歌词和 MV 下载任务              |
 | 界面       | 支持迷你模式、自定义主题、字体、背景效果和频谱显示，可按需要隐藏侧边栏标签页       |
 
@@ -89,15 +90,18 @@ Windows 7 及以上是项目主要支持的平台。macOS 和 Linux 仍在适配
 ### 播放、歌词与下载
 
 - 暂停时，专辑封面向中心缩小并轻微回弹，恢复播放时弹回原尺寸。横向和纵向以不同节奏伸缩，呈现果冻般的形变。
-- 切换到新的歌词行时，列表会平滑跟随当前行，相邻歌词依次移动并轻微回弹。当前行会放大，上一行会逐渐恢复常规字号。
-- 在 **设置 → 外观 → 歌词列表样式** 中可选择 **商籁**、**52Hz** 等 Folia 样式。52Hz 逐字点亮当前行，在每个节拍沿字形轮廓扩散年轮，
-  纯音乐时从随机位置扩散。首次使用 Folia 时会下载 Chromium 运行库。
-  [渲染器源码与构建](third-party/folia/README.md)
-- **IronTime** 按逐字时间轴呈现锻打、火花、冲击波与冷却碎裂。感谢 voidkio
-  提供此模组。[IronTime 上游项目](https://github.com/voidkio/iron-time)
-- 播放栏的歌词样式按钮可打开三列快捷菜单。
-- 高亮随播放进度逐字或逐段推进，文字随节奏轻微浮动。持续时间较长的片段会叠加两侧渐隐的光辉，光辉随片段进度淡入淡出。
-- 在线曲目有翻译或罗马音时，可用播放界面的歌词选项切换。支持的日语歌词可在应用内生成罗马音。歌词早于或晚于人声时，可在歌词右键菜单调整偏移量。
+- **普通**样式随当前行平滑滚动，相邻歌词依次移动并轻微回弹。当前行放大，上一行恢复常规字号。高亮逐字或逐段推进，较长的片段会叠加两侧渐隐的光辉。
+- 在 **设置 → 外观 → 歌词列表样式** 中选择样式，也可以用播放页底部的 **切换歌词样式** 按钮打开三列快捷菜单。选择会随设置保存。
+  [完整歌词样式清单](third-party/folia/README.md#歌词样式一览)
+- Folia 动效通常需要可滚动的歌词时间轴。歌词缺失或无法滚动时，播放页显示普通歌词视图，已选样式仍会保留。**52Hz**
+  可在无歌词时继续播放动效。
+- **52Hz** 随节拍从字形轮廓扩散年轮，纯音乐时从随机位置扩散。**IronTime** 按逐字时间轴呈现锻打、火花、冲击波与冷却碎裂。
+  [52Hz 模组](https://folium-compound.cielaniska.top/?c=visualizer#mod-visualizer52hz) · [IronTime](https://github.com/voidkio/iron-time)
+- 内置的 21 种 **LIZI** 样式包括粒子歌词、落日公路、体素街机和纸页快闪。首次使用 Folia 动效时，LightMusic 会按需下载
+  Chromium。运行库安装后，内置样式可以离线渲染。
+  [LIZI 模组](https://github.com/furry-maimai-fork/lizi-mods) · [来源与构建说明](third-party/folia/README.md#lizi)
+- 用播放页的子歌词选项切换翻译、罗马音或繁体。支持的日语歌词可在应用内生成罗马音。带底部字幕的 Folia 样式会显示当前选中的子歌词。
+  歌词早于或晚于人声时，可在 **普通** 样式的歌词右键菜单调整偏移量。切回 Folia 样式后，偏移量仍然生效。
 - 为本地歌曲加载歌词时，请将同名的 `.lml` 或 `.lrc` 与音频放在同一目录。例如，`歌曲.mp3` 对应 `歌曲.lml` 或 `歌曲.lrc`
   。读取顺序为 LML、LRC、音频文件中的内嵌歌词。
 - 在 **设置 → 下载与缓存** 中可打开随歌曲下载歌词的选项，并优先保存含逐字时间轴的 LML。歌词实际可用的时间轴精度取决于音源。
@@ -107,13 +111,13 @@ Windows 7 及以上是项目主要支持的平台。macOS 和 Linux 仍在适配
 
 如需使用英文界面，在 **设置 → 常规 → 界面语言** 中选择 **English**，然后重启应用。
 
-| 设置页     | 主要选项                                                                                     |
-|------------|----------------------------------------------------------------------------------------------|
-| 常规       | 启动时检查更新、界面语言、关闭窗口时的操作、播放列表备份与恢复                               |
-| 外观       | 字体、窗口大小、侧边栏文字和标签页、部分播放按钮、桌面歌词锁定、歌词对齐、频谱高度和背景效果 |
-| 下载与缓存 | 下载歌词、优先音质与画质、歌曲和 MV 下载路径、缓存目录与大小上限、并发任务数                 |
-| 播放与历史 | 优先音质与画质、播放视频时的界面行为、快进与快退间隔、声道平衡、播放与搜索历史上限           |
-| 快捷键     | 启用快捷键并修改播放、切歌、快进与快退以及视频全屏的组合键                                   |
+| 设置页     | 主要选项                                                                                                   |
+|------------|------------------------------------------------------------------------------------------------------------|
+| 常规       | 启动时检查更新、界面语言、关闭窗口时的操作、播放列表备份与恢复                                             |
+| 外观       | 字体、窗口大小、侧边栏文字和标签页、部分播放按钮、桌面歌词锁定、歌词列表样式、歌词对齐、频谱高度和背景效果 |
+| 下载与缓存 | 下载歌词、优先音质与画质、歌曲和 MV 下载路径、缓存目录与大小上限、并发任务数                               |
+| 播放与历史 | 优先音质与画质、播放视频时的界面行为、快进与快退间隔、声道平衡、播放与搜索历史上限                         |
+| 快捷键     | 启用快捷键并修改播放、切歌、快进与快退以及视频全屏的组合键                                                 |
 
 ### 默认快捷键
 
@@ -154,6 +158,13 @@ Windows 发布包时通常是解压后的程序目录。
 ### 为什么同一首歌在不同音源的表现不一样
 
 不同音源提供的音频、歌词和元数据可能不同。当原音源无法提供可用地址时，程序会尝试按曲名、歌手、专辑和时长等信息寻找其他音源的版本。遇到同名曲目或不同录音版本时，可尝试手动换源，并核对歌手和专辑。
+
+### 歌词动效无法加载
+
+首次使用 Folia 动效时，确认应用可以下载 Chromium，且工作目录中的 `resource/folia/` 可写。源码运行或重新打包时，检查主程序
+JAR 内是否包含 `folia/app.asar`。
+遇到渲染错误时，可以切换到 **普通** 样式继续查看歌词。反馈时请注明样式、歌词使用逐行还是逐字时间轴、播放位置，以及问题发生在播放、暂停还是拖动进度时。
+[Folia 资源与构建](third-party/folia/README.md)
 
 ### 为什么可以下载 FLAC，但播放时需要转换
 
@@ -213,22 +224,25 @@ LightMusic/
 
 主程序负责检查版本与下载更新，`Updater.exe` 由主程序在安装更新时调用。打包后可将发布包解压到新目录，检查程序能否启动、读取主题、播放本地
 MP3，转换 FLAC 并正常打开歌词和设置界面。发布二进制时，在同一发布页提供与构建提交对应的完整源码压缩包及源码入口，
-包括 `third-party/folia/` 中的上游快照、适配和构建脚本，以及本次发布使用的启动器配置。保留发行包中的许可证和归属说明。
+包括 `third-party/folia/` 中的上游快照、LIZI 和 IronTime 模组源码、适配和构建脚本，以及本次发布使用的启动器配置。保留发行包中的许可证和归属说明。
+发布前可在新目录验证 **普通**、**52Hz**、**IronTime** 和一个 **LIZI** 样式。内置样式的渲染资源随主程序 JAR 分发，Chromium
+首次使用时按需下载。
 [渲染器源码与构建](third-party/folia/README.md) · [许可证与对应源码](#许可证与对应源码)
 
 ## 项目结构
 
-| 路径                                                                         | 职责                                                   |
-|------------------------------------------------------------------------------|--------------------------------------------------------|
-| [`src/main/java/net/doge/ui/`](src/main/java/net/doge/ui)                    | 主窗口、设置、迷你模式、桌面歌词和自定义 Swing 组件    |
-| [`src/main/java/net/doge/entity/`](src/main/java/net/doge/entity)            | 曲目和其他资源模型、播放器状态、歌词数据和任务模型     |
-| [`src/main/java/net/doge/sdk/`](src/main/java/net/doge/sdk)                  | 按歌曲、专辑、歌手、歌单等资源组织的在线服务及音源适配 |
-| [`src/main/java/net/doge/constant/`](src/main/java/net/doge/constant)        | 播放与界面设置、文件路径、国际化文本、音源与分类定义   |
-| [`src/main/java/net/doge/util/`](src/main/java/net/doge/util)                | HTTP、媒体、图像、文本、文件、日志与应用数据读写       |
-| [`src/main/resources/`](src/main/resources)                                  | 启动清单、默认资源包、Windows 辅助工具和 Folia 渲染器  |
-| [`lib/`](lib)、[`plugin/curl-impersonate-env/`](plugin/curl-impersonate-env) | Maven 引用的本地 JAR、curl-impersonate 开发脚本        |
-| [`font/`](font)、[`icon/`](icon)、[`style/`](style)                          | 生成内置字体、图标和主题资源包使用的原始素材           |
-| [`LightMusic-Updater/`](LightMusic-Updater)                                  | 独立更新器，校验、解压更新包并重新启动主程序           |
+| 路径                                                                         | 职责                                                      |
+|------------------------------------------------------------------------------|-----------------------------------------------------------|
+| [`src/main/java/net/doge/ui/`](src/main/java/net/doge/ui)                    | 主窗口、设置、迷你模式、桌面歌词和自定义 Swing 组件       |
+| [`src/main/java/net/doge/entity/`](src/main/java/net/doge/entity)            | 曲目和其他资源模型、播放器状态、歌词数据和任务模型        |
+| [`src/main/java/net/doge/sdk/`](src/main/java/net/doge/sdk)                  | 按歌曲、专辑、歌手、歌单等资源组织的在线服务及音源适配    |
+| [`src/main/java/net/doge/constant/`](src/main/java/net/doge/constant)        | 播放与界面设置、文件路径、国际化文本、音源与分类定义      |
+| [`src/main/java/net/doge/util/`](src/main/java/net/doge/util)                | HTTP、媒体、图像、文本、文件、日志与应用数据读写          |
+| [`src/main/resources/`](src/main/resources)                                  | 启动清单、默认资源包、Windows 辅助工具和 Folia 渲染器     |
+| [`third-party/folia/`](third-party/folia)                                    | Folia 快照、LIZI 和 IronTime 源码、许可及渲染资源构建脚本 |
+| [`lib/`](lib)、[`plugin/curl-impersonate-env/`](plugin/curl-impersonate-env) | Maven 引用的本地 JAR、curl-impersonate 开发脚本           |
+| [`font/`](font)、[`icon/`](icon)、[`style/`](style)                          | 生成内置字体、图标和主题资源包使用的原始素材              |
+| [`LightMusic-Updater/`](LightMusic-Updater)                                  | 独立更新器，校验、解压更新包并重新启动主程序              |
 
 ### 主要流程与代码入口
 
@@ -240,6 +254,8 @@ MP3，转换 FLAC 并正常打开歌词和设置界面。发布二进制时，�
   ，请求层按曲目信息筛选其他音源的候选，再按匹配结果尝试获取可用地址。[MusicUrlReq.java](src/main/java/net/doge/sdk/service/music/info/MusicUrlReq.java) · [MusicSourceMatcher.java](src/main/java/net/doge/sdk/service/music/info/entity/MusicSourceMatcher.java)
 - **显示歌词时**
   ，先解析逐行和逐字时间轴并匹配子歌词，再由歌词列表控制视口跟随和逐行回弹，由高亮组件绘制进度、文字位移和光辉。[LyricData.java](src/main/java/net/doge/entity/core/lyric/LyricData.java) · [LyricList.java](src/main/java/net/doge/ui/widget/list/LyricList.java) · [HighlightLyric.java](src/main/java/net/doge/ui/widget/lyric/HighlightLyric.java)
+- **使用 Folia 样式时**，LightMusic
+  将歌词、子歌词、播放时钟和频谱送入内嵌渲染器，样式使用稳定的标识保存。[LyricListStyle.java](src/main/java/net/doge/constant/core/ui/lyric/LyricListStyle.java) · [FoliaTimeline.java](src/main/java/net/doge/ui/widget/lyric/folia/FoliaTimeline.java) · [FoliaLyricPanel.java](src/main/java/net/doge/ui/widget/lyric/folia/FoliaLyricPanel.java)
 - **保存设置时**
   ，主窗口使用集中定义的配置字段保存状态，并在启动后恢复。[SettingDialog.java](src/main/java/net/doge/ui/widget/dialog/SettingDialog.java) · [ConfigConstants.java](src/main/java/net/doge/constant/core/config/ConfigConstants.java)
 
@@ -248,6 +264,7 @@ MP3，转换 FLAC 并正常打开歌词和设置界面。发布二进制时，�
 | 依赖                                 | 用途                                 |
 |--------------------------------------|--------------------------------------|
 | Swing、JavaFX、JNA                   | 桌面界面、媒体播放和本地系统调用     |
+| JCEF、Folia                          | 内嵌 Chromium 与歌词动效渲染         |
 | OkHttp、Fastjson2、Jsoup             | HTTP 请求、JSON 数据处理和 HTML 解析 |
 | jaudiotagger、FFmpeg                 | 读取和编辑音频元数据、转换媒体格式   |
 | Thumbnailator、JH Labs、ImageIO 扩展 | 图片缩放、滤镜、WebP 与 JPEG 解码    |
@@ -267,7 +284,11 @@ MP3，转换 FLAC 并正常打开歌词和设置界面。发布二进制时，�
 
 ## 鸣谢
 
-感谢 Folia 的维护者和贡献者提供歌词渲染器与 52Hz 模组。[Folia 上游项目](https://github.com/chthollyphile/folia-major)
+- Folia 维护者与 Folia Mod Samples 提供歌词渲染器及 52Hz
+  模组。[Folia](https://github.com/chthollyphile/folia-major) · [Folium Compound](https://github.com/chthollyphile/folium-compound)
+- voidkio 提供逐字锻打效果。[IronTime](https://github.com/voidkio/iron-time)
+- furry-maimai-fork 提供 Folium 移植，woshi32s 创作原版 LIZI
+  场景。[lizi-mods](https://github.com/furry-maimai-fork/lizi-mods) · [liziair](https://github.com/woshi32s/liziair)
 
 以下是为本项目提供了思路的开源项目(排名不分先后)，本人通过学习他们的源码，用自己的技术重构出一部分代码，为本项目添砖加瓦：
 
@@ -288,8 +309,9 @@ LightMusic 和 LightMusic Updater 按 GNU Affero General Public License 第 3 �
 2.0
 许可证正文和版权声明随附保存。[AGPL-3.0 许可证](LICENSE) · [软件版权及归属说明](src/main/resources/META-INF/lightmusic/NOTICE.md)
 
-Folia 渲染器及官方 **52Hz** 模组沿用上游 AGPL 许可证。源码快照、具体版本及 LightMusic 的构建改动都记录在 Folia 构建说明中。
-[Folia 上游源码](https://github.com/chthollyphile/folia-major) · [52Hz 模组源码](https://github.com/chthollyphile/folium-compound/tree/main/mods/official/visualizer52hz) · [本项目中的 Folia 源码与构建](third-party/folia/README.md)
+Folia 渲染器和官方 **52Hz** 模组沿用上游 AGPL 许可，其中 PixiJS 使用 MIT 许可。**IronTime** 使用 MIT 许可。 **LIZI** 模组的
+Folium 桥接代码按 AGPL-3.0 提供，原版场景的来源和授权范围见模组作者的说明，场景内的 three.js 使用 MIT 许可。
+[Folia 源码与构建](third-party/folia/README.md) · [LIZI 授权说明](https://github.com/furry-maimai-fork/lizi-mods#许可) · [随包归属说明](src/main/resources/META-INF/lightmusic/NOTICE.md)
 
 获取发布版本的对应源码时，请选择该发布所用提交的源码压缩包。由 AGPL 第 13 条涵盖的网络部署应为交互用户提供取得所运行版本对应源码的入口。
 [LightMusic 源码](https://github.com/AffectionParadise/LightMusic) · [发布页](https://github.com/AffectionParadise/LightMusic/releases) · [GNU AGPL 正文](https://www.gnu.org/licenses/agpl-3.0.html)

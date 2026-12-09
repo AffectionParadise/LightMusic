@@ -1,0 +1,11 @@
+{
+  "folium": 1,
+  "id": "lizi-563-arcade",
+  "name": "LIZI 563 体素街机",
+  "version": "1.0.0",
+  "author": "furry-maimai-fork",
+  "description": "LIZI 形态「体素街机」的 Folium 搬运版，保留形态自己的场景背景。",
+  "client": "client.mjs",
+  "preview": "preview.jpg",
+  "folia": ">=0.8.0"
+}

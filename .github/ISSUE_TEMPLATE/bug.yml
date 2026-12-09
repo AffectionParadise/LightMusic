@@ -56,4 +56,7 @@ body:
     id: additional-information
     attributes:
       label: 附加信息
-      description: 如果你的问题需要进一步解释，或者你所遇到的问题不容易重现，请在此处添加更多信息。（直接把图片/视频拖到编辑框即可添加图片/视频）
+      description: |
+        问题不易重现时，可在此补充说明，也可以把截图或录屏拖到编辑框。
+        歌词动效问题请附上歌词样式、歌词使用逐行还是逐字时间轴、发生问题的播放位置，以及当时是在播放、暂停还是拖动进度。
+        [查看歌词样式清单](https://github.com/AffectionParadise/LightMusic/blob/master/third-party/folia/README.md#歌词样式一览)

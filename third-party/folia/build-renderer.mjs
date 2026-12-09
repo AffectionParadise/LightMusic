@@ -1,5 +1,5 @@
 // Modified for LightMusic on 2026-12-08. See README.md and the retained Folia license.
-import {readFile} from 'node:fs/promises';
+import {readdir, readFile} from 'node:fs/promises';
 import {join} from 'node:path';
 import {fileURLToPath, pathToFileURL} from 'node:url';
 
@@ -10,11 +10,74 @@ const nebbiaStrokesDisabled = ['off', '0', 'false'].includes((process.env.FOLIA_
 const pixi52HzLicense = await readFile(join(source, 'mods/visualizer52hz/vendor/PIXI-LICENSE'));
 const ironTimeClient = fileURLToPath(new URL('./iron-time/client.mjs', import.meta.url));
 const ironTimeLicense = await readFile(new URL('./iron-time/LICENSE', import.meta.url));
+const liziDirectory = fileURLToPath(new URL('./lizi-mods/', import.meta.url));
+const liziPath = liziDirectory.replaceAll('\\', '/');
+const liziLicense = await readFile(join(liziDirectory, 'LICENSE'));
+const liziThreeLicense = await readFile(join(liziDirectory, 'THREE-LICENSE.txt'));
+const liziFolders = (await readdir(liziDirectory, {withFileTypes: true}))
+    .filter(entry => entry.isDirectory()).map(entry => entry.name).sort();
+const liziClients = new Map(await Promise.all(liziFolders.map(async folder => {
+    const directory = join(liziDirectory, folder);
+    const {id, client} = JSON.parse(await readFile(join(directory, 'mod.json'), 'utf8'));
+    if (id !== folder || client !== 'client.mjs') throw new Error(`Invalid LIZI mod manifest in ${folder}`);
+    return [id, join(directory, client)];
+})));
 
 // 上游实现变化时让构建报错，以免丢失与播放器的适配
 function replaceRendererSource(code, target, replacement) {
     if (!code.includes(target)) throw new Error(`Folia renderer changed around ${target}`);
     return code.replace(target, replacement);
+}
+
+// 进度跳转时丢弃旧句粒子，按目标时间重新定位字形和镜头。
+function patchLiziParticles(code) {
+    const marker = 'export default ';
+    const start = code.indexOf(marker) + marker.length;
+    let html = JSON.parse(code.slice(start).trimEnd().replace(/;$/, '')).replaceAll('\r\n', '\n');
+    html = replaceRendererSource(html, 'const anchors = [];', `// 只采用已经完成字形布局的镜头落点。
+function focusAnchor(anchor, immediate = false) {
+  if (![anchor.x, anchor.y, anchor.z].every(Number.isFinite) || anchor.z <= 0) return;
+  cam.tx = anchor.x; cam.ty = anchor.y; cam.tz = anchor.z;
+  if (immediate) {
+    cam.x = cam.tx; cam.y = cam.ty; cam.z = cam.tz;
+  }
+}
+
+const anchors = [];`);
+    html = replaceRendererSource(html, '    cam.tx = a.x; cam.ty = a.y; cam.tz = a.z;', '    focusAnchor(a);');
+    html = replaceRendererSource(html,
+        "    if (T < lastT - 0.6) { curIdx = -1; brewIdx = -1; phase = 'idle'; }", `    const seeking = lastT >= 0
+      && (Math.abs(T - lastT) > 0.6 || (curIdx >= 0 && T < lines[curIdx].t));
+    if (seeking) {
+      mode.fill(0);
+      shocks.length = 0;
+      curIdx = -1;
+      brewIdx = -1;
+      phase = 'idle';
+      buildAnchors();
+      if (T < lines[0].t) {
+        cam.x = cam.tx = 0; cam.y = cam.ty = 0; cam.z = cam.tz = 1;
+      }
+    }`);
+    html = replaceRendererSource(html,
+        '      for (let i = 0; i < N; i++) if (mode[i] === 2) { mode[i] = 1; promoted++; }',
+        `      for (let i = 0; i < N; i++) {
+        if (mode[i] !== 2) continue;
+        if (brewIdx === ci) { mode[i] = 1; promoted++; }
+        else mode[i] = 0;
+      }`);
+    html = replaceRendererSource(html,
+        '        cam.tx = a.x; cam.ty = a.y; cam.tz = a.z;   // 镜头啪地切过去',
+        `        focusAnchor(a, seeking);
+        if (seeking) {
+          // 跳转时立即摆好已经唱到的字，尚未唱到的粒子继续按时间入场。
+          for (let i = 0; i < N; i++) {
+            if (mode[i] !== 1 || T < startAt[i]) continue;
+            px[i] = tx[i]; py[i] = ty[i];
+            vx[i] = 0; vy[i] = 0;
+          }
+        }`);
+    return code.slice(0, start) + JSON.stringify(html) + ';\n';
 }
 
 await vite.build({
@@ -24,15 +87,18 @@ await vite.build({
     plugins: [{
         name: 'lightmusic-lyrics',
         enforce: 'pre',
-        // 将仓库内的 IronTime 源码接入固定的 Folia 上游快照
+        // 将仓库内的模组入口提供给固定的 Folia 上游快照
         resolveId(id) {
             if (id === 'lightmusic:iron-time') return ironTimeClient;
+            if (id.startsWith('lightmusic:')) return liziClients.get(id.slice('lightmusic:'.length));
         },
         // 保留内置模组的许可，离线雾笺使用 Folia 自带的字体骨架笔画
         generateBundle() {
             if (nebbiaStrokesDisabled) this.emitFile({type: 'asset', fileName: 'nebbia-strokes.json', source: 'null'});
             this.emitFile({type: 'asset', fileName: 'licenses/pixi-52hz.txt', source: pixi52HzLicense});
             this.emitFile({type: 'asset', fileName: 'licenses/iron-time.txt', source: ironTimeLicense});
+            this.emitFile({type: 'asset', fileName: 'licenses/lizi-mods.txt', source: liziLicense});
+            this.emitFile({type: 'asset', fileName: 'licenses/lizi-three.txt', source: liziThreeLicense});
         },
         // 适配 Folia 的歌词渲染和透明背景
         transform(code, id) {
@@ -73,6 +139,9 @@ const loadBundledRenderer = (modId: string, load: () => Promise<{ default: (api:
 const bundledRenderers = new Map([
     ['mod:visualizer52hz:rings', loadBundledRenderer('visualizer52hz', () => import('../../../mods/visualizer52hz/client.mjs'))],
     ['mod:iron-time:iron-time', loadBundledRenderer('iron-time', () => import('lightmusic:iron-time'))],
+${Array.from(liziClients.keys(), id =>
+                        `    [${JSON.stringify(`mod:${id}:stage`)}, loadBundledRenderer(${JSON.stringify(id)}, () => import(${JSON.stringify(`lightmusic:${id}`)}))],`
+                    ).join('\n')}
 ]);
 
 const VisualizerRenderer: typeof BaseVisualizerRenderer = (props) => {
@@ -105,38 +174,81 @@ const ObsBrowserSourceApp: React.FC = () => {`);
     useObsSourceLanguage(config?.language);`);
                 return replaceRendererSource(obs, '    if (!config) {', '    if (!config || !uiFontReady) {');
             }
+            if (path.startsWith(liziPath) && path.endsWith('/client.mjs')) {
+                // 等内嵌文档装好消息监听器再送首批歌词，避免加载较慢时丢掉 init。
+                let client = replaceRendererSource(code.replaceAll('\r\n', '\n'), `    frame.srcdoc = html;
+    root.appendChild(frame);
+    container.appendChild(root);
+
+    let started = false;
+`, '');
+                client = replaceRendererSource(client, `    const start = () => {
+        if (started) return;
+        started = true;
+        send('init', initPayload());
+    };
+
+    frame.addEventListener('load', () => {
+        setTimeout(start, 60);
+    });
+    const fallbackStart = setTimeout(start, 700);
+
+    const onMessage = (event) => {
+        if (event.source !== frame.contentWindow) return;
+        const data = event.data;
+        if (!data || data.__c100 !== 1) return;
+        if (data.type === 'ready') start();
+    };
+    window.addEventListener('message', onMessage);`, `    frame.addEventListener('load', () => send('init', initPayload()), { once: true });
+    frame.srcdoc = html;
+    root.appendChild(frame);
+    container.appendChild(root);`);
+                return replaceRendererSource(client,
+                    "        clearTimeout(fallbackStart);\n        window.removeEventListener('message', onMessage);\n", '');
+            }
+            if (path.startsWith(liziPath + 'lizi-0') && path.endsWith('/stage.mjs')) {
+                // 场景在布局完成或窗口恢复前可能拿到零尺寸，暂缓字形采样。
+                const frame = 'function frame(nowMs) {';
+                const stage = replaceRendererSource(code, frame,
+                    frame + '\\n  if (innerWidth < 1 || innerHeight < 1) { requestAnimationFrame(frame); return; }'
+                    + '\\n  if (W !== innerWidth || H !== innerHeight) resize();');
+                if (path.endsWith('/lizi-001-particles/stage.mjs')) return patchLiziParticles(stage);
+                // 电蚀刻痕的状态探针引用了不存在的镜头属性。
+                return path.endsWith('/lizi-067-etch/stage.mjs')
+                    ? replaceRendererSource(stage, ', rot: +cam.rot.toFixed(3)', '') : stage;
+            }
             if (path === ironTimeClient.replaceAll('\\', '/')) {
                 // 暂停拖动进度时按新时间重绘，保留正常暂停时的画面
                 let iron = replaceRendererSource(code,
-                    'function resolveLineIndex() {\n    const hostIdx = ctx.getLineIndex();',
-                    'function resolveLineIndex(hostIdx = ctx.getLineIndex()) {');
+                    '    function resolveLineIndex() {\n        const hostIdx = ctx.getLineIndex();',
+                    '    function resolveLineIndex(hostIdx = ctx.getLineIndex()) {');
                 iron = replaceRendererSource(iron,
-                    'function buildCurrent(withEntry = true) {\n    const idx = ctx.staticMode && ctx.staticLineIndex != null ? ctx.staticLineIndex : resolveLineIndex();',
-                    'function buildCurrent(withEntry = true, idx = ctx.staticMode && ctx.staticLineIndex != null ? ctx.staticLineIndex : resolveLineIndex()) {');
-                iron = replaceRendererSource(iron, '  let pausedAt = 0;',
-                    '  let pausedAt = 0;\n  let pausedLyricTime = 0;');
-                return replaceRendererSource(iron, `        _lastShake = 'translate3d(0,0,0)';
-      }
-      return;
-    }
-    if (lastPaused) {`, `        _lastShake = 'translate3d(0,0,0)';
-        pausedLyricTime = lyricTime;
-      } else if (Math.abs(lyricTime - pausedLyricTime) > 0.001) {
-        pausedLyricTime = lyricTime;
-        pendingLineIndex = lastIndexSeen = resolveLineIndex(-1);
-        finishing = false;
-        clearDecay();
-        fxctx.clearRect(0, 0, W, H);
-        // renderLayout 复用现有行节点，跳到首句之前只需隐藏文字层。
-        if (pendingLineIndex < 0) currentBox.style.visibility = 'hidden';
-        renderedLineIndex = -2;
-        buildCurrent(false, pendingLineIndex);
-        syncLateLine(pausedAt);
-        paintLyric(lyricTime, pausedAt, 0.016);
-      }
-      return;
-    }
-    if (lastPaused) {`);
+                    '    function buildCurrent(withEntry = true) {\n        const idx = ctx.staticMode && ctx.staticLineIndex != null ? ctx.staticLineIndex : resolveLineIndex();',
+                    '    function buildCurrent(withEntry = true, idx = ctx.staticMode && ctx.staticLineIndex != null ? ctx.staticLineIndex : resolveLineIndex()) {');
+                iron = replaceRendererSource(iron, '    let pausedAt = 0;',
+                    '    let pausedAt = 0;\n    let pausedLyricTime = 0;');
+                return replaceRendererSource(iron, `                _lastShake = 'translate3d(0,0,0)';
+            }
+            return;
+        }
+        if (lastPaused) {`, `                _lastShake = 'translate3d(0,0,0)';
+                pausedLyricTime = lyricTime;
+            } else if (Math.abs(lyricTime - pausedLyricTime) > 0.001) {
+                pausedLyricTime = lyricTime;
+                pendingLineIndex = lastIndexSeen = resolveLineIndex(-1);
+                finishing = false;
+                clearDecay();
+                fxctx.clearRect(0, 0, W, H);
+                // renderLayout 复用现有行节点，跳到首句之前只需隐藏文字层。
+                if (pendingLineIndex < 0) currentBox.style.visibility = 'hidden';
+                renderedLineIndex = -2;
+                buildCurrent(false, pendingLineIndex);
+                syncLateLine(pausedAt);
+                paintLyric(lyricTime, pausedAt, 0.016);
+            }
+            return;
+        }
+        if (lastPaused) {`);
             }
             if (path.endsWith('/mods/visualizer52hz/beatDetector.mjs')) {
                 // 按实际频谱分辨率采样低频，供 JavaFX 的频谱驱动 52Hz 节拍

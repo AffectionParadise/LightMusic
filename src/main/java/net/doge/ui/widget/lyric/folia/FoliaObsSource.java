@@ -4,6 +4,7 @@ import com.alibaba.fastjson2.JSONObject;
 import com.sun.net.httpserver.HttpExchange;
 import com.sun.net.httpserver.HttpServer;
 import net.doge.constant.core.ui.Fonts;
+import net.doge.util.core.RandomUtil;
 
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
@@ -12,7 +13,6 @@ import java.net.InetSocketAddress;
 import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
 import java.util.Locale;
-import java.util.UUID;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.regex.Matcher;
@@ -32,7 +32,7 @@ final class FoliaObsSource implements AutoCloseable {
             "<style>html,body{background:transparent!important}"
                     + "#app-splash,#root>.h-screen.w-screen.bg-transparent{display:none!important}</style>";
 
-    private final String token = UUID.randomUUID().toString();
+    private final String token = RandomUtil.randomUuid();
     private final FoliaArchive archive;
     private final byte[] obsPage;
     private final HttpServer server;

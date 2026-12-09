@@ -1,0 +1,11 @@
+{
+  "folium": 1,
+  "id": "lizi-001-particles",
+  "name": "LIZI 001 粒子歌词",
+  "version": "1.0.0",
+  "author": "furry-maimai-fork",
+  "description": "LIZI 形态「粒子歌词」的 Folium 搬运版，去掉黑底叠在宿主背景上。",
+  "client": "client.mjs",
+  "preview": "preview.jpg",
+  "folia": ">=0.8.0"
+}

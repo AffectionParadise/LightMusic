@@ -1,0 +1,11 @@
+{
+  "folium": 1,
+  "id": "lizi-628-paperflash",
+  "name": "LIZI 628 纸页快闪",
+  "version": "1.2.1",
+  "author": "furry-maimai-fork",
+  "description": "LIZI 628「纸页快闪」的 Folium 搬运版（优化版）：保留正文报纸排版，中心词只比正文大一点；背景正文每 0.2 秒换一部分，帧率从约 1fps 提升到约 38fps。",
+  "client": "client.mjs",
+  "preview": "preview.jpg",
+  "folia": ">=0.8.0"
+}

@@ -616,6 +616,27 @@ public class I18n {
         LANG_MAP.put("lyricListStyleDiorama", new String[]{"镜台", "Diorama"});
         LANG_MAP.put("lyricListStyle52Hz", new String[]{"52Hz", "52Hz"});
         LANG_MAP.put("lyricListStyleIronTime", new String[]{"IronTime", "IronTime"});
+        LANG_MAP.put("lyricListStyleLiziParticles", new String[]{"粒子歌词", "Particle Lyrics"});
+        LANG_MAP.put("lyricListStyleLiziStarfield", new String[]{"星际歌词", "Starfield"});
+        LANG_MAP.put("lyricListStyleLiziEmbers", new String[]{"余烬", "Embers"});
+        LANG_MAP.put("lyricListStyleLiziCube", new String[]{"CSS 立方体", "CSS Cube"});
+        LANG_MAP.put("lyricListStyleLiziEtch", new String[]{"电蚀刻痕", "Arc Etch"});
+        LANG_MAP.put("lyricListStyleLiziFrost", new String[]{"霜花结晶", "Frost"});
+        LANG_MAP.put("lyricListStyleLiziBioluma", new String[]{"生物荧光", "Bioluminescence"});
+        LANG_MAP.put("lyricListStyleLiziBlockWall", new String[]{"积木字墙", "Block Wall"});
+        LANG_MAP.put("lyricListStyleLiziThunderhead", new String[]{"雷暴云砧", "Thunderhead"});
+        LANG_MAP.put("lyricListStyleLiziRainPavilion", new String[]{"烟雨江南", "Rain Pavilion"});
+        LANG_MAP.put("lyricListStyleLiziHighway", new String[]{"落日公路", "Sunset Highway"});
+        LANG_MAP.put("lyricListStyleLiziPopArt", new String[]{"波普网点", "Halftone Pop"});
+        LANG_MAP.put("lyricListStyleVoxelArcade", new String[]{"体素街机", "Voxel Arcade"});
+        LANG_MAP.put("lyricListStyleLiziTunnel", new String[]{"隧道远光", "Tunnel Headlight"});
+        LANG_MAP.put("lyricListStyleLiziNoir", new String[]{"黑色电影", "Noir Blinds"});
+        LANG_MAP.put("lyricListStyleLiziPortal", new String[]{"非欧传送门", "Portal Rooms"});
+        LANG_MAP.put("lyricListStyleLiziUnderwater", new String[]{"水底教室", "Underwater Classroom"});
+        LANG_MAP.put("lyricListStyleLiziOverpass", new String[]{"末日高架", "Apocalyptic Overpass"});
+        LANG_MAP.put("lyricListStyleLiziPaperFlash", new String[]{"纸页快闪", "Paper Flash"});
+        LANG_MAP.put("lyricListStyleLiziMotionPath", new String[]{"运动路径", "Motion Path"});
+        LANG_MAP.put("lyricListStyleLiziStarTrack", new String[]{"星轨跟拍", "Stellar Tracking"});
         LANG_MAP.put("foliaMissing", new String[]{"当前 LightMusic 构建缺少内置 Folia 歌词资源，请重新构建或更新 LightMusic。",
                 "This LightMusic build is missing the bundled Folia renderer. Rebuild or update LightMusic."});
         LANG_MAP.put("foliaError", new String[]{"Folia 歌词渲染器启动失败，可切回「普通」样式。", "The Folia renderer could not start. Switch to Normal to view lyrics."});

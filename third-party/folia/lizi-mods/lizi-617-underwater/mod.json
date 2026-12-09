@@ -1,0 +1,11 @@
+{
+  "folium": 1,
+  "id": "lizi-617-underwater",
+  "name": "LIZI 617 水底教室",
+  "version": "1.0.0",
+  "author": "furry-maimai-fork",
+  "description": "LIZI 形态「水底教室」的 Folium 搬运版，去掉黑底叠在宿主背景上。",
+  "client": "client.mjs",
+  "preview": "preview.jpg",
+  "folia": ">=0.8.0"
+}

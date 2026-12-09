@@ -69,6 +69,7 @@ The theme, layout, and playback content shown here may differ from the version y
 | Playback and audio         | Play in order, repeat a track or playlist, shuffle, or pause when a track ends. Adjust volume, equalizer settings, and channel balance                             |
 | Album cover animation      | The cover in the now-playing view scales with a jelly-like bounce when you pause or resume playback                                                                |
 | Lyrics                     | Follow the current line with spring animations and word-by-word highlights with a soft glow. View translations, romanization, or desktop lyrics, and adjust timing |
+| Lyric styles               | Switch between Normal and 40 Folia animations, including 52Hz, IronTime, and 21 LIZI effects                                                                       |
 | Music videos and downloads | Play music videos, set separate quality preferences for playback and downloads, and manage track, lyric, and video downloads                                       |
 | Interface                  | Use mini mode, customize themes, fonts, background effects, and the spectrum display, or hide individual sidebar tabs                                              |
 
@@ -98,22 +99,27 @@ list, the context menu lets you queue tracks, add them to favorites, or locate t
 
 - When you pause, the album cover shrinks toward its center and settles with a bounce. It springs back to full size
   when playback resumes. The width and height animate at different rates, giving the cover a jelly-like motion.
-- As playback moves to a new lyric line, the list scrolls smoothly to follow it. Nearby lines move in sequence and
-  settle with a slight bounce. The current line grows as the previous line returns to its regular size.
-- Choose **Sonnet**, **52Hz**, or another Folia style under **Settings → Appearance → Lyric list style**. 52Hz lights
-  each
-  character in time with the lyrics and sends rings out from the glyphs on each beat. On instrumental tracks, rings
-  start
-  from random points. First use downloads the Chromium runtime. [Renderer source and build](third-party/folia/README.md)
-- **IronTime** times hammer strikes, sparks, shockwaves, and cooling fragments to the lyrics. Thanks to voidkio for the
-  mod.
-  [IronTime upstream](https://github.com/voidkio/iron-time)
-- The lyric style button opens a three-column menu.
-- Highlights advance through individual words or timed segments as the song plays. The text rises slightly, and longer
-  segments gain a glow that softens at the sides and fades in and out as the segment plays.
-- Use the lyric controls to show translations or romanized lyrics when available. LightMusic can also generate
-  romanization for supported Japanese lyrics. If the lyrics run ahead of or behind the vocals, adjust the timing in the
-  lyric context menu.
+- **Normal** follows the current line with smooth scrolling and a slight bounce. The current line grows as the previous
+  line returns to its regular size. Highlights follow the lyric timing, and longer segments gain a soft glow.
+- Select a style under **Settings → Appearance → Lyric list style** or open the three-column menu with **Switch lyric
+  style**
+  at the bottom of the playback view. LightMusic remembers your selection.
+  [Complete lyric style catalog](third-party/folia/README.md#歌词样式一览)
+- Most Folia styles need a scrollable lyric timeline. If the track has no lyrics or the lyrics cannot scroll, the
+  playback
+  view shows the Normal layout and keeps your selected style. **52Hz** can animate without lyrics.
+- **52Hz** sends rings out from the glyphs on each beat. On instrumental tracks, rings start from random points.
+  **IronTime** times hammer strikes, sparks, shockwaves, and cooling fragments to the lyrics.
+  [52Hz mod](https://folium-compound.cielaniska.top/?c=visualizer#mod-visualizer52hz) · [IronTime](https://github.com/voidkio/iron-time)
+- The 21 bundled **LIZI** styles include Particle Lyrics, Sunset Highway, Voxel Arcade, and Paper Flash. LightMusic
+  downloads Chromium the first time you use a Folia style. The bundled styles render offline once the runtime is
+  installed.
+  [LIZI mods](https://github.com/furry-maimai-fork/lizi-mods) · [Source and build](third-party/folia/README.md#lizi)
+- Use the lyric controls to switch between translations, romanized lyrics, and Traditional Chinese. LightMusic can
+  generate
+  romanization for supported Japanese lyrics. Folia styles with a subtitle area show the selected secondary lyrics.
+  If the lyrics run ahead of or behind the vocals, adjust the offset from the lyric context menu in **Normal** style.
+  Folia styles use the same offset.
 - For a local track, put a lyric file with the same base name in the same folder. For example, `track.mp3` can use
   `track.lml` or `track.lrc`. LightMusic checks LML first, then LRC, then lyrics embedded in the audio file.
 - Under **Settings → Download & Cache**, you can download lyrics with tracks and prefer LML files with word-level
@@ -125,13 +131,13 @@ list, the context menu lets you queue tracks, add them to favorites, or locate t
 
 To switch the app to English, open **设置 → 常规**, choose **English** under **界面语言**, and restart LightMusic.
 
-| Settings tab       | Main options                                                                                                                                          |
-|--------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------|
-| General            | Check for updates on startup, change the interface language and window close behavior, and back up or restore playlists                               |
-| Appearance         | Font, window size, sidebar labels and tabs, playback buttons, desktop lyric lock, lyric alignment, spectrum height, and background effects            |
-| Download & Cache   | Lyric downloads, preferred audio and video quality, track and music video download folders, cache location and size limit, and concurrent task count  |
-| Playback & History | Preferred audio and video quality, main window behavior during video playback, seek interval, channel balance, and playback and search history limits |
-| Hotkey             | Turn shortcuts on or off and change the keys for playback, track navigation, seeking, and video fullscreen                                            |
+| Settings tab       | Main options                                                                                                                                                 |
+|--------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| General            | Check for updates on startup, change the interface language and window close behavior, and back up or restore playlists                                      |
+| Appearance         | Font, window size, sidebar labels and tabs, playback buttons, desktop lyric lock, lyric list style, lyric alignment, spectrum height, and background effects |
+| Download & Cache   | Lyric downloads, preferred audio and video quality, track and music video download folders, cache location and size limit, and concurrent task count         |
+| Playback & History | Preferred audio and video quality, main window behavior during video playback, seek interval, channel balance, and playback and search history limits        |
+| Hotkey             | Turn shortcuts on or off and change the keys for playback, track navigation, seeking, and video fullscreen                                                   |
 
 ### Default keyboard shortcuts
 
@@ -185,6 +191,15 @@ playback engine cannot decode directly, the app extracts its bundled FFmpeg to t
 (`java.io.tmpdir`) on first use. If a track will not play, check that this directory is writable or try a lower
 preferred
 playback quality to narrow down the cause.
+
+### Lyric animations fail to load
+
+On first use, check that LightMusic can download Chromium and write to `resource/folia/` in its working directory. When
+running from source or rebuilding, verify that the main JAR contains `folia/app.asar`. You can switch to **Normal** to
+keep
+viewing lyrics. If you report a rendering issue, include the style, whether the lyrics use line- or word-level timing,
+the playback position, and whether you were playing, paused, or
+seeking. [Folia assets and build](third-party/folia/README.md)
 
 ### How to manage cache usage
 
@@ -245,9 +260,11 @@ to a clean folder and verify that the app starts, loads themes, plays a local MP
 and
 settings screens. On the same release page as the binaries, provide a complete source archive from the exact build
 commit.
-Include the upstream snapshot, adaptations, and build scripts in `third-party/folia/`, plus the launcher configuration
-used
-for that release. Retain the license and attribution notices. [Renderer source and build](third-party/folia/README.md) ·
+Include the upstream snapshot, LIZI and IronTime sources, adaptations, and build scripts in `third-party/folia/`, plus
+the launcher configuration used for that release. Retain the license and attribution notices. Verify **Normal**,
+**52Hz**, **IronTime**, and a **LIZI** style in a clean release folder. The main JAR contains the style assets, and
+Chromium is
+downloaded on first use. [Renderer source and build](third-party/folia/README.md) ·
 [License and corresponding source](#license-and-corresponding-source)
 
 ## Project layout
@@ -260,6 +277,7 @@ for that release. Retain the license and attribution notices. [Renderer source a
 | [`src/main/java/net/doge/constant/`](src/main/java/net/doge/constant)        | Playback and interface settings, paths, localized strings, sources, and categories    |
 | [`src/main/java/net/doge/util/`](src/main/java/net/doge/util)                | HTTP, media, image, text, file, logging, and application-data utilities               |
 | [`src/main/resources/`](src/main/resources)                                  | JAR manifest, default assets, Windows helper tools, and the Folia renderer            |
+| [`third-party/folia/`](third-party/folia)                                    | Folia snapshot, LIZI and IronTime sources, licenses, and renderer build scripts       |
 | [`lib/`](lib), [`plugin/curl-impersonate-env/`](plugin/curl-impersonate-env) | Local JARs referenced by Maven and scripts for building curl-impersonate              |
 | [`font/`](font), [`icon/`](icon), [`style/`](style)                          | Source assets used to generate the bundled fonts, icons, and themes                   |
 | [`LightMusic-Updater/`](LightMusic-Updater)                                  | Standalone updater that verifies and extracts update packages and restarts the player |
@@ -277,6 +295,9 @@ for that release. Retain the license and attribution notices. [Renderer source a
 - The lyric pipeline parses line-level and word-level timestamps and aligns secondary lyrics. The list follows the
   current line with spring animations, and the highlight renderer draws playback progress, text motion, and
   glow. [LyricData.java](src/main/java/net/doge/entity/core/lyric/LyricData.java) · [LyricList.java](src/main/java/net/doge/ui/widget/list/LyricList.java) · [HighlightLyric.java](src/main/java/net/doge/ui/widget/lyric/HighlightLyric.java)
+- For Folia styles, LightMusic sends lyrics, subtitles, the playback clock, and spectrum data to the embedded renderer.
+  It saves style selections using stable
+  identifiers. [LyricListStyle.java](src/main/java/net/doge/constant/core/ui/lyric/LyricListStyle.java) · [FoliaTimeline.java](src/main/java/net/doge/ui/widget/lyric/folia/FoliaTimeline.java) · [FoliaLyricPanel.java](src/main/java/net/doge/ui/widget/lyric/folia/FoliaLyricPanel.java)
 - The main window saves and restores app state using the shared configuration
   keys. [SettingDialog.java](src/main/java/net/doge/ui/widget/dialog/SettingDialog.java) · [ConfigConstants.java](src/main/java/net/doge/constant/core/config/ConfigConstants.java)
 
@@ -285,6 +306,7 @@ for that release. Retain the license and attribution notices. [Renderer source a
 | Dependency                                 | Purpose                                                                                   |
 |--------------------------------------------|-------------------------------------------------------------------------------------------|
 | Swing, JavaFX, JNA                         | Desktop UI, media playback, and native system calls                                       |
+| JCEF, Folia                                | Embedded Chromium and lyric animation rendering                                           |
 | OkHttp, Fastjson2, Jsoup                   | HTTP requests, JSON processing, and HTML parsing                                          |
 | jaudiotagger, FFmpeg                       | Audio metadata editing and media format conversion                                        |
 | Thumbnailator, JH Labs, ImageIO extensions | Image resizing, filters, and WebP and JPEG decoding                                       |
@@ -308,8 +330,11 @@ changes. [Pull requests](https://github.com/AffectionParadise/LightMusic/pulls)
 
 ## Acknowledgments
 
-Thanks to the Folia maintainers and contributors for the lyric renderer and 52Hz
-mod. [Folia upstream](https://github.com/chthollyphile/folia-major)
+- The Folia maintainers and Folia Mod Samples provide the lyric renderer and 52Hz
+  mod. [Folia](https://github.com/chthollyphile/folia-major) · [Folium Compound](https://github.com/chthollyphile/folium-compound)
+- voidkio created the hammer-strike lyric effect. [IronTime](https://github.com/voidkio/iron-time)
+- furry-maimai-fork ported the LIZI stages to Folium, and woshi32s created the original
+  stages. [lizi-mods](https://github.com/furry-maimai-fork/lizi-mods) · [liziair](https://github.com/woshi32s/liziair)
 
 These projects inspired parts of LightMusic. The author studied their source code and reimplemented some of the ideas in
 LightMusic. The list is in no particular order.
@@ -331,10 +356,10 @@ LightMusic and LightMusic Updater are distributed under the GNU Affero General P
 (`AGPL-3.0-only`). The Apache 2.0 text and copyright notice from earlier releases are retained in the distribution.
 [AGPL-3.0 license](LICENSE) · [Copyright and attribution notice](src/main/resources/META-INF/lightmusic/NOTICE.md)
 
-The Folia renderer and official **52Hz** mod retain their upstream AGPL license. The Folia build documentation
-identifies
-the source snapshot, the bundled versions, and LightMusic's build-time changes.
-[Folia upstream](https://github.com/chthollyphile/folia-major) · [52Hz source](https://github.com/chthollyphile/folium-compound/tree/main/mods/official/visualizer52hz) · [Bundled Folia source and build](third-party/folia/README.md)
+The Folia renderer and official **52Hz** mod retain their upstream AGPL license. PixiJS in 52Hz and **IronTime** use the
+MIT license. The **LIZI** Folium bridge uses AGPL-3.0. The mod authors document the source and authorization for the
+original stages, and three.js in those stages uses the MIT license.
+[Folia source and build](third-party/folia/README.md) · [LIZI authorization](https://github.com/furry-maimai-fork/lizi-mods#许可) · [Bundled notices](src/main/resources/META-INF/lightmusic/NOTICE.md)
 
 For a published binary, use the source archive from its exact build commit. Network deployments covered by AGPL section
 13

@@ -1,0 +1,11 @@
+{
+  "folium": 1,
+  "id": "lizi-099-bioluma",
+  "name": "LIZI 099 生物荧光",
+  "version": "1.0.1",
+  "author": "furry-maimai-fork",
+  "description": "LIZI 形态「生物荧光」的 Folium 搬运版，去掉黑底叠在宿主背景上。",
+  "client": "client.mjs",
+  "preview": "preview.jpg",
+  "folia": ">=0.8.0"
+}
