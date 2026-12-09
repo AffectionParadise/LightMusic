@@ -30,21 +30,21 @@ public class ConfirmDialog extends AbstractShadowDialog {
     private final int MAX_WIDTH = ScaleUtil.scale(900);
     private final int MAX_HEIGHT = ScaleUtil.scale(600);
 
-    private DialogButton yes;
-    private DialogButton no;
-    private DialogButton cancel;
+    private final DialogButton yes;
+    private final DialogButton no;
+    private final DialogButton cancel;
     @Getter
     private int response;
 
-    private String message;
-    private CustomPanel messagePanel = new CustomPanel();
-    private CustomScrollPane messageScrollPane = new CustomScrollPane(messagePanel);
-    private CustomLabel messageLabel = new CustomLabel(message);
-    private boolean showCheck;
-    private CustomPanel controlPanel = new CustomPanel();
-    private CustomPanel checkPanel = new CustomPanel();
-    private CustomCheckBox checkBox = new CustomCheckBox();
-    private CustomPanel buttonPanel = new CustomPanel();
+    private final String message;
+    private final CustomPanel messagePanel = new CustomPanel();
+    private final CustomScrollPane messageScrollPane = new CustomScrollPane(messagePanel);
+    private final CustomLabel messageLabel = new CustomLabel();
+    private final boolean showCheck;
+    private final CustomPanel controlPanel = new CustomPanel();
+    private final CustomPanel checkPanel = new CustomPanel();
+    private final CustomCheckBox checkBox = new CustomCheckBox();
+    private final CustomPanel buttonPanel = new CustomPanel();
 
     public ConfirmDialog(MainFrame f, String message) {
         this(f, message, null);

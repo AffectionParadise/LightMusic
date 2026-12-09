@@ -74,7 +74,7 @@ public class NetMusicInfo implements MusicResource, NetResource, Downloadable {
     private static final String SEPARATOR = " - ";
 
     public BufferedImage getAlbumImage() {
-        File imgFile = new File(SimplePath.IMG_CACHE_PATH + toAlbumImageFileName());
+        File imgFile = new File(SimplePath.imgCachePath + toAlbumImageFileName());
         return ImageUtil.read(imgFile);
     }
 
@@ -136,7 +136,7 @@ public class NetMusicInfo implements MusicResource, NetResource, Downloadable {
     }
 
     public boolean hasAlbumImage() {
-        File imgFile = new File(SimplePath.IMG_CACHE_PATH + toAlbumImageFileName());
+        File imgFile = new File(SimplePath.imgCachePath + toAlbumImageFileName());
         return imgFile.exists() && imgFile.length() != 0;
     }
 

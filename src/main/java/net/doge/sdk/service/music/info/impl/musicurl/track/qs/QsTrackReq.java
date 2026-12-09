@@ -25,7 +25,7 @@ public class QsTrackReq {
     // 歌曲 URL 获取 API (汽水)
     private final String SONG_URL_QS_API = "https://beta-luna.douyin.com/luna/h5/seo_track";
 
-    private Map<String, String> qualityMap = new HashMap<>();
+    private final Map<String, String> qualityMap = new HashMap<>();
 
     private void initMap() {
         qualityMap.put(AudioQuality.KEYS[AudioQuality.STANDARD], "medium");

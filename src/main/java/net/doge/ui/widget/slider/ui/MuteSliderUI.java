@@ -15,8 +15,8 @@ import java.awt.*;
  * @date 2020/12/13
  */
 public class MuteSliderUI extends BasicSliderUI {
-    private Color trackColor;
-    private Color trackBgColor;
+    private final Color trackColor;
+    private final Color trackBgColor;
 
     // 休息模式，只画一个透明的满条
     private boolean rest;

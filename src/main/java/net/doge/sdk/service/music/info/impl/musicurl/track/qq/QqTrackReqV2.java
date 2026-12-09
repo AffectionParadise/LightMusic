@@ -31,7 +31,7 @@ public class QqTrackReqV2 {
     // QQ 号
     private final String loginuin = "";
 
-    private Map<String, QQualityEntry> fnMap = new HashMap<>();
+    private final Map<String, QQualityEntry> fnMap = new HashMap<>();
 
     private void initMap() {
         fnMap.put(AudioQuality.KEYS[AudioQuality.STANDARD], new QQualityEntry("M500", ".mp3"));

@@ -50,9 +50,9 @@ public class EditInfoDialog extends AbstractTitledDialog {
     // 文件正在使用提示
     private final String FILE_USED_MSG = I18n.getText("fileUsedMsg");
 
-    private CustomPanel centerPanel = new CustomPanel();
-    private CustomScrollPane centerScrollPane = new CustomScrollPane(centerPanel);
-    private CustomPanel buttonPanel = new CustomPanel();
+    private final CustomPanel centerPanel = new CustomPanel();
+    private final CustomScrollPane centerScrollPane = new CustomScrollPane(centerPanel);
+    private final CustomPanel buttonPanel = new CustomPanel();
 
     private final CustomLabel[] labels = {
             new CustomLabel(I18n.getText("fileName")),
@@ -115,13 +115,13 @@ public class EditInfoDialog extends AbstractTitledDialog {
             new CustomTextField(columns)
     };
 
-    private DialogButton okButton;
-    private DialogButton cancelButton;
+    private final DialogButton okButton;
+    private final DialogButton cancelButton;
 
     // 面板展示的文件
-    private AudioFile file;
+    private final AudioFile file;
 
-    private Object[] results = new Object[components.length];
+    private final Object[] results = new Object[components.length];
 
     // 父窗口，传入要展示的文件
     public EditInfoDialog(MainFrame f, AudioFile file) {

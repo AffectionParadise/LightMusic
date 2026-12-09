@@ -22,7 +22,7 @@ public class CustomLabel extends JLabel implements ExtendedOpacitySupported {
     @Getter
     protected float opacity = 1f;
     private float destOpacity = 1f;
-    private Timer opacityTimer;
+    private final Timer opacityTimer;
     @Getter
     private float extendedOpacity = 1f;
 
@@ -40,10 +40,6 @@ public class CustomLabel extends JLabel implements ExtendedOpacitySupported {
 
     public CustomLabel(String text, Icon icon) {
         super(text, icon, CENTER);
-        init();
-    }
-
-    private void init() {
         setFont(Fonts.NORMAL);
         setHorizontalAlignment(CENTER);
         setVerticalAlignment(CENTER);
@@ -51,7 +47,7 @@ public class CustomLabel extends JLabel implements ExtendedOpacitySupported {
         opacityTimer = new Timer(0, e -> {
             if (opacity < destOpacity) opacity = Math.min(destOpacity, opacity + 0.005f);
             else if (opacity > destOpacity) opacity = Math.max(destOpacity, opacity - 0.005f);
-            else opacityTimer.stop();
+            else ((Timer) e.getSource()).stop();
             repaint();
         });
     }

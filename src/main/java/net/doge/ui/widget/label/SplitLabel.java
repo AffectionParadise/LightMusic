@@ -8,7 +8,7 @@ import java.awt.*;
 
 public class SplitLabel extends CustomLabel {
     // 分割线图标
-    private ImageIcon splitIcon = LMIconManager.getIcon("title.split");
+    private final ImageIcon splitIcon = LMIconManager.getIcon("title.split");
 
     public SplitLabel() {
         init();

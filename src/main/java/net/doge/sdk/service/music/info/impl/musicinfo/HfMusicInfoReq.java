@@ -63,8 +63,8 @@ public class HfMusicInfoReq {
                     picUrl = picUrl.replaceFirst("300x300", "500x500");
                 if (!picUrl.startsWith("http")) picUrl = "https://www.hifiti.net/" + picUrl;
                 BufferedImage albumImage = SdkUtil.getImageFromUrl(picUrl);
-                FileUtil.mkDir(SimplePath.IMG_CACHE_PATH);
-                ImageUtil.toFile(albumImage, SimplePath.IMG_CACHE_PATH + musicInfo.toAlbumImageFileName());
+                FileUtil.mkDir(SimplePath.imgCachePath);
+                ImageUtil.toFile(albumImage, SimplePath.imgCachePath + musicInfo.toAlbumImageFileName());
                 musicInfo.callback();
             });
         }

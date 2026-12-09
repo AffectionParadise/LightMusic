@@ -22,7 +22,7 @@ public enum PlayMode {
     // 随机播放
     SHUFFLE(104);
 
-    private int code;
+    private final int code;
 
     public static PlayMode fromCode(int code) {
         for (PlayMode playMode : values()) {

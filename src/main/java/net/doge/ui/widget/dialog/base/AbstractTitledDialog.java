@@ -26,11 +26,11 @@ import java.awt.event.MouseMotionAdapter;
  * @date 2021/1/5
  */
 public abstract class AbstractTitledDialog extends AbstractShadowDialog {
-    protected CustomPanel topPanel = new CustomPanel();
-    protected CustomLabel titleLabel = new CustomLabel();
-    private CustomPanel windowCtrlPanel = new CustomPanel();
-    protected CustomButton closeButton = new CustomButton();
-    private String title;
+    protected final CustomPanel topPanel = new CustomPanel();
+    protected final CustomLabel titleLabel = new CustomLabel();
+    private final CustomPanel windowCtrlPanel = new CustomPanel();
+    protected final CustomButton closeButton = new CustomButton();
+    private final String title;
 
     public AbstractTitledDialog(MainFrame f, String title) {
         super(f, true);

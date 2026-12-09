@@ -8,7 +8,7 @@ import okhttp3.OkHttpClient;
  * HTTP 会话封装
  */
 public class HttpSession {
-    private OkHttpClient client;
+    private final OkHttpClient client;
 
     public HttpSession() {
         // 共用同一个 CookieJar

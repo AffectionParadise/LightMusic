@@ -14,7 +14,7 @@ import java.util.concurrent.Future;
  * 多请求任务执行管理器
  */
 public class MultiListCallableExecutor<T> {
-    private List<Future<List<T>>> taskList = new ArrayList<>();
+    private final List<Future<List<T>>> taskList = new ArrayList<>();
 
     // 提交任务
     public void submit(Callable<List<T>> callable) {

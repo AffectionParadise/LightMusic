@@ -20,7 +20,7 @@ public class LoadingPanel extends BasePanel {
     private final Font textFont = Fonts.NORMAL_BIG;
 
     //    private RotatableIcon icon;
-    private CustomLabel label = new CustomLabel();
+    private final CustomLabel label = new CustomLabel();
 
     private boolean closing;
     private float bgAlpha;
@@ -28,7 +28,7 @@ public class LoadingPanel extends BasePanel {
     private Timer showTimer;
     //    private Timer rotationTimer;
 
-    private MainFrame f;
+    private final MainFrame f;
 
     public LoadingPanel(MainFrame f) {
         this.f = f;

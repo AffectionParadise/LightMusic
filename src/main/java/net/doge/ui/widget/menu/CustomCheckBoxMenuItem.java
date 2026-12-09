@@ -14,7 +14,7 @@ import java.awt.*;
  */
 public class CustomCheckBoxMenuItem extends CustomMenuItem {
     // 选定勾图标
-    private static ImageIcon tickIcon = LMIconManager.getIcon("menu.tick");
+    private static final ImageIcon tickIcon = LMIconManager.getIcon("menu.tick");
 
     public CustomCheckBoxMenuItem() {
         this(null);

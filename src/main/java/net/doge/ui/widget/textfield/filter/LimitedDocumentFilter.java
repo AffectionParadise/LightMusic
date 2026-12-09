@@ -12,24 +12,30 @@ import javax.swing.text.DocumentFilter;
  */
 public class LimitedDocumentFilter extends DocumentFilter {
     // 数值范围限制
-    private int min;
-    private int max;
-    private boolean numberRequired;
-    private boolean ranged;
+    private final int min;
+    private final int max;
+    private final boolean numberRequired;
+    private final boolean ranged;
     // 长度限制
-    private int lengthLimit;
-    private boolean lengthLimited;
+    private final int lengthLimit;
+    private final boolean lengthLimited;
 
     public LimitedDocumentFilter(int lengthLimit) {
-        this.lengthLimit = lengthLimit;
-        lengthLimited = true;
+        this(lengthLimit, 0, 0, false);
     }
 
     public LimitedDocumentFilter(int min, int max) {
-        this(Math.max(String.valueOf(min).length(), String.valueOf(max).length()));
+        this(Math.max(String.valueOf(min).length(), String.valueOf(max).length()), min, max, true);
+    }
+
+    // 在构造时确定长度和数值范围限制
+    private LimitedDocumentFilter(int lengthLimit, int min, int max, boolean ranged) {
+        this.lengthLimit = lengthLimit;
+        lengthLimited = true;
         this.min = min;
         this.max = max;
-        numberRequired = ranged = true;
+        this.numberRequired = ranged;
+        this.ranged = ranged;
     }
 
     @Override

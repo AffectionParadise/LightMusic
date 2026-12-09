@@ -15,7 +15,7 @@ import java.awt.event.MouseEvent;
  * @date 2021/1/10
  */
 public class TabButtonMouseAdapter extends MouseAdapter {
-    private TabButton b;
+    private final TabButton b;
 
     public TabButtonMouseAdapter(TabButton b) {
         this.b = b;

@@ -14,7 +14,7 @@ import java.awt.event.MouseEvent;
  * @date 2021/1/10
  */
 public class ScrollPaneBarActiveAdapter extends MouseAdapter {
-    private CustomScrollPane sp;
+    private final CustomScrollPane sp;
 
     public ScrollPaneBarActiveAdapter(CustomScrollPane sp) {
         this.sp = sp;

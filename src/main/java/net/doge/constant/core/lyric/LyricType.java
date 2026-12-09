@@ -18,7 +18,7 @@ public enum LyricType {
     // 繁体
     TRADITIONAL_CN(2);
 
-    private int index;
+    private final int index;
 
     public static LyricType fromIndex(int index) {
         for (LyricType type : values()) {

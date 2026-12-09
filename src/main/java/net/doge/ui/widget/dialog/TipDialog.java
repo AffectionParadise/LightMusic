@@ -25,7 +25,7 @@ public class TipDialog extends AbstractShadowDialog {
     private boolean closing;
 
     private String message = "";
-    private CustomLabel messageLabel = new CustomLabel(message);
+    private final CustomLabel messageLabel = new CustomLabel(message);
 
     private Timer opacityTimer;
     private Timer closeTimer;

@@ -12,7 +12,7 @@ public class SimplePath {
     private static final String SEPARATOR = File.separator;
 
     // 临时路径
-    public static String TEMP_PATH = System.getProperty("java.io.tmpdir");
+    public static final String TEMP_PATH = System.getProperty("java.io.tmpdir");
 
     static {
         try {

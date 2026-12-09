@@ -15,7 +15,7 @@ import java.awt.event.MouseEvent;
  * @date 2021/1/10
  */
 public class ChangePaneButtonMouseAdapter extends MouseAdapter {
-    private ChangePaneButton b;
+    private final ChangePaneButton b;
 
     public ChangePaneButtonMouseAdapter(ChangePaneButton b) {
         this.b = b;

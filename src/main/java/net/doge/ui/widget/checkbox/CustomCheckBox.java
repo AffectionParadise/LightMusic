@@ -11,8 +11,8 @@ import java.awt.*;
 
 public class CustomCheckBox extends JCheckBox {
     // 复选框图标
-    private static ImageIcon uncheckedIcon = LMIconManager.getIcon("dialog.unchecked");
-    private static ImageIcon checkedIcon = LMIconManager.getIcon("dialog.checked");
+    private static final ImageIcon uncheckedIcon = LMIconManager.getIcon("dialog.unchecked");
+    private static final ImageIcon checkedIcon = LMIconManager.getIcon("dialog.checked");
 
     public CustomCheckBox() {
         this(null);

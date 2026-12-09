@@ -29,14 +29,14 @@ public class CreateLocalPlaylistDialog extends AbstractTitledDialog {
     private final int HEIGHT = ScaleUtil.scale(180);
     private final String NAME_NOT_NULL_MSG = I18n.getText("localPlaylistNameNotNullMsg");
 
-    private CustomPanel centerPanel = new CustomPanel();
-    private CustomPanel buttonPanel = new CustomPanel();
+    private final CustomPanel centerPanel = new CustomPanel();
+    private final CustomPanel buttonPanel = new CustomPanel();
 
-    private CustomLabel label = new CustomLabel(I18n.getText("localPlaylistName"));
-    private CustomTextField textField = new CustomTextField(20);
+    private final CustomLabel label = new CustomLabel(I18n.getText("localPlaylistName"));
+    private final CustomTextField textField = new CustomTextField(20);
 
-    private DialogButton okButton;
-    private DialogButton cancelButton;
+    private final DialogButton okButton;
+    private final DialogButton cancelButton;
 
     @Getter
     private boolean confirmed;

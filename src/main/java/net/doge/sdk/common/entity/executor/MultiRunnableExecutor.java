@@ -11,7 +11,7 @@ import java.util.concurrent.Future;
  * 多请求任务执行管理器
  */
 public class MultiRunnableExecutor {
-    private List<Future<?>> taskList = new ArrayList<>();
+    private final List<Future<?>> taskList = new ArrayList<>();
 
     // 提交任务
     public void submit(Runnable runnable) {

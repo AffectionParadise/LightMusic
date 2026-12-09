@@ -15,7 +15,7 @@ import java.awt.event.MouseEvent;
  * @date 2021/1/10
  */
 public class DialogButtonMouseAdapter extends MouseAdapter {
-    private DialogButton b;
+    private final DialogButton b;
 
     public DialogButtonMouseAdapter(DialogButton b) {
         this.b = b;

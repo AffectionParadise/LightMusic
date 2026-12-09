@@ -27,7 +27,7 @@ public class KgTrackReqV2 {
     // 歌曲 URL 获取 API (酷狗)
     private final String SONG_URL_KG_API = "/v5/url";
 
-    private Map<String, String> qualityMap = new HashMap<>();
+    private final Map<String, String> qualityMap = new HashMap<>();
 
     private void initMap() {
         qualityMap.put("piano", "magic_piano");

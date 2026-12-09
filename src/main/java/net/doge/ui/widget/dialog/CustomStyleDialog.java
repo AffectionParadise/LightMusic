@@ -54,9 +54,9 @@ public class CustomStyleDialog extends AbstractTitledDialog implements DocumentL
     private final String IMG_FILE_NOT_EXIST_MSG = I18n.getText("imgFileNotExistMsg");
     private final String IMG_NOT_VALID_MSG = I18n.getText("imgNotValidMsg");
 
-    private CustomPanel centerPanel = new CustomPanel();
-    private CustomScrollPane centerScrollPane = new CustomScrollPane(centerPanel);
-    private CustomPanel buttonPanel = new CustomPanel();
+    private final CustomPanel centerPanel = new CustomPanel();
+    private final CustomScrollPane centerScrollPane = new CustomScrollPane(centerPanel);
+    private final CustomPanel buttonPanel = new CustomPanel();
 
     private final CustomLabel[] labels = {
             new CustomLabel(I18n.getText("styleName")),
@@ -87,18 +87,18 @@ public class CustomStyleDialog extends AbstractTitledDialog implements DocumentL
             new CustomLabel(),
             new CustomLabel()
     };
-    private DialogButton pureColor;
+    private final DialogButton pureColor;
 
-    private DialogButton okButton;
-    private DialogButton cancelButton;
+    private final DialogButton okButton;
+    private final DialogButton cancelButton;
 
     // 面板展示的样式
-    private UIStyle shownStyle;
+    private final UIStyle shownStyle;
 
     @Getter
     private boolean confirmed = false;
     @Getter
-    private Object[] results = new Object[components.length];
+    private final Object[] results = new Object[components.length];
 
     // 父窗口，传入 OK 按钮文字，要展示的样式(添加则用当前样式，编辑则用选中样式)
     public CustomStyleDialog(MainFrame f, String okButtonText, UIStyle shownStyle) {

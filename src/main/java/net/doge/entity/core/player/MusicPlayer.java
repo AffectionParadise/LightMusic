@@ -39,26 +39,26 @@ import java.lang.reflect.Field;
 @Getter
 public class MusicPlayer {
     // 播放界面
-    private MainFrame f;
+    private final MainFrame f;
     // 当前载入的音乐的元信息
-    private MetaMusicInfo metaMusicInfo = new MetaMusicInfo();
+    private final MetaMusicInfo metaMusicInfo = new MetaMusicInfo();
     // 载入的本地音乐信息
     private AudioFile audioFile;
     // 载入的在线音乐信息，如果是本地音乐则为 null
     private NetMusicInfo musicInfo;
     // 当前播放器状态
-    private PlayerStatus status;
+    private volatile PlayerStatus status;
     // 播放器
-    private MediaPlayer mp;
+    private volatile MediaPlayer mp;
 
     // mp 错误计数
     private int mpErrorCount;
     private final int MAX_ERROR_COUNT = 5;
 
     // 频谱柱状图高度数据
-    public double[] barHeights = new double[SpectrumConstants.NUM_BANDS];
-    public double[] barHeightsOrigin = new double[SpectrumConstants.NUM_BANDS];
-    public double[] barHeightsGap = new double[SpectrumConstants.NUM_BANDS];
+    public final double[] barHeights = new double[SpectrumConstants.NUM_BANDS];
+    public final double[] barHeightsOrigin = new double[SpectrumConstants.NUM_BANDS];
+    public final double[] barHeightsGap = new double[SpectrumConstants.NUM_BANDS];
     // 频谱可视化处理类
     private VisualSpectrumProcessor processor;
 
@@ -167,6 +167,12 @@ public class MusicPlayer {
     // 判断是否在播放状态
     public boolean isPlaying() {
         return status == PlayerStatus.PLAYING;
+    }
+
+    // 确认 JavaFX 已进入实际播放状态，供外部歌词时钟同步使用
+    public boolean isMediaPlaying() {
+        MediaPlayer current = mp;
+        return isPlaying() && current != null && current.getStatus() == MediaPlayer.Status.PLAYING;
     }
 
     // 判断是否在暂停状态
@@ -389,15 +395,17 @@ public class MusicPlayer {
 
     // 获取缓冲完成的时间
     public double getBufferedSeconds() {
-        if (mp == null) return 0;
-        Duration progressTime = mp.getBufferProgressTime();
-        return progressTime != null ? progressTime.toSeconds() : 0;
+        MediaPlayer current = mp;
+        if (current == null) return 0;
+        Duration bufferProgressTime = current.getBufferProgressTime();
+        return bufferProgressTime != null ? bufferProgressTime.toSeconds() : 0;
     }
 
     // 获取当前播放时间
     public double getCurrTimeSeconds() {
-        if (mp == null) return 0;
-        Duration currentTime = mp.getCurrentTime();
+        MediaPlayer current = mp;
+        if (current == null) return 0;
+        Duration currentTime = current.getCurrentTime();
         return currentTime != null ? currentTime.toSeconds() : 0;
     }
 

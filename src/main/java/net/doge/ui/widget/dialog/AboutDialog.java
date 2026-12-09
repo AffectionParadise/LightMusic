@@ -24,31 +24,31 @@ import java.awt.*;
  * @date 2021/1/5
  */
 public class AboutDialog extends AbstractTitledDialog {
-    private DialogButton yes;
-    private DialogButton lightMusicSourceButton;
-    private DialogButton foliaSourceButton;
-    private DialogButton licenseButton;
+    private final DialogButton yes;
+    private final DialogButton lightMusicSourceButton;
+    private final DialogButton foliaSourceButton;
+    private final DialogButton licenseButton;
 
-    private ImageIcon appIcon = LMIconManager.getIcon("title.title");
+    private final ImageIcon appIcon = LMIconManager.getIcon("title.title");
 
-    private CustomPanel centerPanel = new CustomPanel();
-    private CustomPanel appPanel = new CustomPanel();
-    private CustomLabel appLabel = new CustomLabel();
-    private CustomPanel versionPanel = new CustomPanel();
-    private CustomLabel versionLabel = new CustomLabel(I18n.getText("version") + SoftInfo.VERSION);
-    private CustomPanel jdkVersionPanel = new CustomPanel();
-    private CustomLabel jdkVersionLabel = new CustomLabel(I18n.getText("jdkVersion") + SoftInfo.JDK_VERSION);
-    private CustomPanel technoPanel = new CustomPanel();
-    private CustomLabel technoLabel = new CustomLabel(I18n.getText("techno"));
-    private CustomPanel websitePanel = new CustomPanel();
-    private CustomLabel websiteLabel = new CustomLabel(I18n.getText("website") + SoftInfo.WEBSITE);
-    private CustomPanel mailPanel = new CustomPanel();
-    private CustomLabel mailLabel = new CustomLabel(I18n.getText("mail") + SoftInfo.MAIL);
-    private CustomPanel licensePanel = new CustomPanel();
-    private CustomLabel copyrightLabel = new CustomLabel("Copyright © 2023 AffectionParadise");
-    private CustomLabel licenseLabel = new CustomLabel(I18n.getText("aboutLicenseNotice"));
-    private CustomPanel sourcePanel = new CustomPanel();
-    private CustomPanel buttonPanel = new CustomPanel();
+    private final CustomPanel centerPanel = new CustomPanel();
+    private final CustomPanel appPanel = new CustomPanel();
+    private final CustomLabel appLabel = new CustomLabel();
+    private final CustomPanel versionPanel = new CustomPanel();
+    private final CustomLabel versionLabel = new CustomLabel(I18n.getText("version") + SoftInfo.VERSION);
+    private final CustomPanel jdkVersionPanel = new CustomPanel();
+    private final CustomLabel jdkVersionLabel = new CustomLabel(I18n.getText("jdkVersion") + SoftInfo.JDK_VERSION);
+    private final CustomPanel technoPanel = new CustomPanel();
+    private final CustomLabel technoLabel = new CustomLabel(I18n.getText("techno"));
+    private final CustomPanel websitePanel = new CustomPanel();
+    private final CustomLabel websiteLabel = new CustomLabel(I18n.getText("website") + SoftInfo.WEBSITE);
+    private final CustomPanel mailPanel = new CustomPanel();
+    private final CustomLabel mailLabel = new CustomLabel(I18n.getText("mail") + SoftInfo.MAIL);
+    private final CustomPanel licensePanel = new CustomPanel();
+    private final CustomLabel copyrightLabel = new CustomLabel("Copyright © 2023 AffectionParadise");
+    private final CustomLabel licenseLabel = new CustomLabel(I18n.getText("aboutLicenseNotice"));
+    private final CustomPanel sourcePanel = new CustomPanel();
+    private final CustomPanel buttonPanel = new CustomPanel();
 
     public AboutDialog(MainFrame f) {
         super(f, I18n.getText("aboutTitle"));

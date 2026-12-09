@@ -42,19 +42,19 @@ public class UpdateDialog extends AbstractShadowDialog {
     private final String VALIDATING_MSG = I18n.getText("validatingMsg");
     private final String VALIDATION_FAILED_MSG = I18n.getText("validationFailedMsg");
 
-    private CustomPanel centerPanel = new CustomPanel();
+    private final CustomPanel centerPanel = new CustomPanel();
 
-    private CustomPanel msgPanel = new CustomPanel();
-    private CustomLabel msgLabel = new CustomLabel(DOWNLOAD_MSG);
+    private final CustomPanel msgPanel = new CustomPanel();
+    private final CustomLabel msgLabel = new CustomLabel(DOWNLOAD_MSG);
 
-    private CustomPanel progressPanel = new CustomPanel();
-    private CustomSlider progressSlider = new CustomSlider();
-    private CustomLabel percentLabel = new CustomLabel("0%");
-    private DialogButton cancelButton;
+    private final CustomPanel progressPanel = new CustomPanel();
+    private final CustomSlider progressSlider = new CustomSlider();
+    private final CustomLabel percentLabel = new CustomLabel("0%");
+    private final DialogButton cancelButton;
 
     @Getter
     private boolean canceled;
-    private String keyMD5;
+    private final String keyMD5;
 
     public UpdateDialog(MainFrame f, String keyMD5) {
         super(f, true);

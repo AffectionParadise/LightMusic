@@ -68,58 +68,58 @@ public abstract class ImageViewDialog extends AbstractTitledDialog {
     private final String GO_TIP = I18n.getText("goTip");
 
     // 适应图标
-    private ImageIcon adaptIcon = LMIconManager.getIcon("dialog.adapt");
+    private final ImageIcon adaptIcon = LMIconManager.getIcon("dialog.adapt");
     // 放大图标
-    private ImageIcon zoomInIcon = LMIconManager.getIcon("dialog.zoomIn");
+    private final ImageIcon zoomInIcon = LMIconManager.getIcon("dialog.zoomIn");
     // 缩小图标
-    private ImageIcon zoomOutIcon = LMIconManager.getIcon("dialog.zoomOut");
+    private final ImageIcon zoomOutIcon = LMIconManager.getIcon("dialog.zoomOut");
     // 逆时针旋转图标
-    private ImageIcon leftRotateIcon = LMIconManager.getIcon("dialog.leftRotate");
+    private final ImageIcon leftRotateIcon = LMIconManager.getIcon("dialog.leftRotate");
     // 顺时针旋转图标
-    private ImageIcon rightRotateIcon = LMIconManager.getIcon("dialog.rightRotate");
+    private final ImageIcon rightRotateIcon = LMIconManager.getIcon("dialog.rightRotate");
     // 上一张图标
-    private ImageIcon lastImgIcon = LMIconManager.getIcon("toolbar.lastPage");
+    private final ImageIcon lastImgIcon = LMIconManager.getIcon("toolbar.lastPage");
     // 下一张图标
-    private ImageIcon nextImgIcon = LMIconManager.getIcon("toolbar.nextPage");
+    private final ImageIcon nextImgIcon = LMIconManager.getIcon("toolbar.nextPage");
     // 第一张图标
-    private ImageIcon firstImgIcon = LMIconManager.getIcon("toolbar.startPage");
+    private final ImageIcon firstImgIcon = LMIconManager.getIcon("toolbar.startPage");
     // 最后一张图标
-    private ImageIcon lstImgIcon = LMIconManager.getIcon("toolbar.endPage");
+    private final ImageIcon lstImgIcon = LMIconManager.getIcon("toolbar.endPage");
     // 保存图片图标
-    private ImageIcon saveImgIcon = LMIconManager.getIcon("dialog.saveImg");
+    private final ImageIcon saveImgIcon = LMIconManager.getIcon("dialog.saveImg");
     // 跳页图标
-    private ImageIcon goIcon = LMIconManager.getIcon("toolbar.go");
+    private final ImageIcon goIcon = LMIconManager.getIcon("toolbar.go");
 
-    private CustomPanel centerPanel = new CustomPanel();
-    private CustomPanel bottomPanel = new CustomPanel();
+    private final CustomPanel centerPanel = new CustomPanel();
+    private final CustomPanel bottomPanel = new CustomPanel();
 
-    private CustomLabel imgLabel = new CustomLabel();
-    private CustomLabel scaleLabel = new CustomLabel();
-    public CustomButton adaptButton = new CustomButton(adaptIcon);
-    public CustomButton zoomInButton = new CustomButton(zoomInIcon);
-    public CustomButton zoomOutButton = new CustomButton(zoomOutIcon);
-    public CustomButton leftRotateButton = new CustomButton(leftRotateIcon);
-    public CustomButton rightRotateButton = new CustomButton(rightRotateIcon);
-    public CustomButton firstImgButton = new CustomButton(firstImgIcon);
-    public CustomButton lastImgButton = new CustomButton(lastImgIcon);
-    private CustomLabel pageLabel = new CustomLabel();
+    private final CustomLabel imgLabel = new CustomLabel();
+    private final CustomLabel scaleLabel = new CustomLabel();
+    public final CustomButton adaptButton = new CustomButton(adaptIcon);
+    public final CustomButton zoomInButton = new CustomButton(zoomInIcon);
+    public final CustomButton zoomOutButton = new CustomButton(zoomOutIcon);
+    public final CustomButton leftRotateButton = new CustomButton(leftRotateIcon);
+    public final CustomButton rightRotateButton = new CustomButton(rightRotateIcon);
+    public final CustomButton firstImgButton = new CustomButton(firstImgIcon);
+    public final CustomButton lastImgButton = new CustomButton(lastImgIcon);
+    private final CustomLabel pageLabel = new CustomLabel();
     // 页数框
-    public CustomTextField pageTextField = new CustomTextField(3);
+    public final CustomTextField pageTextField = new CustomTextField(3);
     // 跳页按钮
-    private CustomButton goButton = new CustomButton(goIcon);
-    public CustomButton nextImgButton = new CustomButton(nextImgIcon);
-    private CustomButton lstImgButton = new CustomButton(lstImgIcon);
-    private CustomButton saveImgButton = new CustomButton(saveImgIcon);
+    private final CustomButton goButton = new CustomButton(goIcon);
+    public final CustomButton nextImgButton = new CustomButton(nextImgIcon);
+    private final CustomButton lstImgButton = new CustomButton(lstImgIcon);
+    private final CustomButton saveImgButton = new CustomButton(saveImgIcon);
 
     // 底部盒子
-    private CustomBox bottomBox = new CustomBox(BoxLayout.Y_AXIS);
+    private final CustomBox bottomBox = new CustomBox(BoxLayout.Y_AXIS);
 
     private CommonResult<String> results;
-    private List<String> cursors = new ArrayList<>();
+    private final List<String> cursors = new ArrayList<>();
     // 分页
     private int p = 1;
     private int pn = 1;
-    private int limit;
+    private final int limit;
     // 当前图片
     private BufferedImage img;
     // 大小比例

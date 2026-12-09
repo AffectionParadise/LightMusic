@@ -16,7 +16,7 @@ import java.awt.event.MouseEvent;
  * @date 2020/12/13
  */
 public class ColorSliderUI extends BasicSliderUI {
-    private ColorChooserDialog d;
+    private final ColorChooserDialog d;
 
     private final float[] ratios = {0, 0.125f, 0.25f, 0.375f, 0.5f, 0.625f, 0.75f, 0.875f, 1};
     private final Color[] colors = {Color.RED, Color.ORANGE, Color.YELLOW, Color.GREEN, Color.CYAN, Color.BLUE, Color.MAGENTA, Color.PINK, Color.RED};

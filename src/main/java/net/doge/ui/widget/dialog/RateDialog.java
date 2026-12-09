@@ -29,13 +29,13 @@ public class RateDialog extends AbstractShadowDialog {
     private final int MIN_VAL = 1;
     private final int MAX_VAL = 80;
 
-    private CustomPanel centerPanel = new CustomPanel();
-    private CustomLabel valLabel = new CustomLabel();
-    private CustomSlider slider = new CustomSlider();
-    private DialogButton reset;
+    private final CustomPanel centerPanel = new CustomPanel();
+    private final CustomLabel valLabel = new CustomLabel();
+    private final CustomSlider slider = new CustomSlider();
+    private final DialogButton reset;
 
-    private VideoDialog d;
-    private Component comp;
+    private final VideoDialog d;
+    private final Component comp;
 
     public RateDialog(MainFrame f, VideoDialog d, Component comp) {
         super(d == null ? f : d);

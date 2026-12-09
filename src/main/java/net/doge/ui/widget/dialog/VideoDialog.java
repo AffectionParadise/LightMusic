@@ -63,8 +63,8 @@ public class VideoDialog extends AbstractTitledDialog {
     private final int TIME_BAR_MIN = 0;
     private final int TIME_BAR_MAX = 0x3f3f3f3f;
     private final int MAX_VOLUME = 100;
-    private int mediaCanvasWidth;
-    private int mediaCanvasHeight;
+    private final int mediaCanvasWidth;
+    private final int mediaCanvasHeight;
 
     private final String FORWARD_TIP = I18n.getText("forwTip");
     private final String BACKWARD_TIP = I18n.getText("backwTip");
@@ -84,57 +84,57 @@ public class VideoDialog extends AbstractTitledDialog {
     private final String ERROR_MSG = I18n.getText("videoErrorMsg");
 
     // 播放图标
-    private ImageIcon playIcon = LMIconManager.getIcon("control.play");
+    private final ImageIcon playIcon = LMIconManager.getIcon("control.play");
     // 暂停图标
-    private ImageIcon pauseIcon = LMIconManager.getIcon("control.pause");
+    private final ImageIcon pauseIcon = LMIconManager.getIcon("control.pause");
     // 声音图标
-    private ImageIcon soundIcon = LMIconManager.getIcon("control.sound");
+    private final ImageIcon soundIcon = LMIconManager.getIcon("control.sound");
     // 静音图标
-    private ImageIcon muteIcon = LMIconManager.getIcon("control.mute");
+    private final ImageIcon muteIcon = LMIconManager.getIcon("control.mute");
     // 未收藏图标
-    private ImageIcon collectIcon = LMIconManager.getIcon("control.collect");
+    private final ImageIcon collectIcon = LMIconManager.getIcon("control.collect");
     // 已收藏图标
-    private ImageIcon hasCollectedIcon = LMIconManager.getIcon("control.collected");
+    private final ImageIcon hasCollectedIcon = LMIconManager.getIcon("control.collected");
     // 下载图标
-    private ImageIcon downloadIcon = LMIconManager.getIcon("control.download");
+    private final ImageIcon downloadIcon = LMIconManager.getIcon("control.download");
     // 倍速图标
-    private ImageIcon rateIcon = LMIconManager.getIcon("control.rate");
+    private final ImageIcon rateIcon = LMIconManager.getIcon("control.rate");
     // 全屏图标
-    private ImageIcon fullScreenIcon = LMIconManager.getIcon("control.fullScreen");
+    private final ImageIcon fullScreenIcon = LMIconManager.getIcon("control.fullScreen");
     // 快退图标
-    private ImageIcon backwIcon = LMIconManager.getIcon("control.backw");
+    private final ImageIcon backwIcon = LMIconManager.getIcon("control.backw");
     // 快进图标
-    private ImageIcon forwIcon = LMIconManager.getIcon("control.forw");
+    private final ImageIcon forwIcon = LMIconManager.getIcon("control.forw");
     // 快进快退时间图标
-    private ImageIcon fobTimeIcon = LMIconManager.getIcon("control.fobTime");
+    private final ImageIcon fobTimeIcon = LMIconManager.getIcon("control.fobTime");
 
     private boolean isMute;
 
-    private JFXPanel jfxPanel = new JFXPanel();
+    private final JFXPanel jfxPanel = new JFXPanel();
 
     // 进度条面板
-    private CustomPanel progressPanel = new CustomPanel();
-    private CustomSlider timeBar = new CustomSlider();
-    private CustomLabel currTimeLabel = new CustomLabel(DEFAULT_TIME);
-    private CustomLabel durationLabel = new CustomLabel(DEFAULT_TIME);
+    private final CustomPanel progressPanel = new CustomPanel();
+    private final CustomSlider timeBar = new CustomSlider();
+    private final CustomLabel currTimeLabel = new CustomLabel(DEFAULT_TIME);
+    private final CustomLabel durationLabel = new CustomLabel(DEFAULT_TIME);
 
     // 控制面板
-    private CustomPanel controlPanel = new CustomPanel();
-    private CustomPanel volumePanel = new CustomPanel();
-    private CustomButton playOrPauseButton = new CustomButton(playIcon);
-    public CustomButton backwardButton = new CustomButton(backwIcon);
-    public CustomButton forwardButton = new CustomButton(forwIcon);
-    public CustomButton muteButton = new CustomButton(soundIcon);
-    private CustomSlider volumeSlider = new CustomSlider();
-    private CustomButton collectButton = new CustomButton(collectIcon);
-    private CustomButton downloadButton = new CustomButton(downloadIcon);
-    private CustomButton rateButton = new CustomButton(rateIcon);
-    private CustomButton fobTimeButton = new CustomButton(fobTimeIcon);
-    private CustomButton fullScreenButton = new CustomButton(fullScreenIcon);
+    private final CustomPanel controlPanel = new CustomPanel();
+    private final CustomPanel volumePanel = new CustomPanel();
+    private final CustomButton playOrPauseButton = new CustomButton(playIcon);
+    public final CustomButton backwardButton = new CustomButton(backwIcon);
+    public final CustomButton forwardButton = new CustomButton(forwIcon);
+    public final CustomButton muteButton = new CustomButton(soundIcon);
+    private final CustomSlider volumeSlider = new CustomSlider();
+    private final CustomButton collectButton = new CustomButton(collectIcon);
+    private final CustomButton downloadButton = new CustomButton(downloadIcon);
+    private final CustomButton rateButton = new CustomButton(rateIcon);
+    private final CustomButton fobTimeButton = new CustomButton(fobTimeIcon);
+    private final CustomButton fullScreenButton = new CustomButton(fullScreenIcon);
     private CustomPopupMenu fobTimePopupMenu;
-    private List<CustomRadioButtonMenuItem> fobButtonGroup = new ArrayList<>();
+    private final List<CustomRadioButtonMenuItem> fobButtonGroup = new ArrayList<>();
     private final String SECONDS = I18n.getText("seconds");
-    private CustomRadioButtonMenuItem[] fobTimeMenuItems = {
+    private final CustomRadioButtonMenuItem[] fobTimeMenuItems = {
             new CustomRadioButtonMenuItem("5" + SECONDS),
             new CustomRadioButtonMenuItem("10" + SECONDS),
             new CustomRadioButtonMenuItem("15" + SECONDS),
@@ -146,25 +146,25 @@ public class VideoDialog extends AbstractTitledDialog {
     };
 
     // 底部盒子
-    private CustomBox bottomBox = new CustomBox(BoxLayout.Y_AXIS);
+    private final CustomBox bottomBox = new CustomBox(BoxLayout.Y_AXIS);
 
     private boolean resized;
     private int tryTime;
-    private boolean isLocal;
+    private final boolean isLocal;
     private boolean fullScreen;
     private String uri;
 
-    private int x = 0x3f3f3f3f;
-    private int y = 0x3f3f3f3f;
+    private final int x = 0x3f3f3f3f;
+    private final int y = 0x3f3f3f3f;
 
     private Media media;
     public MediaPlayer mp;
     private MediaView mediaView;
 
     // 全局字体
-    private Font globalFont = Fonts.NORMAL;
+    private final Font globalFont = Fonts.NORMAL;
 
-    private NetMvInfo mvInfo;
+    private final NetMvInfo mvInfo;
 
     public VideoDialog(NetMvInfo mvInfo, String dest, MainFrame f) {
         super(f, HtmlUtil.textToHtml(StringUtil.shorten(mvInfo.toSimpleString(), ScaleUtil.scale(60))));

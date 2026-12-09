@@ -15,7 +15,7 @@ public class UIStyleStorage {
     // 当前主题
     public static UIStyle currUIStyle;
     // 所有界面主题
-    public static List<UIStyle> styles = new ArrayList<>();
+    public static final List<UIStyle> styles = new ArrayList<>();
 
     // 添加界面主题
     static {

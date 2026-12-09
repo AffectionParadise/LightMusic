@@ -14,7 +14,7 @@ import java.awt.*;
  */
 public class CustomRadioButtonMenuItem extends CustomMenuItem {
     // 选定点图标
-    private static ImageIcon dotIcon = LMIconManager.getIcon("menu.dot");
+    private static final ImageIcon dotIcon = LMIconManager.getIcon("menu.dot");
 
     public CustomRadioButtonMenuItem() {
         this(null);

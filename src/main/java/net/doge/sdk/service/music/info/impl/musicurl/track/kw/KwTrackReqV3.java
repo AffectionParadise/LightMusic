@@ -28,9 +28,9 @@ public class KwTrackReqV3 {
     // kwplayer_ar_6.4.1.1_B_jiakong_vh.apk
     private final String SONG_URL_KW_API = "https://mobi.kuwo.cn/mobi.s";
 
-    private Map<String, String> brMap = new HashMap<>();
+    private final Map<String, String> brMap = new HashMap<>();
     // url 黑名单，为排除某些试听音频
-    private List<String> subStrBlacklist = new ArrayList<>();
+    private final List<String> subStrBlacklist = new ArrayList<>();
 
     private void initMap() {
         brMap.put(AudioQuality.KEYS[AudioQuality.STANDARD], "128kmp3");

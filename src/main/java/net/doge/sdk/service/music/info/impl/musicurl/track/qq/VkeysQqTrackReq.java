@@ -29,9 +29,9 @@ public class VkeysQqTrackReq {
     // https://github.com/CharlesPikachu/musicdl/blob/master/musicdl/modules/sources/qq.py
     private final String SONG_URL_QQ_API = "https://api.vkeys.cn/music/tencent/song/link";
 
-    private Map<String, String> qualityMap = new HashMap<>();
+    private final Map<String, String> qualityMap = new HashMap<>();
     // url 黑名单
-    private Set<String> urlBlacklist = new HashSet<>();
+    private final Set<String> urlBlacklist = new HashSet<>();
 
     private void initMap() {
         // 试听

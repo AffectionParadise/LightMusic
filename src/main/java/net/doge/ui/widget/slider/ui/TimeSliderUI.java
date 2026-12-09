@@ -23,15 +23,15 @@ import java.awt.event.MouseEvent;
  * @date 2020/12/13
  */
 public class TimeSliderUI extends BasicSliderUI {
-    private Color thumbColor;
-    private Color trackColor;
-    private Color trackBgColor;
-    private boolean isTimeBar;
-    private MainFrame f;
-    private MusicPlayer player;
-    private MediaPlayer mp;
-    private TipDialog dialog;
-    private TipDialog lyricDialog;
+    private final Color thumbColor;
+    private final Color trackColor;
+    private final Color trackBgColor;
+    private final boolean isTimeBar;
+    private final MainFrame f;
+    private final MusicPlayer player;
+    private final MediaPlayer mp;
+    private final TipDialog dialog;
+    private final TipDialog lyricDialog;
 
     private boolean drawThumb;
 
@@ -43,8 +43,9 @@ public class TimeSliderUI extends BasicSliderUI {
         this.trackBgColor = ColorUtil.darker(trackColor);
         this.f = f;
         this.player = player;
+        this.mp = null;
         dialog = new TipDialog(f, 0);
-        if (isTimeBar) lyricDialog = new TipDialog(f, 0);
+        lyricDialog = isTimeBar ? new TipDialog(f, 0) : null;
         this.isTimeBar = isTimeBar;
     }
 
@@ -55,9 +56,11 @@ public class TimeSliderUI extends BasicSliderUI {
         this.trackColor = trackColor;
         this.trackBgColor = ColorUtil.darker(trackColor);
         this.f = f;
+        this.player = null;
         this.mp = mp;
         dialog = new TipDialog(f, 0);
         dialog.setAlwaysOnTop(true);
+        lyricDialog = null;
         this.isTimeBar = isTimeBar;
     }
 

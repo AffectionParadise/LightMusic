@@ -14,7 +14,7 @@ import java.awt.*;
 public class CustomPanel extends BasePanel implements ExtendedOpacitySupported {
     private boolean drawBg;
     private boolean drawBgIncreasing;
-    private Timer drawBgTimer;
+    private final Timer drawBgTimer;
     // 背景不透明度
     private float bgAlpha;
     private final float destBgAlpha = 0.1f;
@@ -27,17 +27,14 @@ public class CustomPanel extends BasePanel implements ExtendedOpacitySupported {
 
     public CustomPanel(LayoutManager layoutManager) {
         super(layoutManager);
-        init();
-    }
-
-    private void init() {
         drawBgTimer = new Timer(2, e -> {
+            Timer timer = (Timer) e.getSource();
             if (drawBgIncreasing) bgAlpha = Math.min(destBgAlpha, bgAlpha + 0.005f);
             else bgAlpha = Math.max(0f, bgAlpha - 0.005f);
-            if (bgAlpha >= destBgAlpha) drawBgTimer.stop();
+            if (bgAlpha >= destBgAlpha) timer.stop();
             else if (bgAlpha <= 0f) {
                 drawBg = false;
-                drawBgTimer.stop();
+                timer.stop();
             }
             repaint();
         });

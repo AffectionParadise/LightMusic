@@ -26,7 +26,7 @@ public class QrcDecoder {
     private final short[] KEY1 = ArrayUtil.bytesToShorts("!@#)(NHLiuy*$%^&".getBytes(StandardCharsets.UTF_8));
     private final short[] KEY2 = ArrayUtil.bytesToShorts("123ZXC!@#)(*$%^&".getBytes(StandardCharsets.UTF_8));
     private final short[] KEY3 = ArrayUtil.bytesToShorts("!@#)(*$%^&abcDEF".getBytes(StandardCharsets.UTF_8));
-    private QrcDecodeHelper qrcDecodeHelper = QrcDecodeHelper.getInstance();
+    private final QrcDecodeHelper qrcDecodeHelper = QrcDecodeHelper.getInstance();
 
     private void des(short[] data, short[] key, int len) {
         short[][] schedule = new short[16][6];

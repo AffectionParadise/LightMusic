@@ -17,7 +17,7 @@ import java.util.Map;
  */
 public class CustomRequestInterceptor implements Interceptor {
     // 只在不存在时才添加的 Header
-    private Map<String, String> conditionalHeaders;
+    private final Map<String, String> conditionalHeaders;
 
     public CustomRequestInterceptor() {
         this.conditionalHeaders = new HashMap<>();

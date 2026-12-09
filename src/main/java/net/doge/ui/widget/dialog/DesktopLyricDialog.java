@@ -43,13 +43,13 @@ public class DesktopLyricDialog extends BaseDialog {
     @Getter
     private HighlightLyric highlightLyric;
 
-    private MainFrame f;
+    private final MainFrame f;
     private Color foreColor;
-    private CustomPanel lyricPanel = new CustomPanel();
-    public LyricLabel lyricLabel = new LyricLabel();
-    private CustomLabel tempLabel = new CustomLabel();
-    private MainPanel mainPanel = new MainPanel();
-    private CustomPanel buttonPanel = new CustomPanel();
+    private final CustomPanel lyricPanel = new CustomPanel();
+    public final LyricLabel lyricLabel = new LyricLabel();
+    private final CustomLabel tempLabel = new CustomLabel();
+    private final MainPanel mainPanel = new MainPanel();
+    private final CustomPanel buttonPanel = new CustomPanel();
 
     private final String LOCK_TIP = I18n.getText("lockTip");
     private final String RESTORE_TIP = I18n.getText("restoreTip");
@@ -70,14 +70,14 @@ public class DesktopLyricDialog extends BaseDialog {
     private ImageIcon cancelOnTopIcon = LMIconManager.getIcon("dialog.cancelOnTop");
     private ImageIcon closeIcon = LMIconManager.getIcon("dialog.close");
 
-    private CustomButton lock = new CustomButton();
-    private CustomButton restore = new CustomButton();
-    private CustomButton descendTrans = new CustomButton();
-    private CustomButton ascendTrans = new CustomButton();
-    private CustomButton decreaseFont = new CustomButton();
-    private CustomButton increaseFont = new CustomButton();
-    private CustomButton onTop = new CustomButton();
-    private CustomButton close = new CustomButton();
+    private final CustomButton lock = new CustomButton();
+    private final CustomButton restore = new CustomButton();
+    private final CustomButton descendTrans = new CustomButton();
+    private final CustomButton ascendTrans = new CustomButton();
+    private final CustomButton decreaseFont = new CustomButton();
+    private final CustomButton increaseFont = new CustomButton();
+    private final CustomButton onTop = new CustomButton();
+    private final CustomButton close = new CustomButton();
 
     private int dx;
     private int dy;

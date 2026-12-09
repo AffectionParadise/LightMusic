@@ -24,7 +24,7 @@ public class CustomPopupMenu extends JPopupMenu implements ExtendedOpacitySuppor
     private float extendedOpacity = 1f;
     private Timer fadingInTimer;
 
-    private MainFrame f;
+    private final MainFrame f;
 
     // 最大阴影透明度
     private final int TOP_OPACITY = Math.min(100, ScaleUtil.scale(30));

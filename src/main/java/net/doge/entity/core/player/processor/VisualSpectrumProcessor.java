@@ -44,7 +44,7 @@ public class VisualSpectrumProcessor {
     private double peakReference = 0.72;
     private double visualGain = 1.0;
     // 视觉强度
-    private double intensity = 0.65;
+    private final double intensity = 0.65;
     private double lastBass = 0.0;
     private double avgBassRise = 0.03;
     private double beatPulse = 0.0;

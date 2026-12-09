@@ -15,7 +15,7 @@ import java.util.concurrent.atomic.AtomicInteger;
  * 多请求任务执行管理器
  */
 public class MultiCommonResultCallableExecutor<T> {
-    private List<Future<CommonResult<T>>> taskList = new ArrayList<>();
+    private final List<Future<CommonResult<T>>> taskList = new ArrayList<>();
 
     // 提交任务
     public void submit(Callable<CommonResult<T>> callable) {

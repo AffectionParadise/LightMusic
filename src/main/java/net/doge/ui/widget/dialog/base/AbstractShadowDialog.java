@@ -23,7 +23,7 @@ public abstract class AbstractShadowDialog extends BaseDialog {
     // 阴影大小像素
     protected final int pixels = ScaleUtil.scale(10);
 
-    protected DialogPanel globalPanel = new DialogPanel();
+    protected final DialogPanel globalPanel = new DialogPanel();
     protected MainFrame f;
 
     public AbstractShadowDialog(Window owner) {

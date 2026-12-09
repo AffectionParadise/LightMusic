@@ -7,9 +7,9 @@ import lombok.ToString;
 @ToString
 public class HSV {
     // 0 - 360
-    public float h;
+    public final float h;
     // 0 - 100
-    public float s;
+    public final float s;
     // 0 - 100
-    public float v;
+    public final float v;
 }

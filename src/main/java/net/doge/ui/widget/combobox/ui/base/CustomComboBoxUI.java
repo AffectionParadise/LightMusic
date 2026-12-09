@@ -27,12 +27,12 @@ import java.awt.event.MouseEvent;
  */
 public class CustomComboBoxUI extends BasicComboBoxUI {
     // 此处不要用父类的变量，因为需要初始化，避免 null 异常
-    protected CustomComboBox<?> comboBox;
+    protected final CustomComboBox<?> comboBox;
     @Getter
     protected CustomComboPopup popup;
     @Getter
     protected CustomButton arrowButton;
-    protected MainFrame f;
+    protected final MainFrame f;
     protected ImageIcon arrowIcon = LMIconManager.getIcon("toolbar.arrow");
 
     public CustomComboBoxUI(CustomComboBox<?> comboBox, MainFrame f) {

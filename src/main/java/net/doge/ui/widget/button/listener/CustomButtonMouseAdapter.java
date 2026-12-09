@@ -15,7 +15,7 @@ import java.awt.event.MouseEvent;
  * @date 2021/1/10
  */
 public class CustomButtonMouseAdapter extends MouseAdapter {
-    private CustomButton b;
+    private final CustomButton b;
 
     public CustomButtonMouseAdapter(CustomButton b) {
         this.b = b;

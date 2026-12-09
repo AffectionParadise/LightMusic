@@ -29,13 +29,13 @@ public class EqualizerDialog extends AbstractTitledDialog {
     private final int WIDTH = ScaleUtil.scale(400);
     private final int HEIGHT = ScaleUtil.scale(200);
 
-    private CustomPanel centerPanel = new CustomPanel();
+    private final CustomPanel centerPanel = new CustomPanel();
 
-    private CustomPanel equalizerPresetPanel = new CustomPanel();
-    private CustomPanel sliderPanel = new CustomPanel();
+    private final CustomPanel equalizerPresetPanel = new CustomPanel();
+    private final CustomPanel sliderPanel = new CustomPanel();
 
-    private CustomLabel equalizerPresetLabel = new CustomLabel(I18n.getText("equalizerPreset"));
-    private CustomComboBox<String> comboBox = new CustomComboBox<>();
+    private final CustomLabel equalizerPresetLabel = new CustomLabel(I18n.getText("equalizerPreset"));
+    private final CustomComboBox<String> comboBox = new CustomComboBox<>();
     private final CustomPanel[] panels = {
             new CustomPanel(),
             new CustomPanel(),

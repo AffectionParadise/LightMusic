@@ -61,8 +61,8 @@ public class Task {
         this.type = type;
         this.resource = resource;
         this.name = type == TaskType.MUSIC ? ((NetMusicInfo) resource).toSimpleString() : ((NetMvInfo) resource).toSimpleString();
-        this.dest = type == TaskType.MUSIC ? SimplePath.DOWNLOAD_MUSIC_PATH + ((NetMusicInfo) resource).toDownloadFileName()
-                : SimplePath.DOWNLOAD_MV_PATH + ((NetMvInfo) resource).toDownloadFileName();
+        this.dest = type == TaskType.MUSIC ? SimplePath.downloadMusicPath + ((NetMusicInfo) resource).toDownloadFileName()
+                : SimplePath.downloadMvPath + ((NetMvInfo) resource).toDownloadFileName();
         this.format = type == TaskType.MUSIC ? ((NetMusicInfo) resource).getDownFormat() : ((NetMvInfo) resource).getDownFormat();
     }
 
@@ -182,18 +182,18 @@ public class Task {
             MusicServerUtil.fillMusicUrl(musicInfo, true);
             MusicServerUtil.fillLyric(musicInfo);
             url = musicInfo.getDownUrl();
-            dest = SimplePath.DOWNLOAD_MUSIC_PATH + musicInfo.toDownloadFileName();
+            dest = SimplePath.downloadMusicPath + musicInfo.toDownloadFileName();
         } else if (type == TaskType.MV) {
             NetMvInfo mvInfo = (NetMvInfo) resource;
             MusicServerUtil.fillMvInfo(mvInfo, true);
             url = mvInfo.getDownUrl();
-            dest = SimplePath.DOWNLOAD_MV_PATH + mvInfo.toDownloadFileName();
+            dest = SimplePath.downloadMvPath + mvInfo.toDownloadFileName();
         }
     }
 
     private void ensureDir() {
-        FileUtil.mkDir(SimplePath.DOWNLOAD_MUSIC_PATH);
-        FileUtil.mkDir(SimplePath.DOWNLOAD_MV_PATH);
+        FileUtil.mkDir(SimplePath.downloadMusicPath);
+        FileUtil.mkDir(SimplePath.downloadMvPath);
     }
 
     @Override

@@ -15,8 +15,8 @@ import java.awt.event.MouseEvent;
  * @date 2020/12/13
  */
 public class VerticalSliderUI extends BasicSliderUI {
-    private Color thumbColor;
-    private Color trackColor;
+    private final Color thumbColor;
+    private final Color trackColor;
 
     public VerticalSliderUI(JSlider slider, Color thumbColor, Color trackColor) {
         super(slider);

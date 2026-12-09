@@ -61,8 +61,8 @@ public class MgMusicInfoReq {
             GlobalExecutors.imageExecutor.execute(() -> {
                 JSONArray imgArray = data.getJSONArray("albumImgs");
                 BufferedImage albumImage = SdkUtil.getImageFromUrl(JsonUtil.isEmpty(imgArray) ? "" : JsonUtil.findObject(imgArray, "imgSizeType", "03").getString("img"));
-                FileUtil.mkDir(SimplePath.IMG_CACHE_PATH);
-                ImageUtil.toFile(albumImage, SimplePath.IMG_CACHE_PATH + musicInfo.toAlbumImageFileName());
+                FileUtil.mkDir(SimplePath.imgCachePath);
+                ImageUtil.toFile(albumImage, SimplePath.imgCachePath + musicInfo.toAlbumImageFileName());
                 musicInfo.callback();
             });
         }

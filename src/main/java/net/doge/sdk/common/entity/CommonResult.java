@@ -9,9 +9,9 @@ import java.util.List;
  * @param <E>
  */
 public class CommonResult<E> {
-    public List<E> data;
-    public Integer total;
-    public String cursor;
+    public final List<E> data;
+    public final Integer total;
+    public final String cursor;
 
     public CommonResult(List<E> data, Integer total) {
         this(data, total, "");

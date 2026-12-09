@@ -18,10 +18,10 @@ import java.util.concurrent.TimeUnit;
 public class HttpRequest {
     private OkHttpClient client;
 
-    private HttpUrl.Builder urlBuilder;
-    private Request.Builder requestBuilder;
+    private final HttpUrl.Builder urlBuilder;
+    private final Request.Builder requestBuilder;
     private FormBody.Builder formBuilder;
-    private Method method;
+    private final Method method;
 
     public HttpRequest(Method method, String url) {
         this(HttpClient.CLIENT, method, url);

@@ -12,8 +12,8 @@ import java.awt.event.FocusListener;
  * @date 2020/12/21
  */
 public class TextFieldHintListener implements FocusListener {
-    private String hintText;
-    private CustomTextField tf;
+    private final String hintText;
+    private final CustomTextField tf;
 
     public TextFieldHintListener(CustomTextField tf, String hintText) {
         this.tf = tf;

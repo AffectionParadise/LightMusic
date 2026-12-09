@@ -9,6 +9,8 @@ import net.doge.constant.core.ui.image.ImageConstants;
 import net.doge.constant.core.ui.lyric.LyricListStyle;
 import net.doge.entity.core.lyric.Statement;
 import net.doge.entity.core.player.MetaMusicInfo;
+import net.doge.ui.widget.label.CustomLabel;
+import net.doge.ui.widget.panel.CustomPanel;
 import net.doge.util.core.crypto.CryptoUtil;
 import net.doge.util.core.img.ImageUtil;
 import net.doge.util.core.log.LogUtil;
@@ -43,18 +45,22 @@ import java.util.concurrent.CompletionException;
 /**
  * 承载透明的 Folia 歌词画布，并在面板显示期间同步播放数据
  */
-public class FoliaLyricPanel extends JPanel {
+public class FoliaLyricPanel extends CustomPanel {
     private static CefApp chromium;
     private static final String LOADING_CARD = "loading";
     private static final String BROWSER_CARD = "browser";
     private static final int MONET_COVER_MAX_EDGE = 640;
+    private static final long CLOCK_UPDATE_INTERVAL_NANOS = 30_000_000L;
+    private static final long CLOCK_STALL_TIMEOUT_NANOS = 150_000_000L;
 
     private final CardLayout cards;
-    private final JTextArea status = new JTextArea();
+    private final CustomLabel status = new CustomLabel();
     private Component browserView;
     private CefClient client;
     private volatile FoliaObsSource source;
     private int generation;
+    private boolean browserReady;
+    private boolean trackLoading;
     private JSONObject config;
     private LyricListStyle lastStyle;
     private List<Statement> lastLines;
@@ -72,12 +78,9 @@ public class FoliaLyricPanel extends JPanel {
     public FoliaLyricPanel() {
         super(new CardLayout());
         cards = (CardLayout) getLayout();
-        setOpaque(false);
-        status.setEditable(false);
         status.setFocusable(false);
-        status.setLineWrap(true);
-        status.setWrapStyleWord(true);
-        status.setOpaque(false);
+        status.setHorizontalAlignment(CustomLabel.LEADING);
+        status.setVerticalAlignment(CustomLabel.TOP);
         status.setBorder(BorderFactory.createEmptyBorder(16, 16, 16, 16));
         add(status, LOADING_CARD);
         addHierarchyListener(event -> {
@@ -85,6 +88,13 @@ public class FoliaLyricPanel extends JPanel {
             if (isShowing()) start();
             else stop();
         });
+    }
+
+    // 切歌期间保留 Chromium 连接，并暂时显示透明占位
+    public void setTrackLoading(boolean loading) {
+        if (trackLoading == loading) return;
+        trackLoading = loading;
+        if (browserReady) cards.show(this, loading ? LOADING_CARD : BROWSER_CARD);
     }
 
     // 在样式、歌词、字幕、时长、配色或莫奈封面变化时重新发送配置
@@ -146,10 +156,12 @@ public class FoliaLyricPanel extends JPanel {
         offset = finite(offset);
         rate = rate > 0 && Double.isFinite(rate) ? rate : 1;
         long now = System.nanoTime();
-        boolean changed = playing != lastPlaying || rate != lastRate || offset != lastOffset;
         long sinceLastClock = now - lastClockNanos;
-        if (!changed && (sinceLastClock < 30_000_000L
-                || time == lastTime && (!playing || sinceLastClock < 150_000_000L))) return;
+        boolean timeChanged = time != lastTime;
+        // 恢复时等到媒体时间推进，避免 Folia 从同一个暂停时间戳反复重算。
+        playing = playing && (timeChanged || lastPlaying && sinceLastClock < CLOCK_STALL_TIMEOUT_NANOS);
+        boolean changed = playing != lastPlaying || rate != lastRate || offset != lastOffset;
+        if (!changed && (!timeChanged || sinceLastClock < CLOCK_UPDATE_INTERVAL_NANOS)) return;
         lastTime = time;
         lastRate = rate;
         lastOffset = offset;
@@ -252,7 +264,10 @@ public class FoliaLyricPanel extends JPanel {
                     if (statusCode >= 400) {
                         stop();
                         reportFailure(new IllegalStateException("HTTP " + statusCode));
-                    } else cards.show(FoliaLyricPanel.this, BROWSER_CARD);
+                    } else {
+                        browserReady = true;
+                        if (!trackLoading) cards.show(FoliaLyricPanel.this, BROWSER_CARD);
+                    }
                 });
             }
 
@@ -287,12 +302,13 @@ public class FoliaLyricPanel extends JPanel {
     // 区分资源缺失和渲染失败，显示对应的本地化提示
     private void reportFailure(Throwable error) {
         if (!(error instanceof FileNotFoundException)) LogUtil.error("启动 Folia 歌词渲染器", error);
-        status.setText(I18n.getText(error instanceof FileNotFoundException ? "foliaMissing" : "foliaError"));
+        status.setText("<html>" + I18n.getText(error instanceof FileNotFoundException ? "foliaMissing" : "foliaError") + "</html>");
     }
 
     // 离开歌词页或切回普通样式时释放浏览器和事件连接
     private void stop() {
         generation++;
+        browserReady = false;
         if (client != null) {
             client.dispose();
             client = null;

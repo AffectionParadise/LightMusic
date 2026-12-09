@@ -12,8 +12,8 @@ import java.util.List;
 public class CodeCounter {
 
     private static int countLine = 0;
-    private static List<File> fileList = new ArrayList<>();
-    private static File root = new File(System.getProperty("user.dir") + File.separator + "src");
+    private static final List<File> fileList = new ArrayList<>();
+    private static final File root = new File(System.getProperty("user.dir") + File.separator + "src");
 
     public static void main(String[] args) throws IOException {
         getFile(root);

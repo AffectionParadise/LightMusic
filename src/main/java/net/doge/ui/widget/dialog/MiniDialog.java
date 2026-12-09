@@ -35,18 +35,18 @@ public class MiniDialog extends AbstractMiniDialog {
     private final String CLOSE_TIP = I18n.getText("closeTip");
 
     // 关闭窗口图标
-    private ImageIcon closeMiniIcon = LMIconManager.getIcon("dialog.close");
+    private final ImageIcon closeMiniIcon = LMIconManager.getIcon("dialog.close");
 
-    private CustomPanel controlPanel = new CustomPanel();
+    private final CustomPanel controlPanel = new CustomPanel();
 
     // 标签 + 按钮
-    public CustomLabel infoLabel = new CustomLabel();
-    public CustomButton playOrPauseButton = new CustomButton();
-    public CustomButton playLastButton = new CustomButton();
-    public CustomButton playNextButton = new CustomButton();
-    public CustomButton closeButton = new CustomButton();
+    public final CustomLabel infoLabel = new CustomLabel();
+    public final CustomButton playOrPauseButton = new CustomButton();
+    public final CustomButton playLastButton = new CustomButton();
+    public final CustomButton playNextButton = new CustomButton();
+    public final CustomButton closeButton = new CustomButton();
 
-    public ExecutorService globalExecutor = Executors.newSingleThreadExecutor();
+    public final ExecutorService globalExecutor = Executors.newSingleThreadExecutor();
     private Timer locationTimer;
 
     private int destX;

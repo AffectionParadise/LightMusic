@@ -41,25 +41,25 @@ public class AddToFavoritesDialog extends AbstractTitledDialog {
     private final String TIP_MSG = I18n.getText("addToFavoritesTip");
     private final String MULTI_TIP_MSG = I18n.getText("addMultiToFavoritesTip");
 
-    private CustomPanel centerPanel = new CustomPanel();
-    private CustomPanel bottomPanel = new CustomPanel();
+    private final CustomPanel centerPanel = new CustomPanel();
+    private final CustomPanel bottomPanel = new CustomPanel();
 
-    private CustomLabel tipLabel = new CustomLabel();
-    private CustomList<ChoosableListItem<LocalPlaylist>> localPlaylistList = new CustomList<>();
-    private DefaultListModel<ChoosableListItem<LocalPlaylist>> localPlaylistListModel = new DefaultListModel<>();
-    private DialogButton newButton;
-    private DialogButton allSelectButton;
-    private DialogButton nonSelectButton;
-    private DialogButton addButton;
+    private final CustomLabel tipLabel = new CustomLabel();
+    private final CustomList<ChoosableListItem<LocalPlaylist>> localPlaylistList = new CustomList<>();
+    private final DefaultListModel<ChoosableListItem<LocalPlaylist>> localPlaylistListModel = new DefaultListModel<>();
+    private final DialogButton newButton;
+    private final DialogButton allSelectButton;
+    private final DialogButton nonSelectButton;
+    private final DialogButton addButton;
 
     // 底部盒子
-    private CustomBox bottomBox = new CustomBox(BoxLayout.X_AXIS);
+    private final CustomBox bottomBox = new CustomBox(BoxLayout.X_AXIS);
     // 右部按钮盒子
-    private CustomBox rightBox = new CustomBox(BoxLayout.Y_AXIS);
+    private final CustomBox rightBox = new CustomBox(BoxLayout.Y_AXIS);
 
-    private List<LocalPlaylist> playlists;
-    private List<MusicResource> resources;
-    private MusicResource firstResource;
+    private final List<LocalPlaylist> playlists;
+    private final List<MusicResource> resources;
+    private final MusicResource firstResource;
 
     public AddToFavoritesDialog(MainFrame f, MusicResource resource) {
         this(f, ListUtil.of(resource));

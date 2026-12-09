@@ -10,9 +10,9 @@ import net.doge.ui.widget.list.renderer.base.CustomListCellRenderer;
 import java.awt.*;
 
 public abstract class CustomComboBoxRenderer extends CustomListCellRenderer {
-    private CustomComboBox<?> comboBox;
-    private CustomLabel popupLabel = createLabel();
-    private CustomLabel currentValueLabel = createLabel();
+    private final CustomComboBox<?> comboBox;
+    private final CustomLabel popupLabel = createLabel();
+    private final CustomLabel currentValueLabel = createLabel();
 
     private static final HDEmptyBorder BORDER = new HDEmptyBorder(5, 0, 5, 0);
 

@@ -24,7 +24,7 @@ public class BakaKgTrackReq {
     // https://github.com/CharlesPikachu/musicdl/blob/master/musicdl/modules/sources/kugou.py
     private final String SONG_URL_KG_API = "https://api.baka.plus/meting/";
 
-    private Map<String, String> qualityMap = new HashMap<>();
+    private final Map<String, String> qualityMap = new HashMap<>();
 
     private void initMap() {
         qualityMap.put(AudioQuality.KEYS[AudioQuality.STANDARD], "320");

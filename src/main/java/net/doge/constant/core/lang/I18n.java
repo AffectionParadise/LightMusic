@@ -15,7 +15,7 @@ public class I18n {
     private static final int CHINESE_SIMPLIFIED = 0;
     private static final int ENGLISH = 1;
     public static int currLang = CHINESE_SIMPLIFIED;
-    public static int solidLang;
+    public static final int solidLang;
     public static final String[] NAMES = {"简体中文", "English"};
 
     static {

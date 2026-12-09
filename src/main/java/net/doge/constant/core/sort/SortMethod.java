@@ -32,7 +32,7 @@ public enum SortMethod {
     // 大小
     BY_SIZE(900);
 
-    private int code;
+    private final int code;
 
     public static SortMethod fromCode(int code) {
         for (SortMethod sortMethod : values()) {

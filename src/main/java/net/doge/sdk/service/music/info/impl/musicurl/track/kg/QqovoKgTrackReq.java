@@ -35,7 +35,7 @@ public class QqovoKgTrackReq {
     private final String AUTH_API = "https://qqovo.top/api/session/bootstrap";
     private final String SONG_URL_KG_API = "https://qqovo.top/api/meting";
 
-    private Map<String, String> qualityMap = new HashMap<>();
+    private final Map<String, String> qualityMap = new HashMap<>();
 
     private void initMap() {
         qualityMap.put(AudioQuality.KEYS[AudioQuality.STANDARD], "standard");

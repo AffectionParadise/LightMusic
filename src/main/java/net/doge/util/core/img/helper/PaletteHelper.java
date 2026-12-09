@@ -171,10 +171,10 @@ public class PaletteHelper {
     }
 
     private static class Candidate {
-        public double[] rgb;
-        public Color color;
-        public float[] hsb;
-        public double weight;
+        public final double[] rgb;
+        public final Color color;
+        public final float[] hsb;
+        public final double weight;
 
         public Candidate(double[] center) {
             rgb = center;

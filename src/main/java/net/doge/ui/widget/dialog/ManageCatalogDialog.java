@@ -40,23 +40,23 @@ public class ManageCatalogDialog extends AbstractTitledDialog {
     private final String CATALOG_EXISTS_MSG = I18n.getText("catalogExistsMsg");
     private final String CATALOG_NOT_FOUND_MSG = I18n.getText("catalogNotFoundMsg");
 
-    private CustomPanel centerPanel = new CustomPanel();
+    private final CustomPanel centerPanel = new CustomPanel();
 
-    private CustomLabel tipLabel = new CustomLabel(I18n.getText("catalogTip"));
-    private CustomList<File> catalogList = new CustomList<>();
-    private DefaultListModel<File> catalogListModel = new DefaultListModel<>();
-    private DialogButton allSelectButton;
-    private DialogButton nonSelectButton;
-    private DialogButton locateButton;
-    private DialogButton addButton;
-    private DialogButton removeButton;
+    private final CustomLabel tipLabel = new CustomLabel(I18n.getText("catalogTip"));
+    private final CustomList<File> catalogList = new CustomList<>();
+    private final DefaultListModel<File> catalogListModel = new DefaultListModel<>();
+    private final DialogButton allSelectButton;
+    private final DialogButton nonSelectButton;
+    private final DialogButton locateButton;
+    private final DialogButton addButton;
+    private final DialogButton removeButton;
 
     // 底部盒子
-    private CustomBox bottomBox = new CustomBox(BoxLayout.X_AXIS);
+    private final CustomBox bottomBox = new CustomBox(BoxLayout.X_AXIS);
     // 右部按钮盒子
-    private CustomBox rightBox = new CustomBox(BoxLayout.Y_AXIS);
+    private final CustomBox rightBox = new CustomBox(BoxLayout.Y_AXIS);
 
-    private List<File> catalogs;
+    private final List<File> catalogs;
 
     public ManageCatalogDialog(MainFrame f) {
         super(f, I18n.getText("manageCatalogTitle"));

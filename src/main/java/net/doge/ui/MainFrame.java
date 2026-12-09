@@ -162,6 +162,7 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 import java.util.concurrent.ThreadPoolExecutor;
+import java.util.concurrent.atomic.AtomicReference;
 
 public class MainFrame extends JFrame {
     private MainFrame() {
@@ -344,307 +345,307 @@ public class MainFrame extends JFrame {
     private final String SAVE_ALBUM_IMAGE_TEXT = I18n.getText("saveAlbumImage");
 
     // 托盘图标
-    private ImageIcon trayIcon = LMIconManager.getIcon("tray");
+    private final ImageIcon trayIcon = LMIconManager.getIcon("tray");
     // 打开主界面图标
-    private ImageIcon openMainFrameIcon = LMIconManager.getIcon("menu.openMainFrame");
+    private final ImageIcon openMainFrameIcon = LMIconManager.getIcon("menu.openMainFrame");
     // 退出图标
-    private ImageIcon exitIcon = LMIconManager.getIcon("menu.exit");
+    private final ImageIcon exitIcon = LMIconManager.getIcon("menu.exit");
     // 主界面标题图标
-    private ImageIcon titleIcon = LMIconManager.getIcon("title.title");
+    private final ImageIcon titleIcon = LMIconManager.getIcon("title.title");
     // 加载中图标
-    private ImageIcon loadingIcon = LMIconManager.getIcon("loading");
+    private final ImageIcon loadingIcon = LMIconManager.getIcon("loading");
     // 隐藏歌曲详情图标
-    private ImageIcon hideDetailIcon = LMIconManager.getIcon("title.hideDetail");
+    private final ImageIcon hideDetailIcon = LMIconManager.getIcon("title.hideDetail");
     // 迷你模式图标
-    private ImageIcon miniIcon = LMIconManager.getIcon("title.miniWindow");
+    private final ImageIcon miniIcon = LMIconManager.getIcon("title.miniWindow");
     // 最小化图标
-    private ImageIcon minimizeIcon = LMIconManager.getIcon("title.minWindow");
+    private final ImageIcon minimizeIcon = LMIconManager.getIcon("title.minWindow");
     // 最大化图标
-    private ImageIcon maximizeIcon = LMIconManager.getIcon("title.maxWindow");
+    private final ImageIcon maximizeIcon = LMIconManager.getIcon("title.maxWindow");
     // 恢复图标
-    private ImageIcon restoreIcon = LMIconManager.getIcon("title.restoreWindow");
+    private final ImageIcon restoreIcon = LMIconManager.getIcon("title.restoreWindow");
     // 关闭窗口图标
-    public ImageIcon closeWindowIcon = LMIconManager.getIcon("title.closeWindow");
+    public final ImageIcon closeWindowIcon = LMIconManager.getIcon("title.closeWindow");
     // 菜单图标
-    private ImageIcon menuIcon = LMIconManager.getIcon("title.menu");
+    private final ImageIcon menuIcon = LMIconManager.getIcon("title.menu");
     // 更换主题图标
-    private ImageIcon changeStyleIcon = LMIconManager.getIcon("menu.changeStyle");
+    private final ImageIcon changeStyleIcon = LMIconManager.getIcon("menu.changeStyle");
     // 添加自定义主题图标
-    private ImageIcon addCustomStyleIcon = LMIconManager.getIcon("menu.addCustomStyle");
+    private final ImageIcon addCustomStyleIcon = LMIconManager.getIcon("menu.addCustomStyle");
     // 关闭歌曲图标
-    private ImageIcon closeSongIcon = LMIconManager.getIcon("menu.closeSong");
+    private final ImageIcon closeSongIcon = LMIconManager.getIcon("menu.closeSong");
     // 清空缓存图标
-    private ImageIcon clearCacheIcon = LMIconManager.getIcon("menu.clearCache");
+    private final ImageIcon clearCacheIcon = LMIconManager.getIcon("menu.clearCache");
     // 设置图标
-    private ImageIcon settingsIcon = LMIconManager.getIcon("menu.settings");
+    private final ImageIcon settingsIcon = LMIconManager.getIcon("menu.settings");
     // 捐赠图标
-    private ImageIcon donateIcon = LMIconManager.getIcon("menu.donate");
+    private final ImageIcon donateIcon = LMIconManager.getIcon("menu.donate");
     // 发布页图标
-    private ImageIcon releaseIcon = LMIconManager.getIcon("menu.release");
+    private final ImageIcon releaseIcon = LMIconManager.getIcon("menu.release");
     // 检查更新图标
-    private ImageIcon updateIcon = LMIconManager.getIcon("menu.update");
+    private final ImageIcon updateIcon = LMIconManager.getIcon("menu.update");
     // 指南图标
-    private ImageIcon helpIcon = LMIconManager.getIcon("menu.help");
+    private final ImageIcon helpIcon = LMIconManager.getIcon("menu.help");
     // 关于图标
-    private ImageIcon aboutIcon = LMIconManager.getIcon("menu.about");
+    private final ImageIcon aboutIcon = LMIconManager.getIcon("menu.about");
     // 列表为空提示图标
-    private ImageIcon emptyHintIcon = LMIconManager.getIcon("emptyHint");
+    private final ImageIcon emptyHintIcon = LMIconManager.getIcon("emptyHint");
     // 添加歌曲文件图标
-    private ImageIcon fileIcon = LMIconManager.getIcon("menu.file");
+    private final ImageIcon fileIcon = LMIconManager.getIcon("menu.file");
     // 添加文件夹图标
-    private ImageIcon folderIcon = LMIconManager.getIcon("menu.folder");
+    private final ImageIcon folderIcon = LMIconManager.getIcon("menu.folder");
     // 未收藏图标
-    private ImageIcon collectIcon = LMIconManager.getIcon("control.collect");
+    private final ImageIcon collectIcon = LMIconManager.getIcon("control.collect");
     // 已收藏图标
-    private ImageIcon hasCollectedIcon = LMIconManager.getIcon("control.collected");
+    private final ImageIcon hasCollectedIcon = LMIconManager.getIcon("control.collected");
     // 未收藏图标
-    private ImageIcon collectItemIcon = LMIconManager.getIcon("collectItem");
+    private final ImageIcon collectItemIcon = LMIconManager.getIcon("collectItem");
     // 已收藏图标
-    private ImageIcon collectedItemIcon = LMIconManager.getIcon("collectedItem");
+    private final ImageIcon collectedItemIcon = LMIconManager.getIcon("collectedItem");
     // MV 图标
-    private ImageIcon mvIcon = LMIconManager.getIcon("control.mv");
+    private final ImageIcon mvIcon = LMIconManager.getIcon("control.mv");
     // 下载图标
-    private ImageIcon downloadIcon = LMIconManager.getIcon("control.download");
+    private final ImageIcon downloadIcon = LMIconManager.getIcon("control.download");
     // 评论图标
-    private ImageIcon commentIcon = LMIconManager.getIcon("control.comment");
+    private final ImageIcon commentIcon = LMIconManager.getIcon("control.comment");
     // 乐谱图标
-    private ImageIcon sheetIcon = LMIconManager.getIcon("control.sheet");
+    private final ImageIcon sheetIcon = LMIconManager.getIcon("control.sheet");
     // 播放图标
-    private ImageIcon playIcon = LMIconManager.getIcon("control.play");
+    private final ImageIcon playIcon = LMIconManager.getIcon("control.play");
     // 暂停图标
-    private ImageIcon pauseIcon = LMIconManager.getIcon("control.pause");
+    private final ImageIcon pauseIcon = LMIconManager.getIcon("control.pause");
     // 上一曲图标
-    private ImageIcon lastIcon = LMIconManager.getIcon("control.last");
+    private final ImageIcon lastIcon = LMIconManager.getIcon("control.last");
     // 下一曲图标
-    private ImageIcon nextIcon = LMIconManager.getIcon("control.next");
+    private final ImageIcon nextIcon = LMIconManager.getIcon("control.next");
     // 快退图标
-    private ImageIcon backwIcon = LMIconManager.getIcon("control.backw");
+    private final ImageIcon backwIcon = LMIconManager.getIcon("control.backw");
     // 快进图标
-    private ImageIcon forwIcon = LMIconManager.getIcon("control.forw");
+    private final ImageIcon forwIcon = LMIconManager.getIcon("control.forw");
     // 播完暂停图标
-    private ImageIcon playModeDisabledIcon = LMIconManager.getIcon("menu.playModeDisabled");
+    private final ImageIcon playModeDisabledIcon = LMIconManager.getIcon("menu.playModeDisabled");
     // 单曲循环图标
-    private ImageIcon singleIcon = LMIconManager.getIcon("menu.single");
+    private final ImageIcon singleIcon = LMIconManager.getIcon("menu.single");
     // 顺序播放图标
-    private ImageIcon sequenceIcon = LMIconManager.getIcon("menu.sequence");
+    private final ImageIcon sequenceIcon = LMIconManager.getIcon("menu.sequence");
     // 列表循环图标
-    private ImageIcon listCycleIcon = LMIconManager.getIcon("menu.listCycle");
+    private final ImageIcon listCycleIcon = LMIconManager.getIcon("menu.listCycle");
     // 随机播放图标
-    private ImageIcon shuffleIcon = LMIconManager.getIcon("menu.shuffle");
+    private final ImageIcon shuffleIcon = LMIconManager.getIcon("menu.shuffle");
     // 声音图标
-    private ImageIcon soundIcon = LMIconManager.getIcon("control.sound");
+    private final ImageIcon soundIcon = LMIconManager.getIcon("control.sound");
     // 静音图标
-    private ImageIcon muteIcon = LMIconManager.getIcon("control.mute");
+    private final ImageIcon muteIcon = LMIconManager.getIcon("control.mute");
     // 倍速图标
-    private ImageIcon rateIcon = LMIconManager.getIcon("control.rate");
+    private final ImageIcon rateIcon = LMIconManager.getIcon("control.rate");
     // 频谱开启图标
-    private ImageIcon spectrumOnIcon = LMIconManager.getIcon("control.spectrumOn");
+    private final ImageIcon spectrumOnIcon = LMIconManager.getIcon("control.spectrumOn");
     // 频谱关闭图标
-    private ImageIcon spectrumOffIcon = LMIconManager.getIcon("control.spectrumOff");
+    private final ImageIcon spectrumOffIcon = LMIconManager.getIcon("control.spectrumOff");
     // 歌曲封面图标
-    private ImageIcon cvBgIcon = LMIconManager.getIcon("menu.cvBg");
+    private final ImageIcon cvBgIcon = LMIconManager.getIcon("menu.cvBg");
     // 纯主色调图标
-    private ImageIcon mcBgIcon = LMIconManager.getIcon("menu.pureColorBg");
+    private final ImageIcon mcBgIcon = LMIconManager.getIcon("menu.pureColorBg");
     // 线性渐变图标
-    private ImageIcon lgBgIcon = LMIconManager.getIcon("menu.linearGradient");
+    private final ImageIcon lgBgIcon = LMIconManager.getIcon("menu.linearGradient");
     // 迷幻纹理图标
-    private ImageIcon fbmBgIcon = LMIconManager.getIcon("menu.fbm");
+    private final ImageIcon fbmBgIcon = LMIconManager.getIcon("menu.fbm");
     // 跟随主题图标
-    private ImageIcon bgOffIcon = LMIconManager.getIcon("menu.bgOff");
+    private final ImageIcon bgOffIcon = LMIconManager.getIcon("menu.bgOff");
     // 均衡器图标
-    private ImageIcon equalizerIcon = LMIconManager.getIcon("control.equalizer");
+    private final ImageIcon equalizerIcon = LMIconManager.getIcon("control.equalizer");
     // 转到播放队列图标
-    private ImageIcon goToPlayQueueIcon = LMIconManager.getIcon("control.goToPlayQueue");
+    private final ImageIcon goToPlayQueueIcon = LMIconManager.getIcon("control.goToPlayQueue");
     // 开启桌面歌词图标
-    private ImageIcon desktopLyricOnIcon = LMIconManager.getIcon("control.lyricOn");
+    private final ImageIcon desktopLyricOnIcon = LMIconManager.getIcon("control.lyricOn");
     // 关闭桌面歌词图标
-    private ImageIcon desktopLyricOffIcon = LMIconManager.getIcon("control.lyricOff");
+    private final ImageIcon desktopLyricOffIcon = LMIconManager.getIcon("control.lyricOff");
     // 繁体中文图标
-    private ImageIcon tradChineseIcon = LMIconManager.getIcon("control.traditionalChinese");
+    private final ImageIcon tradChineseIcon = LMIconManager.getIcon("control.traditionalChinese");
     // 罗马音图标
-    private ImageIcon romajiIcon = LMIconManager.getIcon("control.romaji");
+    private final ImageIcon romajiIcon = LMIconManager.getIcon("control.romaji");
     // 歌词翻译图标
-    private ImageIcon translationIcon = LMIconManager.getIcon("control.translation");
+    private final ImageIcon translationIcon = LMIconManager.getIcon("control.translation");
     // 歌词样式图标
-    private ImageIcon lyricStyleIcon = LMIconManager.getIcon("control.lyricStyle");
+    private final ImageIcon lyricStyleIcon = LMIconManager.getIcon("control.lyricStyle");
     // 收藏夹图标
-    private ImageIcon localPlaylistIcon = LMIconManager.getIcon("toolbar.localPlaylist");
+    private final ImageIcon localPlaylistIcon = LMIconManager.getIcon("toolbar.localPlaylist");
     // 新建收藏夹图标
-    private ImageIcon createLocalPlaylistIcon = LMIconManager.getIcon("menu.createLocalPlaylist");
+    private final ImageIcon createLocalPlaylistIcon = LMIconManager.getIcon("menu.createLocalPlaylist");
     // 编辑收藏夹图标
-    private ImageIcon editLocalPlaylistIcon = LMIconManager.getIcon("menu.editLocalPlaylist");
+    private final ImageIcon editLocalPlaylistIcon = LMIconManager.getIcon("menu.editLocalPlaylist");
     // 删除收藏夹图标
-    private ImageIcon removeLocalPlaylistIcon = LMIconManager.getIcon("menu.removeLocalPlaylist");
+    private final ImageIcon removeLocalPlaylistIcon = LMIconManager.getIcon("menu.removeLocalPlaylist");
     // 添加歌曲图标
-    private ImageIcon addIcon = LMIconManager.getIcon("toolbar.add");
+    private final ImageIcon addIcon = LMIconManager.getIcon("toolbar.add");
     // 重新导入图标
-    private ImageIcon reimportIcon = LMIconManager.getIcon("toolbar.reimport");
+    private final ImageIcon reimportIcon = LMIconManager.getIcon("toolbar.reimport");
     // 管理歌曲目录图标
-    private ImageIcon manageCatalogIcon = LMIconManager.getIcon("toolbar.manageCatalog");
+    private final ImageIcon manageCatalogIcon = LMIconManager.getIcon("toolbar.manageCatalog");
     // 删除歌曲图标
-    private ImageIcon removeIcon = LMIconManager.getIcon("toolbar.remove");
+    private final ImageIcon removeIcon = LMIconManager.getIcon("toolbar.remove");
     // 去重图标
-    private ImageIcon duplicateIcon = LMIconManager.getIcon("toolbar.duplicate");
+    private final ImageIcon duplicateIcon = LMIconManager.getIcon("toolbar.duplicate");
     // 倒序图标
-    private ImageIcon reverseIcon = LMIconManager.getIcon("toolbar.reverse");
+    private final ImageIcon reverseIcon = LMIconManager.getIcon("toolbar.reverse");
     // 排序图标
-    private ImageIcon sortIcon = LMIconManager.getIcon("toolbar.sort");
+    private final ImageIcon sortIcon = LMIconManager.getIcon("toolbar.sort");
     // 清除输入图标
-    private ImageIcon clearInputIcon = LMIconManager.getIcon("toolbar.clearInput");
+    private final ImageIcon clearInputIcon = LMIconManager.getIcon("toolbar.clearInput");
     // 换肤图标
-    private ImageIcon styleIcon = LMIconManager.getIcon("title.style");
+    private final ImageIcon styleIcon = LMIconManager.getIcon("title.style");
     // 搜索图标
-    private ImageIcon searchIcon = LMIconManager.getIcon("toolbar.search");
+    private final ImageIcon searchIcon = LMIconManager.getIcon("toolbar.search");
     // 清空搜索历史图标
-    private ImageIcon clearHistorySearchIcon = LMIconManager.getIcon("clearHistorySearch");
+    private final ImageIcon clearHistorySearchIcon = LMIconManager.getIcon("clearHistorySearch");
     // 返回图标
-    private ImageIcon backwardIcon = LMIconManager.getIcon("toolbar.backward");
+    private final ImageIcon backwardIcon = LMIconManager.getIcon("toolbar.backward");
     // 刷新图标
-    private ImageIcon refreshIcon = LMIconManager.getIcon("toolbar.refresh");
+    private final ImageIcon refreshIcon = LMIconManager.getIcon("toolbar.refresh");
     // 跳页图标
-    private ImageIcon goIcon = LMIconManager.getIcon("toolbar.go");
+    private final ImageIcon goIcon = LMIconManager.getIcon("toolbar.go");
     // 播放全部图标
-    private ImageIcon playAllIcon = LMIconManager.getIcon("toolbar.playAll");
+    private final ImageIcon playAllIcon = LMIconManager.getIcon("toolbar.playAll");
     // 第一页图标
-    private ImageIcon startPageIcon = LMIconManager.getIcon("toolbar.startPage");
+    private final ImageIcon startPageIcon = LMIconManager.getIcon("toolbar.startPage");
     // 上一页图标
-    private ImageIcon lastPageIcon = LMIconManager.getIcon("toolbar.lastPage");
+    private final ImageIcon lastPageIcon = LMIconManager.getIcon("toolbar.lastPage");
     // 下一页图标
-    private ImageIcon nextPageIcon = LMIconManager.getIcon("toolbar.nextPage");
+    private final ImageIcon nextPageIcon = LMIconManager.getIcon("toolbar.nextPage");
     // 最后一页图标
-    private ImageIcon endPageIcon = LMIconManager.getIcon("toolbar.endPage");
+    private final ImageIcon endPageIcon = LMIconManager.getIcon("toolbar.endPage");
     // 个人音乐图标
-    private ImageIcon personalMusicIcon = LMIconManager.getIcon("tab.personalMusic");
+    private final ImageIcon personalMusicIcon = LMIconManager.getIcon("tab.personalMusic");
     // 本地音乐图标
-    private ImageIcon localMusicIcon = LMIconManager.getIcon("tab.local");
+    private final ImageIcon localMusicIcon = LMIconManager.getIcon("tab.local");
     // 播放历史图标
-    private ImageIcon historyIcon = LMIconManager.getIcon("tab.history");
+    private final ImageIcon historyIcon = LMIconManager.getIcon("tab.history");
     // 收藏图标
-    private ImageIcon collectionIcon = LMIconManager.getIcon("tab.collection");
+    private final ImageIcon collectionIcon = LMIconManager.getIcon("tab.collection");
     // 音乐馆图标
-    private ImageIcon netMusicIcon = LMIconManager.getIcon("tab.netMusic");
+    private final ImageIcon netMusicIcon = LMIconManager.getIcon("tab.netMusic");
     // 歌单图标
-    private ImageIcon playlistIcon = LMIconManager.getIcon("tab.netPlaylist");
+    private final ImageIcon playlistIcon = LMIconManager.getIcon("tab.netPlaylist");
     // 专辑图标
-    private ImageIcon netAlbumIcon = LMIconManager.getIcon("tab.netAlbum");
+    private final ImageIcon netAlbumIcon = LMIconManager.getIcon("tab.netAlbum");
     // 歌手图标
-    private ImageIcon netArtistIcon = LMIconManager.getIcon("tab.netArtist");
+    private final ImageIcon netArtistIcon = LMIconManager.getIcon("tab.netArtist");
     // 电台图标
-    private ImageIcon netRadioIcon = LMIconManager.getIcon("tab.netRadio");
+    private final ImageIcon netRadioIcon = LMIconManager.getIcon("tab.netRadio");
     // 榜单图标
-    private ImageIcon netRankIcon = LMIconManager.getIcon("tab.netRank");
+    private final ImageIcon netRankIcon = LMIconManager.getIcon("tab.netRank");
     // 用户图标
-    private ImageIcon netUserIcon = LMIconManager.getIcon("tab.netUser");
+    private final ImageIcon netUserIcon = LMIconManager.getIcon("tab.netUser");
     // MV 标签页图标
-    private ImageIcon netMvIcon = LMIconManager.getIcon("tab.netMv");
+    private final ImageIcon netMvIcon = LMIconManager.getIcon("tab.netMv");
     // 推荐图标
-    private ImageIcon recommendIcon = LMIconManager.getIcon("tab.recommend");
+    private final ImageIcon recommendIcon = LMIconManager.getIcon("tab.recommend");
     // 下载管理图标
-    private ImageIcon downloadManagementIcon = LMIconManager.getIcon("tab.downloadManagement");
+    private final ImageIcon downloadManagementIcon = LMIconManager.getIcon("tab.downloadManagement");
     // 播放队列图标
-    private ImageIcon playQueueIcon = LMIconManager.getIcon("tab.playQueue");
+    private final ImageIcon playQueueIcon = LMIconManager.getIcon("tab.playQueue");
     // 清空图标
-    private ImageIcon clearIcon = LMIconManager.getIcon("toolbar.clear");
+    private final ImageIcon clearIcon = LMIconManager.getIcon("toolbar.clear");
     // 推荐歌单图标
-    private ImageIcon playlistRecommendIcon = LMIconManager.getIcon("tab.playlistRecommend");
+    private final ImageIcon playlistRecommendIcon = LMIconManager.getIcon("tab.playlistRecommend");
     // 精品歌单图标
-    private ImageIcon highQualityPlaylistIcon = LMIconManager.getIcon("tab.highQualityPlaylistRecommend");
+    private final ImageIcon highQualityPlaylistIcon = LMIconManager.getIcon("tab.highQualityPlaylistRecommend");
     // 飙升歌曲图标
-    private ImageIcon hotMusicIcon = LMIconManager.getIcon("tab.hotMusicRecommend");
+    private final ImageIcon hotMusicIcon = LMIconManager.getIcon("tab.hotMusicRecommend");
     // 推荐单曲图标
-    private ImageIcon musicRecommendIcon = LMIconManager.getIcon("tab.musicRecommend");
+    private final ImageIcon musicRecommendIcon = LMIconManager.getIcon("tab.musicRecommend");
     // 新碟上架图标
-    private ImageIcon newAlbumRecommendIcon = LMIconManager.getIcon("tab.newAlbumRecommend");
+    private final ImageIcon newAlbumRecommendIcon = LMIconManager.getIcon("tab.newAlbumRecommend");
     // 歌手排行图标
-    private ImageIcon artistListRecommendIcon = LMIconManager.getIcon("tab.artistListRecommend");
+    private final ImageIcon artistListRecommendIcon = LMIconManager.getIcon("tab.artistListRecommend");
     // 新晋电台图标
-    private ImageIcon newRadioRecommendIcon = LMIconManager.getIcon("tab.newRadioRecommend");
+    private final ImageIcon newRadioRecommendIcon = LMIconManager.getIcon("tab.newRadioRecommend");
     // 热门电台图标
-    private ImageIcon hotRadioRecommendIcon = LMIconManager.getIcon("tab.hotRadioRecommend");
+    private final ImageIcon hotRadioRecommendIcon = LMIconManager.getIcon("tab.hotRadioRecommend");
     // 推荐节目图标
-    private ImageIcon programRecommendIcon = LMIconManager.getIcon("tab.programRecommend");
+    private final ImageIcon programRecommendIcon = LMIconManager.getIcon("tab.programRecommend");
     // 推荐 MV 图标
-    private ImageIcon mvRecommendIcon = LMIconManager.getIcon("tab.mvRecommend");
+    private final ImageIcon mvRecommendIcon = LMIconManager.getIcon("tab.mvRecommend");
     // 重新开始全部任务图标
-    private ImageIcon restartAllTasksIcon = LMIconManager.getIcon("toolbar.restartAllTasks");
+    private final ImageIcon restartAllTasksIcon = LMIconManager.getIcon("toolbar.restartAllTasks");
     // 取消全部任务图标
-    private ImageIcon cancelAllTasksIcon = LMIconManager.getIcon("toolbar.cancelAllTasks");
+    private final ImageIcon cancelAllTasksIcon = LMIconManager.getIcon("toolbar.cancelAllTasks");
     // 删除全部任务图标
-    private ImageIcon removeAllTasksIcon = LMIconManager.getIcon("toolbar.removeAllTasks");
+    private final ImageIcon removeAllTasksIcon = LMIconManager.getIcon("toolbar.removeAllTasks");
 
     // 下一条格言图标
-    private ImageIcon nextMottoIcon = LMIconManager.getIcon("menu.nextMotto");
+    private final ImageIcon nextMottoIcon = LMIconManager.getIcon("menu.nextMotto");
     // 播放菜单项图标
-    private ImageIcon playMenuItemIcon = LMIconManager.getIcon("menu.play");
+    private final ImageIcon playMenuItemIcon = LMIconManager.getIcon("menu.play");
     // 下一首播放菜单项图标
-    private ImageIcon nextPlayMenuItemIcon = LMIconManager.getIcon("menu.nextPlay");
+    private final ImageIcon nextPlayMenuItemIcon = LMIconManager.getIcon("menu.nextPlay");
     // 打开菜单项图标
-    private ImageIcon openMenuItemIcon = LMIconManager.getIcon("menu.open");
+    private final ImageIcon openMenuItemIcon = LMIconManager.getIcon("menu.open");
     // 查看专辑菜单项图标
-    private ImageIcon browseAlbumMenuItemIcon = LMIconManager.getIcon("menu.browseAlbum");
+    private final ImageIcon browseAlbumMenuItemIcon = LMIconManager.getIcon("menu.browseAlbum");
     // 播放 MV 菜单项图标
-    private ImageIcon playMvMenuItemIcon = LMIconManager.getIcon("menu.playMv");
+    private final ImageIcon playMvMenuItemIcon = LMIconManager.getIcon("menu.playMv");
     // 收藏菜单项图标
-    private ImageIcon collectMenuItemIcon = LMIconManager.getIcon("menu.collect");
+    private final ImageIcon collectMenuItemIcon = LMIconManager.getIcon("menu.collect");
     // 取消收藏菜单项图标
-    private ImageIcon cancelCollectionMenuItemIcon = LMIconManager.getIcon("menu.cancelCollection");
+    private final ImageIcon cancelCollectionMenuItemIcon = LMIconManager.getIcon("menu.cancelCollection");
     // 下载菜单项图标
-    private ImageIcon downloadMenuItemIcon = LMIconManager.getIcon("menu.download");
+    private final ImageIcon downloadMenuItemIcon = LMIconManager.getIcon("menu.download");
     // 查看评论菜单项图标
-    private ImageIcon commentMenuItemIcon = LMIconManager.getIcon("menu.comment");
+    private final ImageIcon commentMenuItemIcon = LMIconManager.getIcon("menu.comment");
     // 查看乐谱菜单项图标
-    private ImageIcon sheetMenuItemIcon = LMIconManager.getIcon("menu.sheet");
+    private final ImageIcon sheetMenuItemIcon = LMIconManager.getIcon("menu.sheet");
     // 搜索这首歌曲菜单项图标
-    private ImageIcon searchSongItemIcon = LMIconManager.getIcon("menu.searchSong");
+    private final ImageIcon searchSongItemIcon = LMIconManager.getIcon("menu.searchSong");
     // 查看相似歌曲菜单项图标
-    private ImageIcon similarMenuItemIcon = LMIconManager.getIcon("menu.similar");
+    private final ImageIcon similarMenuItemIcon = LMIconManager.getIcon("menu.similar");
     // 查看相关歌单菜单项图标
-    private ImageIcon relatedPlaylistMenuItemIcon = LMIconManager.getIcon("menu.similarPlaylist");
+    private final ImageIcon relatedPlaylistMenuItemIcon = LMIconManager.getIcon("menu.similarPlaylist");
     // 查看电台菜单项图标
-    private ImageIcon radioMenuItemIcon = LMIconManager.getIcon("menu.radio");
+    private final ImageIcon radioMenuItemIcon = LMIconManager.getIcon("menu.radio");
     // 查看用户图标
-    private ImageIcon userMenuItemIcon = LMIconManager.getIcon("menu.user");
+    private final ImageIcon userMenuItemIcon = LMIconManager.getIcon("menu.user");
     // 查看相似 MV 菜单项图标
-    private ImageIcon similarMvMenuItemIcon = LMIconManager.getIcon("menu.similarMv");
+    private final ImageIcon similarMvMenuItemIcon = LMIconManager.getIcon("menu.similarMv");
     // 查看视频视频分集菜单项图标
-    private ImageIcon videoEpisodeMenuItemIcon = LMIconManager.getIcon("menu.episode");
+    private final ImageIcon videoEpisodeMenuItemIcon = LMIconManager.getIcon("menu.episode");
     // 查看相似歌手菜单项图标
-    private ImageIcon similarArtistMenuItemIcon = LMIconManager.getIcon("menu.similarArtist");
+    private final ImageIcon similarArtistMenuItemIcon = LMIconManager.getIcon("menu.similarArtist");
     // 查看歌手合作人菜单项图标
-    private ImageIcon buddyMenuItemIcon = LMIconManager.getIcon("menu.buddy");
+    private final ImageIcon buddyMenuItemIcon = LMIconManager.getIcon("menu.buddy");
     // 查看用户关注菜单项图标
-    private ImageIcon userFollowMenuItemIcon = LMIconManager.getIcon("menu.follow");
+    private final ImageIcon userFollowMenuItemIcon = LMIconManager.getIcon("menu.follow");
     // 查看用户粉丝菜单项图标
-    private ImageIcon userFanMenuItemIcon = LMIconManager.getIcon("menu.fan");
+    private final ImageIcon userFanMenuItemIcon = LMIconManager.getIcon("menu.fan");
     // 复制名称菜单项图标
-    private ImageIcon copyNameMenuItemIcon = LMIconManager.getIcon("menu.copy");
+    private final ImageIcon copyNameMenuItemIcon = LMIconManager.getIcon("menu.copy");
     // 查看乐谱菜单项图标
-    private ImageIcon browseSheetMenuItemIcon = LMIconManager.getIcon("menu.browseSheet");
+    private final ImageIcon browseSheetMenuItemIcon = LMIconManager.getIcon("menu.browseSheet");
     // 删除菜单项图标
-    private ImageIcon removeMenuItemIcon = LMIconManager.getIcon("menu.remove");
+    private final ImageIcon removeMenuItemIcon = LMIconManager.getIcon("menu.remove");
     // 定位歌词时间菜单项图标
-    private ImageIcon locateLyricMenuItemIcon = LMIconManager.getIcon("menu.locateLyric");
+    private final ImageIcon locateLyricMenuItemIcon = LMIconManager.getIcon("menu.locateLyric");
     // 查看歌词文件菜单项图标
-    private ImageIcon browseLyricMenuItemIcon = LMIconManager.getIcon("menu.browseLyric");
+    private final ImageIcon browseLyricMenuItemIcon = LMIconManager.getIcon("menu.browseLyric");
     // 频谱透明度菜单项图标
-    private ImageIcon spectrumOpacityMenuItemIcon = LMIconManager.getIcon("menu.spectrumOpacity");
+    private final ImageIcon spectrumOpacityMenuItemIcon = LMIconManager.getIcon("menu.spectrumOpacity");
     // 歌词偏移菜单项图标
-    private ImageIcon lyricOffsetMenuItemIcon = LMIconManager.getIcon("menu.lyricOffset");
+    private final ImageIcon lyricOffsetMenuItemIcon = LMIconManager.getIcon("menu.lyricOffset");
     // 导出专辑图片菜单项图标
-    private ImageIcon saveAlbumImgMenuItemIcon = LMIconManager.getIcon("menu.saveAlbumImg");
+    private final ImageIcon saveAlbumImgMenuItemIcon = LMIconManager.getIcon("menu.saveAlbumImg");
     // 查看海报菜单项图标
-    private ImageIcon posterMenuItemIcon = LMIconManager.getIcon("menu.poster");
+    private final ImageIcon posterMenuItemIcon = LMIconManager.getIcon("menu.poster");
     // 取消任务菜单项图标
-    private ImageIcon cancelTaskMenuItemIcon = LMIconManager.getIcon("menu.cancelTask");
+    private final ImageIcon cancelTaskMenuItemIcon = LMIconManager.getIcon("menu.cancelTask");
     // 重新开始任务菜单项图标
-    private ImageIcon restartTaskMenuItemIcon = LMIconManager.getIcon("menu.restartTask");
+    private final ImageIcon restartTaskMenuItemIcon = LMIconManager.getIcon("menu.restartTask");
     // 打开文件所在位置图标
-    private ImageIcon locateFileMenuItemIcon = LMIconManager.getIcon("menu.locateFile");
+    private final ImageIcon locateFileMenuItemIcon = LMIconManager.getIcon("menu.locateFile");
     // 编辑歌曲信息图标
-    private ImageIcon editInfoMenuItemIcon = LMIconManager.getIcon("menu.editInfo");
+    private final ImageIcon editInfoMenuItemIcon = LMIconManager.getIcon("menu.editInfo");
 
     // 托盘图标
-    private TrayIcon trayIconImg = new TrayIcon(trayIcon.getImage(), TITLE);
+    private final TrayIcon trayIconImg = new TrayIcon(trayIcon.getImage(), TITLE);
 
     // 悬浮帮助提示
     private final String MINI_WINDOW_TIP = I18n.getText("miniWindowTip");
@@ -717,7 +718,7 @@ public class MainFrame extends JFrame {
     private final String REMOVE_HISTORY_KEYWORD_TIP = I18n.getText("removeHistoryKeywordTip");
 
     // 当前包含的所有歌曲目录
-    public List<File> catalogs = new ArrayList<>();
+    public final List<File> catalogs = new ArrayList<>();
 
     public boolean autoUpdate;
     public WindowState windowState = WindowState.NORMAL;
@@ -770,16 +771,16 @@ public class MainFrame extends JFrame {
     // 当前播放模式
     private PlayMode currPlayMode;
     // 随机播放序列
-    private List<Integer> shuffleList = new ArrayList<>();
+    private final List<Integer> shuffleList = new ArrayList<>();
     // 当前随机播放索引
     private int shuffleIndex;
     // 当前歌词类型
-    private LyricType currLyricType;
+    private volatile LyricType currLyricType;
     // 歌词显示比率(源)
     private double originalRatio;
     // 搜索每页大小
-    private int limit = 50;
-    private int commentLimit = 30;
+    private final int limit = 50;
+    private final int commentLimit = 30;
     // 当前正在搜索的关键词
     private String netMusicCurrKeyword;
     private String netPlaylistCurrKeyword;
@@ -868,107 +869,107 @@ public class MainFrame extends JFrame {
     // 专辑图片宽/高
     private int albumImageWidth;
     // 封面图片宽/高
-    private int coverImageWidth = ScaleUtil.scale(200);
+    private final int coverImageWidth = ScaleUtil.scale(200);
     // 切换面板按钮图片宽度
-    private int changePaneImageWidth = ScaleUtil.scale(50);
+    private final int changePaneImageWidth = ScaleUtil.scale(50);
     // 当前面板类型
     private CenterPaneType currPaneType = CenterPaneType.TAB;
     // 上一个面板类型(评论跳转要用到)
     private CenterPaneType lastPaneType;
 
     // 加载中图片
-    private BufferedImage loadingImage = ImageUtil.width(LMIconManager.getImage("loadingImage"), coverImageWidth);
+    private final BufferedImage loadingImage = ImageUtil.width(LMIconManager.getImage("loadingImage"), coverImageWidth);
 
     // 全局字体
-    private Font globalFont = Fonts.NORMAL;
+    private final Font globalFont = Fonts.NORMAL;
 
-    public MusicPlayer player = new MusicPlayer(THIS);
+    public final MusicPlayer player = new MusicPlayer(THIS);
 
     // 标题部分
-    private CustomPanel topPanel = new CustomPanel();
-    private CustomLabel titleLabel = new CustomLabel();
-    private CustomPanel windowCtrlPanel = new CustomPanel();
+    private final CustomPanel topPanel = new CustomPanel();
+    private final CustomLabel titleLabel = new CustomLabel();
+    private final CustomPanel windowCtrlPanel = new CustomPanel();
     // 窗口控制按钮
-    private CustomButton hideDetailButton = new CustomButton(hideDetailIcon);
-    private SplitLabel splitLabel = new SplitLabel();
-    private CustomButton miniButton = new CustomButton(miniIcon);
-    private CustomButton minimizeButton = new CustomButton(minimizeIcon);
-    private CustomButton maximizeButton = new CustomButton(maximizeIcon);
-    private CustomButton closeButton = new CustomButton(closeWindowIcon);
+    private final CustomButton hideDetailButton = new CustomButton(hideDetailIcon);
+    private final SplitLabel splitLabel = new SplitLabel();
+    private final CustomButton miniButton = new CustomButton(miniIcon);
+    private final CustomButton minimizeButton = new CustomButton(minimizeIcon);
+    private final CustomButton maximizeButton = new CustomButton(maximizeIcon);
+    private final CustomButton closeButton = new CustomButton(closeWindowIcon);
 
     // 主菜单
-    private CustomButton mainMenuButton = new CustomButton(menuIcon);
-    private CustomPopupMenu mainMenu = new CustomPopupMenu(THIS);
-    private CustomMenuItem settingMenuItem = new CustomMenuItem(I18n.getText("setting"));
-    private CustomMenuItem closeSong = new CustomMenuItem(I18n.getText("closeSong"));
-    private CustomMenuItem clearCache = new CustomMenuItem(I18n.getText("clearCache"));
-    private CustomMenuItem manageStyleMenuItem = new CustomMenuItem(I18n.getText("manageStyle"));
-    private CustomMenuItem styleCustomMenuItem = new CustomMenuItem(I18n.getText("styleCustom"));
-    private CustomMenuItem donateMenuItem = new CustomMenuItem(I18n.getText("donate"));
-    private CustomMenuItem releaseMenuItem = new CustomMenuItem(I18n.getText("release"));
-    private CustomMenuItem updateMenuItem = new CustomMenuItem(I18n.getText("update"));
-    private CustomMenuItem helpMenuItem = new CustomMenuItem(I18n.getText("help"));
-    private CustomMenuItem aboutMenuItem = new CustomMenuItem(I18n.getText("about"));
+    private final CustomButton mainMenuButton = new CustomButton(menuIcon);
+    private final CustomPopupMenu mainMenu = new CustomPopupMenu(THIS);
+    private final CustomMenuItem settingMenuItem = new CustomMenuItem(I18n.getText("setting"));
+    private final CustomMenuItem closeSong = new CustomMenuItem(I18n.getText("closeSong"));
+    private final CustomMenuItem clearCache = new CustomMenuItem(I18n.getText("clearCache"));
+    private final CustomMenuItem manageStyleMenuItem = new CustomMenuItem(I18n.getText("manageStyle"));
+    private final CustomMenuItem styleCustomMenuItem = new CustomMenuItem(I18n.getText("styleCustom"));
+    private final CustomMenuItem donateMenuItem = new CustomMenuItem(I18n.getText("donate"));
+    private final CustomMenuItem releaseMenuItem = new CustomMenuItem(I18n.getText("release"));
+    private final CustomMenuItem updateMenuItem = new CustomMenuItem(I18n.getText("update"));
+    private final CustomMenuItem helpMenuItem = new CustomMenuItem(I18n.getText("help"));
+    private final CustomMenuItem aboutMenuItem = new CustomMenuItem(I18n.getText("about"));
 
     // 歌名
-    private CustomLabel songNameLabel = new CustomLabel();
+    private final CustomLabel songNameLabel = new CustomLabel();
     // 艺术家
-    private CustomLabel artistLabel = new CustomLabel();
+    private final CustomLabel artistLabel = new CustomLabel();
     // 专辑
-    private CustomLabel albumLabel = new CustomLabel();
+    private final CustomLabel albumLabel = new CustomLabel();
     // 专辑图片
-    private AlbumCoverLabel albumImageLabel = new AlbumCoverLabel();
+    private final AlbumCoverLabel albumImageLabel = new AlbumCoverLabel();
     // 歌曲信息弹出菜单
-    private CustomPopupMenu leftInfoPopupMenu = new CustomPopupMenu(THIS);
-    private CustomMenuItem saveAlbumImageMenuItem = new CustomMenuItem(SAVE_ALBUM_IMAGE_TEXT);
-    private CustomMenuItem copySongNameMenuItem = new CustomMenuItem(I18n.getText("copySongName"));
-    private CustomMenuItem copyArtistMenuItem = new CustomMenuItem(I18n.getText("copyArtist"));
-    private CustomMenuItem copyAlbumMenuItem = new CustomMenuItem(I18n.getText("copyAlbum"));
+    private final CustomPopupMenu leftInfoPopupMenu = new CustomPopupMenu(THIS);
+    private final CustomMenuItem saveAlbumImageMenuItem = new CustomMenuItem(SAVE_ALBUM_IMAGE_TEXT);
+    private final CustomMenuItem copySongNameMenuItem = new CustomMenuItem(I18n.getText("copySongName"));
+    private final CustomMenuItem copyArtistMenuItem = new CustomMenuItem(I18n.getText("copyArtist"));
+    private final CustomMenuItem copyAlbumMenuItem = new CustomMenuItem(I18n.getText("copyAlbum"));
 
-    private CustomSlider timeBar = new CustomSlider();
-    private CustomLabel currTimeLabel = new CustomLabel(DEFAULT_TIME);
-    private CustomLabel durationLabel = new CustomLabel(DEFAULT_TIME);
+    private final CustomSlider timeBar = new CustomSlider();
+    private final CustomLabel currTimeLabel = new CustomLabel(DEFAULT_TIME);
+    private final CustomLabel durationLabel = new CustomLabel(DEFAULT_TIME);
 
     // 换肤按钮
-    private CustomButton styleToolButton = new CustomButton(styleIcon);
+    private final CustomButton styleToolButton = new CustomButton(styleIcon);
     // 换肤按钮弹出菜单
-    private CustomPopupMenu stylePopupMenu = new CustomPopupMenu(THIS);
+    private final CustomPopupMenu stylePopupMenu = new CustomPopupMenu(THIS);
 
     // 歌词列表
-    public LyricList<Statement> lyricList = new LyricList<>();
-    private CustomScrollPane lyricScrollPane = new CustomScrollPane(lyricList);
+    public final LyricList<Statement> lyricList = new LyricList<>();
+    private final CustomScrollPane lyricScrollPane = new CustomScrollPane(lyricList);
     private static final String FOLIA_LYRIC_CARD = "folia";
     private final FoliaLyricPanel foliaLyricPanel = new FoliaLyricPanel();
-    private volatile FoliaLyrics foliaLyrics;
+    private final AtomicReference<FoliaLyrics> foliaLyrics = new AtomicReference<>();
     private volatile LyricListStyle lyricListStyle = LyricListStyle.NORMAL;
-    private DefaultListModel<Statement> lyricListModel = new DefaultListModel<>();
+    private final DefaultListModel<Statement> lyricListModel = new DefaultListModel<>();
     // 频谱面板
-    public SpectrumPanel spectrumPanel = new SpectrumPanel(THIS);
-    private CustomPopupMenu spectrumPopupMenu = new CustomPopupMenu(THIS);
-    private List<CustomRadioButtonMenuItem> spectrumStyleButtonGroup = new ArrayList<>();
+    public final SpectrumPanel spectrumPanel = new SpectrumPanel(THIS);
+    private final CustomPopupMenu spectrumPopupMenu = new CustomPopupMenu(THIS);
+    private final List<CustomRadioButtonMenuItem> spectrumStyleButtonGroup = new ArrayList<>();
     public boolean specGradient;
-    private CustomCheckBoxMenuItem spectrumGradientMenuItem = new CustomCheckBoxMenuItem(I18n.getText("specGradientMsg"));
+    private final CustomCheckBoxMenuItem spectrumGradientMenuItem = new CustomCheckBoxMenuItem(I18n.getText("specGradientMsg"));
     private final String SPEC_OPACITY_MSG = I18n.getText("specOpacityMsg");
     public float specOpacity;
-    private CustomMenuItem spectrumOpacityMenuItem = new CustomMenuItem();
-    private CustomMenuItem[] calcSpectrumOpacityMenuItems = {
+    private final CustomMenuItem spectrumOpacityMenuItem = new CustomMenuItem();
+    private final CustomMenuItem[] calcSpectrumOpacityMenuItems = {
             new CustomMenuItem("+10%"),
             new CustomMenuItem("+20%"),
             new CustomMenuItem("-10%"),
             new CustomMenuItem("-20%")
     };
     // 歌词右键弹出菜单
-    private CustomPopupMenu lyricPopupMenu = new CustomPopupMenu(THIS);
-    private CustomMenuItem copyLyricMenuItem = new CustomMenuItem(I18n.getText("copyLyric"));
-    private CustomMenuItem locateLyricMenuItem = new CustomMenuItem(I18n.getText("locateLyric"));
-    private CustomMenuItem browseLyricMenuItem = new CustomMenuItem(I18n.getText("browseLyric"));
-    private CustomMenuItem downloadLyricMenuItem = new CustomMenuItem(I18n.getText("downloadLyric"));
+    private final CustomPopupMenu lyricPopupMenu = new CustomPopupMenu(THIS);
+    private final CustomMenuItem copyLyricMenuItem = new CustomMenuItem(I18n.getText("copyLyric"));
+    private final CustomMenuItem locateLyricMenuItem = new CustomMenuItem(I18n.getText("locateLyric"));
+    private final CustomMenuItem browseLyricMenuItem = new CustomMenuItem(I18n.getText("browseLyric"));
+    private final CustomMenuItem downloadLyricMenuItem = new CustomMenuItem(I18n.getText("downloadLyric"));
     private double lyricOffset;
     private final double lyricOffsetRadius = 5;
     private final String LYRIC_OFFSET_MSG = I18n.getText("lyricOffsetMsg");
     private final String RESET = I18n.getText("reset");
-    private CustomMenuItem currLyricOffsetMenuItem = new CustomMenuItem();
-    private CustomMenuItem[] calcLyricOffsetMenuItems = {
+    private final CustomMenuItem currLyricOffsetMenuItem = new CustomMenuItem();
+    private final CustomMenuItem[] calcLyricOffsetMenuItems = {
             new CustomMenuItem("+0.5 s"),
             new CustomMenuItem("+0.1 s"),
             new CustomMenuItem(RESET),
@@ -979,579 +980,579 @@ public class MainFrame extends JFrame {
     private List<Statement> statements;
     private int nextLyric = NextLyric.NOT_EXISTS;
 
-    public ChangePaneButton changePaneButton = new ChangePaneButton();
-    private CustomButton mvButton = new CustomButton(mvIcon);
-    private CustomButton collectButton = new CustomButton(collectIcon);
-    private CustomButton downloadButton = new CustomButton(downloadIcon);
-    private CustomButton commentButton = new CustomButton(commentIcon);
-    public CustomButton playOrPauseButton = new CustomButton(playIcon);
-    public CustomButton lastButton = new CustomButton(lastIcon);
-    public CustomButton nextButton = new CustomButton(nextIcon);
+    public final ChangePaneButton changePaneButton = new ChangePaneButton();
+    private final CustomButton mvButton = new CustomButton(mvIcon);
+    private final CustomButton collectButton = new CustomButton(collectIcon);
+    private final CustomButton downloadButton = new CustomButton(downloadIcon);
+    private final CustomButton commentButton = new CustomButton(commentIcon);
+    public final CustomButton playOrPauseButton = new CustomButton(playIcon);
+    public final CustomButton lastButton = new CustomButton(lastIcon);
+    public final CustomButton nextButton = new CustomButton(nextIcon);
     // 播放模式切换按钮
-    private CustomButton playModeButton = new CustomButton(listCycleIcon);
-    private CustomButton forwardButton = new CustomButton(forwIcon);
-    private CustomButton backwardButton = new CustomButton(backwIcon);
-    private CustomPanel volumePanel = new CustomPanel();
-    public CustomButton muteButton = new CustomButton(soundIcon);
-    public CustomSlider volumeSlider = new CustomSlider();
-    private CustomButton rateButton = new CustomButton(rateIcon);
-    private CustomButton switchSpectrumButton = new CustomButton(spectrumOnIcon);
-    private CustomButton backgroundEffectButton = new CustomButton(cvBgIcon);
-    private CustomButton equalizerButton = new CustomButton(equalizerIcon);
-    private CustomButton sheetButton = new CustomButton(sheetIcon);
-    private CustomButton goToPlayQueueButton = new CustomButton(goToPlayQueueIcon);
-    public CustomButton desktopLyricButton = new CustomButton(desktopLyricOnIcon);
-    private CustomButton switchLyricTypeButton = new CustomButton(translationIcon);
-    private CustomButton lyricStyleButton = new CustomButton(lyricStyleIcon);
+    private final CustomButton playModeButton = new CustomButton(listCycleIcon);
+    private final CustomButton forwardButton = new CustomButton(forwIcon);
+    private final CustomButton backwardButton = new CustomButton(backwIcon);
+    private final CustomPanel volumePanel = new CustomPanel();
+    public final CustomButton muteButton = new CustomButton(soundIcon);
+    public final CustomSlider volumeSlider = new CustomSlider();
+    private final CustomButton rateButton = new CustomButton(rateIcon);
+    private final CustomButton switchSpectrumButton = new CustomButton(spectrumOnIcon);
+    private final CustomButton backgroundEffectButton = new CustomButton(cvBgIcon);
+    private final CustomButton equalizerButton = new CustomButton(equalizerIcon);
+    private final CustomButton sheetButton = new CustomButton(sheetIcon);
+    private final CustomButton goToPlayQueueButton = new CustomButton(goToPlayQueueIcon);
+    public final CustomButton desktopLyricButton = new CustomButton(desktopLyricOnIcon);
+    private final CustomButton switchLyricTypeButton = new CustomButton(translationIcon);
+    private final CustomButton lyricStyleButton = new CustomButton(lyricStyleIcon);
     // 歌词类型右键菜单
-    private CustomPopupMenu lyricTypePopupMenu = new CustomPopupMenu(THIS);
-    private CustomMenuItem translationMenuItem = new CustomMenuItem(I18n.getText("translation"));
-    private CustomMenuItem romaMenuItem = new CustomMenuItem(I18n.getText("roma"));
-    private CustomMenuItem tradChineseMenuItem = new CustomMenuItem(I18n.getText("tradChinese"));
+    private final CustomPopupMenu lyricTypePopupMenu = new CustomPopupMenu(THIS);
+    private final CustomMenuItem translationMenuItem = new CustomMenuItem(I18n.getText("translation"));
+    private final CustomMenuItem romaMenuItem = new CustomMenuItem(I18n.getText("roma"));
+    private final CustomMenuItem tradChineseMenuItem = new CustomMenuItem(I18n.getText("tradChinese"));
     // 歌词列表样式弹出菜单
-    private CustomPopupMenu lyricStylePopupMenu = new CustomPopupMenu(THIS);
-    private List<CustomRadioButtonMenuItem> lyricStyleButtonGroup = new ArrayList<>();
+    private final CustomPopupMenu lyricStylePopupMenu = new CustomPopupMenu(THIS);
+    private final List<CustomRadioButtonMenuItem> lyricStyleButtonGroup = new ArrayList<>();
 
     // 播放模式右键菜单
-    private CustomPopupMenu playModePopupMenu = new CustomPopupMenu(THIS);
-    private CustomMenuItem playModeDisabledMenuItem = new CustomMenuItem(I18n.getText("playModeDisabled"));
-    private CustomMenuItem singleMenuItem = new CustomMenuItem(I18n.getText("single"));
-    private CustomMenuItem sequenceMenuItem = new CustomMenuItem(I18n.getText("sequence"));
-    private CustomMenuItem listCycleMenuItem = new CustomMenuItem(I18n.getText("listCycle"));
-    private CustomMenuItem shuffleMenuItem = new CustomMenuItem(I18n.getText("shuffle"));
+    private final CustomPopupMenu playModePopupMenu = new CustomPopupMenu(THIS);
+    private final CustomMenuItem playModeDisabledMenuItem = new CustomMenuItem(I18n.getText("playModeDisabled"));
+    private final CustomMenuItem singleMenuItem = new CustomMenuItem(I18n.getText("single"));
+    private final CustomMenuItem sequenceMenuItem = new CustomMenuItem(I18n.getText("sequence"));
+    private final CustomMenuItem listCycleMenuItem = new CustomMenuItem(I18n.getText("listCycle"));
+    private final CustomMenuItem shuffleMenuItem = new CustomMenuItem(I18n.getText("shuffle"));
 
     // 背景效果右键菜单
-    private CustomPopupMenu backgroundEffectPopupMenu = new CustomPopupMenu(THIS);
-    private CustomCheckBoxMenuItem fluidMenuItem = new CustomCheckBoxMenuItem(I18n.getText("fluid"));
-    private CustomCheckBoxMenuItem gsMenuItem = new CustomCheckBoxMenuItem(I18n.getText("gs"));
-    private CustomCheckBoxMenuItem darkerMenuItem = new CustomCheckBoxMenuItem(I18n.getText("darker"));
-    private CustomCheckBoxMenuItem vibrantMenuItem = new CustomCheckBoxMenuItem(I18n.getText("vibrant"));
-    private CustomCheckBoxMenuItem grooveMenuItem = new CustomCheckBoxMenuItem(I18n.getText("groove"));
-    private CustomMenuItem bgOffMenuItem = new CustomMenuItem(I18n.getText("bgOff"));
-    private CustomMenuItem cvBgMenuItem = new CustomMenuItem(I18n.getText("cvBg"));
-    private CustomMenuItem mcBgMenuItem = new CustomMenuItem(I18n.getText("mcBg"));
-    private CustomMenuItem lgBgMenuItem = new CustomMenuItem(I18n.getText("lgBg"));
-    private CustomMenuItem fbmBgMenuItem = new CustomMenuItem(I18n.getText("fbmBg"));
+    private final CustomPopupMenu backgroundEffectPopupMenu = new CustomPopupMenu(THIS);
+    private final CustomCheckBoxMenuItem fluidMenuItem = new CustomCheckBoxMenuItem(I18n.getText("fluid"));
+    private final CustomCheckBoxMenuItem gsMenuItem = new CustomCheckBoxMenuItem(I18n.getText("gs"));
+    private final CustomCheckBoxMenuItem darkerMenuItem = new CustomCheckBoxMenuItem(I18n.getText("darker"));
+    private final CustomCheckBoxMenuItem vibrantMenuItem = new CustomCheckBoxMenuItem(I18n.getText("vibrant"));
+    private final CustomCheckBoxMenuItem grooveMenuItem = new CustomCheckBoxMenuItem(I18n.getText("groove"));
+    private final CustomMenuItem bgOffMenuItem = new CustomMenuItem(I18n.getText("bgOff"));
+    private final CustomMenuItem cvBgMenuItem = new CustomMenuItem(I18n.getText("cvBg"));
+    private final CustomMenuItem mcBgMenuItem = new CustomMenuItem(I18n.getText("mcBg"));
+    private final CustomMenuItem lgBgMenuItem = new CustomMenuItem(I18n.getText("lgBg"));
+    private final CustomMenuItem fbmBgMenuItem = new CustomMenuItem(I18n.getText("fbmBg"));
 
     // 标签页
-    private CustomTabbedPane tabbedPane = new CustomTabbedPane(CustomTabbedPane.LEFT);
+    private final CustomTabbedPane tabbedPane = new CustomTabbedPane(CustomTabbedPane.LEFT);
     // 个人音乐 Tab 面板
-    private CustomPanel personalMusicPanel = new CustomPanel();
-    private CustomLabel personalMusicLabel = new CustomLabel(personalMusicIcon);
+    private final CustomPanel personalMusicPanel = new CustomPanel();
+    private final CustomLabel personalMusicLabel = new CustomLabel(personalMusicIcon);
     // 音乐馆 Tab 面板
-    private CustomPanel netMusicPanel = new CustomPanel();
-    private CustomLabel netMusicLabel = new CustomLabel(netMusicIcon);
+    private final CustomPanel netMusicPanel = new CustomPanel();
+    private final CustomLabel netMusicLabel = new CustomLabel(netMusicIcon);
     // 歌单 Tab 面板
-    private CustomPanel netPlaylistPanel = new CustomPanel();
-    private CustomLabel netPlaylistLabel = new CustomLabel(playlistIcon);
+    private final CustomPanel netPlaylistPanel = new CustomPanel();
+    private final CustomLabel netPlaylistLabel = new CustomLabel(playlistIcon);
     // 专辑 Tab 面板
-    private CustomPanel netAlbumPanel = new CustomPanel();
-    private CustomLabel netAlbumLabel = new CustomLabel(netAlbumIcon);
+    private final CustomPanel netAlbumPanel = new CustomPanel();
+    private final CustomLabel netAlbumLabel = new CustomLabel(netAlbumIcon);
     // 歌手 Tab 面板
-    private CustomPanel netArtistPanel = new CustomPanel();
-    private CustomLabel netArtistLabel = new CustomLabel(netArtistIcon);
+    private final CustomPanel netArtistPanel = new CustomPanel();
+    private final CustomLabel netArtistLabel = new CustomLabel(netArtistIcon);
     // 电台 Tab 面板
-    private CustomPanel netRadioPanel = new CustomPanel();
-    private CustomLabel netRadioLabel = new CustomLabel(netRadioIcon);
+    private final CustomPanel netRadioPanel = new CustomPanel();
+    private final CustomLabel netRadioLabel = new CustomLabel(netRadioIcon);
     // MV Tab 面板
-    private CustomPanel netMvPanel = new CustomPanel();
-    private CustomLabel netMvLabel = new CustomLabel(netMvIcon);
+    private final CustomPanel netMvPanel = new CustomPanel();
+    private final CustomLabel netMvLabel = new CustomLabel(netMvIcon);
     // 榜单 Tab 面板
-    private CustomPanel netRankPanel = new CustomPanel();
-    private CustomLabel netRankLabel = new CustomLabel(netRankIcon);
+    private final CustomPanel netRankPanel = new CustomPanel();
+    private final CustomLabel netRankLabel = new CustomLabel(netRankIcon);
     // 用户 Tab 面板
-    private CustomPanel netUserPanel = new CustomPanel();
-    private CustomLabel netUserLabel = new CustomLabel(netUserIcon);
+    private final CustomPanel netUserPanel = new CustomPanel();
+    private final CustomLabel netUserLabel = new CustomLabel(netUserIcon);
     // 推荐 Tab 面板
-    private CustomPanel recommendPanel = new CustomPanel();
-    private CustomLabel recommendLabel = new CustomLabel(recommendIcon);
+    private final CustomPanel recommendPanel = new CustomPanel();
+    private final CustomLabel recommendLabel = new CustomLabel(recommendIcon);
     // 下载管理 Tab 面板
-    private CustomPanel downloadManagementPanel = new CustomPanel();
-    private CustomLabel downloadManagementLabel = new CustomLabel(downloadManagementIcon);
+    private final CustomPanel downloadManagementPanel = new CustomPanel();
+    private final CustomLabel downloadManagementLabel = new CustomLabel(downloadManagementIcon);
     // 播放队列 Tab 面板
-    private CustomPanel playQueuePanel = new CustomPanel();
-    private CustomLabel playQueueLabel = new CustomLabel(playQueueIcon);
+    private final CustomPanel playQueuePanel = new CustomPanel();
+    private final CustomLabel playQueueLabel = new CustomLabel(playQueueIcon);
 
     // 收藏标签页
-    private CustomTabbedPane collectionTabbedPane = new CustomTabbedPane(CustomTabbedPane.TOP);
+    private final CustomTabbedPane collectionTabbedPane = new CustomTabbedPane(CustomTabbedPane.TOP);
     // 音乐收藏 Tab 面板
-    private CustomPanel musicCollectionPanel = new CustomPanel();
-    private CustomLabel musicCollectionLabel = new CustomLabel(I18n.getText("musicCollection"), netMusicIcon);
+    private final CustomPanel musicCollectionPanel = new CustomPanel();
+    private final CustomLabel musicCollectionLabel = new CustomLabel(I18n.getText("musicCollection"), netMusicIcon);
     // 歌单收藏 Tab 面板
-    private CustomPanel playlistCollectionPanel = new CustomPanel();
-    private CustomLabel playlistCollectionLabel = new CustomLabel(I18n.getText("playlistCollection"), playlistIcon);
+    private final CustomPanel playlistCollectionPanel = new CustomPanel();
+    private final CustomLabel playlistCollectionLabel = new CustomLabel(I18n.getText("playlistCollection"), playlistIcon);
     // 专辑收藏 Tab 面板
-    private CustomPanel albumCollectionPanel = new CustomPanel();
-    private CustomLabel albumCollectionLabel = new CustomLabel(I18n.getText("albumCollection"), netAlbumIcon);
+    private final CustomPanel albumCollectionPanel = new CustomPanel();
+    private final CustomLabel albumCollectionLabel = new CustomLabel(I18n.getText("albumCollection"), netAlbumIcon);
     // 歌手收藏 Tab 面板
-    private CustomPanel artistCollectionPanel = new CustomPanel();
-    private CustomLabel artistCollectionLabel = new CustomLabel(I18n.getText("artistCollection"), netArtistIcon);
+    private final CustomPanel artistCollectionPanel = new CustomPanel();
+    private final CustomLabel artistCollectionLabel = new CustomLabel(I18n.getText("artistCollection"), netArtistIcon);
     // 电台收藏 Tab 面板
-    private CustomPanel radioCollectionPanel = new CustomPanel();
-    private CustomLabel radioCollectionLabel = new CustomLabel(I18n.getText("radioCollection"), netRadioIcon);
+    private final CustomPanel radioCollectionPanel = new CustomPanel();
+    private final CustomLabel radioCollectionLabel = new CustomLabel(I18n.getText("radioCollection"), netRadioIcon);
     // MV 收藏 Tab 面板
-    private CustomPanel mvCollectionPanel = new CustomPanel();
-    private CustomLabel mvCollectionLabel = new CustomLabel(I18n.getText("mvCollection"), netMvIcon);
+    private final CustomPanel mvCollectionPanel = new CustomPanel();
+    private final CustomLabel mvCollectionLabel = new CustomLabel(I18n.getText("mvCollection"), netMvIcon);
     // 榜单收藏 Tab 面板
-    private CustomPanel rankCollectionPanel = new CustomPanel();
-    private CustomLabel rankCollectionLabel = new CustomLabel(I18n.getText("rankCollection"), netRankIcon);
+    private final CustomPanel rankCollectionPanel = new CustomPanel();
+    private final CustomLabel rankCollectionLabel = new CustomLabel(I18n.getText("rankCollection"), netRankIcon);
     // 用户收藏 Tab 面板
-    private CustomPanel userCollectionPanel = new CustomPanel();
-    private CustomLabel userCollectionLabel = new CustomLabel(I18n.getText("userCollection"), netUserIcon);
+    private final CustomPanel userCollectionPanel = new CustomPanel();
+    private final CustomLabel userCollectionLabel = new CustomLabel(I18n.getText("userCollection"), netUserIcon);
 
     // 空 ListModel，用于其他 ListModel 的 clear 时暂时显示，防止卡顿
-    private DefaultListModel emptyListModel = new DefaultListModel<>();
-    private DefaultListModel emptyLyricListModel = new DefaultListModel<>();
+    private final DefaultListModel emptyListModel = new DefaultListModel<>();
+    private final DefaultListModel emptyLyricListModel = new DefaultListModel<>();
 
     // 列表为空提示面板
-    private CustomPanel emptyHintPanel = new CustomPanel();
+    private final CustomPanel emptyHintPanel = new CustomPanel();
     // 列表为空提示标签
-    private CustomLabel emptyHintLabel = new CustomLabel(I18n.getText("emptyHint"));
+    private final CustomLabel emptyHintLabel = new CustomLabel(I18n.getText("emptyHint"));
 
     // 本地歌单
-    private List<LocalPlaylist> localPlaylists = ListUtil.of(new LocalPlaylist("我的歌曲", true));
+    private final List<LocalPlaylist> localPlaylists = ListUtil.of(new LocalPlaylist("我的歌曲", true));
     // 收藏夹
-    public List<LocalPlaylist> collectionPlaylists = ListUtil.of(new LocalPlaylist("我的收藏", true));
+    public final List<LocalPlaylist> collectionPlaylists = ListUtil.of(new LocalPlaylist("我的收藏", true));
     private LocalPlaylist currLocalPlaylist = localPlaylists.get(0);
     private LocalPlaylist currCollectionPlaylist = collectionPlaylists.get(0);
 
     // 个人音乐歌曲列表
-    private CustomList<MusicResource> musicList = new CustomList<>();
-    private CustomScrollPane musicScrollPane = new CustomScrollPane(musicList);
+    private final CustomList<MusicResource> musicList = new CustomList<>();
+    private final CustomScrollPane musicScrollPane = new CustomScrollPane(musicList);
     // 本地音乐 ListModel
     private DefaultListModel<MusicResource> musicListModel = currLocalPlaylist.getMusicListModel();
     // 播放历史 ListModel
-    public DefaultListModel<MusicResource> historyModel = new DefaultListModel<>();
+    public final DefaultListModel<MusicResource> historyModel = new DefaultListModel<>();
     // 个人音乐歌曲表头
-    private CustomPanel musicHeaderPanel = new CustomPanel();
-    private CustomLabel musicSourceHeaderLabel = new CustomLabel(I18n.getText("sourceHeader"));
-    private CustomLabel musicNameHeaderLabel = new CustomLabel(I18n.getText("nameHeader"));
-    private CustomLabel musicArtistHeaderLabel = new CustomLabel(I18n.getText("artistHeader"));
-    private CustomLabel musicAlbumHeaderLabel = new CustomLabel(I18n.getText("albumHeader"));
-    private CustomLabel musicDurationHeaderLabel = new CustomLabel(I18n.getText("durationHeader"));
+    private final CustomPanel musicHeaderPanel = new CustomPanel();
+    private final CustomLabel musicSourceHeaderLabel = new CustomLabel(I18n.getText("sourceHeader"));
+    private final CustomLabel musicNameHeaderLabel = new CustomLabel(I18n.getText("nameHeader"));
+    private final CustomLabel musicArtistHeaderLabel = new CustomLabel(I18n.getText("artistHeader"));
+    private final CustomLabel musicAlbumHeaderLabel = new CustomLabel(I18n.getText("albumHeader"));
+    private final CustomLabel musicDurationHeaderLabel = new CustomLabel(I18n.getText("durationHeader"));
 
     // 收藏列表
-    public CustomList<NetResource> collectionList = new CustomList<>();
-    private CustomScrollPane collectionScrollPane = new CustomScrollPane(collectionList);
+    public final CustomList<NetResource> collectionList = new CustomList<>();
+    private final CustomScrollPane collectionScrollPane = new CustomScrollPane(collectionList);
     // 歌曲收藏 ListModel
     private DefaultListModel<MusicResource> collectionModel = currCollectionPlaylist.getMusicListModel();
     // 歌单收藏 ListModel
-    private DefaultListModel<NetResource> playlistCollectionModel = new DefaultListModel<>();
+    private final DefaultListModel<NetResource> playlistCollectionModel = new DefaultListModel<>();
     // 作为收藏歌单单独的 ListModel，切换
-    private DefaultListModel<NetMusicInfo> netMusicListForPlaylistCollectionModel = new DefaultListModel<>();
+    private final DefaultListModel<NetMusicInfo> netMusicListForPlaylistCollectionModel = new DefaultListModel<>();
     // 专辑收藏 ListModel
-    private DefaultListModel<NetResource> albumCollectionModel = new DefaultListModel<>();
+    private final DefaultListModel<NetResource> albumCollectionModel = new DefaultListModel<>();
     // 作为专辑单独的 ListModel，切换
-    private DefaultListModel<NetMusicInfo> netMusicListForAlbumCollectionModel = new DefaultListModel<>();
+    private final DefaultListModel<NetMusicInfo> netMusicListForAlbumCollectionModel = new DefaultListModel<>();
     // 歌手收藏 ListModel
-    private DefaultListModel<NetResource> artistCollectionModel = new DefaultListModel<>();
+    private final DefaultListModel<NetResource> artistCollectionModel = new DefaultListModel<>();
     // 作为收藏歌手单独的 ListModel，切换
-    private DefaultListModel<NetMusicInfo> netMusicListForArtistCollectionModel = new DefaultListModel<>();
+    private final DefaultListModel<NetMusicInfo> netMusicListForArtistCollectionModel = new DefaultListModel<>();
     // 电台收藏 ListModel
-    private DefaultListModel<NetResource> radioCollectionModel = new DefaultListModel<>();
+    private final DefaultListModel<NetResource> radioCollectionModel = new DefaultListModel<>();
     // 作为收藏电台单独的 ListModel，切换
-    private DefaultListModel<NetMusicInfo> netMusicListForRadioCollectionModel = new DefaultListModel<>();
+    private final DefaultListModel<NetMusicInfo> netMusicListForRadioCollectionModel = new DefaultListModel<>();
     // MV 收藏 ListModel
-    public DefaultListModel<NetResource> mvCollectionModel = new DefaultListModel<>();
+    public final DefaultListModel<NetResource> mvCollectionModel = new DefaultListModel<>();
     // 榜单收藏 ListModel
-    private DefaultListModel<NetResource> rankCollectionModel = new DefaultListModel<>();
+    private final DefaultListModel<NetResource> rankCollectionModel = new DefaultListModel<>();
     // 作为收藏榜单单独的 ListModel，切换
-    private DefaultListModel<NetMusicInfo> netMusicListForRankCollectionModel = new DefaultListModel<>();
+    private final DefaultListModel<NetMusicInfo> netMusicListForRankCollectionModel = new DefaultListModel<>();
     // 用户收藏 ListModel
-    private DefaultListModel<NetResource> userCollectionModel = new DefaultListModel<>();
+    private final DefaultListModel<NetResource> userCollectionModel = new DefaultListModel<>();
     // 作为收藏用户单独的 ListModel，切换
-    private DefaultListModel<NetMusicInfo> netMusicListForUserCollectionModel = new DefaultListModel<>();
+    private final DefaultListModel<NetMusicInfo> netMusicListForUserCollectionModel = new DefaultListModel<>();
     // 收藏数量面板
-    private CustomPanel collectionCountPanel = new CustomPanel();
+    private final CustomPanel collectionCountPanel = new CustomPanel();
     // 收藏数量标签
-    private CustomLabel collectionCountLabel = new CustomLabel();
+    private final CustomLabel collectionCountLabel = new CustomLabel();
     // 收藏音乐工具栏
-    private CustomToolBar musicCollectionToolBar = new CustomToolBar();
+    private final CustomToolBar musicCollectionToolBar = new CustomToolBar();
     // 收藏返回按钮
-    private CustomButton collectionBackwardButton = new CustomButton(backwardIcon);
+    private final CustomButton collectionBackwardButton = new CustomButton(backwardIcon);
     // 收藏用户听歌记录类型下拉框
-    private CustomComboBox<String> collectionRecordTypeComboBox = new CustomComboBox<>();
-    private DefaultComboBoxModel<String> collectionRecordTypeComboBoxModel = new DefaultComboBoxModel<>();
-    private DefaultComboBoxModel<String> collectionOrderComboBoxModel = new DefaultComboBoxModel<>();
-    private DefaultComboBoxModel<String> collectionSortTypeComboBoxModel = new DefaultComboBoxModel<>();
+    private final CustomComboBox<String> collectionRecordTypeComboBox = new CustomComboBox<>();
+    private final DefaultComboBoxModel<String> collectionRecordTypeComboBoxModel = new DefaultComboBoxModel<>();
+    private final DefaultComboBoxModel<String> collectionOrderComboBoxModel = new DefaultComboBoxModel<>();
+    private final DefaultComboBoxModel<String> collectionSortTypeComboBoxModel = new DefaultComboBoxModel<>();
     // 收藏播放全部按钮
-    private CustomButton collectionPlayAllButton = new CustomButton(I18n.getText("playAll"), playAllIcon);
+    private final CustomButton collectionPlayAllButton = new CustomButton(I18n.getText("playAll"), playAllIcon);
     // 收藏刷新按钮
-    private CustomButton collectionRefreshButton = new CustomButton(refreshIcon);
+    private final CustomButton collectionRefreshButton = new CustomButton(refreshIcon);
     // 收藏页数框
-    private CustomTextField collectionPageTextField = new CustomTextField(3);
+    private final CustomTextField collectionPageTextField = new CustomTextField(3);
     // 收藏跳页按钮
-    private CustomButton collectionGoButton = new CustomButton(goIcon);
+    private final CustomButton collectionGoButton = new CustomButton(goIcon);
     // 收藏第一页按钮
-    private CustomButton collectionStartPageButton = new CustomButton(startPageIcon);
+    private final CustomButton collectionStartPageButton = new CustomButton(startPageIcon);
     // 收藏上一页按钮
-    private CustomButton collectionLastPageButton = new CustomButton(lastPageIcon);
+    private final CustomButton collectionLastPageButton = new CustomButton(lastPageIcon);
     // 收藏下一页按钮
-    private CustomButton collectionNextPageButton = new CustomButton(nextPageIcon);
+    private final CustomButton collectionNextPageButton = new CustomButton(nextPageIcon);
     // 收藏最后一页按钮
-    private CustomButton collectionEndPageButton = new CustomButton(endPageIcon);
+    private final CustomButton collectionEndPageButton = new CustomButton(endPageIcon);
 
     // 筛选 ListModel
-    private DefaultListModel filterModel = new DefaultListModel<>();
+    private final DefaultListModel filterModel = new DefaultListModel<>();
     // 音乐右键弹出菜单
-    private CustomPopupMenu musicPopupMenu = new CustomPopupMenu(THIS);
+    private final CustomPopupMenu musicPopupMenu = new CustomPopupMenu(THIS);
     // 右键菜单：播放
-    private CustomMenuItem playMenuItem = new CustomMenuItem(PLAY_MENU_ITEM_TEXT);
+    private final CustomMenuItem playMenuItem = new CustomMenuItem(PLAY_MENU_ITEM_TEXT);
     // 右键菜单：下一首播放
-    private CustomMenuItem nextPlayMenuItem = new CustomMenuItem(NEXT_PLAY_MENU_ITEM_TEXT);
+    private final CustomMenuItem nextPlayMenuItem = new CustomMenuItem(NEXT_PLAY_MENU_ITEM_TEXT);
     // 右键菜单：播放 MV
-    private CustomMenuItem playMvMenuItem = new CustomMenuItem(PLAY_MV_MENU_ITEM_TEXT);
+    private final CustomMenuItem playMvMenuItem = new CustomMenuItem(PLAY_MV_MENU_ITEM_TEXT);
     // 右键菜单：收藏
-    private CustomMenuItem collectMenuItem = new CustomMenuItem(COLLECT_MENU_ITEM_TEXT);
+    private final CustomMenuItem collectMenuItem = new CustomMenuItem(COLLECT_MENU_ITEM_TEXT);
     // 右键菜单：下载
-    private CustomMenuItem downloadMenuItem = new CustomMenuItem(DOWNLOAD_MENU_ITEM_TEXT);
+    private final CustomMenuItem downloadMenuItem = new CustomMenuItem(DOWNLOAD_MENU_ITEM_TEXT);
     // 右键菜单：查看评论
-    private CustomMenuItem commentMenuItem = new CustomMenuItem(COMMENT_MENU_ITEM_TEXT);
+    private final CustomMenuItem commentMenuItem = new CustomMenuItem(COMMENT_MENU_ITEM_TEXT);
     // 右键菜单：查看乐谱
-    private CustomMenuItem sheetMenuItem = new CustomMenuItem(SHEET_MENU_ITEM_TEXT);
+    private final CustomMenuItem sheetMenuItem = new CustomMenuItem(SHEET_MENU_ITEM_TEXT);
     // 右键菜单：搜索这首歌曲
-    private CustomMenuItem searchSongMenuItem = new CustomMenuItem(SEARCH_SONG_MENU_ITEM_TEXT);
+    private final CustomMenuItem searchSongMenuItem = new CustomMenuItem(SEARCH_SONG_MENU_ITEM_TEXT);
     // 右键菜单：查看相似歌曲
-    private CustomMenuItem similarSongMenuItem = new CustomMenuItem(SIMILAR_SONG_MENU_ITEM_TEXT);
+    private final CustomMenuItem similarSongMenuItem = new CustomMenuItem(SIMILAR_SONG_MENU_ITEM_TEXT);
     // 右键菜单：查看相关歌单
-    private CustomMenuItem relatedPlaylistMenuItem = new CustomMenuItem(RELATED_PLAYLIST_MENU_ITEM_TEXT);
+    private final CustomMenuItem relatedPlaylistMenuItem = new CustomMenuItem(RELATED_PLAYLIST_MENU_ITEM_TEXT);
     // 右键菜单：查看歌手/作者
-    private CustomMenuItem authorMenuItem = new CustomMenuItem(AUTHOR_MENU_ITEM_TEXT);
+    private final CustomMenuItem authorMenuItem = new CustomMenuItem(AUTHOR_MENU_ITEM_TEXT);
     // 右键菜单：查看专辑
-    private CustomMenuItem albumMenuItem = new CustomMenuItem(ALBUM_MENU_ITEM_TEXT);
+    private final CustomMenuItem albumMenuItem = new CustomMenuItem(ALBUM_MENU_ITEM_TEXT);
     // 右键菜单：查看推荐电台
-    private CustomMenuItem recRadioMenuItem = new CustomMenuItem(REC_RADIO_MENU_ITEM_TEXT);
+    private final CustomMenuItem recRadioMenuItem = new CustomMenuItem(REC_RADIO_MENU_ITEM_TEXT);
     // 右键菜单：查看相关 MV
-    private CustomMenuItem relatedMvMenuItem = new CustomMenuItem(RELATED_MV_MENU_ITEM_TEXT);
+    private final CustomMenuItem relatedMvMenuItem = new CustomMenuItem(RELATED_MV_MENU_ITEM_TEXT);
     // 右键菜单：复制名称
-    private CustomMenuItem copyNameMenuItem = new CustomMenuItem(COPY_NAME_MENU_ITEM_TEXT);
+    private final CustomMenuItem copyNameMenuItem = new CustomMenuItem(COPY_NAME_MENU_ITEM_TEXT);
     // 右键菜单：打开文件所在位置
-    private CustomMenuItem locateFileMenuItem = new CustomMenuItem(LOCATE_FILE_MENU_ITEM_TEXT);
+    private final CustomMenuItem locateFileMenuItem = new CustomMenuItem(LOCATE_FILE_MENU_ITEM_TEXT);
     // 右键菜单：编辑歌曲信息
-    private CustomMenuItem editInfoMenuItem = new CustomMenuItem(EDIT_INFO_MENU_ITEM_TEXT);
+    private final CustomMenuItem editInfoMenuItem = new CustomMenuItem(EDIT_INFO_MENU_ITEM_TEXT);
     // 右键菜单：删除
-    private CustomMenuItem removeMenuItem = new CustomMenuItem(REMOVE_MENU_ITEM_TEXT);
+    private final CustomMenuItem removeMenuItem = new CustomMenuItem(REMOVE_MENU_ITEM_TEXT);
     // 个人音乐工具栏
-    private CustomToolBar personalMusicToolBar = new CustomToolBar();
+    private final CustomToolBar personalMusicToolBar = new CustomToolBar();
     // 本地音乐按钮
-    private TabButton localMusicButton = new TabButton(I18n.getText("localMusic"), localMusicIcon);
+    private final TabButton localMusicButton = new TabButton(I18n.getText("localMusic"), localMusicIcon);
     // 播放历史按钮
-    private TabButton historyButton = new TabButton(I18n.getText("history"), historyIcon);
+    private final TabButton historyButton = new TabButton(I18n.getText("history"), historyIcon);
     // 收藏按钮
-    private TabButton collectionButton = new TabButton(I18n.getText("collection"), collectionIcon);
+    private final TabButton collectionButton = new TabButton(I18n.getText("collection"), collectionIcon);
 
     // 歌曲列表工具栏
-    private CustomToolBar musicToolBar = new CustomToolBar();
+    private final CustomToolBar musicToolBar = new CustomToolBar();
     // 本地歌单下拉框
-    public CustomComboBox<LocalPlaylist> localPlaylistComboBox = new CustomComboBox<>();
+    public final CustomComboBox<LocalPlaylist> localPlaylistComboBox = new CustomComboBox<>();
     // 收藏夹按钮
-    private CustomButton localPlaylistToolButton = new CustomButton(localPlaylistIcon);
+    private final CustomButton localPlaylistToolButton = new CustomButton(localPlaylistIcon);
     // 歌曲列表工具栏分割条
-    private SplitLabel musicToolBarSplitLabel = new SplitLabel();
+    private final SplitLabel musicToolBarSplitLabel = new SplitLabel();
     // 收藏夹按钮弹出菜单
-    private CustomPopupMenu localPlaylistPopupMenu = new CustomPopupMenu(THIS);
-    private CustomMenuItem createLocalPlaylistMenuItem = new CustomMenuItem(I18n.getText("createLocalPlaylist"));
-    private CustomMenuItem editLocalPlaylistMenuItem = new CustomMenuItem(I18n.getText("editLocalPlaylist"));
-    private CustomMenuItem removeLocalPlaylistMenuItem = new CustomMenuItem(I18n.getText("removeLocalPlaylist"));
+    private final CustomPopupMenu localPlaylistPopupMenu = new CustomPopupMenu(THIS);
+    private final CustomMenuItem createLocalPlaylistMenuItem = new CustomMenuItem(I18n.getText("createLocalPlaylist"));
+    private final CustomMenuItem editLocalPlaylistMenuItem = new CustomMenuItem(I18n.getText("editLocalPlaylist"));
+    private final CustomMenuItem removeLocalPlaylistMenuItem = new CustomMenuItem(I18n.getText("removeLocalPlaylist"));
     // 添加按钮
-    private CustomButton addToolButton = new CustomButton(addIcon);
+    private final CustomButton addToolButton = new CustomButton(addIcon);
     // 添加按钮弹出菜单
-    private CustomPopupMenu addPopupMenu = new CustomPopupMenu(THIS);
-    private CustomMenuItem addFileMenuItem = new CustomMenuItem(I18n.getText("addFile"));
-    private CustomMenuItem addDirMenuItem = new CustomMenuItem(I18n.getText("addDir"));
+    private final CustomPopupMenu addPopupMenu = new CustomPopupMenu(THIS);
+    private final CustomMenuItem addFileMenuItem = new CustomMenuItem(I18n.getText("addFile"));
+    private final CustomMenuItem addDirMenuItem = new CustomMenuItem(I18n.getText("addDir"));
     // 重新导入按钮
-    private CustomButton reimportToolButton = new CustomButton(reimportIcon);
+    private final CustomButton reimportToolButton = new CustomButton(reimportIcon);
     // 管理歌曲目录按钮
-    private CustomButton manageCatalogToolButton = new CustomButton(manageCatalogIcon);
+    private final CustomButton manageCatalogToolButton = new CustomButton(manageCatalogIcon);
     // 删除按钮
-    private CustomButton removeToolButton = new CustomButton(removeIcon);
+    private final CustomButton removeToolButton = new CustomButton(removeIcon);
     // 清空按钮
-    private CustomButton clearToolButton = new CustomButton(clearIcon);
+    private final CustomButton clearToolButton = new CustomButton(clearIcon);
     // 去重按钮
-    private CustomButton duplicateToolButton = new CustomButton(duplicateIcon);
+    private final CustomButton duplicateToolButton = new CustomButton(duplicateIcon);
     // 倒序按钮
-    private CustomButton reverseToolButton = new CustomButton(reverseIcon);
+    private final CustomButton reverseToolButton = new CustomButton(reverseIcon);
     // 排序按钮
-    private CustomButton sortToolButton = new CustomButton(sortIcon);
+    private final CustomButton sortToolButton = new CustomButton(sortIcon);
     // 排序按钮弹出菜单
-    private CustomPopupMenu sortPopupMenu = new CustomPopupMenu(THIS);
-    private List<CustomRadioButtonMenuItem> sortOrderButtonGroup = new ArrayList<>();
-    private List<CustomRadioButtonMenuItem> sortMethodButtonGroup = new ArrayList<>();
-    private CustomRadioButtonMenuItem ascendingMenuItem = new CustomRadioButtonMenuItem(I18n.getText("ascending"));
-    private CustomRadioButtonMenuItem descendingMenuItem = new CustomRadioButtonMenuItem(I18n.getText("descending"));
-    private CustomRadioButtonMenuItem sortBySongNameAndFileNameMenuItem = new CustomRadioButtonMenuItem(I18n.getText("sortBySongNameAndFileName"));
-    private CustomRadioButtonMenuItem sortBySongNameMenuItem = new CustomRadioButtonMenuItem(I18n.getText("sortBySongName"));
-    private CustomRadioButtonMenuItem sortByArtistNameMenuItem = new CustomRadioButtonMenuItem(I18n.getText("sortByArtist"));
-    private CustomRadioButtonMenuItem sortByAlbumNameMenuItem = new CustomRadioButtonMenuItem(I18n.getText("sortByAlbumName"));
-    private CustomRadioButtonMenuItem sortByFileNameMenuItem = new CustomRadioButtonMenuItem(I18n.getText("sortByFileName"));
-    private CustomRadioButtonMenuItem sortByTimeMenuItem = new CustomRadioButtonMenuItem(I18n.getText("sortByTime"));
-    private CustomRadioButtonMenuItem sortByCreationTimeMenuItem = new CustomRadioButtonMenuItem(I18n.getText("sortByCreationTime"));
-    private CustomRadioButtonMenuItem sortByLastModifiedTimeMenuItem = new CustomRadioButtonMenuItem(I18n.getText("sortByLastModifiedTime"));
-    private CustomRadioButtonMenuItem sortByLastAccessTimeMenuItem = new CustomRadioButtonMenuItem(I18n.getText("sortByLastAccessTime"));
-    private CustomRadioButtonMenuItem sortBySizeMenuItem = new CustomRadioButtonMenuItem(I18n.getText("sortBySize"));
+    private final CustomPopupMenu sortPopupMenu = new CustomPopupMenu(THIS);
+    private final List<CustomRadioButtonMenuItem> sortOrderButtonGroup = new ArrayList<>();
+    private final List<CustomRadioButtonMenuItem> sortMethodButtonGroup = new ArrayList<>();
+    private final CustomRadioButtonMenuItem ascendingMenuItem = new CustomRadioButtonMenuItem(I18n.getText("ascending"));
+    private final CustomRadioButtonMenuItem descendingMenuItem = new CustomRadioButtonMenuItem(I18n.getText("descending"));
+    private final CustomRadioButtonMenuItem sortBySongNameAndFileNameMenuItem = new CustomRadioButtonMenuItem(I18n.getText("sortBySongNameAndFileName"));
+    private final CustomRadioButtonMenuItem sortBySongNameMenuItem = new CustomRadioButtonMenuItem(I18n.getText("sortBySongName"));
+    private final CustomRadioButtonMenuItem sortByArtistNameMenuItem = new CustomRadioButtonMenuItem(I18n.getText("sortByArtist"));
+    private final CustomRadioButtonMenuItem sortByAlbumNameMenuItem = new CustomRadioButtonMenuItem(I18n.getText("sortByAlbumName"));
+    private final CustomRadioButtonMenuItem sortByFileNameMenuItem = new CustomRadioButtonMenuItem(I18n.getText("sortByFileName"));
+    private final CustomRadioButtonMenuItem sortByTimeMenuItem = new CustomRadioButtonMenuItem(I18n.getText("sortByTime"));
+    private final CustomRadioButtonMenuItem sortByCreationTimeMenuItem = new CustomRadioButtonMenuItem(I18n.getText("sortByCreationTime"));
+    private final CustomRadioButtonMenuItem sortByLastModifiedTimeMenuItem = new CustomRadioButtonMenuItem(I18n.getText("sortByLastModifiedTime"));
+    private final CustomRadioButtonMenuItem sortByLastAccessTimeMenuItem = new CustomRadioButtonMenuItem(I18n.getText("sortByLastAccessTime"));
+    private final CustomRadioButtonMenuItem sortBySizeMenuItem = new CustomRadioButtonMenuItem(I18n.getText("sortBySize"));
     // 个人音乐筛选框
-    private CustomTextField filterTextField = new CustomTextField(10);
+    private final CustomTextField filterTextField = new CustomTextField(10);
     // 清除输入按钮
-    private CustomButton clearInputToolButton = new CustomButton(clearInputIcon);
+    private final CustomButton clearInputToolButton = new CustomButton(clearInputIcon);
     // 歌曲数量标签
-    private CustomLabel countLabel = new CustomLabel();
+    private final CustomLabel countLabel = new CustomLabel();
 
     // 在线歌曲列表
-    private CustomList<NetMusicInfo> netMusicList = new CustomList<>();
-    private CustomScrollPane netMusicScrollPane = new CustomScrollPane(netMusicList);
-    private DefaultListModel<NetMusicInfo> netMusicListModel = new DefaultListModel<>();
+    private final CustomList<NetMusicInfo> netMusicList = new CustomList<>();
+    private final CustomScrollPane netMusicScrollPane = new CustomScrollPane(netMusicList);
+    private final DefaultListModel<NetMusicInfo> netMusicListModel = new DefaultListModel<>();
     // 在线歌曲表头
-    private CustomPanel netMusicHeaderPanel = new CustomPanel();
-    private CustomLabel netMusicSourceHeaderLabel = new CustomLabel(I18n.getText("sourceHeader"));
-    private CustomLabel netMusicNameHeaderLabel = new CustomLabel(I18n.getText("nameHeader"));
-    private CustomLabel netMusicArtistHeaderLabel = new CustomLabel(I18n.getText("artistHeader"));
-    private CustomLabel netMusicAlbumHeaderLabel = new CustomLabel(I18n.getText("albumHeader"));
-    private CustomLabel netMusicDurationHeaderLabel = new CustomLabel(I18n.getText("durationHeader"));
+    private final CustomPanel netMusicHeaderPanel = new CustomPanel();
+    private final CustomLabel netMusicSourceHeaderLabel = new CustomLabel(I18n.getText("sourceHeader"));
+    private final CustomLabel netMusicNameHeaderLabel = new CustomLabel(I18n.getText("nameHeader"));
+    private final CustomLabel netMusicArtistHeaderLabel = new CustomLabel(I18n.getText("artistHeader"));
+    private final CustomLabel netMusicAlbumHeaderLabel = new CustomLabel(I18n.getText("albumHeader"));
+    private final CustomLabel netMusicDurationHeaderLabel = new CustomLabel(I18n.getText("durationHeader"));
     // 在线音乐右键弹出菜单
-    private CustomPopupMenu netMusicPopupMenu = new CustomPopupMenu(THIS);
+    private final CustomPopupMenu netMusicPopupMenu = new CustomPopupMenu(THIS);
     // 在线音乐右键菜单：播放
-    private CustomMenuItem netMusicPlayMenuItem = new CustomMenuItem(PLAY_MENU_ITEM_TEXT);
+    private final CustomMenuItem netMusicPlayMenuItem = new CustomMenuItem(PLAY_MENU_ITEM_TEXT);
     // 在线音乐右键菜单：下一首播放
-    private CustomMenuItem netMusicNextPlayMenuItem = new CustomMenuItem(NEXT_PLAY_MENU_ITEM_TEXT);
+    private final CustomMenuItem netMusicNextPlayMenuItem = new CustomMenuItem(NEXT_PLAY_MENU_ITEM_TEXT);
     // 在线音乐右键菜单：播放 MV
-    private CustomMenuItem netMusicPlayMvMenuItem = new CustomMenuItem(PLAY_MV_MENU_ITEM_TEXT);
+    private final CustomMenuItem netMusicPlayMvMenuItem = new CustomMenuItem(PLAY_MV_MENU_ITEM_TEXT);
     // 在线音乐右键菜单：收藏
-    private CustomMenuItem netMusicCollectMenuItem = new CustomMenuItem(COLLECT_MENU_ITEM_TEXT);
+    private final CustomMenuItem netMusicCollectMenuItem = new CustomMenuItem(COLLECT_MENU_ITEM_TEXT);
     // 在线音乐右键菜单：下载
-    private CustomMenuItem netMusicDownloadMenuItem = new CustomMenuItem(DOWNLOAD_MENU_ITEM_TEXT);
+    private final CustomMenuItem netMusicDownloadMenuItem = new CustomMenuItem(DOWNLOAD_MENU_ITEM_TEXT);
     // 在线音乐右键菜单：查看评论
-    private CustomMenuItem netMusicCommentMenuItem = new CustomMenuItem(COMMENT_MENU_ITEM_TEXT);
+    private final CustomMenuItem netMusicCommentMenuItem = new CustomMenuItem(COMMENT_MENU_ITEM_TEXT);
     // 在线音乐右键菜单：查看乐谱
-    private CustomMenuItem netMusicSheetMenuItem = new CustomMenuItem(SHEET_MENU_ITEM_TEXT);
+    private final CustomMenuItem netMusicSheetMenuItem = new CustomMenuItem(SHEET_MENU_ITEM_TEXT);
     // 在线音乐右键菜单：搜索这首歌曲
-    private CustomMenuItem netMusicSearchSongMenuItem = new CustomMenuItem(SEARCH_SONG_MENU_ITEM_TEXT);
+    private final CustomMenuItem netMusicSearchSongMenuItem = new CustomMenuItem(SEARCH_SONG_MENU_ITEM_TEXT);
     // 在线音乐右键菜单：查看相似歌曲
-    private CustomMenuItem netMusicSimilarSongMenuItem = new CustomMenuItem(SIMILAR_SONG_MENU_ITEM_TEXT);
+    private final CustomMenuItem netMusicSimilarSongMenuItem = new CustomMenuItem(SIMILAR_SONG_MENU_ITEM_TEXT);
     // 在线音乐右键菜单：查看相关歌单
-    private CustomMenuItem netMusicRelatedPlaylistMenuItem = new CustomMenuItem(RELATED_PLAYLIST_MENU_ITEM_TEXT);
+    private final CustomMenuItem netMusicRelatedPlaylistMenuItem = new CustomMenuItem(RELATED_PLAYLIST_MENU_ITEM_TEXT);
     // 在线音乐右键菜单：查看歌手/作者
-    private CustomMenuItem netMusicAuthorMenuItem = new CustomMenuItem(AUTHOR_MENU_ITEM_TEXT);
+    private final CustomMenuItem netMusicAuthorMenuItem = new CustomMenuItem(AUTHOR_MENU_ITEM_TEXT);
     // 在线音乐右键菜单：查看专辑/电台
-    private CustomMenuItem netMusicAlbumMenuItem = new CustomMenuItem(ALBUM_MENU_ITEM_TEXT);
+    private final CustomMenuItem netMusicAlbumMenuItem = new CustomMenuItem(ALBUM_MENU_ITEM_TEXT);
     // 在线音乐右键菜单：查看推荐电台
-    private CustomMenuItem netMusicRecRadioMenuItem = new CustomMenuItem(REC_RADIO_MENU_ITEM_TEXT);
+    private final CustomMenuItem netMusicRecRadioMenuItem = new CustomMenuItem(REC_RADIO_MENU_ITEM_TEXT);
     // 在线音乐右键菜单：查看相关 MV
-    private CustomMenuItem netMusicRelatedMvMenuItem = new CustomMenuItem(RELATED_MV_MENU_ITEM_TEXT);
+    private final CustomMenuItem netMusicRelatedMvMenuItem = new CustomMenuItem(RELATED_MV_MENU_ITEM_TEXT);
     // 在线音乐右键菜单：复制名称
-    private CustomMenuItem netMusicCopyNameMenuItem = new CustomMenuItem(COPY_NAME_MENU_ITEM_TEXT);
+    private final CustomMenuItem netMusicCopyNameMenuItem = new CustomMenuItem(COPY_NAME_MENU_ITEM_TEXT);
     // 在线音乐工具栏
-    private CustomToolBar netMusicToolBar = new CustomToolBar();
+    private final CustomToolBar netMusicToolBar = new CustomToolBar();
     // 在线音乐搜索框
-    private CustomTextField netMusicSearchTextField = new CustomTextField(8);
+    private final CustomTextField netMusicSearchTextField = new CustomTextField(8);
     // 在线音乐清除输入按钮
-    private CustomButton netMusicClearInputButton = new CustomButton(clearInputIcon);
+    private final CustomButton netMusicClearInputButton = new CustomButton(clearInputIcon);
     // 在线音乐搜索按钮
-    private CustomButton netMusicSearchButton = new CustomButton(searchIcon);
+    private final CustomButton netMusicSearchButton = new CustomButton(searchIcon);
     // 在线音乐标题标签
-    private CustomLabel netMusicTitleLabel = new CustomLabel();
+    private final CustomLabel netMusicTitleLabel = new CustomLabel();
     // 歌曲数量面板
-    private CustomPanel netMusicCountPanel = new CustomPanel();
+    private final CustomPanel netMusicCountPanel = new CustomPanel();
     // 歌曲数量标签
-    private CustomLabel netMusicCountLabel = new CustomLabel();
+    private final CustomLabel netMusicCountLabel = new CustomLabel();
     // 在线音乐关键词面板
-    public KeywordsPanel netMusicKeywordsPanel = new KeywordsPanel();
-    private CustomScrollPane netMusicKeywordsPanelScrollPane = new CustomScrollPane(netMusicKeywordsPanel);
+    public final KeywordsPanel netMusicKeywordsPanel = new KeywordsPanel();
+    private final CustomScrollPane netMusicKeywordsPanelScrollPane = new CustomScrollPane(netMusicKeywordsPanel);
     // 在线音乐搜索建议面板
-    private CustomPanel netMusicSearchSuggestionPanel = new CustomPanel();
+    private final CustomPanel netMusicSearchSuggestionPanel = new CustomPanel();
     // 在线音乐搜索建议面板 内部面板1
-    private CustomPanel netMusicSearchSuggestionInnerPanel1 = new CustomPanel();
+    private final CustomPanel netMusicSearchSuggestionInnerPanel1 = new CustomPanel();
     // 在线音乐搜索建议标签
-    private CustomLabel netMusicSearchSuggestionLabel = new CustomLabel(I18n.getText("searchSuggestion"));
+    private final CustomLabel netMusicSearchSuggestionLabel = new CustomLabel(I18n.getText("searchSuggestion"));
     // 刷新搜索建议按钮
-    private CustomButton netMusicRefreshSearchSuggestionButton = new CustomButton(refreshIcon);
+    private final CustomButton netMusicRefreshSearchSuggestionButton = new CustomButton(refreshIcon);
     // 在线音乐搜索建议面板 内部面板2
-    private CustomPanel netMusicSearchSuggestionInnerPanel2 = new CustomPanel();
+    private final CustomPanel netMusicSearchSuggestionInnerPanel2 = new CustomPanel();
     // 在线音乐热搜面板
-    private CustomPanel netMusicHotSearchPanel = new CustomPanel();
+    private final CustomPanel netMusicHotSearchPanel = new CustomPanel();
     // 在线音乐热搜面板 内部面板1
-    private CustomPanel netMusicHotSearchInnerPanel1 = new CustomPanel();
+    private final CustomPanel netMusicHotSearchInnerPanel1 = new CustomPanel();
     // 在线音乐热搜标签
-    private CustomLabel netMusicHotSearchLabel = new CustomLabel(I18n.getText("hotSearch"));
+    private final CustomLabel netMusicHotSearchLabel = new CustomLabel(I18n.getText("hotSearch"));
     // 刷新热搜按钮
-    private CustomButton netMusicRefreshHotSearchButton = new CustomButton(refreshIcon);
+    private final CustomButton netMusicRefreshHotSearchButton = new CustomButton(refreshIcon);
     // 在线音乐热搜面板 内部面板2
-    private CustomPanel netMusicHotSearchInnerPanel2 = new CustomPanel();
+    private final CustomPanel netMusicHotSearchInnerPanel2 = new CustomPanel();
     // 在线音乐搜索历史面板
-    public CustomPanel netMusicHistorySearchPanel = new CustomPanel();
+    public final CustomPanel netMusicHistorySearchPanel = new CustomPanel();
     // 在线音乐搜索历史面板 内部面板1
-    private CustomPanel netMusicHistorySearchInnerPanel1 = new CustomPanel();
+    private final CustomPanel netMusicHistorySearchInnerPanel1 = new CustomPanel();
     // 在线音乐搜索历史标签
-    private CustomLabel netMusicHistorySearchLabel = new CustomLabel(I18n.getText("historySearch"));
+    private final CustomLabel netMusicHistorySearchLabel = new CustomLabel(I18n.getText("historySearch"));
     // 清空搜索历史按钮
-    private CustomButton netMusicClearHistorySearchButton = new CustomButton(clearHistorySearchIcon);
+    private final CustomButton netMusicClearHistorySearchButton = new CustomButton(clearHistorySearchIcon);
     // 在线音乐搜索历史面板 内部面板2
-    public CustomPanel netMusicHistorySearchInnerPanel2 = new CustomPanel();
+    public final CustomPanel netMusicHistorySearchInnerPanel2 = new CustomPanel();
     // 返回关键词面板按钮
-    private CustomButton netMusicBackwardButton = new CustomButton(backwardIcon);
+    private final CustomButton netMusicBackwardButton = new CustomButton(backwardIcon);
     // 在线音乐搜索类型下拉框
-    private CustomComboBox<String> netMusicSourceComboBox = new CustomComboBox<>();
-    private CustomComboBox<String> netMusicSearchTypeComboBox = new CustomComboBox<>();
-    private CustomComboBox<String> netMusicSearchSubTypeComboBox = new CustomComboBox<>();
+    private final CustomComboBox<String> netMusicSourceComboBox = new CustomComboBox<>();
+    private final CustomComboBox<String> netMusicSearchTypeComboBox = new CustomComboBox<>();
+    private final CustomComboBox<String> netMusicSearchSubTypeComboBox = new CustomComboBox<>();
     // 在线音乐刷新按钮
-    private CustomButton netMusicRefreshButton = new CustomButton(refreshIcon);
+    private final CustomButton netMusicRefreshButton = new CustomButton(refreshIcon);
     // 在线音乐页数框
-    private CustomTextField netMusicPageTextField = new CustomTextField(3);
+    private final CustomTextField netMusicPageTextField = new CustomTextField(3);
     // 在线音乐跳页按钮
-    private CustomButton netMusicGoButton = new CustomButton(goIcon);
+    private final CustomButton netMusicGoButton = new CustomButton(goIcon);
     // 在线音乐第一页按钮
-    private CustomButton netMusicStartPageButton = new CustomButton(startPageIcon);
+    private final CustomButton netMusicStartPageButton = new CustomButton(startPageIcon);
     // 在线音乐上一页按钮
-    private CustomButton netMusicLastPageButton = new CustomButton(lastPageIcon);
+    private final CustomButton netMusicLastPageButton = new CustomButton(lastPageIcon);
     // 在线音乐下一页按钮
-    private CustomButton netMusicNextPageButton = new CustomButton(nextPageIcon);
+    private final CustomButton netMusicNextPageButton = new CustomButton(nextPageIcon);
     // 在线音乐最后一页按钮
-    private CustomButton netMusicEndPageButton = new CustomButton(endPageIcon);
+    private final CustomButton netMusicEndPageButton = new CustomButton(endPageIcon);
 
     // 歌单列表
-    private CustomList<NetPlaylistInfo> netPlaylistList = new CustomList<>();
-    private CustomScrollPane netPlaylistScrollPane = new CustomScrollPane(netPlaylistList);
-    private DefaultListModel netPlaylistListModel = new DefaultListModel<>();
+    private final CustomList<NetPlaylistInfo> netPlaylistList = new CustomList<>();
+    private final CustomScrollPane netPlaylistScrollPane = new CustomScrollPane(netPlaylistList);
+    private final DefaultListModel netPlaylistListModel = new DefaultListModel<>();
     // 作为歌单单独的 ListModel，与 netMusicListModel 在同一 CustomList 中切换
-    private DefaultListModel netMusicListForPlaylistModel = new DefaultListModel<>();
+    private final DefaultListModel netMusicListForPlaylistModel = new DefaultListModel<>();
     // 歌单右键弹出菜单
-    private CustomPopupMenu netPlaylistPopupMenu = new CustomPopupMenu(THIS);
+    private final CustomPopupMenu netPlaylistPopupMenu = new CustomPopupMenu(THIS);
     // 歌单右键菜单：打开
-    private CustomMenuItem netPlaylistOpenMenuItem = new CustomMenuItem(OPEN_MENU_ITEM_TEXT);
+    private final CustomMenuItem netPlaylistOpenMenuItem = new CustomMenuItem(OPEN_MENU_ITEM_TEXT);
     // 歌单右键菜单：播放全部
-    private CustomMenuItem netPlaylistPlayAllMenuItem = new CustomMenuItem(PLAY_ALL_MENU_ITEM_TEXT);
+    private final CustomMenuItem netPlaylistPlayAllMenuItem = new CustomMenuItem(PLAY_ALL_MENU_ITEM_TEXT);
     // 歌单右键菜单：收藏
-    private CustomMenuItem netPlaylistCollectMenuItem = new CustomMenuItem(COLLECT_MENU_ITEM_TEXT);
+    private final CustomMenuItem netPlaylistCollectMenuItem = new CustomMenuItem(COLLECT_MENU_ITEM_TEXT);
     // 歌单右键菜单：查看评论
-    private CustomMenuItem netPlaylistCommentMenuItem = new CustomMenuItem(COMMENT_MENU_ITEM_TEXT);
+    private final CustomMenuItem netPlaylistCommentMenuItem = new CustomMenuItem(COMMENT_MENU_ITEM_TEXT);
     // 歌单右键菜单：查看相似歌单
-    private CustomMenuItem netPlaylistSimilarPlaylistMenuItem = new CustomMenuItem(SIMILAR_PLAYLIST_MENU_ITEM_TEXT);
+    private final CustomMenuItem netPlaylistSimilarPlaylistMenuItem = new CustomMenuItem(SIMILAR_PLAYLIST_MENU_ITEM_TEXT);
     // 歌单右键菜单：查看创建者
-    private CustomMenuItem netPlaylistCreatorMenuItem = new CustomMenuItem(PLAYLIST_CREATOR_MENU_ITEM_TEXT);
+    private final CustomMenuItem netPlaylistCreatorMenuItem = new CustomMenuItem(PLAYLIST_CREATOR_MENU_ITEM_TEXT);
     // 歌单右键菜单：查看收藏者
-    private CustomMenuItem netPlaylistSubscriberMenuItem = new CustomMenuItem(PLAYLIST_SUBSCRIBER_MENU_ITEM_TEXT);
+    private final CustomMenuItem netPlaylistSubscriberMenuItem = new CustomMenuItem(PLAYLIST_SUBSCRIBER_MENU_ITEM_TEXT);
     // 歌单右键菜单：复制名称
-    private CustomMenuItem netPlaylistCopyNameMenuItem = new CustomMenuItem(COPY_NAME_MENU_ITEM_TEXT);
+    private final CustomMenuItem netPlaylistCopyNameMenuItem = new CustomMenuItem(COPY_NAME_MENU_ITEM_TEXT);
     // 在线歌单工具栏
-    private CustomToolBar netPlaylistToolBar = new CustomToolBar();
+    private final CustomToolBar netPlaylistToolBar = new CustomToolBar();
     // 歌单标题标签
-    private CustomLabel netPlaylistTitleLabel = new CustomLabel();
+    private final CustomLabel netPlaylistTitleLabel = new CustomLabel();
     // 返回歌单按钮
-    private CustomButton netPlaylistBackwardButton = new CustomButton(backwardIcon);
+    private final CustomButton netPlaylistBackwardButton = new CustomButton(backwardIcon);
     // 歌单 id
-    private CustomCheckBox netPlaylistIdCheckBox = new CustomCheckBox(I18n.getText("playlistId"));
+    private final CustomCheckBox netPlaylistIdCheckBox = new CustomCheckBox(I18n.getText("playlistId"));
     // 歌单搜索框
-    private CustomTextField netPlaylistSearchTextField = new CustomTextField(8);
+    private final CustomTextField netPlaylistSearchTextField = new CustomTextField(8);
     // 歌单清除输入按钮
-    private CustomButton netPlaylistClearInputButton = new CustomButton(clearInputIcon);
+    private final CustomButton netPlaylistClearInputButton = new CustomButton(clearInputIcon);
     // 歌单搜索按钮
-    private CustomButton netPlaylistSearchButton = new CustomButton(searchIcon);
+    private final CustomButton netPlaylistSearchButton = new CustomButton(searchIcon);
     // 歌单播放全部按钮
-    private CustomButton netPlaylistPlayAllButton = new CustomButton(I18n.getText("playAll"), playAllIcon);
+    private final CustomButton netPlaylistPlayAllButton = new CustomButton(I18n.getText("playAll"), playAllIcon);
     // 歌单刷新按钮
-    private CustomButton netPlaylistRefreshButton = new CustomButton(refreshIcon);
+    private final CustomButton netPlaylistRefreshButton = new CustomButton(refreshIcon);
     // 歌单页数框
-    private CustomTextField netPlaylistPageTextField = new CustomTextField(3);
+    private final CustomTextField netPlaylistPageTextField = new CustomTextField(3);
     // 歌单跳页按钮
-    private CustomButton netPlaylistGoButton = new CustomButton(goIcon);
+    private final CustomButton netPlaylistGoButton = new CustomButton(goIcon);
     // 歌单第一页按钮
-    private CustomButton netPlaylistStartPageButton = new CustomButton(startPageIcon);
+    private final CustomButton netPlaylistStartPageButton = new CustomButton(startPageIcon);
     // 歌单上一页按钮
-    private CustomButton netPlaylistLastPageButton = new CustomButton(lastPageIcon);
+    private final CustomButton netPlaylistLastPageButton = new CustomButton(lastPageIcon);
     // 歌单下一页按钮
-    private CustomButton netPlaylistNextPageButton = new CustomButton(nextPageIcon);
+    private final CustomButton netPlaylistNextPageButton = new CustomButton(nextPageIcon);
     // 歌单最后一页按钮
-    private CustomButton netPlaylistEndPageButton = new CustomButton(endPageIcon);
+    private final CustomButton netPlaylistEndPageButton = new CustomButton(endPageIcon);
     // 歌单数量面板
-    private CustomPanel netPlaylistCountPanel = new CustomPanel();
+    private final CustomPanel netPlaylistCountPanel = new CustomPanel();
     // 歌单源
-    private CustomComboBox<String> netPlaylistSourceComboBox = new CustomComboBox<>();
+    private final CustomComboBox<String> netPlaylistSourceComboBox = new CustomComboBox<>();
     // 歌单数量标签
-    private CustomLabel netPlaylistCountLabel = new CustomLabel();
+    private final CustomLabel netPlaylistCountLabel = new CustomLabel();
     // 歌单关键词面板
-    public KeywordsPanel netPlaylistKeywordsPanel = new KeywordsPanel();
-    private CustomScrollPane netPlaylistKeywordsPanelScrollPane = new CustomScrollPane(netPlaylistKeywordsPanel);
+    public final KeywordsPanel netPlaylistKeywordsPanel = new KeywordsPanel();
+    private final CustomScrollPane netPlaylistKeywordsPanelScrollPane = new CustomScrollPane(netPlaylistKeywordsPanel);
     // 歌单搜索历史面板
-    public CustomPanel netPlaylistHistorySearchPanel = new CustomPanel();
+    public final CustomPanel netPlaylistHistorySearchPanel = new CustomPanel();
     // 歌单搜索历史面板 内部面板1
-    private CustomPanel netPlaylistHistorySearchInnerPanel1 = new CustomPanel();
+    private final CustomPanel netPlaylistHistorySearchInnerPanel1 = new CustomPanel();
     // 歌单搜索历史标签
-    private CustomLabel netPlaylistHistorySearchLabel = new CustomLabel(I18n.getText("historySearch"));
+    private final CustomLabel netPlaylistHistorySearchLabel = new CustomLabel(I18n.getText("historySearch"));
     // 清空搜索历史按钮
-    private CustomButton netPlaylistClearHistorySearchButton = new CustomButton(clearHistorySearchIcon);
+    private final CustomButton netPlaylistClearHistorySearchButton = new CustomButton(clearHistorySearchIcon);
     // 歌单搜索历史面板 内部面板2
-    public CustomPanel netPlaylistHistorySearchInnerPanel2 = new CustomPanel();
+    public final CustomPanel netPlaylistHistorySearchInnerPanel2 = new CustomPanel();
 
     // 专辑列表
-    private CustomList<NetAlbumInfo> netAlbumList = new CustomList<>();
-    private CustomScrollPane netAlbumScrollPane = new CustomScrollPane(netAlbumList);
-    private DefaultListModel<NetAlbumInfo> netAlbumListModel = new DefaultListModel<>();
+    private final CustomList<NetAlbumInfo> netAlbumList = new CustomList<>();
+    private final CustomScrollPane netAlbumScrollPane = new CustomScrollPane(netAlbumList);
+    private final DefaultListModel<NetAlbumInfo> netAlbumListModel = new DefaultListModel<>();
     // 作为专辑单独的 ListModel，与 netMusicListModel 在同一 CustomList 中切换
-    private DefaultListModel netMusicListForAlbumModel = new DefaultListModel<>();
+    private final DefaultListModel netMusicListForAlbumModel = new DefaultListModel<>();
     // 专辑右键弹出菜单
-    private CustomPopupMenu netAlbumPopupMenu = new CustomPopupMenu(THIS);
+    private final CustomPopupMenu netAlbumPopupMenu = new CustomPopupMenu(THIS);
     // 专辑右键菜单：打开
-    private CustomMenuItem netAlbumOpenMenuItem = new CustomMenuItem(OPEN_MENU_ITEM_TEXT);
+    private final CustomMenuItem netAlbumOpenMenuItem = new CustomMenuItem(OPEN_MENU_ITEM_TEXT);
     // 专辑右键菜单：播放全部
-    private CustomMenuItem netAlbumPlayAllMenuItem = new CustomMenuItem(PLAY_ALL_MENU_ITEM_TEXT);
+    private final CustomMenuItem netAlbumPlayAllMenuItem = new CustomMenuItem(PLAY_ALL_MENU_ITEM_TEXT);
     // 专辑右键菜单：收藏
-    private CustomMenuItem netAlbumCollectMenuItem = new CustomMenuItem(COLLECT_MENU_ITEM_TEXT);
+    private final CustomMenuItem netAlbumCollectMenuItem = new CustomMenuItem(COLLECT_MENU_ITEM_TEXT);
     // 专辑右键菜单：查看评论
-    private CustomMenuItem netAlbumCommentMenuItem = new CustomMenuItem(COMMENT_MENU_ITEM_TEXT);
+    private final CustomMenuItem netAlbumCommentMenuItem = new CustomMenuItem(COMMENT_MENU_ITEM_TEXT);
     // 专辑右键菜单：查看歌手/作者
-    private CustomMenuItem netAlbumArtistMenuItem = new CustomMenuItem(ALBUM_ARTIST_MENU_ITEM_TEXT);
+    private final CustomMenuItem netAlbumArtistMenuItem = new CustomMenuItem(ALBUM_ARTIST_MENU_ITEM_TEXT);
     // 专辑右键菜单：查看相似专辑
-    private CustomMenuItem netAlbumSimilarMenuItem = new CustomMenuItem(SIMILAR_ALBUM_MENU_ITEM_TEXT);
+    private final CustomMenuItem netAlbumSimilarMenuItem = new CustomMenuItem(SIMILAR_ALBUM_MENU_ITEM_TEXT);
     // 专辑右键菜单：查看专辑照片
-    private CustomMenuItem netAlbumPhotosMenuItem = new CustomMenuItem(ALBUM_PHOTOS_MENU_ITEM_TEXT);
+    private final CustomMenuItem netAlbumPhotosMenuItem = new CustomMenuItem(ALBUM_PHOTOS_MENU_ITEM_TEXT);
     // 专辑右键菜单：复制名称
-    private CustomMenuItem netAlbumCopyNameMenuItem = new CustomMenuItem(COPY_NAME_MENU_ITEM_TEXT);
+    private final CustomMenuItem netAlbumCopyNameMenuItem = new CustomMenuItem(COPY_NAME_MENU_ITEM_TEXT);
     // 在线专辑工具栏
-    private CustomToolBar netAlbumToolBar = new CustomToolBar();
+    private final CustomToolBar netAlbumToolBar = new CustomToolBar();
     // 返回专辑按钮
-    private CustomButton netAlbumBackwardButton = new CustomButton(backwardIcon);
+    private final CustomButton netAlbumBackwardButton = new CustomButton(backwardIcon);
     // 专辑标题标签
-    private CustomLabel netAlbumTitleLabel = new CustomLabel();
+    private final CustomLabel netAlbumTitleLabel = new CustomLabel();
     // 专辑清除输入按钮
-    private CustomButton netAlbumClearInputButton = new CustomButton(clearInputIcon);
+    private final CustomButton netAlbumClearInputButton = new CustomButton(clearInputIcon);
     // 专辑搜索框
-    private CustomTextField netAlbumSearchTextField = new CustomTextField(8);
+    private final CustomTextField netAlbumSearchTextField = new CustomTextField(8);
     // 专辑搜索按钮
-    private CustomButton netAlbumSearchButton = new CustomButton(searchIcon);
+    private final CustomButton netAlbumSearchButton = new CustomButton(searchIcon);
     // 专辑播放全部按钮
-    private CustomButton netAlbumPlayAllButton = new CustomButton(I18n.getText("playAll"), playAllIcon);
+    private final CustomButton netAlbumPlayAllButton = new CustomButton(I18n.getText("playAll"), playAllIcon);
     // 专辑刷新按钮
-    private CustomButton netAlbumRefreshButton = new CustomButton(refreshIcon);
+    private final CustomButton netAlbumRefreshButton = new CustomButton(refreshIcon);
     // 专辑页数框
-    private CustomTextField netAlbumPageTextField = new CustomTextField(3);
+    private final CustomTextField netAlbumPageTextField = new CustomTextField(3);
     // 专辑跳页按钮
-    private CustomButton netAlbumGoButton = new CustomButton(goIcon);
+    private final CustomButton netAlbumGoButton = new CustomButton(goIcon);
     // 专辑第一页按钮
-    private CustomButton netAlbumStartPageButton = new CustomButton(startPageIcon);
+    private final CustomButton netAlbumStartPageButton = new CustomButton(startPageIcon);
     // 专辑上一页按钮
-    private CustomButton netAlbumLastPageButton = new CustomButton(lastPageIcon);
+    private final CustomButton netAlbumLastPageButton = new CustomButton(lastPageIcon);
     // 专辑下一页按钮
-    private CustomButton netAlbumNextPageButton = new CustomButton(nextPageIcon);
+    private final CustomButton netAlbumNextPageButton = new CustomButton(nextPageIcon);
     // 专辑最后一页按钮
-    private CustomButton netAlbumEndPageButton = new CustomButton(endPageIcon);
+    private final CustomButton netAlbumEndPageButton = new CustomButton(endPageIcon);
     // 专辑数量面板
-    private CustomPanel netAlbumCountPanel = new CustomPanel();
+    private final CustomPanel netAlbumCountPanel = new CustomPanel();
     // 专辑源
-    private CustomComboBox<String> netAlbumSourceComboBox = new CustomComboBox<>();
+    private final CustomComboBox<String> netAlbumSourceComboBox = new CustomComboBox<>();
     // 专辑数量标签
-    private CustomLabel netAlbumCountLabel = new CustomLabel();
+    private final CustomLabel netAlbumCountLabel = new CustomLabel();
     // 专辑关键词面板
-    public KeywordsPanel netAlbumKeywordsPanel = new KeywordsPanel();
-    private CustomScrollPane netAlbumKeywordsPanelScrollPane = new CustomScrollPane(netAlbumKeywordsPanel);
+    public final KeywordsPanel netAlbumKeywordsPanel = new KeywordsPanel();
+    private final CustomScrollPane netAlbumKeywordsPanelScrollPane = new CustomScrollPane(netAlbumKeywordsPanel);
     // 专辑搜索历史面板
-    public CustomPanel netAlbumHistorySearchPanel = new CustomPanel();
+    public final CustomPanel netAlbumHistorySearchPanel = new CustomPanel();
     // 专辑搜索历史面板 内部面板1
-    private CustomPanel netAlbumHistorySearchInnerPanel1 = new CustomPanel();
+    private final CustomPanel netAlbumHistorySearchInnerPanel1 = new CustomPanel();
     // 专辑搜索历史标签
-    private CustomLabel netAlbumHistorySearchLabel = new CustomLabel(I18n.getText("historySearch"));
+    private final CustomLabel netAlbumHistorySearchLabel = new CustomLabel(I18n.getText("historySearch"));
     // 清空搜索历史按钮
-    private CustomButton netAlbumClearHistorySearchButton = new CustomButton(clearHistorySearchIcon);
+    private final CustomButton netAlbumClearHistorySearchButton = new CustomButton(clearHistorySearchIcon);
     // 专辑搜索历史面板 内部面板2
-    public CustomPanel netAlbumHistorySearchInnerPanel2 = new CustomPanel();
+    public final CustomPanel netAlbumHistorySearchInnerPanel2 = new CustomPanel();
     // 当前专辑原歌曲
     private NetMusicInfo currAlbumMusicInfo;
     // 当前艺术家
@@ -1562,778 +1563,778 @@ public class MainFrame extends JFrame {
     private NetUserInfo currAlbumUserInfo;
 
     // 歌手列表
-    private CustomList<NetArtistInfo> netArtistList = new CustomList<>();
-    private CustomScrollPane netArtistScrollPane = new CustomScrollPane(netArtistList);
-    private DefaultListModel netArtistListModel = new DefaultListModel<>();
+    private final CustomList<NetArtistInfo> netArtistList = new CustomList<>();
+    private final CustomScrollPane netArtistScrollPane = new CustomScrollPane(netArtistList);
+    private final DefaultListModel netArtistListModel = new DefaultListModel<>();
     // 作为歌手单独的 ListModel，与 netMusicListModel 在同一 CustomList 中切换
-    private DefaultListModel netMusicListForArtistModel = new DefaultListModel<>();
+    private final DefaultListModel netMusicListForArtistModel = new DefaultListModel<>();
     // 歌手右键弹出菜单
-    private CustomPopupMenu netArtistPopupMenu = new CustomPopupMenu(THIS);
+    private final CustomPopupMenu netArtistPopupMenu = new CustomPopupMenu(THIS);
     // 歌手右键菜单：打开
-    private CustomMenuItem netArtistOpenMenuItem = new CustomMenuItem(OPEN_MENU_ITEM_TEXT);
+    private final CustomMenuItem netArtistOpenMenuItem = new CustomMenuItem(OPEN_MENU_ITEM_TEXT);
     // 歌手右键菜单：播放全部
-    private CustomMenuItem netArtistPlayAllMenuItem = new CustomMenuItem(PLAY_ALL_MENU_ITEM_TEXT);
+    private final CustomMenuItem netArtistPlayAllMenuItem = new CustomMenuItem(PLAY_ALL_MENU_ITEM_TEXT);
     // 歌手右键菜单：收藏
-    private CustomMenuItem netArtistCollectMenuItem = new CustomMenuItem(COLLECT_MENU_ITEM_TEXT);
+    private final CustomMenuItem netArtistCollectMenuItem = new CustomMenuItem(COLLECT_MENU_ITEM_TEXT);
     // 歌手右键菜单：查看歌手专辑
-    private CustomMenuItem netArtistBrowseAlbumMenuItem = new CustomMenuItem(BROWSE_ALBUM_MENU_ITEM_TEXT);
+    private final CustomMenuItem netArtistBrowseAlbumMenuItem = new CustomMenuItem(BROWSE_ALBUM_MENU_ITEM_TEXT);
     // 歌手右键菜单：查看歌手 MV
-    private CustomMenuItem netArtistBrowseMvMenuItem = new CustomMenuItem(BROWSE_MV_MENU_ITEM_TEXT);
+    private final CustomMenuItem netArtistBrowseMvMenuItem = new CustomMenuItem(BROWSE_MV_MENU_ITEM_TEXT);
     // 歌手右键菜单：查看相似歌手
-    private CustomMenuItem netArtistSimilarArtistMenuItem = new CustomMenuItem(SIMILAR_ARTIST_MENU_ITEM_TEXT);
+    private final CustomMenuItem netArtistSimilarArtistMenuItem = new CustomMenuItem(SIMILAR_ARTIST_MENU_ITEM_TEXT);
     // 歌手右键菜单：查看歌手粉丝
-    private CustomMenuItem netArtistFansMenuItem = new CustomMenuItem(ARTIST_FANS_MENU_ITEM_TEXT);
+    private final CustomMenuItem netArtistFansMenuItem = new CustomMenuItem(ARTIST_FANS_MENU_ITEM_TEXT);
     // 歌手右键菜单：查看歌手合作人
-    private CustomMenuItem netArtistBuddyMenuItem = new CustomMenuItem(ARTIST_BUDDY_MENU_ITEM_TEXT);
+    private final CustomMenuItem netArtistBuddyMenuItem = new CustomMenuItem(ARTIST_BUDDY_MENU_ITEM_TEXT);
     // 歌手右键菜单：查看歌手电台
-    private CustomMenuItem netArtistRadiosMenuItem = new CustomMenuItem(ARTIST_RADIO_MENU_ITEM_TEXT);
+    private final CustomMenuItem netArtistRadiosMenuItem = new CustomMenuItem(ARTIST_RADIO_MENU_ITEM_TEXT);
     // 歌手右键菜单：查看歌手照片
-    private CustomMenuItem netArtistPhotosMenuItem = new CustomMenuItem(ARTIST_PHOTOS_MENU_ITEM_TEXT);
+    private final CustomMenuItem netArtistPhotosMenuItem = new CustomMenuItem(ARTIST_PHOTOS_MENU_ITEM_TEXT);
     // 歌手右键菜单：复制名称
-    private CustomMenuItem netArtistCopyNameMenuItem = new CustomMenuItem(COPY_NAME_MENU_ITEM_TEXT);
+    private final CustomMenuItem netArtistCopyNameMenuItem = new CustomMenuItem(COPY_NAME_MENU_ITEM_TEXT);
     // 歌手工具栏
-    private CustomToolBar netArtistToolBar = new CustomToolBar();
+    private final CustomToolBar netArtistToolBar = new CustomToolBar();
     // 歌手标题标签
-    private CustomLabel netArtistTitleLabel = new CustomLabel();
+    private final CustomLabel netArtistTitleLabel = new CustomLabel();
     // 返回歌手按钮
-    private CustomButton netArtistBackwardButton = new CustomButton(backwardIcon);
+    private final CustomButton netArtistBackwardButton = new CustomButton(backwardIcon);
     // 歌手清除输入按钮
-    private CustomButton netArtistClearInputButton = new CustomButton(clearInputIcon);
+    private final CustomButton netArtistClearInputButton = new CustomButton(clearInputIcon);
     // 歌手搜索框
-    private CustomTextField netArtistSearchTextField = new CustomTextField(8);
+    private final CustomTextField netArtistSearchTextField = new CustomTextField(8);
     // 歌手搜索按钮
-    private CustomButton netArtistSearchButton = new CustomButton(searchIcon);
+    private final CustomButton netArtistSearchButton = new CustomButton(searchIcon);
     // 歌手播放全部按钮
-    private CustomButton netArtistPlayAllButton = new CustomButton(I18n.getText("playAll"), playAllIcon);
+    private final CustomButton netArtistPlayAllButton = new CustomButton(I18n.getText("playAll"), playAllIcon);
     // 歌手刷新按钮
-    private CustomButton netArtistRefreshButton = new CustomButton(refreshIcon);
+    private final CustomButton netArtistRefreshButton = new CustomButton(refreshIcon);
     // 歌手页数框
-    private CustomTextField netArtistPageTextField = new CustomTextField(3);
+    private final CustomTextField netArtistPageTextField = new CustomTextField(3);
     // 歌手跳页按钮
-    private CustomButton netArtistGoButton = new CustomButton(goIcon);
+    private final CustomButton netArtistGoButton = new CustomButton(goIcon);
     // 歌手第一页按钮
-    private CustomButton netArtistStartPageButton = new CustomButton(startPageIcon);
+    private final CustomButton netArtistStartPageButton = new CustomButton(startPageIcon);
     // 歌手上一页按钮
-    private CustomButton netArtistLastPageButton = new CustomButton(lastPageIcon);
+    private final CustomButton netArtistLastPageButton = new CustomButton(lastPageIcon);
     // 歌手下一页按钮
-    private CustomButton netArtistNextPageButton = new CustomButton(nextPageIcon);
+    private final CustomButton netArtistNextPageButton = new CustomButton(nextPageIcon);
     // 歌手最后一页按钮
-    private CustomButton netArtistEndPageButton = new CustomButton(endPageIcon);
+    private final CustomButton netArtistEndPageButton = new CustomButton(endPageIcon);
     // 歌手数量面板
-    private CustomPanel netArtistCountPanel = new CustomPanel();
+    private final CustomPanel netArtistCountPanel = new CustomPanel();
     // 歌手源
-    private CustomComboBox<String> netArtistSourceComboBox = new CustomComboBox<>();
+    private final CustomComboBox<String> netArtistSourceComboBox = new CustomComboBox<>();
     // 歌手数量标签
-    private CustomLabel netArtistCountLabel = new CustomLabel();
+    private final CustomLabel netArtistCountLabel = new CustomLabel();
     // 歌手关键词面板
-    public KeywordsPanel netArtistKeywordsPanel = new KeywordsPanel();
-    private CustomScrollPane netArtistKeywordsPanelScrollPane = new CustomScrollPane(netArtistKeywordsPanel);
+    public final KeywordsPanel netArtistKeywordsPanel = new KeywordsPanel();
+    private final CustomScrollPane netArtistKeywordsPanelScrollPane = new CustomScrollPane(netArtistKeywordsPanel);
     // 歌手搜索历史面板
-    public CustomPanel netArtistHistorySearchPanel = new CustomPanel();
+    public final CustomPanel netArtistHistorySearchPanel = new CustomPanel();
     // 歌手搜索历史面板 内部面板1
-    private CustomPanel netArtistHistorySearchInnerPanel1 = new CustomPanel();
+    private final CustomPanel netArtistHistorySearchInnerPanel1 = new CustomPanel();
     // 歌手搜索历史标签
-    private CustomLabel netArtistHistorySearchLabel = new CustomLabel(I18n.getText("historySearch"));
+    private final CustomLabel netArtistHistorySearchLabel = new CustomLabel(I18n.getText("historySearch"));
     // 清空搜索历史按钮
-    private CustomButton netArtistClearHistorySearchButton = new CustomButton(clearHistorySearchIcon);
+    private final CustomButton netArtistClearHistorySearchButton = new CustomButton(clearHistorySearchIcon);
     // 歌手搜索历史面板 内部面板2
-    public CustomPanel netArtistHistorySearchInnerPanel2 = new CustomPanel();
+    public final CustomPanel netArtistHistorySearchInnerPanel2 = new CustomPanel();
 
     // 电台列表
-    private CustomList<NetRadioInfo> netRadioList = new CustomList<>();
-    private CustomScrollPane netRadioScrollPane = new CustomScrollPane(netRadioList);
-    private DefaultListModel netRadioListModel = new DefaultListModel<>();
+    private final CustomList<NetRadioInfo> netRadioList = new CustomList<>();
+    private final CustomScrollPane netRadioScrollPane = new CustomScrollPane(netRadioList);
+    private final DefaultListModel netRadioListModel = new DefaultListModel<>();
     // 作为电台单独的 ListModel，与 netMusicListModel 在同一 CustomList 中切换
-    private DefaultListModel netMusicListForRadioModel = new DefaultListModel<>();
+    private final DefaultListModel netMusicListForRadioModel = new DefaultListModel<>();
     // 电台右键弹出菜单
-    private CustomPopupMenu netRadioPopupMenu = new CustomPopupMenu(THIS);
+    private final CustomPopupMenu netRadioPopupMenu = new CustomPopupMenu(THIS);
     // 电台右键菜单：打开
-    private CustomMenuItem netRadioOpenMenuItem = new CustomMenuItem(OPEN_MENU_ITEM_TEXT);
+    private final CustomMenuItem netRadioOpenMenuItem = new CustomMenuItem(OPEN_MENU_ITEM_TEXT);
     // 电台右键菜单：播放全部
-    private CustomMenuItem netRadioPlayAllMenuItem = new CustomMenuItem(PLAY_ALL_MENU_ITEM_TEXT);
+    private final CustomMenuItem netRadioPlayAllMenuItem = new CustomMenuItem(PLAY_ALL_MENU_ITEM_TEXT);
     // 电台右键菜单：收藏
-    private CustomMenuItem netRadioCollectMenuItem = new CustomMenuItem(COLLECT_MENU_ITEM_TEXT);
+    private final CustomMenuItem netRadioCollectMenuItem = new CustomMenuItem(COLLECT_MENU_ITEM_TEXT);
     // 电台右键菜单：查看评论
-    private CustomMenuItem netRadioCommentMenuItem = new CustomMenuItem(COMMENT_MENU_ITEM_TEXT);
+    private final CustomMenuItem netRadioCommentMenuItem = new CustomMenuItem(COMMENT_MENU_ITEM_TEXT);
     // 电台右键菜单：查看主播
-    private CustomMenuItem netRadioDjMenuItem = new CustomMenuItem(RADIO_DJ_MENU_ITEM_TEXT);
+    private final CustomMenuItem netRadioDjMenuItem = new CustomMenuItem(RADIO_DJ_MENU_ITEM_TEXT);
     // 电台右键菜单：查看订阅者
-    private CustomMenuItem netRadioSubscriberMenuItem = new CustomMenuItem(RADIO_SUBSCRIBER_MENU_ITEM_TEXT);
+    private final CustomMenuItem netRadioSubscriberMenuItem = new CustomMenuItem(RADIO_SUBSCRIBER_MENU_ITEM_TEXT);
     // 电台右键菜单：查看相似电台
-    private CustomMenuItem netRadioSimilarMenuItem = new CustomMenuItem(SIMILAR_RADIO_MENU_ITEM_TEXT);
+    private final CustomMenuItem netRadioSimilarMenuItem = new CustomMenuItem(SIMILAR_RADIO_MENU_ITEM_TEXT);
     // 电台右键菜单：查看电台演职员/CV
-    private CustomMenuItem netRadioArtistsMenuItem = new CustomMenuItem(RADIO_ARTISTS_MENU_ITEM_TEXT);
+    private final CustomMenuItem netRadioArtistsMenuItem = new CustomMenuItem(RADIO_ARTISTS_MENU_ITEM_TEXT);
     // 电台右键菜单：查看电台照片
-    private CustomMenuItem netRadioPhotosMenuItem = new CustomMenuItem(RADIO_PHOTOS_MENU_ITEM_TEXT);
+    private final CustomMenuItem netRadioPhotosMenuItem = new CustomMenuItem(RADIO_PHOTOS_MENU_ITEM_TEXT);
     // 电台右键菜单：查看电台海报
-    private CustomMenuItem netRadioPostersMenuItem = new CustomMenuItem(RADIO_POSTERS_MENU_ITEM_TEXT);
+    private final CustomMenuItem netRadioPostersMenuItem = new CustomMenuItem(RADIO_POSTERS_MENU_ITEM_TEXT);
     // 电台右键菜单：复制名称
-    private CustomMenuItem netRadioCopyNameMenuItem = new CustomMenuItem(COPY_NAME_MENU_ITEM_TEXT);
+    private final CustomMenuItem netRadioCopyNameMenuItem = new CustomMenuItem(COPY_NAME_MENU_ITEM_TEXT);
     // 电台工具栏
-    private CustomToolBar netRadioToolBar = new CustomToolBar();
+    private final CustomToolBar netRadioToolBar = new CustomToolBar();
     // 电台标题标签
-    private CustomLabel netRadioTitleLabel = new CustomLabel();
+    private final CustomLabel netRadioTitleLabel = new CustomLabel();
     // 返回电台按钮
-    private CustomButton netRadioBackwardButton = new CustomButton(backwardIcon);
+    private final CustomButton netRadioBackwardButton = new CustomButton(backwardIcon);
     // 电台搜索框
-    private CustomTextField netRadioSearchTextField = new CustomTextField(8);
+    private final CustomTextField netRadioSearchTextField = new CustomTextField(8);
     // 电台清除输入按钮
-    private CustomButton netRadioClearInputButton = new CustomButton(clearInputIcon);
+    private final CustomButton netRadioClearInputButton = new CustomButton(clearInputIcon);
     // 电台搜索按钮
-    private CustomButton netRadioSearchButton = new CustomButton(searchIcon);
+    private final CustomButton netRadioSearchButton = new CustomButton(searchIcon);
     // 电台排序类型下拉框
-    private CustomComboBox<String> netRadioSortTypeComboBox = new CustomComboBox<>();
+    private final CustomComboBox<String> netRadioSortTypeComboBox = new CustomComboBox<>();
     // 电台播放全部按钮
-    private CustomButton netRadioPlayAllButton = new CustomButton(I18n.getText("playAll"), playAllIcon);
+    private final CustomButton netRadioPlayAllButton = new CustomButton(I18n.getText("playAll"), playAllIcon);
     // 电台刷新按钮
-    private CustomButton netRadioRefreshButton = new CustomButton(refreshIcon);
+    private final CustomButton netRadioRefreshButton = new CustomButton(refreshIcon);
     // 电台页数框
-    private CustomTextField netRadioPageTextField = new CustomTextField(3);
+    private final CustomTextField netRadioPageTextField = new CustomTextField(3);
     // 电台跳页按钮
-    private CustomButton netRadioGoButton = new CustomButton(goIcon);
+    private final CustomButton netRadioGoButton = new CustomButton(goIcon);
     // 电台第一页按钮
-    private CustomButton netRadioStartPageButton = new CustomButton(startPageIcon);
+    private final CustomButton netRadioStartPageButton = new CustomButton(startPageIcon);
     // 电台上一页按钮
-    private CustomButton netRadioLastPageButton = new CustomButton(lastPageIcon);
+    private final CustomButton netRadioLastPageButton = new CustomButton(lastPageIcon);
     // 电台下一页按钮
-    private CustomButton netRadioNextPageButton = new CustomButton(nextPageIcon);
+    private final CustomButton netRadioNextPageButton = new CustomButton(nextPageIcon);
     // 电台最后一页按钮
-    private CustomButton netRadioEndPageButton = new CustomButton(endPageIcon);
+    private final CustomButton netRadioEndPageButton = new CustomButton(endPageIcon);
     // 电台数量面板
-    private CustomPanel netRadioCountPanel = new CustomPanel();
+    private final CustomPanel netRadioCountPanel = new CustomPanel();
     // 电台源
-    private CustomComboBox<String> netRadioSourceComboBox = new CustomComboBox<>();
+    private final CustomComboBox<String> netRadioSourceComboBox = new CustomComboBox<>();
     // 电台数量标签
-    private CustomLabel netRadioCountLabel = new CustomLabel();
+    private final CustomLabel netRadioCountLabel = new CustomLabel();
     // 电台关键词面板
-    public KeywordsPanel netRadioKeywordsPanel = new KeywordsPanel();
-    private CustomScrollPane netRadioKeywordsPanelScrollPane = new CustomScrollPane(netRadioKeywordsPanel);
+    public final KeywordsPanel netRadioKeywordsPanel = new KeywordsPanel();
+    private final CustomScrollPane netRadioKeywordsPanelScrollPane = new CustomScrollPane(netRadioKeywordsPanel);
     // 电台搜索历史面板
-    public CustomPanel netRadioHistorySearchPanel = new CustomPanel();
+    public final CustomPanel netRadioHistorySearchPanel = new CustomPanel();
     // 电台搜索历史面板 内部面板1
-    private CustomPanel netRadioHistorySearchInnerPanel1 = new CustomPanel();
+    private final CustomPanel netRadioHistorySearchInnerPanel1 = new CustomPanel();
     // 电台搜索历史标签
-    private CustomLabel netRadioHistorySearchLabel = new CustomLabel(I18n.getText("historySearch"));
+    private final CustomLabel netRadioHistorySearchLabel = new CustomLabel(I18n.getText("historySearch"));
     // 清空搜索历史按钮
-    private CustomButton netRadioClearHistorySearchButton = new CustomButton(clearHistorySearchIcon);
+    private final CustomButton netRadioClearHistorySearchButton = new CustomButton(clearHistorySearchIcon);
     // 电台搜索历史面板 内部面板2
-    public CustomPanel netRadioHistorySearchInnerPanel2 = new CustomPanel();
+    public final CustomPanel netRadioHistorySearchInnerPanel2 = new CustomPanel();
 
     //  MV 列表
-    private CustomList<NetMvInfo> netMvList = new CustomList<>();
-    private CustomScrollPane netMvScrollPane = new CustomScrollPane(netMvList);
-    private DefaultListModel netMvListModel = new DefaultListModel<>();
+    private final CustomList<NetMvInfo> netMvList = new CustomList<>();
+    private final CustomScrollPane netMvScrollPane = new CustomScrollPane(netMvList);
+    private final DefaultListModel netMvListModel = new DefaultListModel<>();
     // MV 右键弹出菜单
-    private CustomPopupMenu netMvPopupMenu = new CustomPopupMenu(THIS);
+    private final CustomPopupMenu netMvPopupMenu = new CustomPopupMenu(THIS);
     // MV 右键菜单：播放
-    private CustomMenuItem netMvPlayMenuItem = new CustomMenuItem(PLAY_MENU_ITEM_TEXT);
+    private final CustomMenuItem netMvPlayMenuItem = new CustomMenuItem(PLAY_MENU_ITEM_TEXT);
     // MV 右键菜单：收藏
-    private CustomMenuItem netMvCollectMenuItem = new CustomMenuItem(COLLECT_MENU_ITEM_TEXT);
+    private final CustomMenuItem netMvCollectMenuItem = new CustomMenuItem(COLLECT_MENU_ITEM_TEXT);
     // MV 右键菜单：下载
-    private CustomMenuItem netMvDownloadMenuItem = new CustomMenuItem(DOWNLOAD_MENU_ITEM_TEXT);
+    private final CustomMenuItem netMvDownloadMenuItem = new CustomMenuItem(DOWNLOAD_MENU_ITEM_TEXT);
     // MV 右键菜单：查看评论
-    private CustomMenuItem netMvCommentMenuItem = new CustomMenuItem(COMMENT_MENU_ITEM_TEXT);
+    private final CustomMenuItem netMvCommentMenuItem = new CustomMenuItem(COMMENT_MENU_ITEM_TEXT);
     // MV 右键菜单：查看相似 MV
-    private CustomMenuItem netMvSimilarMvMenuItem = new CustomMenuItem(SIMILAR_MV_MENU_ITEM_TEXT);
+    private final CustomMenuItem netMvSimilarMvMenuItem = new CustomMenuItem(SIMILAR_MV_MENU_ITEM_TEXT);
     // MV 右键菜单：查看视频分集
-    private CustomMenuItem netMvVideoEpisodeMenuItem = new CustomMenuItem(VIDEO_EPISODE_MENU_ITEM_TEXT);
+    private final CustomMenuItem netMvVideoEpisodeMenuItem = new CustomMenuItem(VIDEO_EPISODE_MENU_ITEM_TEXT);
     // MV 右键菜单：查看发布者
-    private CustomMenuItem netMvCreatorMenuItem = new CustomMenuItem(MV_CREATOR_MENU_ITEM_TEXT);
+    private final CustomMenuItem netMvCreatorMenuItem = new CustomMenuItem(MV_CREATOR_MENU_ITEM_TEXT);
     // MV 右键菜单：复制名称
-    private CustomMenuItem netMvCopyNameMenuItem = new CustomMenuItem(COPY_NAME_MENU_ITEM_TEXT);
+    private final CustomMenuItem netMvCopyNameMenuItem = new CustomMenuItem(COPY_NAME_MENU_ITEM_TEXT);
     // MV 工具栏
-    private CustomToolBar netMvToolBar = new CustomToolBar();
+    private final CustomToolBar netMvToolBar = new CustomToolBar();
     // MV 标题标签
-    private CustomLabel netMvTitleLabel = new CustomLabel();
+    private final CustomLabel netMvTitleLabel = new CustomLabel();
     // MV 搜索框
-    private CustomTextField netMvSearchTextField = new CustomTextField(8);
+    private final CustomTextField netMvSearchTextField = new CustomTextField(8);
     // MV 清除输入按钮
-    private CustomButton netMvClearInputButton = new CustomButton(clearInputIcon);
+    private final CustomButton netMvClearInputButton = new CustomButton(clearInputIcon);
     // MV 搜索按钮
-    private CustomButton netMvSearchButton = new CustomButton(searchIcon);
+    private final CustomButton netMvSearchButton = new CustomButton(searchIcon);
     // MV 排序类型下拉框
-    private CustomComboBox<String> netMvSortTypeComboBox = new CustomComboBox<>();
+    private final CustomComboBox<String> netMvSortTypeComboBox = new CustomComboBox<>();
     // MV 刷新按钮
-    private CustomButton netMvRefreshButton = new CustomButton(refreshIcon);
+    private final CustomButton netMvRefreshButton = new CustomButton(refreshIcon);
     // MV 页数框
-    private CustomTextField netMvPageTextField = new CustomTextField(3);
+    private final CustomTextField netMvPageTextField = new CustomTextField(3);
     // MV 跳页按钮
-    private CustomButton netMvGoButton = new CustomButton(goIcon);
+    private final CustomButton netMvGoButton = new CustomButton(goIcon);
     // MV 第一页按钮
-    private CustomButton netMvStartPageButton = new CustomButton(startPageIcon);
+    private final CustomButton netMvStartPageButton = new CustomButton(startPageIcon);
     // MV 上一页按钮
-    private CustomButton netMvLastPageButton = new CustomButton(lastPageIcon);
+    private final CustomButton netMvLastPageButton = new CustomButton(lastPageIcon);
     // MV 下一页按钮
-    private CustomButton netMvNextPageButton = new CustomButton(nextPageIcon);
+    private final CustomButton netMvNextPageButton = new CustomButton(nextPageIcon);
     // MV 最后一页按钮
-    private CustomButton netMvEndPageButton = new CustomButton(endPageIcon);
+    private final CustomButton netMvEndPageButton = new CustomButton(endPageIcon);
     // MV 数量面板
-    private CustomPanel netMvCountPanel = new CustomPanel();
+    private final CustomPanel netMvCountPanel = new CustomPanel();
     // MV 源
-    private CustomComboBox<String> netMvSourceComboBox = new CustomComboBox<>();
+    private final CustomComboBox<String> netMvSourceComboBox = new CustomComboBox<>();
     //  MV 数量标签
-    private CustomLabel netMvCountLabel = new CustomLabel();
+    private final CustomLabel netMvCountLabel = new CustomLabel();
     // MV 关键词面板
-    public KeywordsPanel netMvKeywordsPanel = new KeywordsPanel();
-    private CustomScrollPane netMvKeywordsPanelScrollPane = new CustomScrollPane(netMvKeywordsPanel);
+    public final KeywordsPanel netMvKeywordsPanel = new KeywordsPanel();
+    private final CustomScrollPane netMvKeywordsPanelScrollPane = new CustomScrollPane(netMvKeywordsPanel);
     // MV 搜索历史面板
-    public CustomPanel netMvHistorySearchPanel = new CustomPanel();
+    public final CustomPanel netMvHistorySearchPanel = new CustomPanel();
     // MV 搜索历史面板 内部面板1
-    private CustomPanel netMvHistorySearchInnerPanel1 = new CustomPanel();
+    private final CustomPanel netMvHistorySearchInnerPanel1 = new CustomPanel();
     // MV 搜索历史标签
-    private CustomLabel netMvHistorySearchLabel = new CustomLabel(I18n.getText("historySearch"));
+    private final CustomLabel netMvHistorySearchLabel = new CustomLabel(I18n.getText("historySearch"));
     // 清空搜索历史按钮
-    private CustomButton netMvClearHistorySearchButton = new CustomButton(clearHistorySearchIcon);
+    private final CustomButton netMvClearHistorySearchButton = new CustomButton(clearHistorySearchIcon);
     // MV 搜索历史面板 内部面板2
-    public CustomPanel netMvHistorySearchInnerPanel2 = new CustomPanel();
+    public final CustomPanel netMvHistorySearchInnerPanel2 = new CustomPanel();
     // 返回关键词面板按钮
-    private CustomButton netMvBackwardButton = new CustomButton(backwardIcon);
+    private final CustomButton netMvBackwardButton = new CustomButton(backwardIcon);
     // 当前艺术家
     private NetArtistInfo currMvArtistInfo;
 
     // 榜单列表
-    private CustomList<NetRankInfo> netRankList = new CustomList<>();
-    private CustomScrollPane netRankScrollPane = new CustomScrollPane(netRankList);
-    private DefaultListModel netRankListModel = new DefaultListModel<>();
+    private final CustomList<NetRankInfo> netRankList = new CustomList<>();
+    private final CustomScrollPane netRankScrollPane = new CustomScrollPane(netRankList);
+    private final DefaultListModel netRankListModel = new DefaultListModel<>();
     // 作为榜单单独的 ListModel，与 netMusicListModel 在同一 CustomList 中切换
-    private DefaultListModel netMusicListForRankModel = new DefaultListModel<>();
+    private final DefaultListModel netMusicListForRankModel = new DefaultListModel<>();
     // 榜单右键弹出菜单
-    private CustomPopupMenu netRankPopupMenu = new CustomPopupMenu(THIS);
+    private final CustomPopupMenu netRankPopupMenu = new CustomPopupMenu(THIS);
     // 榜单右键菜单：打开
-    private CustomMenuItem netRankOpenMenuItem = new CustomMenuItem(OPEN_MENU_ITEM_TEXT);
+    private final CustomMenuItem netRankOpenMenuItem = new CustomMenuItem(OPEN_MENU_ITEM_TEXT);
     // 榜单右键菜单：播放全部
-    private CustomMenuItem netRankPlayAllMenuItem = new CustomMenuItem(PLAY_ALL_MENU_ITEM_TEXT);
+    private final CustomMenuItem netRankPlayAllMenuItem = new CustomMenuItem(PLAY_ALL_MENU_ITEM_TEXT);
     // 榜单右键菜单：收藏
-    private CustomMenuItem netRankCollectMenuItem = new CustomMenuItem(COLLECT_MENU_ITEM_TEXT);
+    private final CustomMenuItem netRankCollectMenuItem = new CustomMenuItem(COLLECT_MENU_ITEM_TEXT);
     // 榜单右键菜单：查看评论
-    private CustomMenuItem netRankCommentMenuItem = new CustomMenuItem(COMMENT_MENU_ITEM_TEXT);
+    private final CustomMenuItem netRankCommentMenuItem = new CustomMenuItem(COMMENT_MENU_ITEM_TEXT);
     // 榜单右键菜单：复制名称
-    private CustomMenuItem netRankCopyNameMenuItem = new CustomMenuItem(COPY_NAME_MENU_ITEM_TEXT);
+    private final CustomMenuItem netRankCopyNameMenuItem = new CustomMenuItem(COPY_NAME_MENU_ITEM_TEXT);
     // 榜单工具栏
-    private CustomToolBar netRankToolBar = new CustomToolBar();
+    private final CustomToolBar netRankToolBar = new CustomToolBar();
     // 返回榜单按钮
-    private CustomButton netRankBackwardButton = new CustomButton(backwardIcon);
+    private final CustomButton netRankBackwardButton = new CustomButton(backwardIcon);
     // 榜单播放全部按钮
-    private CustomButton netRankPlayAllButton = new CustomButton(I18n.getText("playAll"), playAllIcon);
+    private final CustomButton netRankPlayAllButton = new CustomButton(I18n.getText("playAll"), playAllIcon);
     // 榜单刷新按钮
-    private CustomButton netRankRefreshButton = new CustomButton(refreshIcon);
+    private final CustomButton netRankRefreshButton = new CustomButton(refreshIcon);
     // 榜单页数框
-    private CustomTextField netRankPageTextField = new CustomTextField(3);
+    private final CustomTextField netRankPageTextField = new CustomTextField(3);
     // 榜单跳页按钮
-    private CustomButton netRankGoButton = new CustomButton(goIcon);
+    private final CustomButton netRankGoButton = new CustomButton(goIcon);
     // 榜单第一页按钮
-    private CustomButton netRankStartPageButton = new CustomButton(startPageIcon);
+    private final CustomButton netRankStartPageButton = new CustomButton(startPageIcon);
     // 榜单上一页按钮
-    private CustomButton netRankLastPageButton = new CustomButton(lastPageIcon);
+    private final CustomButton netRankLastPageButton = new CustomButton(lastPageIcon);
     // 榜单下一页按钮
-    private CustomButton netRankNextPageButton = new CustomButton(nextPageIcon);
+    private final CustomButton netRankNextPageButton = new CustomButton(nextPageIcon);
     // 榜单最后一页按钮
-    private CustomButton netRankEndPageButton = new CustomButton(endPageIcon);
+    private final CustomButton netRankEndPageButton = new CustomButton(endPageIcon);
     // 榜单数量面板
-    private CustomPanel netRankCountPanel = new CustomPanel();
+    private final CustomPanel netRankCountPanel = new CustomPanel();
     // 榜单源
-    private CustomComboBox<String> netRankSourceComboBox = new CustomComboBox<>();
+    private final CustomComboBox<String> netRankSourceComboBox = new CustomComboBox<>();
     // 榜单数量标签
-    private CustomLabel netRankCountLabel = new CustomLabel();
+    private final CustomLabel netRankCountLabel = new CustomLabel();
 
     // 用户列表
-    private CustomList<NetUserInfo> netUserList = new CustomList<>();
-    private CustomScrollPane netUserScrollPane = new CustomScrollPane(netUserList);
-    private DefaultListModel netUserListModel = new DefaultListModel<>();
+    private final CustomList<NetUserInfo> netUserList = new CustomList<>();
+    private final CustomScrollPane netUserScrollPane = new CustomScrollPane(netUserList);
+    private final DefaultListModel netUserListModel = new DefaultListModel<>();
     // 作为用户单独的 ListModel，与 netMusicListModel 在同一 CustomList 中切换
-    private DefaultListModel netMusicListForUserModel = new DefaultListModel<>();
+    private final DefaultListModel netMusicListForUserModel = new DefaultListModel<>();
     // 用户右键弹出菜单
-    private CustomPopupMenu netUserPopupMenu = new CustomPopupMenu(THIS);
+    private final CustomPopupMenu netUserPopupMenu = new CustomPopupMenu(THIS);
     // 用户右键菜单：打开
-    private CustomMenuItem netUserOpenMenuItem = new CustomMenuItem(OPEN_MENU_ITEM_TEXT);
+    private final CustomMenuItem netUserOpenMenuItem = new CustomMenuItem(OPEN_MENU_ITEM_TEXT);
     // 用户右键菜单：播放全部
-    private CustomMenuItem netUserPlayAllMenuItem = new CustomMenuItem(PLAY_ALL_MENU_ITEM_TEXT);
+    private final CustomMenuItem netUserPlayAllMenuItem = new CustomMenuItem(PLAY_ALL_MENU_ITEM_TEXT);
     // 用户右键菜单：收藏
-    private CustomMenuItem netUserCollectMenuItem = new CustomMenuItem(COLLECT_MENU_ITEM_TEXT);
+    private final CustomMenuItem netUserCollectMenuItem = new CustomMenuItem(COLLECT_MENU_ITEM_TEXT);
     // 用户右键菜单：查看用户歌单
-    private CustomMenuItem netUserPlaylistMenuItem = new CustomMenuItem(USER_PLAYLIST_MENU_ITEM_TEXT);
+    private final CustomMenuItem netUserPlaylistMenuItem = new CustomMenuItem(USER_PLAYLIST_MENU_ITEM_TEXT);
     // 用户右键菜单：查看用户专辑
-    private CustomMenuItem netUserAlbumMenuItem = new CustomMenuItem(USER_ALBUM_MENU_ITEM_TEXT);
+    private final CustomMenuItem netUserAlbumMenuItem = new CustomMenuItem(USER_ALBUM_MENU_ITEM_TEXT);
     // 用户右键菜单：查看用户电台
-    private CustomMenuItem netUserRadioMenuItem = new CustomMenuItem(USER_RADIO_MENU_ITEM_TEXT);
+    private final CustomMenuItem netUserRadioMenuItem = new CustomMenuItem(USER_RADIO_MENU_ITEM_TEXT);
     // 用户右键菜单：查看用户视频
-    private CustomMenuItem netUserVideoMenuItem = new CustomMenuItem(USER_VIDEO_MENU_ITEM_TEXT);
+    private final CustomMenuItem netUserVideoMenuItem = new CustomMenuItem(USER_VIDEO_MENU_ITEM_TEXT);
     // 用户右键菜单：查看用户关注
-    private CustomMenuItem netUserFollowMenuItem = new CustomMenuItem(USER_FOLLOW_MENU_ITEM_TEXT);
+    private final CustomMenuItem netUserFollowMenuItem = new CustomMenuItem(USER_FOLLOW_MENU_ITEM_TEXT);
     // 用户右键菜单：查看用户粉丝
-    private CustomMenuItem netUserFanMenuItem = new CustomMenuItem(USER_FAN_MENU_ITEM_TEXT);
+    private final CustomMenuItem netUserFanMenuItem = new CustomMenuItem(USER_FAN_MENU_ITEM_TEXT);
     // 用户右键菜单：复制名称
-    private CustomMenuItem netUserCopyNameMenuItem = new CustomMenuItem(COPY_NAME_MENU_ITEM_TEXT);
+    private final CustomMenuItem netUserCopyNameMenuItem = new CustomMenuItem(COPY_NAME_MENU_ITEM_TEXT);
     // 用户工具栏
-    private CustomToolBar netUserToolBar = new CustomToolBar();
+    private final CustomToolBar netUserToolBar = new CustomToolBar();
     // 用户标题标签
-    private CustomLabel netUserTitleLabel = new CustomLabel();
+    private final CustomLabel netUserTitleLabel = new CustomLabel();
     // 用户听歌记录类型下拉框
-    private CustomComboBox<String> netUserRecordTypeComboBox = new CustomComboBox<>();
-    private DefaultComboBoxModel<String> recordTypeComboBoxModel = new DefaultComboBoxModel<>();
-    private DefaultComboBoxModel<String> orderComboBoxModel = new DefaultComboBoxModel<>();
-    private DefaultComboBoxModel<String> sortTypeComboBoxModel = new DefaultComboBoxModel<>();
+    private final CustomComboBox<String> netUserRecordTypeComboBox = new CustomComboBox<>();
+    private final DefaultComboBoxModel<String> recordTypeComboBoxModel = new DefaultComboBoxModel<>();
+    private final DefaultComboBoxModel<String> orderComboBoxModel = new DefaultComboBoxModel<>();
+    private final DefaultComboBoxModel<String> sortTypeComboBoxModel = new DefaultComboBoxModel<>();
     // 返回用户按钮
-    private CustomButton netUserBackwardButton = new CustomButton(backwardIcon);
+    private final CustomButton netUserBackwardButton = new CustomButton(backwardIcon);
     // 用户搜索框
-    private CustomTextField netUserSearchTextField = new CustomTextField(8);
+    private final CustomTextField netUserSearchTextField = new CustomTextField(8);
     // 用户清除输入按钮
-    private CustomButton netUserClearInputButton = new CustomButton(clearInputIcon);
+    private final CustomButton netUserClearInputButton = new CustomButton(clearInputIcon);
     // 用户搜索按钮
-    private CustomButton netUserSearchButton = new CustomButton(searchIcon);
+    private final CustomButton netUserSearchButton = new CustomButton(searchIcon);
     // 用户播放全部按钮
-    private CustomButton netUserPlayAllButton = new CustomButton(I18n.getText("playAll"), playAllIcon);
+    private final CustomButton netUserPlayAllButton = new CustomButton(I18n.getText("playAll"), playAllIcon);
     // 用户刷新按钮
-    private CustomButton netUserRefreshButton = new CustomButton(refreshIcon);
+    private final CustomButton netUserRefreshButton = new CustomButton(refreshIcon);
     // 用户页数框
-    private CustomTextField netUserPageTextField = new CustomTextField(3);
+    private final CustomTextField netUserPageTextField = new CustomTextField(3);
     // 用户跳页按钮
-    private CustomButton netUserGoButton = new CustomButton(goIcon);
+    private final CustomButton netUserGoButton = new CustomButton(goIcon);
     // 用户第一页按钮
-    private CustomButton netUserStartPageButton = new CustomButton(startPageIcon);
+    private final CustomButton netUserStartPageButton = new CustomButton(startPageIcon);
     // 用户上一页按钮
-    private CustomButton netUserLastPageButton = new CustomButton(lastPageIcon);
+    private final CustomButton netUserLastPageButton = new CustomButton(lastPageIcon);
     // 用户下一页按钮
-    private CustomButton netUserNextPageButton = new CustomButton(nextPageIcon);
+    private final CustomButton netUserNextPageButton = new CustomButton(nextPageIcon);
     // 用户最后一页按钮
-    private CustomButton netUserEndPageButton = new CustomButton(endPageIcon);
+    private final CustomButton netUserEndPageButton = new CustomButton(endPageIcon);
     // 用户数量面板
-    private CustomPanel netUserCountPanel = new CustomPanel();
+    private final CustomPanel netUserCountPanel = new CustomPanel();
     // 用户源
-    private CustomComboBox<String> netUserSourceComboBox = new CustomComboBox<>();
+    private final CustomComboBox<String> netUserSourceComboBox = new CustomComboBox<>();
     // 用户数量标签
-    private CustomLabel netUserCountLabel = new CustomLabel();
+    private final CustomLabel netUserCountLabel = new CustomLabel();
     // 用户关键词面板
-    public KeywordsPanel netUserKeywordsPanel = new KeywordsPanel();
-    private CustomScrollPane netUserKeywordsPanelScrollPane = new CustomScrollPane(netUserKeywordsPanel);
+    public final KeywordsPanel netUserKeywordsPanel = new KeywordsPanel();
+    private final CustomScrollPane netUserKeywordsPanelScrollPane = new CustomScrollPane(netUserKeywordsPanel);
     // 用户搜索历史面板
-    public CustomPanel netUserHistorySearchPanel = new CustomPanel();
+    public final CustomPanel netUserHistorySearchPanel = new CustomPanel();
     // 用户搜索历史面板 内部面板1
-    private CustomPanel netUserHistorySearchInnerPanel1 = new CustomPanel();
+    private final CustomPanel netUserHistorySearchInnerPanel1 = new CustomPanel();
     // 用户搜索历史标签
-    private CustomLabel netUserHistorySearchLabel = new CustomLabel(I18n.getText("historySearch"));
+    private final CustomLabel netUserHistorySearchLabel = new CustomLabel(I18n.getText("historySearch"));
     // 清空搜索历史按钮
-    private CustomButton netUserClearHistorySearchButton = new CustomButton(clearHistorySearchIcon);
+    private final CustomButton netUserClearHistorySearchButton = new CustomButton(clearHistorySearchIcon);
     // 用户搜索历史面板 内部面板2
-    public CustomPanel netUserHistorySearchInnerPanel2 = new CustomPanel();
+    public final CustomPanel netUserHistorySearchInnerPanel2 = new CustomPanel();
 
     // 推荐歌单/专辑/歌手/电台列表
-    private CustomList<NetResource> itemRecommendList = new CustomList<>();
-    private CustomScrollPane itemRecommendScrollPane = new CustomScrollPane(itemRecommendList);
+    private final CustomList<NetResource> itemRecommendList = new CustomList<>();
+    private final CustomScrollPane itemRecommendScrollPane = new CustomScrollPane(itemRecommendList);
     // 推荐歌单 ListModel
-    private DefaultListModel<NetResource> playlistRecommendListModel = new DefaultListModel<>();
+    private final DefaultListModel<NetResource> playlistRecommendListModel = new DefaultListModel<>();
     // 作为推荐歌单单独的 ListModel，切换
-    private DefaultListModel<NetMusicInfo> netMusicListForPlaylistRecommendModel = new DefaultListModel<>();
+    private final DefaultListModel<NetMusicInfo> netMusicListForPlaylistRecommendModel = new DefaultListModel<>();
     // 推荐专辑 ListModel
-    private DefaultListModel<NetResource> albumRecommendListModel = new DefaultListModel<>();
+    private final DefaultListModel<NetResource> albumRecommendListModel = new DefaultListModel<>();
     // 作为推荐专辑单独的 ListModel，切换
-    private DefaultListModel<NetMusicInfo> netMusicListForAlbumRecommendModel = new DefaultListModel<>();
+    private final DefaultListModel<NetMusicInfo> netMusicListForAlbumRecommendModel = new DefaultListModel<>();
     // 推荐歌手 ListModel
-    private DefaultListModel<NetResource> artistRecommendListModel = new DefaultListModel<>();
+    private final DefaultListModel<NetResource> artistRecommendListModel = new DefaultListModel<>();
     // 作为推荐歌手单独的 ListModel，切换
-    private DefaultListModel<NetMusicInfo> netMusicListForArtistRecommendModel = new DefaultListModel<>();
+    private final DefaultListModel<NetMusicInfo> netMusicListForArtistRecommendModel = new DefaultListModel<>();
     // 推荐电台 ListModel
-    private DefaultListModel<NetResource> radioRecommendListModel = new DefaultListModel<>();
+    private final DefaultListModel<NetResource> radioRecommendListModel = new DefaultListModel<>();
     // 作为推荐电台单独的 ListModel，切换
-    private DefaultListModel<NetMusicInfo> netMusicListForRadioRecommendModel = new DefaultListModel<>();
+    private final DefaultListModel<NetMusicInfo> netMusicListForRadioRecommendModel = new DefaultListModel<>();
     // 推荐 MV ListModel
-    private DefaultListModel<NetResource> mvRecommendListModel = new DefaultListModel<>();
+    private final DefaultListModel<NetResource> mvRecommendListModel = new DefaultListModel<>();
     // 推荐单曲 ListModel
-    private DefaultListModel<NetMusicInfo> netMusicRecommendListModel = new DefaultListModel<>();
+    private final DefaultListModel<NetMusicInfo> netMusicRecommendListModel = new DefaultListModel<>();
     // 推荐工具栏
-    private CustomToolBar recommendToolBar = new CustomToolBar();
+    private final CustomToolBar recommendToolBar = new CustomToolBar();
     // 推荐歌单按钮
-    private TabButton playlistRecommendButton = new TabButton(I18n.getText("playlistRecommend"), playlistRecommendIcon);
+    private final TabButton playlistRecommendButton = new TabButton(I18n.getText("playlistRecommend"), playlistRecommendIcon);
     // 精品歌单按钮
-    private TabButton highQualityPlaylistButton = new TabButton(I18n.getText("highQualityPlaylist"), highQualityPlaylistIcon);
+    private final TabButton highQualityPlaylistButton = new TabButton(I18n.getText("highQualityPlaylist"), highQualityPlaylistIcon);
     // 飙升歌曲按钮
-    private TabButton hotMusicButton = new TabButton(I18n.getText("hotMusic"), hotMusicIcon);
+    private final TabButton hotMusicButton = new TabButton(I18n.getText("hotMusic"), hotMusicIcon);
     // 推荐单曲按钮
-    private TabButton newMusicButton = new TabButton(I18n.getText("newMusic"), musicRecommendIcon);
+    private final TabButton newMusicButton = new TabButton(I18n.getText("newMusic"), musicRecommendIcon);
     // 新碟上架按钮
-    private TabButton newAlbumRecommendButton = new TabButton(I18n.getText("newAlbum"), newAlbumRecommendIcon);
+    private final TabButton newAlbumRecommendButton = new TabButton(I18n.getText("newAlbum"), newAlbumRecommendIcon);
     // 歌手排行按钮
-    private TabButton artistListRecommendButton = new TabButton(I18n.getText("artistList"), artistListRecommendIcon);
+    private final TabButton artistListRecommendButton = new TabButton(I18n.getText("artistList"), artistListRecommendIcon);
     // 新晋电台按钮
-    private TabButton newRadioRecommendButton = new TabButton(I18n.getText("newRadio"), newRadioRecommendIcon);
+    private final TabButton newRadioRecommendButton = new TabButton(I18n.getText("newRadio"), newRadioRecommendIcon);
     // 热门电台按钮
-    private TabButton hotRadioRecommendButton = new TabButton(I18n.getText("hotRadio"), hotRadioRecommendIcon);
+    private final TabButton hotRadioRecommendButton = new TabButton(I18n.getText("hotRadio"), hotRadioRecommendIcon);
     // 推荐节目按钮
-    private TabButton programRecommendButton = new TabButton(I18n.getText("programRecommend"), programRecommendIcon);
+    private final TabButton programRecommendButton = new TabButton(I18n.getText("programRecommend"), programRecommendIcon);
     // 推荐 MV 按钮
-    private TabButton mvRecommendButton = new TabButton(I18n.getText("mvRecommend"), mvRecommendIcon);
+    private final TabButton mvRecommendButton = new TabButton(I18n.getText("mvRecommend"), mvRecommendIcon);
     // 推荐数量面板
-    private CustomPanel recommendCountPanel = new CustomPanel();
+    private final CustomPanel recommendCountPanel = new CustomPanel();
     // 推荐源
-    private CustomComboBox<String> netRecommendSourceComboBox = new CustomComboBox<>();
+    private final CustomComboBox<String> netRecommendSourceComboBox = new CustomComboBox<>();
     // 推荐排序
-    private CustomComboBox<String> netRecommendSortTypeComboBox = new CustomComboBox<>();
+    private final CustomComboBox<String> netRecommendSortTypeComboBox = new CustomComboBox<>();
     // 推荐数量标签
-    private CustomLabel recommendCountLabel = new CustomLabel();
+    private final CustomLabel recommendCountLabel = new CustomLabel();
     // 推荐歌单/专辑/歌手/电台音乐工具栏
-    private CustomToolBar musicRecommendToolBar = new CustomToolBar();
+    private final CustomToolBar musicRecommendToolBar = new CustomToolBar();
     // 返回推荐歌单/专辑/歌手/电台按钮
-    private CustomButton recommendBackwardButton = new CustomButton(backwardIcon);
+    private final CustomButton recommendBackwardButton = new CustomButton(backwardIcon);
     // 推荐歌单标签下拉框
-    private CustomComboBox<String> netRecommendTagComboBox = new CustomComboBox<>();
+    private final CustomComboBox<String> netRecommendTagComboBox = new CustomComboBox<>();
     // 推荐播放全部按钮
-    private CustomButton netRecommendPlayAllButton = new CustomButton(I18n.getText("playAll"), playAllIcon);
+    private final CustomButton netRecommendPlayAllButton = new CustomButton(I18n.getText("playAll"), playAllIcon);
     // 推荐刷新按钮
-    private CustomButton netRecommendRefreshButton = new CustomButton(refreshIcon);
+    private final CustomButton netRecommendRefreshButton = new CustomButton(refreshIcon);
     // 推荐页数框
-    private CustomTextField netRecommendPageTextField = new CustomTextField(3);
+    private final CustomTextField netRecommendPageTextField = new CustomTextField(3);
     // 推荐跳页按钮
-    private CustomButton netRecommendGoButton = new CustomButton(goIcon);
+    private final CustomButton netRecommendGoButton = new CustomButton(goIcon);
     // 推荐第一页按钮
-    private CustomButton netRecommendStartPageButton = new CustomButton(startPageIcon);
+    private final CustomButton netRecommendStartPageButton = new CustomButton(startPageIcon);
     // 推荐上一页按钮
-    private CustomButton netRecommendLastPageButton = new CustomButton(lastPageIcon);
+    private final CustomButton netRecommendLastPageButton = new CustomButton(lastPageIcon);
     // 推荐下一页按钮
-    private CustomButton netRecommendNextPageButton = new CustomButton(nextPageIcon);
+    private final CustomButton netRecommendNextPageButton = new CustomButton(nextPageIcon);
     // 推荐最后一页按钮
-    private CustomButton netRecommendEndPageButton = new CustomButton(endPageIcon);
+    private final CustomButton netRecommendEndPageButton = new CustomButton(endPageIcon);
 
     // 下载列表
-    private CustomList<Task> downloadList = new CustomList<>();
-    private CustomScrollPane downloadListScrollPane = new CustomScrollPane(downloadList);
+    private final CustomList<Task> downloadList = new CustomList<>();
+    private final CustomScrollPane downloadListScrollPane = new CustomScrollPane(downloadList);
     // 下载列表 ListModel
-    private DefaultListModel<Task> downloadListModel = new DefaultListModel<>();
+    private final DefaultListModel<Task> downloadListModel = new DefaultListModel<>();
     // 下载列表表头
-    private CustomPanel downloadHeaderPanel = new CustomPanel();
-    private CustomLabel downloadIconHeaderLabel = new CustomLabel();
-    private CustomLabel downloadNameHeaderLabel = new CustomLabel(I18n.getText("nameHeader"));
-    private CustomLabel downloadTypeHeaderLabel = new CustomLabel(I18n.getText("typeHeader"));
-    private CustomLabel downloadSizeHeaderLabel = new CustomLabel(I18n.getText("sizeHeader"));
-    private CustomLabel downloadProgressHeaderLabel = new CustomLabel(I18n.getText("progressHeader"));
-    private CustomLabel downloadPercentHeaderLabel = new CustomLabel(I18n.getText("percentHeader"));
-    private CustomLabel downloadStatusHeaderLabel = new CustomLabel(I18n.getText("statusHeader"));
+    private final CustomPanel downloadHeaderPanel = new CustomPanel();
+    private final CustomLabel downloadIconHeaderLabel = new CustomLabel();
+    private final CustomLabel downloadNameHeaderLabel = new CustomLabel(I18n.getText("nameHeader"));
+    private final CustomLabel downloadTypeHeaderLabel = new CustomLabel(I18n.getText("typeHeader"));
+    private final CustomLabel downloadSizeHeaderLabel = new CustomLabel(I18n.getText("sizeHeader"));
+    private final CustomLabel downloadProgressHeaderLabel = new CustomLabel(I18n.getText("progressHeader"));
+    private final CustomLabel downloadPercentHeaderLabel = new CustomLabel(I18n.getText("percentHeader"));
+    private final CustomLabel downloadStatusHeaderLabel = new CustomLabel(I18n.getText("statusHeader"));
     // 下载右键弹出菜单
-    private CustomPopupMenu downloadPopupMenu = new CustomPopupMenu(THIS);
+    private final CustomPopupMenu downloadPopupMenu = new CustomPopupMenu(THIS);
     // 下载右键菜单：播放
-    private CustomMenuItem downloadPlayMenuItem = new CustomMenuItem(PLAY_MENU_ITEM_TEXT);
+    private final CustomMenuItem downloadPlayMenuItem = new CustomMenuItem(PLAY_MENU_ITEM_TEXT);
     // 下载右键菜单：下一首播放
-    private CustomMenuItem downloadNextPlayMenuItem = new CustomMenuItem(NEXT_PLAY_MENU_ITEM_TEXT);
+    private final CustomMenuItem downloadNextPlayMenuItem = new CustomMenuItem(NEXT_PLAY_MENU_ITEM_TEXT);
     // 下载右键菜单：打开文件所在位置
-    private CustomMenuItem downloadLocateFileMenuItem = new CustomMenuItem(I18n.getText("locateFileMenuItem"));
+    private final CustomMenuItem downloadLocateFileMenuItem = new CustomMenuItem(I18n.getText("locateFileMenuItem"));
     // 下载右键菜单：编辑歌曲信息
-    private CustomMenuItem downloadEditInfoMenuItem = new CustomMenuItem(I18n.getText("editInfoMenuItem"));
+    private final CustomMenuItem downloadEditInfoMenuItem = new CustomMenuItem(I18n.getText("editInfoMenuItem"));
     // 下载右键菜单：取消任务
-    private CustomMenuItem cancelTaskMenuItem = new CustomMenuItem(I18n.getText("cancelTaskMenuItem"));
+    private final CustomMenuItem cancelTaskMenuItem = new CustomMenuItem(I18n.getText("cancelTaskMenuItem"));
     // 下载右键菜单：重新开始
-    private CustomMenuItem restartTaskMenuItem = new CustomMenuItem(I18n.getText("restartTaskMenuItem"));
+    private final CustomMenuItem restartTaskMenuItem = new CustomMenuItem(I18n.getText("restartTaskMenuItem"));
     // 下载右键菜单：删除任务
-    private CustomMenuItem removeTaskMenuItem = new CustomMenuItem(I18n.getText("removeTaskMenuItem"));
+    private final CustomMenuItem removeTaskMenuItem = new CustomMenuItem(I18n.getText("removeTaskMenuItem"));
     // 下载工具栏
-    private CustomToolBar downloadToolBar = new CustomToolBar();
+    private final CustomToolBar downloadToolBar = new CustomToolBar();
     // 重新开始选中任务按钮
-    private CustomButton restartSelectedTasksButton = new CustomButton(restartTaskMenuItemIcon);
+    private final CustomButton restartSelectedTasksButton = new CustomButton(restartTaskMenuItemIcon);
     // 取消选中任务按钮
-    private CustomButton cancelSelectedTasksButton = new CustomButton(cancelTaskMenuItemIcon);
+    private final CustomButton cancelSelectedTasksButton = new CustomButton(cancelTaskMenuItemIcon);
     // 删除选中任务按钮
-    private CustomButton removeSelectedTasksButton = new CustomButton(removeMenuItemIcon);
+    private final CustomButton removeSelectedTasksButton = new CustomButton(removeMenuItemIcon);
     // 重新开始全部任务按钮
-    private CustomButton restartAllTasksButton = new CustomButton(restartAllTasksIcon);
+    private final CustomButton restartAllTasksButton = new CustomButton(restartAllTasksIcon);
     // 取消全部任务按钮
-    private CustomButton cancelAllTasksButton = new CustomButton(cancelAllTasksIcon);
+    private final CustomButton cancelAllTasksButton = new CustomButton(cancelAllTasksIcon);
     // 删除全部任务按钮
-    private CustomButton removeAllTasksButton = new CustomButton(removeAllTasksIcon);
+    private final CustomButton removeAllTasksButton = new CustomButton(removeAllTasksIcon);
     // 下载任务数量标签
-    private CustomLabel taskCountLabel = new CustomLabel(String.format(TOTAL_MSG, 0));
+    private final CustomLabel taskCountLabel = new CustomLabel(String.format(TOTAL_MSG, 0));
 
     // 播放队列
-    private CustomList<MusicResource> playQueue = new CustomList<>();
+    private final CustomList<MusicResource> playQueue = new CustomList<>();
     private ListCellRenderer playQueueRenderer;
-    private CustomScrollPane playQueueScrollPane = new CustomScrollPane(playQueue);
+    private final CustomScrollPane playQueueScrollPane = new CustomScrollPane(playQueue);
     // 播放队列 ListModel
-    private DefaultListModel<MusicResource> playQueueModel = new DefaultListModel<>();
+    private final DefaultListModel<MusicResource> playQueueModel = new DefaultListModel<>();
     // 播放队列表头
-    private CustomPanel playQueueHeaderPanel = new CustomPanel();
-    private CustomLabel playQueueSourceHeaderLabel = new CustomLabel(I18n.getText("sourceHeader"));
-    private CustomLabel playQueueNameHeaderLabel = new CustomLabel(I18n.getText("nameHeader"));
-    private CustomLabel playQueueArtistHeaderLabel = new CustomLabel(I18n.getText("artistHeader"));
-    private CustomLabel playQueueAlbumHeaderLabel = new CustomLabel(I18n.getText("albumHeader"));
-    private CustomLabel playQueueDurationHeaderLabel = new CustomLabel(I18n.getText("durationHeader"));
+    private final CustomPanel playQueueHeaderPanel = new CustomPanel();
+    private final CustomLabel playQueueSourceHeaderLabel = new CustomLabel(I18n.getText("sourceHeader"));
+    private final CustomLabel playQueueNameHeaderLabel = new CustomLabel(I18n.getText("nameHeader"));
+    private final CustomLabel playQueueArtistHeaderLabel = new CustomLabel(I18n.getText("artistHeader"));
+    private final CustomLabel playQueueAlbumHeaderLabel = new CustomLabel(I18n.getText("albumHeader"));
+    private final CustomLabel playQueueDurationHeaderLabel = new CustomLabel(I18n.getText("durationHeader"));
     // 播放队列右键弹出菜单
-    private CustomPopupMenu playQueuePopupMenu = new CustomPopupMenu(THIS);
+    private final CustomPopupMenu playQueuePopupMenu = new CustomPopupMenu(THIS);
     // 播放队列右键菜单：播放
-    private CustomMenuItem playQueuePlayMenuItem = new CustomMenuItem(PLAY_MENU_ITEM_TEXT);
+    private final CustomMenuItem playQueuePlayMenuItem = new CustomMenuItem(PLAY_MENU_ITEM_TEXT);
     // 播放队列右键菜单：下一首播放
-    private CustomMenuItem playQueueNextPlayMenuItem = new CustomMenuItem(NEXT_PLAY_MENU_ITEM_TEXT);
+    private final CustomMenuItem playQueueNextPlayMenuItem = new CustomMenuItem(NEXT_PLAY_MENU_ITEM_TEXT);
     // 播放队列右键菜单：播放 MV
-    private CustomMenuItem playQueuePlayMvMenuItem = new CustomMenuItem(PLAY_MV_MENU_ITEM_TEXT);
+    private final CustomMenuItem playQueuePlayMvMenuItem = new CustomMenuItem(PLAY_MV_MENU_ITEM_TEXT);
     // 播放队列右键菜单：收藏
-    private CustomMenuItem playQueueCollectMenuItem = new CustomMenuItem(COLLECT_MENU_ITEM_TEXT);
+    private final CustomMenuItem playQueueCollectMenuItem = new CustomMenuItem(COLLECT_MENU_ITEM_TEXT);
     // 播放队列右键菜单：下载
-    private CustomMenuItem playQueueDownloadMenuItem = new CustomMenuItem(DOWNLOAD_MENU_ITEM_TEXT);
+    private final CustomMenuItem playQueueDownloadMenuItem = new CustomMenuItem(DOWNLOAD_MENU_ITEM_TEXT);
     // 播放队列右键菜单：查看评论
-    private CustomMenuItem playQueueCommentMenuItem = new CustomMenuItem(COMMENT_MENU_ITEM_TEXT);
+    private final CustomMenuItem playQueueCommentMenuItem = new CustomMenuItem(COMMENT_MENU_ITEM_TEXT);
     // 播放队列右键菜单：查看乐谱
-    private CustomMenuItem playQueueSheetMenuItem = new CustomMenuItem(SHEET_MENU_ITEM_TEXT);
+    private final CustomMenuItem playQueueSheetMenuItem = new CustomMenuItem(SHEET_MENU_ITEM_TEXT);
     // 播放队列右键菜单：搜索这首歌曲
-    private CustomMenuItem playQueueSearchSongMenuItem = new CustomMenuItem(SEARCH_SONG_MENU_ITEM_TEXT);
+    private final CustomMenuItem playQueueSearchSongMenuItem = new CustomMenuItem(SEARCH_SONG_MENU_ITEM_TEXT);
     // 播放队列右键菜单：查看相似歌曲
-    private CustomMenuItem playQueueSimilarSongMenuItem = new CustomMenuItem(SIMILAR_SONG_MENU_ITEM_TEXT);
+    private final CustomMenuItem playQueueSimilarSongMenuItem = new CustomMenuItem(SIMILAR_SONG_MENU_ITEM_TEXT);
     // 播放队列右键菜单：查看相关歌单
-    private CustomMenuItem playQueueRelatedPlaylistMenuItem = new CustomMenuItem(RELATED_PLAYLIST_MENU_ITEM_TEXT);
+    private final CustomMenuItem playQueueRelatedPlaylistMenuItem = new CustomMenuItem(RELATED_PLAYLIST_MENU_ITEM_TEXT);
     // 播放队列右键菜单：查看歌手/作者
-    private CustomMenuItem playQueueAuthorMenuItem = new CustomMenuItem(AUTHOR_MENU_ITEM_TEXT);
+    private final CustomMenuItem playQueueAuthorMenuItem = new CustomMenuItem(AUTHOR_MENU_ITEM_TEXT);
     // 播放队列右键菜单：查看专辑/电台
-    private CustomMenuItem playQueueAlbumMenuItem = new CustomMenuItem(ALBUM_MENU_ITEM_TEXT);
+    private final CustomMenuItem playQueueAlbumMenuItem = new CustomMenuItem(ALBUM_MENU_ITEM_TEXT);
     // 播放队列右键菜单：查看推荐电台
-    private CustomMenuItem playQueueRecRadioMenuItem = new CustomMenuItem(REC_RADIO_MENU_ITEM_TEXT);
+    private final CustomMenuItem playQueueRecRadioMenuItem = new CustomMenuItem(REC_RADIO_MENU_ITEM_TEXT);
     // 播放队列右键菜单：查看相关 MV
-    private CustomMenuItem playQueueRelatedMvMenuItem = new CustomMenuItem(RELATED_MV_MENU_ITEM_TEXT);
+    private final CustomMenuItem playQueueRelatedMvMenuItem = new CustomMenuItem(RELATED_MV_MENU_ITEM_TEXT);
     // 播放队列右键菜单：复制名称
-    private CustomMenuItem playQueueCopyNameMenuItem = new CustomMenuItem(COPY_NAME_MENU_ITEM_TEXT);
+    private final CustomMenuItem playQueueCopyNameMenuItem = new CustomMenuItem(COPY_NAME_MENU_ITEM_TEXT);
     // 播放队列右键菜单：打开文件所在位置
-    private CustomMenuItem playQueueLocateFileMenuItem = new CustomMenuItem(LOCATE_FILE_MENU_ITEM_TEXT);
+    private final CustomMenuItem playQueueLocateFileMenuItem = new CustomMenuItem(LOCATE_FILE_MENU_ITEM_TEXT);
     // 播放队列右键菜单：编辑歌曲信息
-    private CustomMenuItem playQueueEditInfoMenuItem = new CustomMenuItem(EDIT_INFO_MENU_ITEM_TEXT);
+    private final CustomMenuItem playQueueEditInfoMenuItem = new CustomMenuItem(EDIT_INFO_MENU_ITEM_TEXT);
     // 播放队列右键菜单：删除
-    private CustomMenuItem playQueueRemoveMenuItem = new CustomMenuItem(REMOVE_MENU_ITEM_TEXT);
+    private final CustomMenuItem playQueueRemoveMenuItem = new CustomMenuItem(REMOVE_MENU_ITEM_TEXT);
     // 播放队列工具栏
-    private CustomToolBar playQueueToolBar = new CustomToolBar();
+    private final CustomToolBar playQueueToolBar = new CustomToolBar();
     // 删除选中歌曲按钮
-    private CustomButton playQueueRemoveToolButton = new CustomButton(removeIcon);
+    private final CustomButton playQueueRemoveToolButton = new CustomButton(removeIcon);
     // 清空播放队列按钮
-    private CustomButton playQueueClearToolButton = new CustomButton(clearIcon);
+    private final CustomButton playQueueClearToolButton = new CustomButton(clearIcon);
     // 去重按钮
-    private CustomButton playQueueDuplicateToolButton = new CustomButton(duplicateIcon);
+    private final CustomButton playQueueDuplicateToolButton = new CustomButton(duplicateIcon);
     // 倒序按钮
-    private CustomButton playQueueReverseToolButton = new CustomButton(reverseIcon);
+    private final CustomButton playQueueReverseToolButton = new CustomButton(reverseIcon);
     // 歌曲数量标签
-    private CustomLabel playQueueCountLabel = new CustomLabel(String.format(TOTAL_MSG, 0));
+    private final CustomLabel playQueueCountLabel = new CustomLabel(String.format(TOTAL_MSG, 0));
 
     // 描述面板弹出菜单
-    private CustomPopupMenu descriptionPanelPopupMenu = new CustomPopupMenu(THIS);
-    private CustomMenuItem saveDescCoverImgMenuItem = new CustomMenuItem(I18n.getText("saveDescCover"));
-    private CustomMenuItem saveDescBgImgMenuItem = new CustomMenuItem(I18n.getText("saveDescBg"));
-    private CustomMenuItem copyDescNameMenuItem = new CustomMenuItem(I18n.getText("copyDescName"));
-    private CustomMenuItem copyDescTagMenuItem = new CustomMenuItem(I18n.getText("copyDescTag"));
-    private CustomMenuItem copyDescMenuItem = new CustomMenuItem(I18n.getText("copyDesc"));
-    private CustomPanel playlistDescriptionPanel = new CustomPanel();
-    private CustomPanel albumDescriptionPanel = new CustomPanel();
-    private CustomPanel artistDescriptionPanel = new CustomPanel();
-    private CustomPanel radioDescriptionPanel = new CustomPanel();
-    private CustomPanel rankDescriptionPanel = new CustomPanel();
-    private CustomPanel userDescriptionPanel = new CustomPanel();
-    private CustomPanel recommendItemDescriptionPanel = new CustomPanel();
-    private CustomPanel collectionItemDescriptionPanel = new CustomPanel();
+    private final CustomPopupMenu descriptionPanelPopupMenu = new CustomPopupMenu(THIS);
+    private final CustomMenuItem saveDescCoverImgMenuItem = new CustomMenuItem(I18n.getText("saveDescCover"));
+    private final CustomMenuItem saveDescBgImgMenuItem = new CustomMenuItem(I18n.getText("saveDescBg"));
+    private final CustomMenuItem copyDescNameMenuItem = new CustomMenuItem(I18n.getText("copyDescName"));
+    private final CustomMenuItem copyDescTagMenuItem = new CustomMenuItem(I18n.getText("copyDescTag"));
+    private final CustomMenuItem copyDescMenuItem = new CustomMenuItem(I18n.getText("copyDesc"));
+    private final CustomPanel playlistDescriptionPanel = new CustomPanel();
+    private final CustomPanel albumDescriptionPanel = new CustomPanel();
+    private final CustomPanel artistDescriptionPanel = new CustomPanel();
+    private final CustomPanel radioDescriptionPanel = new CustomPanel();
+    private final CustomPanel rankDescriptionPanel = new CustomPanel();
+    private final CustomPanel userDescriptionPanel = new CustomPanel();
+    private final CustomPanel recommendItemDescriptionPanel = new CustomPanel();
+    private final CustomPanel collectionItemDescriptionPanel = new CustomPanel();
     // 歌单/专辑/歌手/电台封面图和名称标签
-    private CustomLabel playlistCoverAndNameLabel = new CustomLabel();
-    private CustomLabel albumCoverAndNameLabel = new CustomLabel();
-    private CustomLabel artistCoverAndNameLabel = new CustomLabel();
-    private CustomLabel radioCoverAndNameLabel = new CustomLabel();
-    private CustomLabel rankCoverAndNameLabel = new CustomLabel();
-    private CustomLabel userCoverAndNameLabel = new CustomLabel();
-    private CustomLabel recommendItemCoverAndNameLabel = new CustomLabel();
-    private CustomLabel collectionItemCoverAndNameLabel = new CustomLabel();
+    private final CustomLabel playlistCoverAndNameLabel = new CustomLabel();
+    private final CustomLabel albumCoverAndNameLabel = new CustomLabel();
+    private final CustomLabel artistCoverAndNameLabel = new CustomLabel();
+    private final CustomLabel radioCoverAndNameLabel = new CustomLabel();
+    private final CustomLabel rankCoverAndNameLabel = new CustomLabel();
+    private final CustomLabel userCoverAndNameLabel = new CustomLabel();
+    private final CustomLabel recommendItemCoverAndNameLabel = new CustomLabel();
+    private final CustomLabel collectionItemCoverAndNameLabel = new CustomLabel();
     // 歌单标签
-    private CustomLabel playlistTagLabel = new CustomLabel();
-    private CustomLabel artistTagLabel = new CustomLabel();
-    private CustomLabel radioTagLabel = new CustomLabel();
-    private CustomLabel userTagLabel = new CustomLabel();
-    private CustomLabel recommendItemTagLabel = new CustomLabel();
-    private CustomLabel collectionItemTagLabel = new CustomLabel();
+    private final CustomLabel playlistTagLabel = new CustomLabel();
+    private final CustomLabel artistTagLabel = new CustomLabel();
+    private final CustomLabel radioTagLabel = new CustomLabel();
+    private final CustomLabel userTagLabel = new CustomLabel();
+    private final CustomLabel recommendItemTagLabel = new CustomLabel();
+    private final CustomLabel collectionItemTagLabel = new CustomLabel();
     // 歌单/专辑/歌手/电台描述标签
-    private CustomLabel playlistDescriptionLabel = new CustomLabel();
-    private CustomLabel albumDescriptionLabel = new CustomLabel();
-    private CustomLabel artistDescriptionLabel = new CustomLabel();
-    private CustomLabel radioDescriptionLabel = new CustomLabel();
-    private CustomLabel rankDescriptionLabel = new CustomLabel();
-    private CustomLabel userDescriptionLabel = new CustomLabel();
-    private CustomLabel recommendItemDescriptionLabel = new CustomLabel();
-    private CustomLabel collectionItemDescriptionLabel = new CustomLabel();
+    private final CustomLabel playlistDescriptionLabel = new CustomLabel();
+    private final CustomLabel albumDescriptionLabel = new CustomLabel();
+    private final CustomLabel artistDescriptionLabel = new CustomLabel();
+    private final CustomLabel radioDescriptionLabel = new CustomLabel();
+    private final CustomLabel rankDescriptionLabel = new CustomLabel();
+    private final CustomLabel userDescriptionLabel = new CustomLabel();
+    private final CustomLabel recommendItemDescriptionLabel = new CustomLabel();
+    private final CustomLabel collectionItemDescriptionLabel = new CustomLabel();
     // 描述部分滚动面板
-    private CustomScrollPane playlistDescriptionScrollPane = new CustomScrollPane(playlistDescriptionPanel);
-    private CustomScrollPane albumDescriptionScrollPane = new CustomScrollPane(albumDescriptionPanel);
-    private CustomScrollPane artistDescriptionScrollPane = new CustomScrollPane(artistDescriptionPanel);
-    private CustomScrollPane radioDescriptionScrollPane = new CustomScrollPane(radioDescriptionPanel);
-    private CustomScrollPane rankDescriptionScrollPane = new CustomScrollPane(rankDescriptionPanel);
-    private CustomScrollPane userDescriptionScrollPane = new CustomScrollPane(userDescriptionPanel);
-    private CustomScrollPane recommendItemDescriptionScrollPane = new CustomScrollPane(recommendItemDescriptionPanel);
-    private CustomScrollPane collectionItemDescriptionScrollPane = new CustomScrollPane(collectionItemDescriptionPanel);
+    private final CustomScrollPane playlistDescriptionScrollPane = new CustomScrollPane(playlistDescriptionPanel);
+    private final CustomScrollPane albumDescriptionScrollPane = new CustomScrollPane(albumDescriptionPanel);
+    private final CustomScrollPane artistDescriptionScrollPane = new CustomScrollPane(artistDescriptionPanel);
+    private final CustomScrollPane radioDescriptionScrollPane = new CustomScrollPane(radioDescriptionPanel);
+    private final CustomScrollPane rankDescriptionScrollPane = new CustomScrollPane(rankDescriptionPanel);
+    private final CustomScrollPane userDescriptionScrollPane = new CustomScrollPane(userDescriptionPanel);
+    private final CustomScrollPane recommendItemDescriptionScrollPane = new CustomScrollPane(recommendItemDescriptionPanel);
+    private final CustomScrollPane collectionItemDescriptionScrollPane = new CustomScrollPane(collectionItemDescriptionPanel);
     // 描述部分总面板
-    private CustomPanel playlistDescriptionOuterPanel = new CustomPanel();
-    private CustomPanel albumDescriptionOuterPanel = new CustomPanel();
-    private CustomPanel artistDescriptionOuterPanel = new CustomPanel();
-    private CustomPanel radioDescriptionOuterPanel = new CustomPanel();
-    private CustomPanel rankDescriptionOuterPanel = new CustomPanel();
-    private CustomPanel userDescriptionOuterPanel = new CustomPanel();
-    private CustomPanel recommendItemDescriptionOuterPanel = new CustomPanel();
-    private CustomPanel collectionItemDescriptionOuterPanel = new CustomPanel();
+    private final CustomPanel playlistDescriptionOuterPanel = new CustomPanel();
+    private final CustomPanel albumDescriptionOuterPanel = new CustomPanel();
+    private final CustomPanel artistDescriptionOuterPanel = new CustomPanel();
+    private final CustomPanel radioDescriptionOuterPanel = new CustomPanel();
+    private final CustomPanel rankDescriptionOuterPanel = new CustomPanel();
+    private final CustomPanel userDescriptionOuterPanel = new CustomPanel();
+    private final CustomPanel recommendItemDescriptionOuterPanel = new CustomPanel();
+    private final CustomPanel collectionItemDescriptionOuterPanel = new CustomPanel();
     // 描述部分收藏面板
-    private CustomPanel playlistDescriptionCollectionPanel = new CustomPanel();
-    private CustomPanel albumDescriptionCollectionPanel = new CustomPanel();
-    private CustomPanel artistDescriptionCollectionPanel = new CustomPanel();
-    private CustomPanel radioDescriptionCollectionPanel = new CustomPanel();
-    private CustomPanel rankDescriptionCollectionPanel = new CustomPanel();
-    private CustomPanel userDescriptionCollectionPanel = new CustomPanel();
-    private CustomPanel recommendItemDescriptionCollectionPanel = new CustomPanel();
-    private CustomPanel collectionItemDescriptionCollectionPanel = new CustomPanel();
+    private final CustomPanel playlistDescriptionCollectionPanel = new CustomPanel();
+    private final CustomPanel albumDescriptionCollectionPanel = new CustomPanel();
+    private final CustomPanel artistDescriptionCollectionPanel = new CustomPanel();
+    private final CustomPanel radioDescriptionCollectionPanel = new CustomPanel();
+    private final CustomPanel rankDescriptionCollectionPanel = new CustomPanel();
+    private final CustomPanel userDescriptionCollectionPanel = new CustomPanel();
+    private final CustomPanel recommendItemDescriptionCollectionPanel = new CustomPanel();
+    private final CustomPanel collectionItemDescriptionCollectionPanel = new CustomPanel();
     // 描述部分收藏按钮
-    private CustomButton playlistDescriptionCollectionButton = new CustomButton();
-    private CustomButton albumDescriptionCollectionButton = new CustomButton();
-    private CustomButton artistDescriptionCollectionButton = new CustomButton();
-    private CustomButton radioDescriptionCollectionButton = new CustomButton();
-    private CustomButton rankDescriptionCollectionButton = new CustomButton();
-    private CustomButton userDescriptionCollectionButton = new CustomButton();
-    private CustomButton recommendItemDescriptionCollectionButton = new CustomButton();
-    private CustomButton collectionItemDescriptionCollectionButton = new CustomButton();
+    private final CustomButton playlistDescriptionCollectionButton = new CustomButton();
+    private final CustomButton albumDescriptionCollectionButton = new CustomButton();
+    private final CustomButton artistDescriptionCollectionButton = new CustomButton();
+    private final CustomButton radioDescriptionCollectionButton = new CustomButton();
+    private final CustomButton rankDescriptionCollectionButton = new CustomButton();
+    private final CustomButton userDescriptionCollectionButton = new CustomButton();
+    private final CustomButton recommendItemDescriptionCollectionButton = new CustomButton();
+    private final CustomButton collectionItemDescriptionCollectionButton = new CustomButton();
 
     // 全局 Panel
-    public GlobalPanel globalPanel = new GlobalPanel();
+    public final GlobalPanel globalPanel = new GlobalPanel();
     // 页面切换 Panel
-    private CustomPanel changePanePanel = new CustomPanel();
+    private final CustomPanel changePanePanel = new CustomPanel();
     // 控制面板 Panel
-    private CustomPanel controlPanel = new CustomPanel();
+    private final CustomPanel controlPanel = new CustomPanel();
     // 歌词控制面板 Panel
-    private CustomPanel controlLyricPanel = new CustomPanel();
+    private final CustomPanel controlLyricPanel = new CustomPanel();
 
     // 顶部盒子
-    private CustomBox topBox = new CustomBox(BoxLayout.X_AXIS);
+    private final CustomBox topBox = new CustomBox(BoxLayout.X_AXIS);
     // 左部工具条和歌曲列表盒子
-    private CustomBox leftBox = new CustomBox(BoxLayout.Y_AXIS);
-    private CustomBox netLeftBox = new CustomBox(BoxLayout.Y_AXIS);
-    private CustomBox netPlaylistLeftBox = new CustomBox(BoxLayout.Y_AXIS);
-    private CustomBox netAlbumLeftBox = new CustomBox(BoxLayout.Y_AXIS);
-    private CustomBox netArtistLeftBox = new CustomBox(BoxLayout.Y_AXIS);
-    private CustomBox netRadioLeftBox = new CustomBox(BoxLayout.Y_AXIS);
-    private CustomBox netMvLeftBox = new CustomBox(BoxLayout.Y_AXIS);
-    private CustomBox netRankLeftBox = new CustomBox(BoxLayout.Y_AXIS);
-    private CustomBox netUserLeftBox = new CustomBox(BoxLayout.Y_AXIS);
-    private CustomBox recommendLeftBox = new CustomBox(BoxLayout.Y_AXIS);
-    private CustomBox collectionLeftBox = new CustomBox(BoxLayout.Y_AXIS);
-    private CustomBox downloadLeftBox = new CustomBox(BoxLayout.Y_AXIS);
-    private CustomBox playQueueLeftBox = new CustomBox(BoxLayout.Y_AXIS);
+    private final CustomBox leftBox = new CustomBox(BoxLayout.Y_AXIS);
+    private final CustomBox netLeftBox = new CustomBox(BoxLayout.Y_AXIS);
+    private final CustomBox netPlaylistLeftBox = new CustomBox(BoxLayout.Y_AXIS);
+    private final CustomBox netAlbumLeftBox = new CustomBox(BoxLayout.Y_AXIS);
+    private final CustomBox netArtistLeftBox = new CustomBox(BoxLayout.Y_AXIS);
+    private final CustomBox netRadioLeftBox = new CustomBox(BoxLayout.Y_AXIS);
+    private final CustomBox netMvLeftBox = new CustomBox(BoxLayout.Y_AXIS);
+    private final CustomBox netRankLeftBox = new CustomBox(BoxLayout.Y_AXIS);
+    private final CustomBox netUserLeftBox = new CustomBox(BoxLayout.Y_AXIS);
+    private final CustomBox recommendLeftBox = new CustomBox(BoxLayout.Y_AXIS);
+    private final CustomBox collectionLeftBox = new CustomBox(BoxLayout.Y_AXIS);
+    private final CustomBox downloadLeftBox = new CustomBox(BoxLayout.Y_AXIS);
+    private final CustomBox playQueueLeftBox = new CustomBox(BoxLayout.Y_AXIS);
     // 左部收藏列表盒子
-    private CustomBox musicCollectionLeftBox = new CustomBox(BoxLayout.Y_AXIS);
-    private CustomBox playlistCollectionLeftBox = new CustomBox(BoxLayout.Y_AXIS);
-    private CustomBox albumCollectionLeftBox = new CustomBox(BoxLayout.Y_AXIS);
-    private CustomBox artistCollectionLeftBox = new CustomBox(BoxLayout.Y_AXIS);
-    private CustomBox radioCollectionLeftBox = new CustomBox(BoxLayout.Y_AXIS);
-    private CustomBox mvCollectionLeftBox = new CustomBox(BoxLayout.Y_AXIS);
-    private CustomBox rankCollectionLeftBox = new CustomBox(BoxLayout.Y_AXIS);
-    private CustomBox userCollectionLeftBox = new CustomBox(BoxLayout.Y_AXIS);
+    private final CustomBox musicCollectionLeftBox = new CustomBox(BoxLayout.Y_AXIS);
+    private final CustomBox playlistCollectionLeftBox = new CustomBox(BoxLayout.Y_AXIS);
+    private final CustomBox albumCollectionLeftBox = new CustomBox(BoxLayout.Y_AXIS);
+    private final CustomBox artistCollectionLeftBox = new CustomBox(BoxLayout.Y_AXIS);
+    private final CustomBox radioCollectionLeftBox = new CustomBox(BoxLayout.Y_AXIS);
+    private final CustomBox mvCollectionLeftBox = new CustomBox(BoxLayout.Y_AXIS);
+    private final CustomBox rankCollectionLeftBox = new CustomBox(BoxLayout.Y_AXIS);
+    private final CustomBox userCollectionLeftBox = new CustomBox(BoxLayout.Y_AXIS);
     // 底部进度条和控制面板盒子
-    private CustomBox bottomBox = new CustomBox(BoxLayout.Y_AXIS);
+    private final CustomBox bottomBox = new CustomBox(BoxLayout.Y_AXIS);
     // 进度条水平盒子
-    private CustomBox progressBox = new CustomBox(BoxLayout.X_AXIS);
+    private final CustomBox progressBox = new CustomBox(BoxLayout.X_AXIS);
     // 控制面板水平盒子
-    private CustomBox controlBox = new CustomBox(BoxLayout.X_AXIS);
+    private final CustomBox controlBox = new CustomBox(BoxLayout.X_AXIS);
     // 播放页的中心区域，在普通歌词列表和全幅 Folia 歌词之间切换
-    private CardLayout lyricViewLayout = new CardLayout();
-    private CustomPanel lyricViewPanel = new CustomPanel(lyricViewLayout);
+    private final CardLayout lyricViewLayout = new CardLayout();
+    private final CustomPanel lyricViewPanel = new CustomPanel(lyricViewLayout);
     // 歌曲信息和歌词盒子
-    private CustomBox infoAndLyricBox = new CustomBox(BoxLayout.X_AXIS);
+    private final CustomBox infoAndLyricBox = new CustomBox(BoxLayout.X_AXIS);
     // 歌词和频谱盒子
-    private CustomBox lyricAndSpecBox = new CustomBox(BoxLayout.Y_AXIS);
+    private final CustomBox lyricAndSpecBox = new CustomBox(BoxLayout.Y_AXIS);
     // 左边专辑和标签盒子
-    private CustomBox leftInfoBox = new CustomBox(BoxLayout.Y_AXIS);
+    private final CustomBox leftInfoBox = new CustomBox(BoxLayout.Y_AXIS);
     // 列表盒子(除搜索工具框，下面所有部分)
-    private CustomBox playlistListBox = new CustomBox(BoxLayout.X_AXIS);
-    private CustomBox albumListBox = new CustomBox(BoxLayout.X_AXIS);
-    private CustomBox artistListBox = new CustomBox(BoxLayout.X_AXIS);
-    private CustomBox radioListBox = new CustomBox(BoxLayout.X_AXIS);
-    private CustomBox rankListBox = new CustomBox(BoxLayout.X_AXIS);
-    private CustomBox userListBox = new CustomBox(BoxLayout.X_AXIS);
-    private CustomBox recommendItemListBox = new CustomBox(BoxLayout.X_AXIS);
-    private CustomBox collectionItemListBox = new CustomBox(BoxLayout.X_AXIS);
+    private final CustomBox playlistListBox = new CustomBox(BoxLayout.X_AXIS);
+    private final CustomBox albumListBox = new CustomBox(BoxLayout.X_AXIS);
+    private final CustomBox artistListBox = new CustomBox(BoxLayout.X_AXIS);
+    private final CustomBox radioListBox = new CustomBox(BoxLayout.X_AXIS);
+    private final CustomBox rankListBox = new CustomBox(BoxLayout.X_AXIS);
+    private final CustomBox userListBox = new CustomBox(BoxLayout.X_AXIS);
+    private final CustomBox recommendItemListBox = new CustomBox(BoxLayout.X_AXIS);
+    private final CustomBox collectionItemListBox = new CustomBox(BoxLayout.X_AXIS);
     // 列表和数量标签盒子
-    private CustomBox playlistListCountBox = new CustomBox(BoxLayout.Y_AXIS);
-    private CustomBox albumListCountBox = new CustomBox(BoxLayout.Y_AXIS);
-    private CustomBox artistListCountBox = new CustomBox(BoxLayout.Y_AXIS);
-    private CustomBox radioListCountBox = new CustomBox(BoxLayout.Y_AXIS);
-    private CustomBox rankListCountBox = new CustomBox(BoxLayout.Y_AXIS);
-    private CustomBox userListCountBox = new CustomBox(BoxLayout.Y_AXIS);
-    private CustomBox recommendItemListCountBox = new CustomBox(BoxLayout.Y_AXIS);
-    private CustomBox collectionItemListCountBox = new CustomBox(BoxLayout.Y_AXIS);
+    private final CustomBox playlistListCountBox = new CustomBox(BoxLayout.Y_AXIS);
+    private final CustomBox albumListCountBox = new CustomBox(BoxLayout.Y_AXIS);
+    private final CustomBox artistListCountBox = new CustomBox(BoxLayout.Y_AXIS);
+    private final CustomBox radioListCountBox = new CustomBox(BoxLayout.Y_AXIS);
+    private final CustomBox rankListCountBox = new CustomBox(BoxLayout.Y_AXIS);
+    private final CustomBox userListCountBox = new CustomBox(BoxLayout.Y_AXIS);
+    private final CustomBox recommendItemListCountBox = new CustomBox(BoxLayout.Y_AXIS);
+    private final CustomBox collectionItemListCountBox = new CustomBox(BoxLayout.Y_AXIS);
 
     // 评论盒子
-    private CustomBox netCommentBox = new CustomBox(BoxLayout.Y_AXIS);
+    private final CustomBox netCommentBox = new CustomBox(BoxLayout.Y_AXIS);
     // 评论列表
-    private CustomList<NetCommentInfo> netCommentList = new CustomList<>();
-    private CustomScrollPane netCommentScrollPane = new CustomScrollPane(netCommentList);
-    private DefaultListModel<NetCommentInfo> netCommentListModel = new DefaultListModel<>();
+    private final CustomList<NetCommentInfo> netCommentList = new CustomList<>();
+    private final CustomScrollPane netCommentScrollPane = new CustomScrollPane(netCommentList);
+    private final DefaultListModel<NetCommentInfo> netCommentListModel = new DefaultListModel<>();
     // 评论右键弹出菜单
-    private CustomPopupMenu netCommentPopupMenu = new CustomPopupMenu(THIS);
+    private final CustomPopupMenu netCommentPopupMenu = new CustomPopupMenu(THIS);
     // 评论右键菜单：复制评论
-    private CustomMenuItem netCommentCopyMenuItem = new CustomMenuItem(I18n.getText("commentCopy"));
+    private final CustomMenuItem netCommentCopyMenuItem = new CustomMenuItem(I18n.getText("commentCopy"));
     // 评论右键菜单：导出用户头像
-    private CustomMenuItem netCommentSaveProfileMenuItem = new CustomMenuItem(I18n.getText("saveProfile"));
+    private final CustomMenuItem netCommentSaveProfileMenuItem = new CustomMenuItem(I18n.getText("saveProfile"));
     // 评论右键菜单：查看用户
-    private CustomMenuItem netCommentUserMenuItem = new CustomMenuItem(I18n.getText("commentUser"));
+    private final CustomMenuItem netCommentUserMenuItem = new CustomMenuItem(I18n.getText("commentUser"));
     // 评论右键菜单：查看用户歌单
-    private CustomMenuItem netCommentPlaylistMenuItem = new CustomMenuItem(I18n.getText("commentPlaylist"));
+    private final CustomMenuItem netCommentPlaylistMenuItem = new CustomMenuItem(I18n.getText("commentPlaylist"));
     // 评论右键菜单：查看用户专辑
-    private CustomMenuItem netCommentAlbumMenuItem = new CustomMenuItem(I18n.getText("commentAlbum"));
+    private final CustomMenuItem netCommentAlbumMenuItem = new CustomMenuItem(I18n.getText("commentAlbum"));
     // 评论工具栏
-    private CustomToolBar netCommentToolBar = new CustomToolBar();
+    private final CustomToolBar netCommentToolBar = new CustomToolBar();
     // 评论返回按钮
-    private CustomButton netCommentBackwardButton = new CustomButton(backwardIcon);
+    private final CustomButton netCommentBackwardButton = new CustomButton(backwardIcon);
     // 评论标题标签
-    private CustomLabel netCommentTitleLabel = new CustomLabel();
+    private final CustomLabel netCommentTitleLabel = new CustomLabel();
     // 评论类型下拉框
-    private CustomComboBox<String> netCommentTypeComboBox = new CustomComboBox<>();
+    private final CustomComboBox<String> netCommentTypeComboBox = new CustomComboBox<>();
     // 评论刷新按钮
-    private CustomButton netCommentRefreshButton = new CustomButton(refreshIcon);
+    private final CustomButton netCommentRefreshButton = new CustomButton(refreshIcon);
     // 评论页数框
-    private CustomTextField netCommentPageTextField = new CustomTextField(3);
+    private final CustomTextField netCommentPageTextField = new CustomTextField(3);
     // 评论跳页按钮
-    private CustomButton netCommentGoButton = new CustomButton(goIcon);
+    private final CustomButton netCommentGoButton = new CustomButton(goIcon);
     // 评论第一页按钮
-    private CustomButton netCommentStartPageButton = new CustomButton(startPageIcon);
+    private final CustomButton netCommentStartPageButton = new CustomButton(startPageIcon);
     // 评论上一页按钮
-    private CustomButton netCommentLastPageButton = new CustomButton(lastPageIcon);
+    private final CustomButton netCommentLastPageButton = new CustomButton(lastPageIcon);
     // 评论下一页按钮
-    private CustomButton netCommentNextPageButton = new CustomButton(nextPageIcon);
+    private final CustomButton netCommentNextPageButton = new CustomButton(nextPageIcon);
     // 评论最后一页按钮
-    private CustomButton netCommentEndPageButton = new CustomButton(endPageIcon);
+    private final CustomButton netCommentEndPageButton = new CustomButton(endPageIcon);
     // 评论数量面板
-    private CustomPanel netCommentCountPanel = new CustomPanel();
+    private final CustomPanel netCommentCountPanel = new CustomPanel();
     // 评论数量标签
-    private CustomLabel netCommentCountLabel = new CustomLabel();
+    private final CustomLabel netCommentCountLabel = new CustomLabel();
     // 当前显示评论的对象信息
     private NetResource currCommentResource;
 
     // 乐谱盒子
-    private CustomBox netSheetBox = new CustomBox(BoxLayout.Y_AXIS);
+    private final CustomBox netSheetBox = new CustomBox(BoxLayout.Y_AXIS);
     // 乐谱列表
-    private CustomList<NetSheetInfo> netSheetList = new CustomList<>();
-    private CustomScrollPane netSheetScrollPane = new CustomScrollPane(netSheetList);
-    private DefaultListModel<NetSheetInfo> netSheetListModel = new DefaultListModel<>();
+    private final CustomList<NetSheetInfo> netSheetList = new CustomList<>();
+    private final CustomScrollPane netSheetScrollPane = new CustomScrollPane(netSheetList);
+    private final DefaultListModel<NetSheetInfo> netSheetListModel = new DefaultListModel<>();
     // 乐谱右键弹出菜单
-    private CustomPopupMenu netSheetPopupMenu = new CustomPopupMenu(THIS);
+    private final CustomPopupMenu netSheetPopupMenu = new CustomPopupMenu(THIS);
     // 乐谱右键菜单：查看乐谱
-    private CustomMenuItem netSheetBrowseMenuItem = new CustomMenuItem(I18n.getText("sheetBrowse"));
+    private final CustomMenuItem netSheetBrowseMenuItem = new CustomMenuItem(I18n.getText("sheetBrowse"));
     // 乐谱右键菜单：复制名称
-    private CustomMenuItem netSheetCopyNameMenuItem = new CustomMenuItem(I18n.getText("sheetCopy"));
+    private final CustomMenuItem netSheetCopyNameMenuItem = new CustomMenuItem(I18n.getText("sheetCopy"));
     // 乐谱工具栏
-    private CustomToolBar netSheetToolBar = new CustomToolBar();
+    private final CustomToolBar netSheetToolBar = new CustomToolBar();
     // 乐谱返回按钮
-    private CustomButton netSheetBackwardButton = new CustomButton(backwardIcon);
+    private final CustomButton netSheetBackwardButton = new CustomButton(backwardIcon);
     // 乐谱标题标签
-    private CustomLabel netSheetTitleLabel = new CustomLabel();
+    private final CustomLabel netSheetTitleLabel = new CustomLabel();
     //    // 乐谱类型下拉框
 //    private CustomComboBox<String> netSheetTypeComboBox = new CustomComboBox<>();
     // 乐谱刷新按钮
-    private CustomButton netSheetRefreshButton = new CustomButton(refreshIcon);
+    private final CustomButton netSheetRefreshButton = new CustomButton(refreshIcon);
     // 乐谱页数框
-    private CustomTextField netSheetPageTextField = new CustomTextField(3);
+    private final CustomTextField netSheetPageTextField = new CustomTextField(3);
     // 乐谱跳页按钮
-    private CustomButton netSheetGoButton = new CustomButton(goIcon);
+    private final CustomButton netSheetGoButton = new CustomButton(goIcon);
     // 乐谱第一页按钮
-    private CustomButton netSheetStartPageButton = new CustomButton(startPageIcon);
+    private final CustomButton netSheetStartPageButton = new CustomButton(startPageIcon);
     // 乐谱上一页按钮
-    private CustomButton netSheetLastPageButton = new CustomButton(lastPageIcon);
+    private final CustomButton netSheetLastPageButton = new CustomButton(lastPageIcon);
     // 乐谱下一页按钮
-    private CustomButton netSheetNextPageButton = new CustomButton(nextPageIcon);
+    private final CustomButton netSheetNextPageButton = new CustomButton(nextPageIcon);
     // 乐谱最后一页按钮
-    private CustomButton netSheetEndPageButton = new CustomButton(endPageIcon);
+    private final CustomButton netSheetEndPageButton = new CustomButton(endPageIcon);
     // 乐谱数量面板
-    private CustomPanel netSheetCountPanel = new CustomPanel();
+    private final CustomPanel netSheetCountPanel = new CustomPanel();
     // 乐谱数量标签
-    private CustomLabel netSheetCountLabel = new CustomLabel();
+    private final CustomLabel netSheetCountLabel = new CustomLabel();
     // 当前显示乐谱的歌曲信息
     private NetMusicInfo currSheetMusicInfo;
 
@@ -2417,19 +2418,19 @@ public class MainFrame extends JFrame {
     // 格言
     private String motto;
     // 格言弹出菜单
-    private CustomPopupMenu mottoPopupMenu = new CustomPopupMenu(THIS);
+    private final CustomPopupMenu mottoPopupMenu = new CustomPopupMenu(THIS);
     // 格言右键菜单：复制格言
-    private CustomMenuItem copyMottoMenuItem = new CustomMenuItem(I18n.getText("copyMotto"));
+    private final CustomMenuItem copyMottoMenuItem = new CustomMenuItem(I18n.getText("copyMotto"));
     // 格言右键菜单：下一条格言
-    private CustomMenuItem nextMottoMenuItem = new CustomMenuItem(I18n.getText("nextMotto"));
+    private final CustomMenuItem nextMottoMenuItem = new CustomMenuItem(I18n.getText("nextMotto"));
 
     // loading 面板
-    private LoadingPanel loading = new LoadingPanel(THIS);
+    private final LoadingPanel loading = new LoadingPanel(THIS);
 
     // 托盘
-    private CustomPopupMenu trayPopupMenu = new CustomPopupMenu(THIS);
-    private CustomMenuItem openMainFrameMenuItem = new CustomMenuItem(I18n.getText("openMainFrame"));
-    private CustomMenuItem exitMenuItem = new CustomMenuItem(I18n.getText("exit") + TITLE);
+    private final CustomPopupMenu trayPopupMenu = new CustomPopupMenu(THIS);
+    private final CustomMenuItem openMainFrameMenuItem = new CustomMenuItem(I18n.getText("openMainFrame"));
+    private final CustomMenuItem exitMenuItem = new CustomMenuItem(I18n.getText("exit") + TITLE);
 
     // 频谱动画
     private Timer spectrumTimer;
@@ -2453,17 +2454,17 @@ public class MainFrame extends JFrame {
     private int row;
 
     // 执行多个动画的线程池，是使用多个 Timer 造成卡顿的替代方案！
-    private ExecutorService spectrumExecutor = Executors.newSingleThreadExecutor();
-    private ExecutorService bgImgExecutor = Executors.newSingleThreadExecutor();
-    private ExecutorService playExecutor = Executors.newSingleThreadExecutor();
-    private ExecutorService lyricExecutor = Executors.newSingleThreadExecutor();
-    private ExecutorService globalPanelExecutor = Executors.newSingleThreadExecutor();
+    private final ExecutorService spectrumExecutor = Executors.newSingleThreadExecutor();
+    private final ExecutorService bgImgExecutor = Executors.newSingleThreadExecutor();
+    private final ExecutorService playExecutor = Executors.newSingleThreadExecutor();
+    private final ExecutorService lyricExecutor = Executors.newSingleThreadExecutor();
+    private final ExecutorService globalPanelExecutor = Executors.newSingleThreadExecutor();
 
     // 其他需要多线程的操作提交给该线程池
-    private ExecutorService globalExecutor = Executors.newFixedThreadPool(5);
+    private final ExecutorService globalExecutor = Executors.newFixedThreadPool(5);
 
     // 桌面歌词对话框
-    public DesktopLyricDialog desktopLyricDialog = new DesktopLyricDialog(THIS);
+    public final DesktopLyricDialog desktopLyricDialog = new DesktopLyricDialog(THIS);
     // MV 播放对话框
     private VideoDialog videoDialog;
     // 迷你窗口
@@ -2481,7 +2482,7 @@ public class MainFrame extends JFrame {
     // 当前弹出的菜单
     public JPopupMenu currPopup;
     // 当前弹出的对话框
-    public List<AbstractShadowDialog> currDialogs = new ArrayList<>();
+    public final List<AbstractShadowDialog> currDialogs = new ArrayList<>();
 
     // 当前窗口坐标
     public int x;
@@ -3129,20 +3130,20 @@ public class MainFrame extends JFrame {
         BackgroundEffectConstants.darkerFactorIndex = config.getIntValue(ConfigConstants.DARKER_FACTOR_INDEX, BackgroundEffectConstants.darkerFactorIndex);
         // 载入歌曲下载路径
         String musicDownPath = config.getString(ConfigConstants.MUSIC_DOWN_PATH);
-        if (StringUtil.notEmpty(musicDownPath)) SimplePath.DOWNLOAD_MUSIC_PATH = musicDownPath;
-        FileUtil.mkDir(SimplePath.DOWNLOAD_MUSIC_PATH);
+        if (StringUtil.notEmpty(musicDownPath)) SimplePath.downloadMusicPath = musicDownPath;
+        FileUtil.mkDir(SimplePath.downloadMusicPath);
         // 载入 MV 下载路径
         String mvDownPath = config.getString(ConfigConstants.MV_DOWN_PATH);
-        if (StringUtil.notEmpty(mvDownPath)) SimplePath.DOWNLOAD_MV_PATH = mvDownPath;
-        FileUtil.mkDir(SimplePath.DOWNLOAD_MV_PATH);
+        if (StringUtil.notEmpty(mvDownPath)) SimplePath.downloadMvPath = mvDownPath;
+        FileUtil.mkDir(SimplePath.downloadMvPath);
         // 载入缓存路径
         String cachePath = config.getString(ConfigConstants.CACHE_PATH);
         if (StringUtil.notEmpty(cachePath)) {
-            SimplePath.CACHE_PATH = cachePath;
-            SimplePath.IMG_CACHE_PATH = cachePath + (cachePath.endsWith(File.separator) ? "" : File.separator) + "img" + File.separator;
+            SimplePath.cachePath = cachePath;
+            SimplePath.imgCachePath = cachePath + (cachePath.endsWith(File.separator) ? "" : File.separator) + "img" + File.separator;
         }
-        FileUtil.mkDir(SimplePath.CACHE_PATH);
-        FileUtil.mkDir(SimplePath.IMG_CACHE_PATH);
+        FileUtil.mkDir(SimplePath.cachePath);
+        FileUtil.mkDir(SimplePath.imgCachePath);
         // 载入最大缓存大小
         maxCacheSize = config.getLongValue(ConfigConstants.MAX_CACHE_SIZE, 1024);
         // 载入最大播放历史数量
@@ -3363,8 +3364,8 @@ public class MainFrame extends JFrame {
                     task = new Task(downloadList, type, musicInfo);
 
                     task.setOnFinished(() -> {
-                        String destMusicPath = SimplePath.DOWNLOAD_MUSIC_PATH + musicInfo.toDownloadFileName();
-                        String destLyricPath = SimplePath.DOWNLOAD_MUSIC_PATH + (verbatimTimeline ? musicInfo.toDownloadLmlFileName() : musicInfo.toDownloadLyricFileName());
+                        String destMusicPath = SimplePath.downloadMusicPath + musicInfo.toDownloadFileName();
+                        String destLyricPath = SimplePath.downloadMusicPath + (verbatimTimeline ? musicInfo.toDownloadLmlFileName() : musicInfo.toDownloadLyricFileName());
                         // 写入歌曲信息
                         MediaUtil.writeAudioFileInfo(destMusicPath, musicInfo);
                         // 自动下载歌词
@@ -3987,11 +3988,11 @@ public class MainFrame extends JFrame {
         // 存入暗角滤镜因子
         config.put(ConfigConstants.DARKER_FACTOR_INDEX, BackgroundEffectConstants.darkerFactorIndex);
         // 存入歌曲下载路径
-        config.put(ConfigConstants.MUSIC_DOWN_PATH, SimplePath.DOWNLOAD_MUSIC_PATH);
+        config.put(ConfigConstants.MUSIC_DOWN_PATH, SimplePath.downloadMusicPath);
         // 存入 MV 下载路径
-        config.put(ConfigConstants.MV_DOWN_PATH, SimplePath.DOWNLOAD_MV_PATH);
+        config.put(ConfigConstants.MV_DOWN_PATH, SimplePath.downloadMvPath);
         // 存入缓存路径
-        config.put(ConfigConstants.CACHE_PATH, SimplePath.CACHE_PATH);
+        config.put(ConfigConstants.CACHE_PATH, SimplePath.cachePath);
         // 存入最大缓存大小
         config.put(ConfigConstants.MAX_CACHE_SIZE, maxCacheSize);
         // 存入最大播放历史数量
@@ -4568,7 +4569,7 @@ public class MainFrame extends JFrame {
         closeSong.addActionListener(e -> unload());
         clearCache.addActionListener(e -> {
             ConfirmDialog confirmDialog = new ConfirmDialog(THIS,
-                    String.format(ASK_CLEAR_CACHE_MSG, FileUtil.getUnitString(FileUtil.size(new File(SimplePath.CACHE_PATH)))), YES, NO);
+                    String.format(ASK_CLEAR_CACHE_MSG, FileUtil.getUnitString(FileUtil.size(new File(SimplePath.cachePath)))), YES, NO);
             confirmDialog.showDialog();
             int response = confirmDialog.getResponse();
             if (response != ConfirmDialogOptions.YES) return;
@@ -7100,7 +7101,7 @@ public class MainFrame extends JFrame {
         leftBox.add(musicToolBar);
     }
 
-    public ListDataListener countListener = new ListDataListener() {
+    public final ListDataListener countListener = new ListDataListener() {
         @Override
         public void intervalAdded(ListDataEvent e) {
             DefaultListModel model = (DefaultListModel) e.getSource();
@@ -18624,7 +18625,7 @@ public class MainFrame extends JFrame {
             Task task = downloadList.getSelectedValue();
             File file = new File(task.getDest());
             DesktopUtil.explore(file.exists() ? file :
-                    task.isMusic() ? new File(SimplePath.DOWNLOAD_MUSIC_PATH) : new File(SimplePath.DOWNLOAD_MV_PATH));
+                    task.isMusic() ? new File(SimplePath.downloadMusicPath) : new File(SimplePath.downloadMvPath));
         });
         // 编辑歌曲信息菜单项
         downloadEditInfoMenuItem.addActionListener(e -> {
@@ -18668,8 +18669,8 @@ public class MainFrame extends JFrame {
                 String dest = task.getDest();
                 if (task.isMusic()) {
                     NetMusicInfo musicInfo = (NetMusicInfo) task.getResource();
-                    FileUtil.delete(SimplePath.DOWNLOAD_MUSIC_PATH + musicInfo.toDownloadLyricFileName());
-                    FileUtil.delete(SimplePath.DOWNLOAD_MUSIC_PATH + musicInfo.toDownloadLmlFileName());
+                    FileUtil.delete(SimplePath.downloadMusicPath + musicInfo.toDownloadLyricFileName());
+                    FileUtil.delete(SimplePath.downloadMusicPath + musicInfo.toDownloadLmlFileName());
                     AudioFile audioFile = new AudioFile(dest);
                     // 卸载正在播放的文件
                     if (player.loadedAudioFile(audioFile)) unload();
@@ -19159,7 +19160,7 @@ public class MainFrame extends JFrame {
             if (player.loadedNetMusic()) {
                 NetMusicInfo musicInfo = player.getMusicInfo();
                 String lyricFileName = verbatimTimeline ? musicInfo.toCacheLmlFileName() : musicInfo.toCacheLyricFileName();
-                lyricFile = new File(SimplePath.CACHE_PATH + lyricFileName);
+                lyricFile = new File(SimplePath.cachePath + lyricFileName);
                 String lyricStr = LyricUtil.getAppropriateLyricStr(musicInfo.getLyric(), verbatimTimeline);
                 FileUtil.writeStr(lyricStr, lyricFile);
             }
@@ -19431,14 +19432,17 @@ public class MainFrame extends JFrame {
         LyricListStyle style = lyricListStyle;
         FoliaLyrics lyrics = getFoliaLyrics(style);
         boolean showFolia = style.isFolia() && lyrics != null;
-        if (showFolia) updateFoliaLyrics(style, lyrics);
+        if (showFolia) {
+            if (!lyrics.isLoading()) updateFoliaLyrics(style, lyrics);
+            foliaLyricPanel.setTrackLoading(lyrics.isLoading());
+        }
         lyricViewLayout.show(lyricViewPanel, showFolia ? FOLIA_LYRIC_CARD : LyricListStyle.NORMAL.getId());
         if (!showFolia && nextLyric >= 0) lyricList.updateActiveIndex();
     }
 
     // 为已载入的无歌词歌曲提供 52Hz 需要的空时间轴
     private FoliaLyrics getFoliaLyrics(LyricListStyle style) {
-        FoliaLyrics lyrics = foliaLyrics;
+        FoliaLyrics lyrics = foliaLyrics.get();
         if (lyrics == null && style == LyricListStyle.RINGS_52HZ && player.loadedMusicResource())
             return FoliaLyrics.INSTRUMENTAL;
         return lyrics;
@@ -19448,7 +19452,7 @@ public class MainFrame extends JFrame {
     private void updateFoliaLyrics(LyricListStyle style, FoliaLyrics lyrics) {
         UIStyle theme = UIStyleStorage.currUIStyle;
         foliaLyricPanel.updateTrack(style, lyrics.lines, lyrics.type, player.getMetaMusicInfo(), theme.getTextColor(), theme.getHighlightColor());
-        foliaLyricPanel.updatePosition(player.getCurrTimeSeconds(), currRate, lyricOffset, player.isPlaying());
+        foliaLyricPanel.updatePosition(player.getCurrTimeSeconds(), currRate, lyricOffset, player.isMediaPlaying());
     }
 
     // 保留这批行对应的子歌词类型，防止重载期间与选项错配
@@ -19457,10 +19461,15 @@ public class MainFrame extends JFrame {
         private final List<Statement> lines;
         private final LyricType type;
 
-        // 复制歌词行列表，保留加载时使用的子歌词类型
+        // 保留请求的子歌词类型，歌词行为空引用时表示尚在加载
         private FoliaLyrics(List<Statement> lines, LyricType type) {
-            this.lines = new ArrayList<>(lines);
+            this.lines = lines == null ? null : new ArrayList<>(lines);
             this.type = type;
+        }
+
+        // 区分待加载的歌词与已确认的空时间轴
+        private boolean isLoading() {
+            return lines == null;
         }
     }
 
@@ -19507,7 +19516,7 @@ public class MainFrame extends JFrame {
             if (foliaLyricPanel.isShowing()) {
                 LyricListStyle style = lyricListStyle;
                 FoliaLyrics lyrics = getFoliaLyrics(style);
-                if (lyrics != null) updateFoliaLyrics(style, lyrics);
+                if (lyrics != null && !lyrics.isLoading()) updateFoliaLyrics(style, lyrics);
             }
             lyricExecutor.execute(() -> {
                 LyricListRenderer renderer = (LyricListRenderer) lyricList.getCellRenderer();
@@ -20064,9 +20073,14 @@ public class MainFrame extends JFrame {
 
     // 卸载当前文件
     private void unload() {
+        foliaLyrics.set(null);
         player.unload();
         unloadUI();
-        clearLyric();
+        SwingUtilities.invokeLater(() -> {
+            if (foliaLyrics.get() != null) return;
+            clearLyric();
+            refreshLyricListStyle();
+        });
         currSong = -1;
     }
 
@@ -20229,8 +20243,19 @@ public class MainFrame extends JFrame {
         lyricListModel.clear();
         if (statements != null) statements.clear();
         nextLyric = NextLyric.NOT_EXISTS;
-        foliaLyrics = null;
-        if (lyricListStyle.isFolia()) SwingUtilities.invokeLater(this::refreshLyricListStyle);
+    }
+
+    // 为本次加载发布独立请求，等待歌词期间保持所选 Folia 卡片
+    private FoliaLyrics beginLyricLoad(boolean showLoadingText) {
+        FoliaLyrics request = new FoliaLyrics(null, null);
+        foliaLyrics.set(request);
+        SwingUtilities.invokeLater(() -> {
+            if (foliaLyrics.get() != request) return;
+            if (showLoadingText) lyricLoading();
+            else clearLyric();
+            refreshLyricListStyle();
+        });
+        return request;
     }
 
     // 歌词加载中
@@ -20248,17 +20273,32 @@ public class MainFrame extends JFrame {
         lyricList.setModel(lyricListModel);
     }
 
-    // 加载歌词
+    // 切换子歌词类型时，取消旧请求并重新读入当前歌曲的歌词
     private void loadLyric(AudioFile file, NetMusicInfo musicInfo, LyricType lyricType, boolean reload) {
         if (player.isEmpty()) return;
-        clearLyric();
+        FoliaLyrics pending = foliaLyrics.get();
+        // 下载完成时会按最新的子歌词类型解析，让正在下载的请求继续。
+        if (pending != null && pending.isLoading() && musicInfo != null && !musicInfo.hasLyric()) return;
+        loadLyric(file, musicInfo, lyricType, reload, beginLyricLoad(false));
+    }
 
-        LyricData lyricData = null;
-        int lyricState;
-        boolean isFile = musicInfo == null;
+    // 读取歌词并结束本次请求，解析失败时仍需退出加载态
+    private void loadLyric(AudioFile file, NetMusicInfo musicInfo, LyricType lyricType, boolean reload, FoliaLyrics request) {
+        if (foliaLyrics.get() != request || player.isEmpty()) return;
+        LyricData lyricData;
+        try {
+            lyricData = readLyricData(file, musicInfo, lyricType);
+        } catch (RuntimeException e) {
+            applyLoadedLyrics(request, null, lyricType, reload);
+            throw e;
+        }
+        applyLoadedLyrics(request, lyricData, lyricType, reload);
+    }
 
+    // 解析本地或在线歌词，结果在界面线程中统一发布
+    private LyricData readLyricData(AudioFile file, NetMusicInfo musicInfo, LyricType lyricType) {
         // 本地音乐歌词
-        if (isFile) {
+        if (musicInfo == null) {
             // 优先读取 LML 歌词
             File lyricFile = file.toLmlFile();
             if (!lyricFile.exists()) lyricFile = file.toLyricFile();
@@ -20271,12 +20311,10 @@ public class MainFrame extends JFrame {
                 // 繁体
             else if (lyricType == LyricType.TRADITIONAL_CN) subLyric = LangUtil.toTraditionalChinese(lyric);
 
-            lyricData = new LyricData(lyric, subLyric);
-            lyricState = lyricData.getLyricState();
-            statements = lyricData.getStatements();
+            return new LyricData(lyric, subLyric);
         }
         // 在线音乐歌词
-        else if (musicInfo.hasLyric()) {
+        if (musicInfo.hasLyric()) {
             String lyric = musicInfo.getLyric();
             String subLyric = null;
             if (lyricType == LyricType.TRANSLATION) subLyric = musicInfo.getTrans();
@@ -20285,15 +20323,29 @@ public class MainFrame extends JFrame {
                 subLyric = musicInfo.hasRoma() ? musicInfo.getRoma() : LangUtil.toRomaji(lyric);
                 // 繁体
             else if (lyricType == LyricType.TRADITIONAL_CN) subLyric = LangUtil.toTraditionalChinese(lyric);
-            lyricData = new LyricData(lyric, subLyric);
-            lyricState = lyricData.getLyricState();
-            statements = lyricData.getStatements();
-        } else lyricState = LyricState.NOT_EXISTS;
+            return new LyricData(lyric, subLyric);
+        }
+        return null;
+    }
 
+    // 仅让当前歌曲的歌词结果切换卡片和更新歌词列表
+    private void applyLoadedLyrics(FoliaLyrics request, LyricData lyricData, LyricType type, boolean reload) {
         String lyricStr = lyricData == null ? "" : lyricData.getLyricStr();
         String cleaned = LyricUtil.cleanLyricStr(LyricUtil.getAppropriateLyricStr(lyricStr, verbatimTimeline));
-        if (StringUtil.isEmpty(cleaned)) lyricState = LyricState.NOT_EXISTS;
+        int lyricState = lyricData == null || StringUtil.isEmpty(cleaned) ? LyricState.NOT_EXISTS : lyricData.getLyricState();
+        List<Statement> loaded = lyricData == null ? Collections.emptyList() : lyricData.getStatements();
+        FoliaLyrics lyrics = lyricState == LyricState.OK && ListUtil.notEmpty(loaded) ? new FoliaLyrics(loaded, type) : null;
+        SwingUtilities.invokeLater(() -> {
+            if (!foliaLyrics.compareAndSet(request, lyrics)) return;
+            showLoadedLyrics(loaded, lyricState, reload);
+            refreshLyricListStyle();
+        });
+    }
 
+    // 更新普通歌词列表、桌面歌词使用的时间轴和滚动位置
+    private void showLoadedLyrics(List<Statement> loaded, int lyricState, boolean reload) {
+        clearLyric();
+        statements = loaded;
         if (lyricState == LyricState.BAD_FORMAT) lyricListModel.addElement(new Statement(0, BAD_FORMAT_LYRIC_MSG));
         else if (lyricState == LyricState.NOT_EXISTS) lyricListModel.addElement(new Statement(0, NO_LYRIC_MSG));
         if (ListUtil.notEmpty(statements)) {
@@ -20311,8 +20363,6 @@ public class MainFrame extends JFrame {
         lyricList.setModel(lyricListModel);
         lyricList.updateActiveIndex();
         if (reload) seekLyric(player.getCurrTimeSeconds());
-        foliaLyrics = nextLyric >= 0 && ListUtil.notEmpty(statements) ? new FoliaLyrics(statements, lyricType) : null;
-        if (lyricListStyle.isFolia()) SwingUtilities.invokeLater(this::refreshLyricListStyle);
     }
 
     // mp 出错后重置
@@ -20680,6 +20730,7 @@ public class MainFrame extends JFrame {
                 return false;
             }
         }
+        FoliaLyrics lyricRequest = beginLyricLoad(!isAudioFile && !musicInfo.hasLyric());
         try {
             player.load(file, musicInfo);
             loadUI(file, musicInfo);
@@ -20689,9 +20740,8 @@ public class MainFrame extends JFrame {
 
             // 本地音乐直接加载歌词，在线音乐等待歌词缓冲完成再加载 url
             if (isAudioFile) {
-                loadLyric(file, null, currLyricType, false);
+                loadLyric(file, null, currLyricType, false, lyricRequest);
             } else {
-                if (!musicInfo.hasLyric()) lyricLoading();
                 NetMusicInfo finalMusicInfo = musicInfo;
                 Future<?> lyricTask = globalExecutor.submit(() -> {
                     try {
@@ -20701,7 +20751,7 @@ public class MainFrame extends JFrame {
                     } finally {
                         if (!finalMusicInfo.equals(player.getMusicInfo())) return;
                         try {
-                            loadLyric(null, finalMusicInfo, currLyricType, false);
+                            loadLyric(null, finalMusicInfo, currLyricType, false, lyricRequest);
                         } catch (RuntimeException e) {
                             LogUtil.error("加载在线歌词失败", e);
                         }
@@ -20717,7 +20767,7 @@ public class MainFrame extends JFrame {
                 // 另外 flac 格式文件先下载 flac 文件，转为 mp3 格式再播放
                 if (url.endsWith(Format.WAV) || musicInfo.isFlacPlayFormat()) {
                     String fileName = musicInfo.toCacheFileName();
-                    file = new AudioFile(SimplePath.CACHE_PATH + fileName);
+                    file = new AudioFile(SimplePath.cachePath + fileName);
                     AudioFile tmpFile = new AudioFile(FileUtil.replaceSuffix(file, Format.MP3));
                     if (!tmpFile.exists()) {
                         // 下载歌曲
@@ -20760,6 +20810,7 @@ public class MainFrame extends JFrame {
             retry = 0;
             return true;
         } catch (Exception e) {
+            applyLoadedLyrics(lyricRequest, null, currLyricType, false);
             updateTitle(LOAD_TRACK_FAILED);
             ExceptionUtil.handlePlaybackException(e, THIS);
         }
@@ -22205,9 +22256,9 @@ public class MainFrame extends JFrame {
     private void downloadLyric(NetMusicInfo musicInfo) {
         globalExecutor.execute(() -> {
             try {
-                FileUtil.mkDir(SimplePath.DOWNLOAD_MUSIC_PATH);
+                FileUtil.mkDir(SimplePath.downloadMusicPath);
                 String lyricStr = LyricUtil.getAppropriateLyricStr(musicInfo.getLyric(), verbatimTimeline);
-                FileUtil.writeStr(lyricStr, SimplePath.DOWNLOAD_MUSIC_PATH + (verbatimTimeline ? musicInfo.toDownloadLmlFileName() : musicInfo.toDownloadLyricFileName()));
+                FileUtil.writeStr(lyricStr, SimplePath.downloadMusicPath + (verbatimTimeline ? musicInfo.toDownloadLmlFileName() : musicInfo.toDownloadLyricFileName()));
                 new TipDialog(THIS, DOWNLOAD_COMPLETED_MSG).showDialog();
             } catch (Exception e) {
                 ExceptionUtil.handleResourceException(e, THIS);
@@ -22220,8 +22271,8 @@ public class MainFrame extends JFrame {
         // 创建下载任务，并加入队列
         Task task = new Task(downloadList, TaskType.MUSIC, musicInfo);
         task.setOnFinished(() -> {
-            String destMusicPath = SimplePath.DOWNLOAD_MUSIC_PATH + musicInfo.toDownloadFileName();
-            String destLyricPath = SimplePath.DOWNLOAD_MUSIC_PATH + (verbatimTimeline ? musicInfo.toDownloadLmlFileName() : musicInfo.toDownloadLyricFileName());
+            String destMusicPath = SimplePath.downloadMusicPath + musicInfo.toDownloadFileName();
+            String destLyricPath = SimplePath.downloadMusicPath + (verbatimTimeline ? musicInfo.toDownloadLmlFileName() : musicInfo.toDownloadLyricFileName());
             // 写入歌曲信息
             MediaUtil.writeAudioFileInfo(destMusicPath, musicInfo);
             // 自动下载歌词
@@ -22247,8 +22298,8 @@ public class MainFrame extends JFrame {
             // 创建下载任务，并加入队列
             Task task = new Task(downloadList, TaskType.MUSIC, musicInfo);
             task.setOnFinished(() -> {
-                String destMusicPath = SimplePath.DOWNLOAD_MUSIC_PATH + musicInfo.toDownloadFileName();
-                String destLyricPath = SimplePath.DOWNLOAD_MUSIC_PATH + (verbatimTimeline ? musicInfo.toDownloadLmlFileName() : musicInfo.toDownloadLyricFileName());
+                String destMusicPath = SimplePath.downloadMusicPath + musicInfo.toDownloadFileName();
+                String destLyricPath = SimplePath.downloadMusicPath + (verbatimTimeline ? musicInfo.toDownloadLmlFileName() : musicInfo.toDownloadLyricFileName());
                 // 写入歌曲信息
                 MediaUtil.writeAudioFileInfo(destMusicPath, musicInfo);
                 // 自动下载歌词
@@ -22367,7 +22418,7 @@ public class MainFrame extends JFrame {
                 // 不支持的格式转为 mp4 格式再播放
                 if (!mvInfo.isMp4PlayFormat()) {
                     String fileName = mvInfo.toCacheFileName();
-                    file = new File(SimplePath.CACHE_PATH + fileName);
+                    file = new File(SimplePath.cachePath + fileName);
                     // 转为 mp4 再播放
                     File tmpFile = FileUtil.replaceSuffix(file, Format.MP4);
                     if (!tmpFile.exists()) {
@@ -22805,7 +22856,7 @@ public class MainFrame extends JFrame {
         // 先暂停播放
         player.pause();
         // 缓存超出最大值时清理
-        if (FileUtil.size(new File(SimplePath.CACHE_PATH)) > maxCacheSize * 1024 * 1024) clearCache();
+        if (FileUtil.size(new File(SimplePath.cachePath)) > maxCacheSize * 1024 * 1024) clearCache();
         SystemTray.getSystemTray().remove(trayIconImg);
         saveConfig();
         System.exit(0);
@@ -22813,7 +22864,7 @@ public class MainFrame extends JFrame {
 
     // 清除缓存
     private void clearCache() {
-        FileUtil.clean(SimplePath.CACHE_PATH);
+        FileUtil.clean(SimplePath.cachePath);
     }
 
     // 弹出加载面板并执行

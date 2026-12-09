@@ -47,8 +47,8 @@ public class FsMusicInfoReq {
         if (!musicInfo.hasAlbumImage()) {
             GlobalExecutors.imageExecutor.execute(() -> {
                 BufferedImage albumImage = SdkUtil.getImageFromUrl(data.getString("avatar"));
-                FileUtil.mkDir(SimplePath.IMG_CACHE_PATH);
-                ImageUtil.toFile(albumImage, SimplePath.IMG_CACHE_PATH + musicInfo.toAlbumImageFileName());
+                FileUtil.mkDir(SimplePath.imgCachePath);
+                ImageUtil.toFile(albumImage, SimplePath.imgCachePath + musicInfo.toAlbumImageFileName());
                 musicInfo.callback();
             });
         }

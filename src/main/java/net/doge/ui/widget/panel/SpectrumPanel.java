@@ -26,7 +26,7 @@ public class SpectrumPanel extends BasePanel implements ExtendedOpacitySupported
     @Getter
     private boolean drawSpectrum;
 
-    private MainFrame f;
+    private final MainFrame f;
 
     public SpectrumPanel(MainFrame f) {
         this.f = f;

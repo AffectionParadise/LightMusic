@@ -32,7 +32,7 @@ public class ZnnuNcTrackReq {
     // https://github.com/CharlesPikachu/musicdl/blob/master/musicdl/modules/sources/netease.py
     private final String SONG_URL_API = "https://music.znnu.com/api/song";
 
-    private Map<String, String> qualityMap = new HashMap<>();
+    private final Map<String, String> qualityMap = new HashMap<>();
 
     private void initMap() {
         // standard => 标准, exhigh => 极高, lossless => 无损, hires => Hi-Res, jyeffect => 高清环绕声, sky => 沉浸环绕声, jymaster => 超清母带

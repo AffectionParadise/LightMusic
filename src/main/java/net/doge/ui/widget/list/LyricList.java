@@ -69,26 +69,26 @@ public class LyricList<E> extends CustomList<E> {
     private int activeIndex = -1;
 
     // 每行之间的间距
-    private int rowGap = ScaleUtil.scale(0);
+    private final int rowGap = ScaleUtil.scale(0);
     // 当前歌词目标在视口高度中的相对比例
-    private double anchor = 0.44;
+    private final double anchor = 0.44;
     // 歌词行的弹簧保留轻微回弹
-    private double stiffness = 135;
-    private double damping = 17.5;
+    private final double stiffness = 135;
+    private final double damping = 17.5;
     // 自动跟随视口接近临界阻尼，平稳停在高亮行的对齐位置
-    private double autoScrollStiffness = 150;
-    private double autoScrollDamping = 24.5;
+    private final double autoScrollStiffness = 150;
+    private final double autoScrollDamping = 24.5;
     // 相邻行启动间隔 30 毫秒，跨多行时最多延迟 180 毫秒
-    private double rowDelaySeconds = 0.030;
-    private double maxCascadeDelay = 0.180;
+    private final double rowDelaySeconds = 0.030;
+    private final double maxCascadeDelay = 0.180;
     // activeIndex 发生变化时，是否允许播放动画
-    private boolean animateActiveIndex = true;
+    private final boolean animateActiveIndex = true;
     // activeIndex 变化后，视口是否自动跟随
-    private boolean followActiveIndex = true;
+    private final boolean followActiveIndex = true;
     // 外部滚动时，是否添加行的弹性拖尾
-    private boolean animateExternalScroll = true;
+    private final boolean animateExternalScroll = true;
     // 外部滚动的拖尾位移强度，取值 0–1
-    private double manualLagFactor = 0.35;
+    private final double manualLagFactor = 0.35;
 
     // 视口状态，程序化滚动与外部滚动是不同的
     private JViewport watchedViewport;

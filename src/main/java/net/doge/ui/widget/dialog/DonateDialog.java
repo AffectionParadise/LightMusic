@@ -37,23 +37,23 @@ public class DonateDialog extends AbstractTitledDialog {
             {"musicdl", "https://github.com/CharlesPikachu/musicdl"}
     };
 
-    private DialogButton yes;
+    private final DialogButton yes;
 
     // 收款码
-    private ImageIcon weixinIcon = LMIconManager.getIcon("dialog.weixin");
-    private ImageIcon alipayIcon = LMIconManager.getIcon("dialog.alipay");
+    private final ImageIcon weixinIcon = LMIconManager.getIcon("dialog.weixin");
+    private final ImageIcon alipayIcon = LMIconManager.getIcon("dialog.alipay");
 
-    private CustomPanel messagePanel = new CustomPanel();
-    private CustomLabel messageLabel = new CustomLabel();
-    private CustomPanel centerPanel = new CustomPanel();
-    private CustomPanel cPanel = new CustomPanel();
-    private CustomPanel leftPanel = new CustomPanel();
-    private CustomLabel weixinLabel = new CustomLabel(I18n.getText("weixin"));
-    private CustomPanel rightPanel = new CustomPanel();
-    private CustomLabel alipayLabel = new CustomLabel(I18n.getText("alipay"));
-    private CustomPanel thankPanel = new CustomPanel();
-    private CustomLabel thankTitleLabel = new CustomLabel(I18n.getText("openSourceThanks"));
-    private CustomPanel buttonPanel = new CustomPanel();
+    private final CustomPanel messagePanel = new CustomPanel();
+    private final CustomLabel messageLabel = new CustomLabel();
+    private final CustomPanel centerPanel = new CustomPanel();
+    private final CustomPanel cPanel = new CustomPanel();
+    private final CustomPanel leftPanel = new CustomPanel();
+    private final CustomLabel weixinLabel = new CustomLabel(I18n.getText("weixin"));
+    private final CustomPanel rightPanel = new CustomPanel();
+    private final CustomLabel alipayLabel = new CustomLabel(I18n.getText("alipay"));
+    private final CustomPanel thankPanel = new CustomPanel();
+    private final CustomLabel thankTitleLabel = new CustomLabel(I18n.getText("openSourceThanks"));
+    private final CustomPanel buttonPanel = new CustomPanel();
 
     public DonateDialog(MainFrame f) {
         super(f, I18n.getText("donateTitle"));

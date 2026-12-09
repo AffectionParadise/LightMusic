@@ -25,7 +25,7 @@ public class ChkszKgTrackReq {
     // https://github.com/CharlesPikachu/musicdl/blob/master/musicdl/modules/sources/kugou.py
     private final String SONG_URL_KG_API = "https://api.chksz.com/api/kugou_music";
 
-    private Map<String, String> qualityMap = new HashMap<>();
+    private final Map<String, String> qualityMap = new HashMap<>();
 
     private void initMap() {
         qualityMap.put(AudioQuality.KEYS[AudioQuality.STANDARD], "128k");

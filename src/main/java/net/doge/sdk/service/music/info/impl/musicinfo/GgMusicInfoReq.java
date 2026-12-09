@@ -64,8 +64,8 @@ public class GgMusicInfoReq {
                     if (!picUrl.startsWith("http")) picUrl = "http://www.gggmusic.com/" + picUrl;
                 }
                 BufferedImage albumImage = SdkUtil.getImageFromUrl(picUrl);
-                FileUtil.mkDir(SimplePath.IMG_CACHE_PATH);
-                ImageUtil.toFile(albumImage, SimplePath.IMG_CACHE_PATH + musicInfo.toAlbumImageFileName());
+                FileUtil.mkDir(SimplePath.imgCachePath);
+                ImageUtil.toFile(albumImage, SimplePath.imgCachePath + musicInfo.toAlbumImageFileName());
                 musicInfo.callback();
             });
         }

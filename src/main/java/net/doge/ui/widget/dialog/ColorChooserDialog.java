@@ -43,50 +43,50 @@ public class ColorChooserDialog extends AbstractTitledDialog implements Document
     private final int WIDTH = ScaleUtil.scale(650);
     private final int HEIGHT = ScaleUtil.scale(580);
 
-    private CustomPanel centerPanel = new CustomPanel();
-    private CustomPanel cPanel = new CustomPanel();
-    private CustomPanel leftPanel = new CustomPanel();
-    private CustomPanel rightPanel = new CustomPanel();
-    private CustomPanel tfPanel = new CustomPanel();
-    private CustomPanel buttonPanel = new CustomPanel();
+    private final CustomPanel centerPanel = new CustomPanel();
+    private final CustomPanel cPanel = new CustomPanel();
+    private final CustomPanel leftPanel = new CustomPanel();
+    private final CustomPanel rightPanel = new CustomPanel();
+    private final CustomPanel tfPanel = new CustomPanel();
+    private final CustomPanel buttonPanel = new CustomPanel();
 
     // 预定义颜色面板
-    private CustomBox preBox = CustomBox.createVerticalBox();
-    private CustomPanel prePanel = new CustomPanel();
+    private final CustomBox preBox = CustomBox.createVerticalBox();
+    private final CustomPanel prePanel = new CustomPanel();
     // 预设标签
-    private CustomPanel pPanel = new CustomPanel();
-    private CustomLabel preLabel = new CustomLabel(I18n.getText("presets"));
+    private final CustomPanel pPanel = new CustomPanel();
+    private final CustomLabel preLabel = new CustomLabel(I18n.getText("presets"));
 
-    private CustomBox customBox = CustomBox.createVerticalBox();
+    private final CustomBox customBox = CustomBox.createVerticalBox();
     // 自定义标签
-    private CustomPanel customPanel = new CustomPanel();
-    private CustomLabel customLabel = new CustomLabel(I18n.getText("custom"));
+    private final CustomPanel customPanel = new CustomPanel();
+    private final CustomLabel customLabel = new CustomLabel(I18n.getText("custom"));
     // r
-    private CustomLabel rlb = new CustomLabel("R");
-    public CustomSlider rSlider = new CustomSlider();
+    private final CustomLabel rlb = new CustomLabel("R");
+    public final CustomSlider rSlider = new CustomSlider();
     // g
-    private CustomLabel glb = new CustomLabel("G");
-    public CustomSlider gSlider = new CustomSlider();
+    private final CustomLabel glb = new CustomLabel("G");
+    public final CustomSlider gSlider = new CustomSlider();
     // b
-    private CustomLabel blb = new CustomLabel("B");
-    public CustomSlider bSlider = new CustomSlider();
+    private final CustomLabel blb = new CustomLabel("B");
+    public final CustomSlider bSlider = new CustomSlider();
     // 显示
-    private CustomLabel view = new CustomLabel();
+    private final CustomLabel view = new CustomLabel();
 
-    private CustomComboBox<String> modelComboBox = new CustomComboBox<>();
+    private final CustomComboBox<String> modelComboBox = new CustomComboBox<>();
     // 文本框
-    private CustomLabel rLabel = new CustomLabel("R：");
-    private CustomTextField rTextField = new CustomTextField(3);
-    private CustomLabel gLabel = new CustomLabel("G：");
-    private CustomTextField gTextField = new CustomTextField(3);
-    private CustomLabel bLabel = new CustomLabel("B：");
-    private CustomTextField bTextField = new CustomTextField(3);
-    private CustomLabel hexLabel = new CustomLabel("Hex：");
-    private CustomTextField hexTextField = new CustomTextField(7);
+    private final CustomLabel rLabel = new CustomLabel("R：");
+    private final CustomTextField rTextField = new CustomTextField(3);
+    private final CustomLabel gLabel = new CustomLabel("G：");
+    private final CustomTextField gTextField = new CustomTextField(3);
+    private final CustomLabel bLabel = new CustomLabel("B：");
+    private final CustomTextField bTextField = new CustomTextField(3);
+    private final CustomLabel hexLabel = new CustomLabel("Hex：");
+    private final CustomTextField hexTextField = new CustomTextField(7);
 
-    private DialogButton ok;
-    private DialogButton cancel;
-    private DialogButton reset;
+    private final DialogButton ok;
+    private final DialogButton cancel;
+    private final DialogButton reset;
 
     private final Color[] preColors = new Color[]{Color.RED, Color.ORANGE, Color.YELLOW, Color.GREEN, Color.CYAN, Color.BLUE, Color.PINK, Color.MAGENTA,
             Colors.BRICK_RED, Colors.DEEP_ORANGE, Colors.GOLD3, Colors.SPRING_GREEN, Colors.SKY, Colors.DEEP_BLUE, Colors.PINK3, Colors.ORCHID_3,
@@ -106,7 +106,7 @@ public class ColorChooserDialog extends AbstractTitledDialog implements Document
     public int max1;
     public int max2;
     public int max3;
-    private Color source;
+    private final Color source;
     @Getter
     private Color result;
 

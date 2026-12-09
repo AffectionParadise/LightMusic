@@ -41,28 +41,28 @@ public class ManageCustomStyleDialog extends AbstractTitledDialog {
     private final String ASK_REMOVE_MSG = I18n.getText("askRemoveStyleMsg");
     private final String SINGLE_SELECT_MSG = I18n.getText("singleSelectionMsg");
 
-    private CustomPanel centerPanel = new CustomPanel();
+    private final CustomPanel centerPanel = new CustomPanel();
 
-    private CustomPanel northPanel = new CustomPanel();
-    private CustomPanel tipPanel = new CustomPanel();
-    private CustomLabel tipLabel = new CustomLabel(I18n.getText("manageStyleTip"));
-    private CustomPanel customOnlyPanel = new CustomPanel();
-    private CustomCheckBox customOnlyCheckBox = new CustomCheckBox(I18n.getText("customOnly"));
-    private CustomList<UIStyle> styleList = new CustomList<>();
-    private CustomScrollPane styleListScrollPane = new CustomScrollPane(styleList);
-    private DefaultListModel<UIStyle> styleListModel = new DefaultListModel<>();
-    private DefaultListModel<UIStyle> emptyListModel = new DefaultListModel<>();
-    private DialogButton allSelectButton;
-    private DialogButton nonSelectButton;
-    private DialogButton applyButton;
-    private DialogButton addButton;
-    private DialogButton editButton;
-    private DialogButton removeButton;
+    private final CustomPanel northPanel = new CustomPanel();
+    private final CustomPanel tipPanel = new CustomPanel();
+    private final CustomLabel tipLabel = new CustomLabel(I18n.getText("manageStyleTip"));
+    private final CustomPanel customOnlyPanel = new CustomPanel();
+    private final CustomCheckBox customOnlyCheckBox = new CustomCheckBox(I18n.getText("customOnly"));
+    private final CustomList<UIStyle> styleList = new CustomList<>();
+    private final CustomScrollPane styleListScrollPane = new CustomScrollPane(styleList);
+    private final DefaultListModel<UIStyle> styleListModel = new DefaultListModel<>();
+    private final DefaultListModel<UIStyle> emptyListModel = new DefaultListModel<>();
+    private final DialogButton allSelectButton;
+    private final DialogButton nonSelectButton;
+    private final DialogButton applyButton;
+    private final DialogButton addButton;
+    private final DialogButton editButton;
+    private final DialogButton removeButton;
 
     // 底部盒子
-    private CustomBox bottomBox = new CustomBox(BoxLayout.X_AXIS);
+    private final CustomBox bottomBox = new CustomBox(BoxLayout.X_AXIS);
     // 右部按钮盒子
-    private CustomBox rightBox = new CustomBox(BoxLayout.Y_AXIS);
+    private final CustomBox rightBox = new CustomBox(BoxLayout.Y_AXIS);
 
     public ManageCustomStyleDialog(MainFrame f) {
         super(f, I18n.getText("manageStyleTitle"));

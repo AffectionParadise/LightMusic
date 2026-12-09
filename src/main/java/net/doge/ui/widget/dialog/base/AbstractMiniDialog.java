@@ -15,11 +15,11 @@ import java.util.concurrent.Executors;
  * @date 2021/1/5
  */
 public abstract class AbstractMiniDialog extends BaseDialog {
-    private ExecutorService globalPanelExecutor = Executors.newSingleThreadExecutor();
-    private Timer globalPanelTimer;
+    private final ExecutorService globalPanelExecutor = Executors.newSingleThreadExecutor();
+    private final Timer globalPanelTimer;
 
-    protected GlobalPanel globalPanel = new GlobalPanel();
-    protected MainFrame f;
+    protected final GlobalPanel globalPanel = new GlobalPanel();
+    protected final MainFrame f;
 
     public AbstractMiniDialog(MainFrame f) {
         super(f);
@@ -29,7 +29,7 @@ public abstract class AbstractMiniDialog extends BaseDialog {
         globalPanelTimer = new Timer(10, e -> {
             globalPanelExecutor.execute(() -> {
                 globalPanel.setImgOpacity((float) Math.min(1, globalPanel.getImgOpacity() + 0.05));
-                if (globalPanel.getImgOpacity() >= 1) globalPanelTimer.stop();
+                if (globalPanel.getImgOpacity() >= 1) ((Timer) e.getSource()).stop();
             });
         });
     }

@@ -10,7 +10,7 @@ import java.io.InputStream;
  * HTTP 响应封装
  */
 public class HttpResponse {
-    private Response response;
+    private final Response response;
 
     // 私有构造
     private HttpResponse(Response response) {

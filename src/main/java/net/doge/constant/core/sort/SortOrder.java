@@ -16,7 +16,7 @@ public enum SortOrder {
     // 降序
     DESCENDING(1);
 
-    private int index;
+    private final int index;
 
     public static SortOrder fromIndex(int index) {
         for (SortOrder sortOrder : values()) {

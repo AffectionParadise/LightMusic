@@ -21,7 +21,7 @@ import java.awt.image.BufferedImage;
 public class ChangePaneButtonUI extends BasicButtonUI {
     private boolean drawMask;
     private boolean drawMaskIncreasing;
-    protected Timer drawMaskTimer;
+    protected final Timer drawMaskTimer;
     protected float maskAlpha;
     protected final float destMaskAlpha = 0.3f;
     private static BufferedImage frameImg = LMIconManager.getImage("control.frame");
@@ -30,12 +30,13 @@ public class ChangePaneButtonUI extends BasicButtonUI {
         frameImg = ImageUtil.dye(frameImg, UIStyleStorage.currUIStyle.getIconColor());
 
         drawMaskTimer = new Timer(2, e -> {
+            Timer timer = (Timer) e.getSource();
             if (drawMaskIncreasing) maskAlpha = Math.min(destMaskAlpha, maskAlpha + 0.005f);
             else maskAlpha = Math.max(0f, maskAlpha - 0.005f);
-            if (maskAlpha >= destMaskAlpha) drawMaskTimer.stop();
+            if (maskAlpha >= destMaskAlpha) timer.stop();
             else if (maskAlpha <= 0f) {
                 drawMask = false;
-                drawMaskTimer.stop();
+                timer.stop();
             }
             button.repaint();
         });

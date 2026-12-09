@@ -26,7 +26,7 @@ public class MgTrackReq {
     // 歌曲信息 API (咪咕)
     private final String SONG_DETAIL_MG_API = "https://c.musicapp.migu.cn/MIGUM2.0/v1.0/content/resourceinfo.do";
 
-    private Map<String, String> qualityMap = new HashMap<>();
+    private final Map<String, String> qualityMap = new HashMap<>();
 
     private void initMap() {
         qualityMap.put(AudioQuality.KEYS[AudioQuality.STANDARD], "PQ");

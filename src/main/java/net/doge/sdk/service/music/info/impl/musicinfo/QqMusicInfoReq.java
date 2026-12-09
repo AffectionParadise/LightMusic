@@ -51,8 +51,8 @@ public class QqMusicInfoReq {
                     albumImage = SdkUtil.getImageFromUrl(String.format(SdkCommon.SONG_IMG_QQ_API, album.getString("pmid")));
                 if (albumImage == ImageConstants.DEFAULT_IMG)
                     albumImage = SdkUtil.getImageFromUrl(String.format(SdkCommon.ARTIST_IMG_QQ_API, SdkUtil.parseArtistId(trackInfo)));
-                FileUtil.mkDir(SimplePath.IMG_CACHE_PATH);
-                ImageUtil.toFile(albumImage, SimplePath.IMG_CACHE_PATH + musicInfo.toAlbumImageFileName());
+                FileUtil.mkDir(SimplePath.imgCachePath);
+                ImageUtil.toFile(albumImage, SimplePath.imgCachePath + musicInfo.toAlbumImageFileName());
                 musicInfo.callback();
             });
         }

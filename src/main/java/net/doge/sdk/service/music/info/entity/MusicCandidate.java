@@ -5,7 +5,7 @@ import net.doge.entity.service.NetMusicInfo;
 
 @AllArgsConstructor
 public class MusicCandidate {
-    public NetMusicInfo musicInfo;
+    public final NetMusicInfo musicInfo;
     public double weight;
 
     @Override
