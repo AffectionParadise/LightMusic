@@ -59,6 +59,7 @@ import net.doge.exception.media.InvalidResourceException;
 import net.doge.sdk.common.entity.CommonResult;
 import net.doge.sdk.util.MusicServerUtil;
 import net.doge.ui.core.animation.ComponentChangeFadingAnimation;
+import net.doge.ui.core.animation.WindowsAnimationTimer;
 import net.doge.ui.core.animation.handler.ComponentChangeHandler;
 import net.doge.ui.core.dimension.HDDimension;
 import net.doge.ui.core.layout.BackgroundBorderLayout;
@@ -2358,6 +2359,8 @@ public class MainFrame extends JFrame {
     private final CustomPopupMenu trayPopupMenu = new CustomPopupMenu(THIS);
     private final CustomMenuItem openMainFrameMenuItem = new CustomMenuItem(I18n.getText("openMainFrame"));
     private final CustomMenuItem exitMenuItem = new CustomMenuItem(I18n.getText("exit") + TITLE);
+
+    private final WindowsAnimationTimer animationTimerResolution = new WindowsAnimationTimer(this);
 
     // 频谱动画
     private Timer spectrumTimer;
@@ -20139,12 +20142,12 @@ public class MainFrame extends JFrame {
         if (reload) seekLyric(player.getCurrTimeSeconds());
     }
 
-    // mp 出错后重置
-    private void resetMp(GstMediaSession previous) {
-        GstMediaSession replacement = player.reopenMp(previous);
+    // 播放会话出错后重置
+    private void resetSession(GstMediaSession previous) {
+        GstMediaSession replacement = player.reopenSession(previous);
         if (replacement == null) return;
         SwingUtilities.invokeLater(() -> {
-            if (player.getMp() != replacement || !player.isPlaying()) return;
+            if (player.getSession() != replacement || !player.isPlaying()) return;
             playLoaded(false);
             seekLyric(0);
         });
@@ -20152,7 +20155,7 @@ public class MainFrame extends JFrame {
 
     // 初始化播放器参数和事件，切歌后只处理当前会话的回调
     public void initPlayer() {
-        GstMediaSession session = player.getMp();
+        GstMediaSession session = player.getSession();
         player.setMute(isMute);
         player.setVolume((float) volumeSlider.getValue() / MAX_VOLUME);
         player.setRate(currRate);
@@ -20161,7 +20164,7 @@ public class MainFrame extends JFrame {
         session.setListener(new GstMediaSession.Listener() {
             @Override
             public void stateChanged() {
-                if (session != player.getMp()) return;
+                if (session != player.getSession()) return;
                 if (player.isLoaded() && session.isPrepared() && !READY.equals(statusText)) updatePlaybackStatus(READY);
                 else if (player.isMediaPlaying() && !PLAYING.equals(statusText)) updatePlaybackStatus(PLAYING);
                 else if (player.isPaused() && !PAUSING.equals(statusText)) updatePlaybackStatus(PAUSING);
@@ -20169,7 +20172,7 @@ public class MainFrame extends JFrame {
 
             @Override
             public void timeChanged(double position, double duration, double buffered) {
-                if (session != player.getMp()) return;
+                if (session != player.getSession()) return;
                 updateMediaDuration(duration);
                 timeBar.repaint();
                 if (!timeBar.getValueIsAdjusting()) timeBar.setValue((int) (player.getCurrProgress() * TIME_BAR_MAX));
@@ -20178,20 +20181,20 @@ public class MainFrame extends JFrame {
 
             @Override
             public void spectrum(float[] magnitudes) {
-                if (session != player.getMp()) return;
+                if (session != player.getSession()) return;
                 player.processMagnitudes(magnitudes, SpectrumConstants.UPDATE_INTERVAL);
                 foliaLyricPanel.updateAudio(magnitudes, SpectrumConstants.THRESHOLD);
             }
 
             @Override
             public void failed(GstMediaException failure) {
-                if (session != player.getMp()) return;
+                if (session != player.getSession()) return;
                 handleMediaFailure(session, failure);
             }
 
             @Override
             public void ended() {
-                if (session != player.getMp()) return;
+                if (session != player.getSession()) return;
                 switch (currPlayMode) {
                     case DISABLED:
                         stopPlayback();
@@ -20231,29 +20234,29 @@ public class MainFrame extends JFrame {
 
     // 音源链接失效时只刷新当前曲目，切歌后丢弃旧任务
     private void handleMediaFailure(GstMediaSession session, GstMediaException failure) {
-        player.countsMpError();
+        player.countSessionError();
         NetMusicInfo info = player.getMusicInfo();
         boolean refresh = failure.getKind() == GstMediaException.Kind.NETWORK && info != null;
         boolean reopen = failure.getKind() == GstMediaException.Kind.OUTPUT;
         LogUtil.error("GStreamer 音频播放失败", failure);
-        if (player.mpErrorExceeded() || !refresh && !reopen) {
+        if (player.sessionErrorExceeded() || !refresh && !reopen) {
             stopPlayback();
             updatePlaybackStatus(LOAD_TRACK_FAILED);
             return;
         }
         if (refresh) updatePlaybackStatus(REFRESH_URL);
         playExecutor.execute(() -> {
-            if (session != player.getMp()) return;
+            if (session != player.getSession()) return;
             try {
                 if (refresh) {
                     info.setPlayUrl("");
                     MusicServerUtil.fillMusicUrl(info, false);
                 }
-                resetMp(session);
+                resetSession(session);
             } catch (RuntimeException error) {
                 LogUtil.error("重新加载 GStreamer 音频失败", error);
                 SwingUtilities.invokeLater(() -> {
-                    if (session == player.getMp() || player.getMp() == null && info == player.getMusicInfo()) {
+                    if (session == player.getSession() || player.getSession() == null && info == player.getMusicInfo()) {
                         stopPlayback();
                         updatePlaybackStatus(LOAD_TRACK_FAILED);
                     }
@@ -20327,21 +20330,21 @@ public class MainFrame extends JFrame {
 
     // 播放载入的歌曲
     private void playLoaded(boolean replay) {
-        GstMediaSession current = player.getMp();
+        GstMediaSession current = player.getSession();
         if (current != null && current.hasFailed()) {
             playExecutor.execute(() -> {
-                if (current != player.getMp()) return;
+                if (current != player.getSession()) return;
                 try {
-                    GstMediaSession replacement = player.reopenMp(current);
+                    GstMediaSession replacement = player.reopenSession(current);
                     if (replacement == null) return;
                     SwingUtilities.invokeLater(() -> {
-                        if (player.getMp() != replacement) return;
+                        if (player.getSession() != replacement) return;
                         playLoaded(true);
                         seekLyric(0);
                     });
                 } catch (RuntimeException failure) {
                     SwingUtilities.invokeLater(() -> {
-                        if (player.getMp() == current || player.getMp() == null && player.isStopped())
+                        if (player.getSession() == current || player.getSession() == null && player.isStopped())
                             ExceptionUtil.handlePlaybackException(failure, THIS);
                     });
                 }
@@ -20558,7 +20561,7 @@ public class MainFrame extends JFrame {
             }
 
             // 初始化 GStreamer 播放管线
-            player.initMp();
+            player.initSession();
 
             if (instantPlay) playLoaded(false);
             // 添加到历史歌曲列表
@@ -21928,7 +21931,7 @@ public class MainFrame extends JFrame {
             case PLAYING:
                 // 再次点击取消尚未结束的淡出，恢复当前音量
                 if (playbackPauseFade != null && playbackPauseFade.isRunning()
-                        && playbackPauseSession == player.getMp()) {
+                        && playbackPauseSession == player.getSession()) {
                     playbackPauseFade.stop();
                     playbackPauseSession = null;
                     player.setVolume((double) volumeSlider.getValue() / MAX_VOLUME);
@@ -21958,14 +21961,14 @@ public class MainFrame extends JFrame {
     private GstMediaSession playbackPauseSession;
 
     private void fadePlaybackPause() {
-        GstMediaSession session = player.getMp();
+        GstMediaSession session = player.getSession();
         if (session == null) return;
         if (playbackPauseFade != null) playbackPauseFade.stop();
         playbackPauseSession = session;
         long start = System.nanoTime();
         playbackPauseFade = new Timer(15, event -> {
             Timer timer = (Timer) event.getSource();
-            if (session != player.getMp() || !player.isPlaying()) {
+            if (session != player.getSession() || !player.isPlaying()) {
                 timer.stop();
                 playbackPauseSession = null;
                 return;
@@ -21987,7 +21990,8 @@ public class MainFrame extends JFrame {
     private void stopPlayback() {
         if (playbackPauseFade != null && playbackPauseFade.isRunning()) {
             playbackPauseFade.stop();
-            if (playbackPauseSession == player.getMp()) player.setVolume((double) volumeSlider.getValue() / MAX_VOLUME);
+            if (playbackPauseSession == player.getSession())
+                player.setVolume((double) volumeSlider.getValue() / MAX_VOLUME);
             playbackPauseSession = null;
         }
         updatePlaybackStatus(STOPPED);
@@ -22241,9 +22245,9 @@ public class MainFrame extends JFrame {
     // 移动歌词
     private void seekLyric(double t) {
         if (!SwingUtilities.isEventDispatchThread()) {
-            GstMediaSession session = player.getMp();
+            GstMediaSession session = player.getSession();
             SwingUtilities.invokeLater(() -> {
-                if (session == player.getMp()) seekLyric(t);
+                if (session == player.getSession()) seekLyric(t);
             });
             return;
         }
@@ -22587,7 +22591,7 @@ public class MainFrame extends JFrame {
 
     // 退出应用
     private void exit() {
-        player.disposeMp();
+        player.disposeSession();
         if (videoDialog != null) videoDialog.dispose();
         // 缓存超出最大值时清理
         try {
@@ -22599,6 +22603,7 @@ public class MainFrame extends JFrame {
         SystemTray.getSystemTray().remove(trayIconImg);
         saveConfig();
         GstMediaSession.awaitPendingClose();
+        animationTimerResolution.close();
         System.exit(0);
     }
 

@@ -31,6 +31,7 @@ import java.util.concurrent.atomic.AtomicReference;
 public final class GstMediaSession implements AutoCloseable {
     private static final double NANOS_PER_SECOND = 1_000_000_000d;
     private static final int GST_PERCENT_MAX = 1_000_000;
+    private static final long BUFFER_QUERY_INTERVAL_NANOS = TimeUnit.MILLISECONDS.toNanos(250);
     private static final Set<SeekFlags> SEEK_FLAGS = EnumSet.of(SeekFlags.FLUSH, SeekFlags.ACCURATE);
     private static final ScheduledThreadPoolExecutor MEDIA_THREAD = new ScheduledThreadPoolExecutor(1, task -> {
         Thread thread = new Thread(task, "LightMusic GStreamer");
@@ -59,6 +60,31 @@ public final class GstMediaSession implements AutoCloseable {
         }
     }
 
+    /**
+     * 播放位置所在的连续缓冲区间，以整段媒体的比例表示。
+     */
+    public static final class BufferedRange {
+        private final double start;
+        private final double end;
+
+        private BufferedRange(double start, double end) {
+            this.start = start;
+            this.end = end;
+        }
+
+        public double getStart() {
+            return start;
+        }
+
+        public double getEnd() {
+            return end;
+        }
+
+        private boolean contains(double progress) {
+            return start <= progress && progress <= end;
+        }
+    }
+
     private final PlayBin pipeline;
     private final Bin audioFilter;
     private final Element equalizer;
@@ -76,7 +102,7 @@ public final class GstMediaSession implements AutoCloseable {
     private volatile boolean desiredPlaying;
     private volatile double position;
     private volatile double duration;
-    private volatile double bufferedProgress;
+    private volatile BufferedRange bufferedRange = new BufferedRange(0, 0);
     private volatile boolean failed;
     private volatile boolean prepared;
 
@@ -84,6 +110,7 @@ public final class GstMediaSession implements AutoCloseable {
     private boolean live;
     private boolean buffering;
     private Element downloadBuffer;
+    private Element lastDownloadBuffer;
     private boolean atEnd;
     private double rate = 1;
     private double appliedRate = 1;
@@ -91,6 +118,7 @@ public final class GstMediaSession implements AutoCloseable {
     private long seekSettlingUntil;
     private long nextBufferQuery;
     private boolean bufferQueryAvailable = true;
+    private boolean timeBufferingKnown;
 
     // Java 绑定尚未封装缓冲区间查询，复用其原生类型映射和所有权管理
     public interface BufferingApi extends Library {
@@ -285,11 +313,16 @@ public final class GstMediaSession implements AutoCloseable {
     }
 
     public double getBufferedSeconds() {
-        return duration * bufferedProgress;
+        return duration * getBufferedProgress();
     }
 
     public double getBufferedProgress() {
-        return bufferedProgress;
+        return bufferedRange.getEnd();
+    }
+
+    // 一次读取缓冲区间的起止位置，确保绘制读取同一份快照
+    public BufferedRange getBufferedRange() {
+        return bufferedRange;
     }
 
     public void seek(double seconds) {
@@ -355,7 +388,8 @@ public final class GstMediaSession implements AutoCloseable {
         if (!pipeline.seek(rate, Format.TIME, SEEK_FLAGS, SeekType.SET, nanos, SeekType.NONE, -1)) return;
         position = target;
         if (network && pendingSeek != null) {
-            bufferedProgress = getPositionProgress();
+            double progress = getPositionProgress();
+            if (!bufferedRange.contains(progress)) setBufferedRange(progress, progress);
             nextBufferQuery = 0;
         }
         pendingSeek = null;
@@ -368,7 +402,8 @@ public final class GstMediaSession implements AutoCloseable {
     private void tick() {
         if (closed.get() || failed) return;
         try {
-            double previousPosition = position, previousDuration = duration, previousBuffer = bufferedProgress;
+            double previousPosition = position, previousDuration = duration;
+            BufferedRange previousBuffer = bufferedRange;
             if (prepared) {
                 long length = pipeline.queryDuration(Format.TIME);
                 long time = pipeline.queryPosition(Format.TIME);
@@ -376,7 +411,7 @@ public final class GstMediaSession implements AutoCloseable {
                 if (time >= 0 && System.nanoTime() >= seekSettlingUntil) position = time / NANOS_PER_SECOND;
             }
             updateBufferedProgress();
-            if (position != previousPosition || duration != previousDuration || bufferedProgress != previousBuffer || magnitudes.get() != null)
+            if (position != previousPosition || duration != previousDuration || bufferedRange != previousBuffer || magnitudes.get() != null)
                 publishClock();
         } catch (RuntimeException failure) {
             fail(new GstMediaException(Kind.PLAYBACK, "GStreamer playback clock failed", failure));
@@ -385,56 +420,73 @@ public final class GstMediaSession implements AutoCloseable {
 
     private void updateBufferedProgress() {
         if (!network) {
-            bufferedProgress = duration > 0 ? 1 : 0;
+            setBufferedRange(0, duration > 0 ? 1 : 0);
             return;
         }
         long now = System.nanoTime();
         if (!bufferQueryAvailable || now < nextBufferQuery || (!prepared && downloadBuffer == null)) return;
-        nextBufferQuery = now + TimeUnit.MILLISECONDS.toNanos(300);
+        nextBufferQuery = now + BUFFER_QUERY_INTERVAL_NANOS;
         double current = getPositionProgress();
+        if (!bufferedRange.contains(current)) setBufferedRange(current, current);
         try {
-            double end = current;
-            if (prepared && duration > 0)
-                end = queryBufferedEnd(pipeline, Format.TIME, duration * NANOS_PER_SECOND, current);
-            if (end <= current) {
-                // 解码器读到时长之前，先从下载缓冲器获取已下载比例
-                Element source = downloadBuffer != null ? downloadBuffer : pipeline;
-                end = queryBufferedEnd(source, Format.PERCENT, GST_PERCENT_MAX, current);
+            BufferedRange range = queryBufferedRange(current);
+            if (range == null) return;
+            if (downloadBuffer != null && downloadBuffer == lastDownloadBuffer) {
+                // 同一磁盘缓冲器中的已下载区间可继续使用，避免短暂的查询变化使进度倒退
+                setBufferedRange(Math.min(range.start, bufferedRange.start), Math.max(range.end, bufferedRange.end));
+            } else {
+                setBufferedRange(range.start, range.end);
+                lastDownloadBuffer = downloadBuffer;
             }
-            bufferedProgress = MathUtil.clamp(end, current, 1);
         } catch (RuntimeException | LinkageError failure) {
             bufferQueryAvailable = false;
-            bufferedProgress = current;
             LogUtil.error("查询 GStreamer 缓冲进度失败", failure);
         }
+    }
+
+    // 下载缓冲器提供稳定的下载区间，其他流优先采用已经可用的时间格式
+    private BufferedRange queryBufferedRange(double current) {
+        if (downloadBuffer != null) return queryBufferedRange(downloadBuffer, Format.PERCENT, GST_PERCENT_MAX, current);
+        BufferedRange range = prepared && duration > 0
+                ? queryBufferedRange(pipeline, Format.TIME, duration * NANOS_PER_SECOND, current) : null;
+        if (range != null) timeBufferingKnown = true;
+        return timeBufferingKnown ? range : queryBufferedRange(pipeline, Format.PERCENT, GST_PERCENT_MAX, current);
+    }
+
+    private void setBufferedRange(double start, double end) {
+        if (start != bufferedRange.start || end != bufferedRange.end) bufferedRange = new BufferedRange(start, end);
     }
 
     private double getPositionProgress() {
         return duration > 0 ? MathUtil.clamp(position / duration, 0, 1) : 0;
     }
 
-    // 跳播后只显示从当前位置连续可播放的区间，避免将两段缓存之间的空白画满
-    private double queryBufferedEnd(Element source, Format format, double total, double current) {
+    // 只返回包含当前位置的连续区间，合并相邻区间并保留缓存之间真实存在的空白
+    private BufferedRange queryBufferedRange(Element source, Format format, double total, double current) {
         BufferingApi api = BufferingApi.INSTANCE;
         Query query = api.gst_query_new_buffering(format);
         try {
-            if (!source.query(query)) return current;
-            long end = Math.round(current * total);
+            if (!source.query(query)) return null;
+            long position = Math.round(current * total);
             long[] start = {-1}, stop = {-1};
             int[] reportedFormat = {-1};
             api.gst_query_parse_buffering_range(query, reportedFormat, start, stop, null);
-            if (reportedFormat[0] != format.intValue()) return current;
+            if (reportedFormat[0] != format.intValue()) return null;
 
             int ranges = api.gst_query_get_n_buffering_ranges(query);
-            if (ranges == 0) {
-                if (start[0] >= 0 && start[0] <= end && stop[0] > end) return stop[0] / total;
-            } else {
+            long rangeStart = start[0], rangeEnd = stop[0];
+            if (ranges > 0) {
+                rangeStart = rangeEnd = -1;
                 for (int i = 0; i < ranges; i++) {
-                    if (api.gst_query_parse_nth_buffering_range(query, i, start, stop) != 0
-                            && start[0] >= 0 && start[0] <= end && stop[0] > end) end = stop[0];
+                    if (api.gst_query_parse_nth_buffering_range(query, i, start, stop) == 0
+                            || start[0] < 0 || stop[0] <= start[0]) continue;
+                    if (start[0] > position && start[0] > rangeEnd) break;
+                    if (start[0] > rangeEnd) rangeStart = start[0];
+                    rangeEnd = Math.max(rangeEnd, stop[0]);
                 }
             }
-            return end / total;
+            if (rangeStart < 0 || rangeStart > position || rangeEnd < position || rangeEnd <= rangeStart) return null;
+            return new BufferedRange(Math.min(rangeStart / total, current), MathUtil.clamp(rangeEnd / total, current, 1));
         } finally {
             query.dispose();
         }

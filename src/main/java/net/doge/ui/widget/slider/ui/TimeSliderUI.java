@@ -24,6 +24,8 @@ import java.util.function.Supplier;
  * @date 2020/12/13
  */
 public class TimeSliderUI extends BasicSliderUI {
+    private static final long BUFFER_ANIMATION_NANOS = 220_000_000L;
+
     private final Color thumbColor;
     private final Color trackColor;
     private final Color trackBgColor;
@@ -33,8 +35,14 @@ public class TimeSliderUI extends BasicSliderUI {
     private final Supplier<GstMediaSession> video;
     private final TipDialog dialog;
     private final TipDialog lyricDialog;
+    private final Timer bufferAnimation = new Timer(15, e -> repaintBufferFrame());
 
     private boolean drawThumb;
+    private GstMediaSession bufferSession;
+    private double bufferStart;
+    private double bufferAnimationFrom;
+    private double bufferAnimationTarget;
+    private long bufferAnimationStarted;
 
     // 音频播放器
     public TimeSliderUI(JSlider slider, Color thumbColor, Color trackColor, MainFrame f, MusicPlayer player, boolean isTimeBar) {
@@ -102,20 +110,61 @@ public class TimeSliderUI extends BasicSliderUI {
         g2d.fillRoundRect(thx, thy, trackRect.width - thx + trackRect.x, height, arc, arc);
         // 在时间条画出缓冲完成的部分
         if (isTimeBar) {
-            GstMediaSession session = video == null ? null : video.get();
-            double buffered = video == null ? player.getBufferedProgress() : session == null ? 0 : session.getBufferedProgress();
-            int w = (int) Math.round(buffered * trackRect.width);
-            g2d.setColor(trackColor);
-            GraphicsUtil.srcOver(g2d, 0.3f);
-            g2d.fillRoundRect(thx, thy,
-                    // 缓冲长度没超过已填充长度时可以不画；缓冲长度超出轨道长度时取轨道长度
-                    Math.min(Math.max(w - thx + trackRect.x, 0), trackRect.width - thx + trackRect.x), height, arc, arc);
+            int end = trackRect.x + (int) Math.round(animatedBufferedEnd() * trackRect.width);
+            int start = Math.max(thx, trackRect.x + (int) Math.round(bufferStart * trackRect.width));
+            if (end > start) {
+                g2d.setColor(trackColor);
+                GraphicsUtil.srcOver(g2d, 0.3f);
+                g2d.fillRoundRect(start, thy, end - start, height, arc, arc);
+            }
         }
         // 画已填充部分
         g2d.setColor(trackColor);
         GraphicsUtil.srcOver(g2d);
         g2d.fillRoundRect(trackRect.x, thy,
                 thumbRect.x - trackRect.x + thumbRect.width / 2, height, arc, arc);
+    }
+
+    // 从当前绘制位置转向新目标，切歌和跳到不相连的缓存区间时从新位置开始
+    private double animatedBufferedEnd() {
+        GstMediaSession session = video == null ? player.getSession() : video.get();
+        GstMediaSession.BufferedRange range = session == null ? null : session.getBufferedRange();
+        double start = range == null ? 0 : range.getStart();
+        double end = range == null ? 0 : range.getEnd();
+        long now = System.nanoTime();
+        boolean reset = session != bufferSession || start > bufferAnimationTarget || end < bufferStart;
+        if (reset || end != bufferAnimationTarget) {
+            bufferAnimationFrom = reset ? start : bufferEndAt(now);
+            bufferAnimationTarget = end;
+            bufferAnimationStarted = now;
+            if (slider.isShowing() && bufferAnimationFrom != end) bufferAnimation.start();
+            else bufferAnimation.stop();
+        }
+        bufferSession = session;
+        bufferStart = start;
+        return bufferEndAt(now);
+    }
+
+    // 按实际经过的时间进行平滑插值，避免重绘频率影响过渡速度
+    private double bufferEndAt(long now) {
+        if (!bufferAnimation.isRunning()) return bufferAnimationTarget;
+        double progress = Math.min(1, (double) (now - bufferAnimationStarted) / BUFFER_ANIMATION_NANOS);
+        double eased = progress * progress * (3 - 2 * progress);
+        return bufferAnimationFrom + (bufferAnimationTarget - bufferAnimationFrom) * eased;
+    }
+
+    // 隐藏或过渡结束时停止动画，只重绘时间条的滑道
+    private void repaintBufferFrame() {
+        if (!slider.isShowing() || System.nanoTime() - bufferAnimationStarted >= BUFFER_ANIMATION_NANOS)
+            bufferAnimation.stop();
+        if (slider.isShowing()) slider.repaint(trackRect);
+    }
+
+    @Override
+    public void uninstallUI(JComponent c) {
+        bufferAnimation.stop();
+        bufferSession = null;
+        super.uninstallUI(c);
     }
 
     @Override

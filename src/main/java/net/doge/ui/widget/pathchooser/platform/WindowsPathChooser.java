@@ -11,7 +11,7 @@ import java.io.IOException;
 import java.util.*;
 
 /**
- * 通过 Windows Shell 打开现代文件和文件夹对话框。
+ * 通过 Windows Shell 打开现代文件和文件夹对话框
  */
 public final class WindowsPathChooser {
     private static final Guid CLSID_OPEN = new Guid("DC1C5A9C-E88A-4DDE-A5A1-60F82A20AEF7");

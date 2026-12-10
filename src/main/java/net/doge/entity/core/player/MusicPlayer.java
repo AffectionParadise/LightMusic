@@ -37,11 +37,11 @@ public class MusicPlayer {
     private NetMusicInfo musicInfo;
     // 当前播放器状态
     private volatile PlayerStatus status;
-    // 播放器
-    private volatile GstMediaSession mp;
+    // 当前播放会话
+    private volatile GstMediaSession session;
 
-    // mp 错误计数
-    private int mpErrorCount;
+    // 播放会话错误计数
+    private int sessionErrorCount;
     private final int MAX_ERROR_COUNT = 5;
 
     // 频谱柱状图高度数据
@@ -74,7 +74,7 @@ public class MusicPlayer {
         // 先清除上一次播放数据
         clearMetadata();
         // 释放上一个播放会话
-        disposeMp();
+        disposeSession();
         // 加载音乐信息
         initMusicInfo(source, musicInfo);
         status = PlayerStatus.LOADED;
@@ -92,7 +92,7 @@ public class MusicPlayer {
         audioFile = null;
         musicInfo = null;
         clearBarHeightsData();
-        mpErrorCount = 0;
+        sessionErrorCount = 0;
     }
 
     // 清除频谱数据
@@ -106,7 +106,7 @@ public class MusicPlayer {
 
     // 卸载当前文件
     public synchronized void unload() {
-        disposeMp();
+        disposeSession();
         clearMetadata();
         status = PlayerStatus.EMPTY;
     }
@@ -160,7 +160,7 @@ public class MusicPlayer {
 
     // 确认管线已进入实际播放状态，供外部歌词时钟同步使用
     public boolean isMediaPlaying() {
-        GstMediaSession current = mp;
+        GstMediaSession current = session;
         return isPlaying() && current != null && current.isPlaying();
     }
 
@@ -236,42 +236,42 @@ public class MusicPlayer {
     }
 
     // 错误计数
-    public void countsMpError() {
-        mpErrorCount++;
+    public void countSessionError() {
+        sessionErrorCount++;
     }
 
     // 判断是否超出最大尝试次数
-    public boolean mpErrorExceeded() {
-        return mpErrorCount > MAX_ERROR_COUNT;
+    public boolean sessionErrorExceeded() {
+        return sessionErrorCount > MAX_ERROR_COUNT;
     }
 
     // 切歌时先解除当前引用，再异步释放旧管线
-    public synchronized void disposeMp() {
-        GstMediaSession current = mp;
-        mp = null;
+    public synchronized void disposeSession() {
+        GstMediaSession current = session;
+        session = null;
         if (current != null) current.close();
     }
 
     // 为当前曲目构建 GStreamer 管线并提前准备解码
-    public synchronized void initMp() {
+    public synchronized void initSession() {
         String src = audioFile != null ? audioFile.toURI().toString() : musicInfo.getPlayUrl();
         GstMediaSession session = new GstMediaSession(src, musicInfo != null && musicInfo.getSource() == NetResourceSource.BI, null);
-        mp = session;
+        this.session = session;
         f.initPlayer();
         session.prepare();
     }
 
-    // 重连时仅更换预计的旧管线，避免关闭用户已经切换到的新歌曲。
-    public synchronized GstMediaSession reopenMp(GstMediaSession expected) {
-        if (mp != expected) return null;
-        disposeMp();
-        initMp();
-        return mp;
+    // 重连时仅更换预计的旧管线，避免关闭用户已经切换到的新歌曲
+    public synchronized GstMediaSession reopenSession(GstMediaSession expected) {
+        if (session != expected) return null;
+        disposeSession();
+        initSession();
+        return session;
     }
 
     // 播放
     public boolean play() {
-        GstMediaSession current = mp;
+        GstMediaSession current = session;
         if (current == null) return false;
         status = PlayerStatus.PLAYING;
         current.play();
@@ -280,7 +280,7 @@ public class MusicPlayer {
 
     // 暂停
     public void pause() {
-        GstMediaSession current = mp;
+        GstMediaSession current = session;
         if (current == null) return;
         status = PlayerStatus.PAUSED;
         current.pause();
@@ -288,7 +288,7 @@ public class MusicPlayer {
 
     // 停止
     public void stop() {
-        GstMediaSession current = mp;
+        GstMediaSession current = session;
         if (current == null) return;
         status = PlayerStatus.STOPPED;
         current.pause();
@@ -296,7 +296,7 @@ public class MusicPlayer {
 
     // 重新播放
     public void replay() {
-        GstMediaSession current = mp;
+        GstMediaSession current = session;
         if (current == null) return;
         status = PlayerStatus.PLAYING;
         current.seek(0);
@@ -305,25 +305,25 @@ public class MusicPlayer {
 
     // 设置音量
     public void setVolume(double volume) {
-        GstMediaSession current = mp;
+        GstMediaSession current = session;
         if (current != null) current.setVolume(volume);
     }
 
     // 设置静音
     public void setMute(boolean mute) {
-        GstMediaSession current = mp;
+        GstMediaSession current = session;
         if (current != null) current.setMute(mute);
     }
 
     // 设置均衡
     public void setBalance(double b) {
-        GstMediaSession current = mp;
+        GstMediaSession current = session;
         if (current != null) current.setBalance(b);
     }
 
     // 设置当前播放时间
     public void seek(double t) {
-        GstMediaSession current = mp;
+        GstMediaSession current = session;
         if (current == null) return;
         current.seek(t);
         // 如果停止播放，改变播放进度时先暂停，不然会自动播放
@@ -332,7 +332,7 @@ public class MusicPlayer {
 
     // 设置播放速率
     public void setRate(double rate) {
-        GstMediaSession current = mp;
+        GstMediaSession current = session;
         if (current != null) current.setRate(rate);
     }
 
@@ -357,25 +357,25 @@ public class MusicPlayer {
 
     // 调整均衡器增益
     public void adjustEqualizerBands(double[] ds) {
-        GstMediaSession current = mp;
+        GstMediaSession current = session;
         if (current != null) current.setEqualizer(ds);
     }
 
     // 获取缓冲完成的时间
     public double getBufferedSeconds() {
-        GstMediaSession current = mp;
+        GstMediaSession current = session;
         return current == null ? 0 : current.getBufferedSeconds();
     }
 
     // 时长尚未解析时也可以显示在线音源的下载比例
     public double getBufferedProgress() {
-        GstMediaSession current = mp;
+        GstMediaSession current = session;
         return current == null ? 0 : current.getBufferedProgress();
     }
 
     // 获取当前播放时间
     public double getCurrTimeSeconds() {
-        GstMediaSession current = mp;
+        GstMediaSession current = session;
         return current == null ? 0 : current.getPositionSeconds();
     }
 
