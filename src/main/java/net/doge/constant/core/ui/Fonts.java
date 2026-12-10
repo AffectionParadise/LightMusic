@@ -20,33 +20,35 @@ public class Fonts {
 
     private static final String NORMAL_NAME = FONT_NAMES[currFont = ConfigConstants.CONFIG_DATA.getIntValue(ConfigConstants.UI_FONT, currFont)];
 
-    // 字体大小
-    // 标准大小
-    public static final int FONT_SIZE = ScaleUtil.scale(17);
-    // 标题
-    public static final int TITLE_FONT_SIZE = FONT_SIZE + ScaleUtil.scale(8);
-    // 二级标题
-    public static final int TITLE2_FONT_SIZE = FONT_SIZE + ScaleUtil.scale(4);
-    // 小文字
-    public static final int TINY_SIZE = FONT_SIZE - ScaleUtil.scale(2);
-    // 对话框文字
-    public static final int MEDIUM_SIZE = FONT_SIZE + ScaleUtil.scale(3);
-    // 普通歌词文字
-    public static final int SUPER_SIZE = FONT_SIZE + ScaleUtil.scale(8);
-    // 歌词高亮文字
-    public static final int BIG_SIZE = FONT_SIZE + ScaleUtil.scale(17);
-    // 桌面歌词文字
-    public static final int HUGE_SIZE = BIG_SIZE + ScaleUtil.scale(20);
+    // 正文、输入框和菜单
+    public static final int FONT_SIZE = ScaleUtil.scale(16);
+    // 页面标题和歌曲标题
+    public static final int TITLE_FONT_SIZE = ScaleUtil.scale(24);
+    // 对话框标题和内容分组标题
+    public static final int TITLE2_FONT_SIZE = ScaleUtil.scale(20);
+    // 元数据、列表表头、工具提示和状态说明
+    public static final int TINY_SIZE = ScaleUtil.scale(14);
+    // 消息提示与加载状态
+    public static final int MEDIUM_SIZE = ScaleUtil.scale(18);
+    // 主歌词的普通行和高亮行
+    public static final int SUPER_SIZE = ScaleUtil.scale(25);
+    public static final int BIG_SIZE = ScaleUtil.scale(34);
+    // 桌面歌词字号以逻辑尺寸持久化，绘制时进行 DPI 缩放
+    public static final int DEFAULT_DESKTOP_LYRIC_SIZE = 54;
+    public static final int HUGE_SIZE = ScaleUtil.scale(DEFAULT_DESKTOP_LYRIC_SIZE);
 
-    // 中英文
-    public static final Font NORMAL_TINY = LMFontManager.getFont(NORMAL_NAME, TINY_SIZE);
-    public static final Font NORMAL = LMFontManager.getFont(NORMAL_NAME, FONT_SIZE);
-    public static final Font NORMAL_TITLE = LMFontManager.getFont(NORMAL_NAME, TITLE_FONT_SIZE);
-    public static final Font NORMAL_TITLE2 = LMFontManager.getFont(NORMAL_NAME, TITLE2_FONT_SIZE);
-    public static final Font NORMAL_MEDIUM = LMFontManager.getFont(NORMAL_NAME, MEDIUM_SIZE);
-    public static final Font NORMAL_SUPER = LMFontManager.getFont(NORMAL_NAME, SUPER_SIZE);
-    public static final Font NORMAL_BIG = LMFontManager.getFont(NORMAL_NAME, BIG_SIZE);
-    public static final Font NORMAL_HUGE = LMFontManager.getFont(NORMAL_NAME, HUGE_SIZE);
+    // 各字号共用已注册的界面字体，加载失败时使用系统字体
+    private static final Font BUNDLED_FONT = LMFontManager.getFont(NORMAL_NAME, FONT_SIZE);
+    public static final Font NORMAL = BUNDLED_FONT != null ? BUNDLED_FONT : new Font(Font.DIALOG, Font.PLAIN, FONT_SIZE);
+    public static final Font NORMAL_TINY = NORMAL.deriveFont((float) TINY_SIZE);
+    public static final Font NAVIGATION = NORMAL.deriveFont((float) ScaleUtil.scale(15));
+    public static final Font NORMAL_TITLE = NORMAL.deriveFont((float) TITLE_FONT_SIZE);
+    public static final Font NORMAL_TITLE2 = NORMAL.deriveFont((float) TITLE2_FONT_SIZE);
+    public static final Font NORMAL_MEDIUM = NORMAL.deriveFont((float) MEDIUM_SIZE);
+    public static final Font SUB_LYRIC = NORMAL.deriveFont((float) ScaleUtil.scale(19));
+    public static final Font NORMAL_SUPER = NORMAL.deriveFont((float) SUPER_SIZE);
+    public static final Font NORMAL_BIG = NORMAL.deriveFont((float) BIG_SIZE);
+    public static final Font NORMAL_HUGE = NORMAL.deriveFont((float) HUGE_SIZE);
 
     // emoji
     public static final Font EMOJI = new Font("Segoe UI Emoji", Font.BOLD, FONT_SIZE);
@@ -59,7 +61,7 @@ public class Fonts {
 
     // 使用本次启动生效的界面字体，与 Swing 的 NORMAL 字体保持一致
     public static byte[] getNormalFontBytes() {
-        return NORMAL == null ? new byte[0] : LMFontManager.getFontBytes(NORMAL_NAME);
+        return BUNDLED_FONT == null ? new byte[0] : LMFontManager.getFontBytes(NORMAL_NAME);
     }
 
     static {

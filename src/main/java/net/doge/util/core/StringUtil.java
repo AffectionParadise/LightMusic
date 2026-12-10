@@ -1,9 +1,11 @@
 package net.doge.util.core;
 
 import cn.hutool.core.util.StrUtil;
+import com.ibm.icu.text.BreakIterator;
 import net.doge.util.core.array.ArrayUtil;
 
 import java.nio.charset.StandardCharsets;
+import java.util.Locale;
 
 /**
  * @author Doge
@@ -11,6 +13,8 @@ import java.nio.charset.StandardCharsets;
  * @date 2020/12/15
  */
 public class StringUtil {
+    private static final String ELLIPSIS = "...";
+
     /**
      * 判断字符串是否为 null 或 ""
      *
@@ -59,15 +63,23 @@ public class StringUtil {
     }
 
     /**
-     * 缩短字符串
+     * 将字符串截断到指定的 UTF-16 长度，尾部三点计入长度且不会拆开完整字形
      *
-     * @param s
-     * @param maxLen
-     * @return
+     * @param s 原字符串，允许为 null
+     * @param maxLen 最大长度，不足三位时只显示能容纳的点
+     * @return 原字符串或截断后的字符串
      */
     public static String shorten(String s, int maxLen) {
-        if (maxLen <= 3 || s == null || s.length() <= maxLen) return s;
-        return s.substring(0, maxLen - 3) + "...";
+        if (isEmpty(s)) return s;
+        if (maxLen <= 0) return "";
+        if (s.length() <= maxLen) return s;
+        if (maxLen <= ELLIPSIS.length()) return ELLIPSIS.substring(0, maxLen);
+
+        int end = maxLen - ELLIPSIS.length();
+        BreakIterator characters = BreakIterator.getCharacterInstance(Locale.ROOT);
+        characters.setText(s);
+        if (!characters.isBoundary(end)) end = characters.preceding(end);
+        return s.substring(0, end) + ELLIPSIS;
     }
 
     /**

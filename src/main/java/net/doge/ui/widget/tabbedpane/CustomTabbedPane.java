@@ -3,6 +3,8 @@ package net.doge.ui.widget.tabbedpane;
 import lombok.Getter;
 import net.doge.constant.core.ui.style.UIStyleStorage;
 import net.doge.ui.widget.base.ExtendedOpacitySupported;
+import net.doge.ui.widget.base.SlidingUnderline;
+import net.doge.ui.widget.button.NavigationButton;
 import net.doge.ui.widget.label.CustomLabel;
 import net.doge.ui.widget.panel.CustomPanel;
 import net.doge.util.ui.GraphicsUtil;
@@ -19,6 +21,7 @@ import java.awt.event.MouseEvent;
  * @date 2020/12/13
  */
 public class CustomTabbedPane extends JTabbedPane implements ExtendedOpacitySupported {
+    private final SlidingUnderline underline = new SlidingUnderline(this);
     @Getter
     private float extendedOpacity = 1f;
 
@@ -29,11 +32,14 @@ public class CustomTabbedPane extends JTabbedPane implements ExtendedOpacitySupp
 
     private void init() {
         setFocusable(false);
+        addChangeListener(e -> updateUnderline());
     }
 
     @Override
     public void setTabComponentAt(int index, Component component) {
         super.setTabComponentAt(index, component);
+        updateUnderline();
+        if (component == null) return;
         // 设置标签卡鼠标指针
         component.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
         // 注册鼠标事件
@@ -69,6 +75,14 @@ public class CustomTabbedPane extends JTabbedPane implements ExtendedOpacitySupp
         });
     }
 
+    // 一级导航使用背景标记，横向分类由标签容器绘制移动指示线
+    private void updateUnderline() {
+        int index = getSelectedIndex();
+        Component header = index < 0 || index >= getTabCount() ? null : getTabComponentAt(index);
+        underline.select(header instanceof NavigationButton && ((NavigationButton) header).isUnderline()
+                ? (NavigationButton) header : null);
+    }
+
     @Override
     public void setExtendedOpacity(float extendedOpacity) {
         this.extendedOpacity = extendedOpacity;
@@ -84,5 +98,16 @@ public class CustomTabbedPane extends JTabbedPane implements ExtendedOpacitySupp
     protected void paintComponent(Graphics g) {
         GraphicsUtil.srcOver(g, extendedOpacity);
         super.paintComponent(g);
+    }
+
+    @Override
+    protected void paintChildren(Graphics g) {
+        super.paintChildren(g);
+        underline.paint(g);
+    }
+
+    @Override
+    protected boolean isPaintingOrigin() {
+        return underline != null && getTabPlacement() == TOP;
     }
 }

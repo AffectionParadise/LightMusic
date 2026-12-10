@@ -2,6 +2,7 @@ package net.doge.ui.widget.panel;
 
 import lombok.Data;
 import net.doge.constant.core.ui.Colors;
+import net.doge.ui.core.layout.BackgroundBorderLayout;
 import net.doge.ui.widget.panel.base.BasePanel;
 import net.doge.util.core.img.ImageUtil;
 import net.doge.util.ui.GraphicsUtil;
@@ -41,6 +42,16 @@ public class GlobalPanel extends BasePanel {
 
     public GlobalPanel() {
 //        init();
+    }
+
+    public GlobalPanel(LayoutManager layout) {
+        super(layout);
+    }
+
+    @Override
+    public boolean isOptimizedDrawingEnabled() {
+        return !(getLayout() instanceof BackgroundBorderLayout
+                && ((BackgroundBorderLayout) getLayout()).isBackgroundVisible());
     }
 
 //    private void init() {

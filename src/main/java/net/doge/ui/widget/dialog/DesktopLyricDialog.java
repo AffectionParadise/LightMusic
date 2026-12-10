@@ -33,8 +33,8 @@ import java.awt.event.*;
 public class DesktopLyricDialog extends BaseDialog {
     private int width;
     private Font font = Fonts.NORMAL_HUGE;
-    private final int MIN_FONT_SIZE = Fonts.HUGE_SIZE - ScaleUtil.scale(20);
-    private final int MAX_FONT_SIZE = Fonts.HUGE_SIZE + ScaleUtil.scale(20);
+    private final int MIN_FONT_SIZE = Fonts.DEFAULT_DESKTOP_LYRIC_SIZE - 20;
+    private final int MAX_FONT_SIZE = Fonts.DEFAULT_DESKTOP_LYRIC_SIZE + 20;
     private Color bgColor;
     @Getter
     private Statement statement;
@@ -322,11 +322,11 @@ public class DesktopLyricDialog extends BaseDialog {
     }
 
     private void decreaseFont() {
-        updateFontSize(f.desktopLyricFontSize = Math.max(MIN_FONT_SIZE, f.desktopLyricFontSize - 1));
+        if (f.desktopLyricFontSize > MIN_FONT_SIZE) updateFontSize(--f.desktopLyricFontSize);
     }
 
     private void increaseFont() {
-        updateFontSize(f.desktopLyricFontSize = Math.min(MAX_FONT_SIZE, f.desktopLyricFontSize + 1));
+        if (f.desktopLyricFontSize < MAX_FONT_SIZE) updateFontSize(++f.desktopLyricFontSize);
     }
 
     public void updateFontSize(int fontSize) {
@@ -371,12 +371,12 @@ public class DesktopLyricDialog extends BaseDialog {
         @Override
         public void paintComponent(Graphics g) {
             if (drawBg) {
-                Graphics2D g2d = GraphicsUtil.setup(g);
+                Graphics2D g2d = GraphicsUtil.setup(g.create());
                 g2d.setColor(Colors.BLACK);
                 GraphicsUtil.srcOver(g2d, 0.2f);
                 int arc = ScaleUtil.scale(8);
                 g2d.fillRoundRect(0, 0, getWidth(), getHeight(), arc, arc);
-                GraphicsUtil.srcOver(g2d);
+                g2d.dispose();
             }
             super.paintComponent(g);
         }

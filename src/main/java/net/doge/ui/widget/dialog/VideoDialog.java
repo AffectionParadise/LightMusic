@@ -33,9 +33,7 @@ import net.doge.ui.widget.menu.ui.CustomMenuItemUI;
 import net.doge.ui.widget.panel.CustomPanel;
 import net.doge.ui.widget.slider.CustomSlider;
 import net.doge.ui.widget.slider.ui.TimeSliderUI;
-import net.doge.util.core.StringUtil;
 import net.doge.util.core.img.ImageUtil;
-import net.doge.util.core.text.HtmlUtil;
 import net.doge.util.lmdata.manager.LMIconManager;
 import net.doge.util.media.DurationUtil;
 import net.doge.util.ui.ColorUtil;
@@ -167,7 +165,7 @@ public class VideoDialog extends AbstractTitledDialog {
     private final NetMvInfo mvInfo;
 
     public VideoDialog(NetMvInfo mvInfo, String dest, MainFrame f) {
-        super(f, HtmlUtil.renderFontFallback(StringUtil.shorten(mvInfo.toSimpleString(), ScaleUtil.scale(60))));
+        super(f, mvInfo.toSimpleString());
         this.isLocal = dest != null;
         this.mvInfo = mvInfo;
         this.uri = isLocal ? dest : mvInfo.getPlayUrl();
@@ -489,13 +487,7 @@ public class VideoDialog extends AbstractTitledDialog {
         fobTimeButton.setForeground(iconColor);
         fobTimeButton.setToolTipText(FOB_TIME_TIP);
         fobTimeButton.updateIconStyle();
-        fobTimeButton.setComponentPopupMenu(fobTimePopupMenu);
-        fobTimeButton.addMouseListener(new MouseAdapter() {
-            @Override
-            public void mouseReleased(MouseEvent e) {
-                fobTimePopupMenu.show(fobTimeButton, e.getX(), e.getY());
-            }
-        });
+        fobTimePopupMenu.bindToButton(fobTimeButton);
         fullScreenButton.setForeground(iconColor);
         fullScreenButton.setToolTipText(FULL_SCREEN_TIP);
         fullScreenButton.updateIconStyle();

@@ -1,11 +1,13 @@
 package net.doge.ui.widget.list.renderer.core;
 
 import lombok.Data;
+import net.doge.constant.core.ui.list.RendererConstants;
 import net.doge.entity.service.LocalPlaylist;
 import net.doge.ui.widget.label.CustomLabel;
 import net.doge.ui.widget.list.entity.ChoosableListItem;
 import net.doge.ui.widget.list.renderer.base.CustomListCellRenderer;
 import net.doge.ui.widget.panel.CustomPanel;
+import net.doge.util.core.StringUtil;
 import net.doge.util.core.text.HtmlUtil;
 import net.doge.util.ui.ScaleUtil;
 
@@ -49,7 +51,7 @@ public class LocalPlaylistListRenderer extends CustomListCellRenderer {
         nameLabel.setOpacity(item.isSelected() ? 0.5f : 1f);
 
         int lw = list.getVisibleRect().width - ScaleUtil.scale(10), maxWidth = (lw - (outerPanel.getComponentCount() - 1) * ((GridLayout) outerPanel.getLayout()).getHgap()) / outerPanel.getComponentCount();
-        String name = HtmlUtil.renderFontFallback(HtmlUtil.wrapLineByWidth(playlist.getName(), maxWidth));
+        String name = HtmlUtil.renderFontFallback(HtmlUtil.wrapLineByWidth(StringUtil.shorten(playlist.getName(), RendererConstants.STRING_MAX_LENGTH), maxWidth));
 
         nameLabel.setText(name);
 

@@ -101,7 +101,7 @@ public class NetPlaylistListRenderer extends CustomListCellRenderer {
         String source = "<html></html>";
         String name = playlistInfo.hasName() ? HtmlUtil.renderFontFallback(HtmlUtil.wrapLineByWidth(StringUtil.shorten(playlistInfo.getName(), RendererConstants.STRING_MAX_LENGTH), tw)) : "";
         String creator = playlistInfo.hasCreator() ? HtmlUtil.renderFontFallback(HtmlUtil.wrapLineByWidth(
-                StringUtil.shorten(playlistInfo.getCreator(), RendererConstants.STRING_MAX_LENGTH), tw)) : "";
+                StringUtil.shorten(playlistInfo.getCreator(), RendererConstants.STRING_MAX_LENGTH), tw, tinyFont.getSize())) : "";
         String playCount = playlistInfo.hasPlayCount() ? HtmlUtil.renderFontFallback(LangUtil.formatNumber(playlistInfo.getPlayCount()) + " 播放") : "";
         String trackCount = playlistInfo.hasTrackCount() ? HtmlUtil.renderFontFallback(playlistInfo.getTrackCount() + " 歌曲") : "";
 

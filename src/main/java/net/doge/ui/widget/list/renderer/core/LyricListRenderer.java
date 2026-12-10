@@ -152,13 +152,13 @@ public class LyricListRenderer extends CustomListCellRenderer implements StableC
         subLyricLabel.setVisible(hasSubLyric);
         if (hasSubLyric) {
             String subLyric = statement.getSubLyric();
-            subLyricLabel.setFont(normalLyricTargetFont);
+            subLyricLabel.setFont(Fonts.SUB_LYRIC);
             subLyricLabel.setHorizontalAlignment(alignment);
             subLyricLabel.setForeground(bgColor);
             if (index == row) subLyricLabel.setOpacity(highlightMaxOpacity);
             else if (index < row) subLyricLabel.setOpacity(normalMinOpacity);
             else subLyricLabel.setOpacity(normalMaxOpacity);
-            subLyricLabel.setText(HtmlUtil.renderFontFallback(HtmlUtil.wrapLineByWidth(subLyric, maxWidth, normalLyricTargetFont.getSize()), false, true));
+            subLyricLabel.setText(HtmlUtil.renderFontFallback(HtmlUtil.wrapLineByWidth(subLyric, maxWidth, Fonts.SUB_LYRIC.getSize()), false, true));
         } else {
             subLyricLabel.setText("");
         }
@@ -184,7 +184,7 @@ public class LyricListRenderer extends CustomListCellRenderer implements StableC
         int subLyricHeight = 0;
         int gap = 0;
         if (statement.hasSubLyric()) {
-            subLyricHeight = measureLyricHeight(statement.getSubLyric(), normalLyricTargetFont, contentWidth);
+            subLyricHeight = measureLyricHeight(statement.getSubLyric(), Fonts.SUB_LYRIC, contentWidth);
             gap = LYRIC_GAP;
         }
         int height = insets.top + lyricHeight + gap + subLyricHeight + insets.bottom;

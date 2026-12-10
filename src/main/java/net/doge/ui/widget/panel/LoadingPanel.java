@@ -17,7 +17,7 @@ import java.awt.*;
  * @date 2020/12/21
  */
 public class LoadingPanel extends BasePanel {
-    private final Font textFont = Fonts.NORMAL_BIG;
+    private final Font textFont = Fonts.NORMAL_MEDIUM;
 
     //    private RotatableIcon icon;
     private final CustomLabel label = new CustomLabel();

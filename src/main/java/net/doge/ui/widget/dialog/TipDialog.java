@@ -75,9 +75,13 @@ public class TipDialog extends AbstractShadowDialog {
     }
 
     public void updateSize() {
-        FontMetrics metrics = messageLabel.getFontMetrics(font);
-        int sw = metrics.stringWidth(HtmlUtil.strip(message)), sh = metrics.getHeight();
-        setSize(new Dimension(sw + ScaleUtil.scale(60) + 2 * pixels, sh + ScaleUtil.scale(40) + 2 * pixels));
+        String text = message != null && message.startsWith("<html>") ? HtmlUtil.strip(message) : message;
+        int available = f.getWidth() - ScaleUtil.scale(80) - 2 * pixels;
+        int width = Math.min(ScaleUtil.scale(460), Math.max(ScaleUtil.scale(140), available));
+        messageLabel.setText(HtmlUtil.renderFontFallback(HtmlUtil.wrapLineByWidth(text, width, font.getSize())));
+        Dimension textSize = messageLabel.getPreferredSize();
+        setSize(new Dimension(textSize.width + ScaleUtil.scale(60) + 2 * pixels,
+                textSize.height + ScaleUtil.scale(40) + 2 * pixels));
     }
 
     private void initView() {

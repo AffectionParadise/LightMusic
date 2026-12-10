@@ -8,10 +8,7 @@ import net.doge.ui.widget.combobox.CustomComboBox;
 import net.doge.ui.widget.list.CustomList;
 import net.doge.ui.widget.menu.ui.CustomPopupMenuUI;
 import net.doge.ui.widget.scrollpane.CustomScrollPane;
-import net.doge.util.ui.ColorUtil;
-import net.doge.util.ui.GraphicsUtil;
-import net.doge.util.ui.ScaleUtil;
-import net.doge.util.ui.SwingUtil;
+import net.doge.util.ui.*;
 
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
@@ -86,6 +83,17 @@ public class CustomComboPopup extends BasicComboPopup implements ExtendedOpacity
     @Override
     protected JScrollPane createScroller() {
         return new CustomScrollPane(list);
+    }
+
+    // 计算整个弹层的位置，再把可用尺寸交给下拉列表的滚动区域
+    @Override
+    protected Rectangle computePopupBounds(int x, int y, int width, int height) {
+        Insets insets = getInsets();
+        int horizontal = insets.left + insets.right, vertical = insets.top + insets.bottom;
+        Rectangle bounds = PopupPlacement.forDropdown(comboBox, new Dimension(width + horizontal, height + vertical));
+        Point location = bounds.getLocation();
+        SwingUtilities.convertPointFromScreen(location, comboBox);
+        return new Rectangle(location.x, location.y, Math.max(1, bounds.width - horizontal), Math.max(1, bounds.height - vertical));
     }
 
     @Override

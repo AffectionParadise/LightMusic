@@ -10,6 +10,7 @@ import net.doge.constant.core.media.AudioQuality;
 import net.doge.constant.core.media.VideoQuality;
 import net.doge.constant.core.os.SimplePath;
 import net.doge.constant.core.ui.Fonts;
+import net.doge.constant.core.ui.IconSizes;
 import net.doge.constant.core.ui.image.BackgroundEffectConstants;
 import net.doge.constant.core.ui.lyric.LyricAlignment;
 import net.doge.constant.core.ui.lyric.LyricListStyle;
@@ -18,39 +19,52 @@ import net.doge.constant.core.ui.style.UIStyleStorage;
 import net.doge.constant.core.ui.window.CloseWindowOptions;
 import net.doge.constant.core.ui.window.WindowSize;
 import net.doge.constant.core.ui.window.WindowState;
+import net.doge.entity.core.ui.UIStyle;
 import net.doge.ui.MainFrame;
 import net.doge.ui.core.dimension.HDDimension;
 import net.doge.ui.core.layout.HDFlowLayout;
+import net.doge.ui.core.layout.KeywordFlowLayout;
+import net.doge.ui.widget.base.SlidingUnderline;
 import net.doge.ui.widget.border.HDEmptyBorder;
 import net.doge.ui.widget.box.CustomBox;
 import net.doge.ui.widget.button.DialogButton;
+import net.doge.ui.widget.button.NavigationButton;
 import net.doge.ui.widget.checkbox.CustomCheckBox;
 import net.doge.ui.widget.combobox.CustomComboBox;
 import net.doge.ui.widget.combobox.ui.StringComboBoxUI;
 import net.doge.ui.widget.dialog.base.AbstractTitledDialog;
 import net.doge.ui.widget.label.CustomLabel;
 import net.doge.ui.widget.panel.CustomPanel;
+import net.doge.ui.widget.panel.RoundedCard;
 import net.doge.ui.widget.scrollpane.CustomScrollPane;
-import net.doge.ui.widget.tabbedpane.CustomTabbedPane;
-import net.doge.ui.widget.tabbedpane.ui.CustomTabbedPaneUI;
 import net.doge.ui.widget.textfield.CustomTextField;
 import net.doge.ui.widget.textfield.filter.LimitedDocumentFilter;
 import net.doge.util.core.StringUtil;
 import net.doge.util.core.collection.ListUtil;
+import net.doge.util.core.img.ImageUtil;
 import net.doge.util.core.io.FileUtil;
 import net.doge.util.core.json.JsonUtil;
 import net.doge.util.core.os.DesktopUtil;
 import net.doge.util.core.os.KeyUtil;
+import net.doge.util.core.text.HtmlUtil;
+import net.doge.util.lmdata.manager.LMIconManager;
 import net.doge.util.ui.ColorUtil;
 import net.doge.util.ui.ScaleUtil;
 
 import javax.swing.*;
+import javax.swing.event.DocumentEvent;
+import javax.swing.event.DocumentListener;
 import java.awt.*;
 import java.awt.event.KeyAdapter;
 import java.awt.event.KeyEvent;
 import java.io.File;
+import java.io.IOException;
+import java.nio.file.*;
+import java.nio.file.attribute.BasicFileAttributes;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
+import java.util.concurrent.ExecutionException;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ThreadPoolExecutor;
 
@@ -60,36 +74,78 @@ import java.util.concurrent.ThreadPoolExecutor;
  * @date 2020/12/15
  */
 public class SettingDialog extends AbstractTitledDialog {
-    private final int WIDTH = ScaleUtil.scale(800);
-    private final int HEIGHT = ScaleUtil.scale(650);
+    private static final long ANCHOR_SCROLL_DURATION_NANOS = 300_000_000L;
+    private static final long CARD_EMPHASIS_RISE_NANOS = 90_000_000L;
+    private static final long CARD_EMPHASIS_HOLD_NANOS = 180_000_000L;
+    private static final long CARD_EMPHASIS_FADE_NANOS = 530_000_000L;
+    private final UIStyle style = UIStyleStorage.currUIStyle;
+    private final Color textColor = style.getTextColor();
+    private final Color iconColor = style.getIconColor();
+    private final Color secondaryTextColor = ColorUtil.deriveAlpha(textColor, 0.8f);
+    private final Color selectionColor = ColorUtil.deriveAlpha(style.getSelectedColor(), 0.32f);
+    private final int WIDTH = ScaleUtil.scale(920);
+    private final int HEIGHT = ScaleUtil.scale(670);
+    private final int SIDEBAR_WIDTH = ScaleUtil.scale(208);
     // 目录不存在提示
     private final String CATALOG_NOT_FOUND_MSG = I18n.getText("catalogNotFoundMsg");
 
-    private final CustomPanel centerPanel = new CustomPanel();
-    private final CustomPanel buttonPanel = new CustomPanel();
+    private final HDEmptyBorder contentPadding = new HDEmptyBorder(12, 20, 0, 18);
+    private final HDEmptyBorder cardPadding = new HDEmptyBorder(13, 15, 12, 15);
+    private final CustomPanel buttonPanel = new CustomPanel(new HDFlowLayout(FlowLayout.TRAILING, 10, 0));
+    private final CustomBox navigation = CustomBox.createVerticalBox();
+    private final CustomPanel anchorBar = new CustomPanel(new KeywordFlowLayout() {
+        {
+            setHgap(ScaleUtil.scale(8));
+            setVgap(ScaleUtil.scale(6));
+        }
 
-    // 标签页
-    private final CustomTabbedPane tabbedPane = new CustomTabbedPane(CustomTabbedPane.LEFT);
-    private final CustomPanel generalPanel = new CustomPanel();
-    private final CustomLabel generalLabel = new CustomLabel(I18n.getText("generalTab"));
-    private final CustomBox generalContentBox = new CustomBox(BoxLayout.Y_AXIS);
-    private final CustomScrollPane generalScrollPane = new CustomScrollPane(generalContentBox);
-    private final CustomPanel appearancePanel = new CustomPanel();
-    private final CustomLabel appearanceLabel = new CustomLabel(I18n.getText("appearance"));
-    private final CustomBox appearanceContentBox = new CustomBox(BoxLayout.Y_AXIS);
-    private final CustomScrollPane appearanceScrollPane = new CustomScrollPane(appearanceContentBox);
-    private final CustomPanel downloadAndCachePanel = new CustomPanel();
-    private final CustomLabel downloadAndCacheLabel = new CustomLabel(I18n.getText("downloadAndCache"));
-    private final CustomBox downloadAndCacheContentBox = new CustomBox(BoxLayout.Y_AXIS);
-    private final CustomScrollPane downloadAndCacheScrollPane = new CustomScrollPane(downloadAndCacheContentBox);
-    private final CustomPanel playbackPanel = new CustomPanel();
-    private final CustomLabel playbackLabel = new CustomLabel(I18n.getText("playback"));
-    private final CustomBox playbackContentBox = new CustomBox(BoxLayout.Y_AXIS);
-    private final CustomScrollPane playbackScrollPane = new CustomScrollPane(playbackContentBox);
-    private final CustomPanel hotKeyPanel = new CustomPanel();
-    private final CustomLabel hotKeyLabel = new CustomLabel(I18n.getText("hotkey"));
-    private final CustomBox hotKeyContentBox = new CustomBox(BoxLayout.Y_AXIS);
-    private final CustomScrollPane hotKeyScrollPane = new CustomScrollPane(hotKeyContentBox);
+        @Override
+        public Dimension preferredLayoutSize(Container parent) {
+            int width = getMainColumnWidth();
+            return width > 0 ? layoutRows(parent, width, false) : super.preferredLayoutSize(parent);
+        }
+    }) {
+        @Override
+        protected void paintChildren(Graphics g) {
+            super.paintChildren(g);
+            anchorUnderline.paint(g);
+        }
+    };
+    private final SlidingUnderline anchorUnderline = new SlidingUnderline(anchorBar);
+    private final CustomScrollPane settingsScrollPane = new CustomScrollPane();
+    private final Timer anchorScrollTimer = new Timer(15, e -> updateAnchorScroll());
+    private final Timer cardEmphasisTimer = new Timer(15, e -> updateCardEmphasis());
+    private final CustomTextField settingsSearchField = new CustomTextField(10, false, false) {
+        @Override
+        public void paintComponent(Graphics g) {
+            super.paintComponent(g);
+            if (getDocument().getLength() != 0) return;
+            Graphics copy = g.create();
+            copy.setColor(secondaryTextColor);
+            FontMetrics metrics = copy.getFontMetrics();
+            copy.drawString(I18n.getText("settingsSearch"), getInsets().left,
+                    (getHeight() - metrics.getHeight()) / 2 + metrics.getAscent());
+            copy.dispose();
+        }
+    };
+    private final List<SettingsPage> pages = new ArrayList<>();
+    private final List<CustomBox> navigationGroups = new ArrayList<>();
+    private final CustomLabel noResultsLabel = new CustomLabel(I18n.getText("settingsNoResults"));
+    private SettingsCard cacheDetailsCard;
+    private SettingsPage currentPage;
+    private SettingsCard scrollTarget;
+    private long anchorScrollStart;
+    private int anchorStartY;
+    private int anchorScrollY;
+    private SettingsCard emphasizedCard;
+    private long cardEmphasisStart;
+    private final CustomLabel cacheTotalValue = new CustomLabel();
+    private final CustomLabel cacheImagesValue = new CustomLabel();
+    private final CustomLabel cacheOtherValue = new CustomLabel();
+    private final CustomLabel cacheScanStatus = new CustomLabel();
+    private SwingWorker<CacheUsage, Void> cacheScan;
+    private String measuredCachePath;
+    private boolean cacheClearing;
 
     // 常规
     private final CustomPanel autoUpdatePanel = new CustomPanel();
@@ -112,8 +168,6 @@ public class SettingDialog extends AbstractTitledDialog {
     private final CustomComboBox<String> windowSizeComboBox = new CustomComboBox<>();
     private final CustomPanel showTabTextPanel = new CustomPanel();
     private final CustomCheckBox showTabTextCheckBox = new CustomCheckBox(I18n.getText("showTabText"));
-    private final CustomPanel tabEnabledPanel = new CustomPanel();
-    private final CustomLabel tabEnabledLabel = new CustomLabel(I18n.getText("tabEnabled"));
     private final CustomPanel tabEnabledGroupPanel = new CustomPanel();
     private final CustomCheckBox recommendTabEnabledCheckBox = new CustomCheckBox(I18n.getText("netRecommend"));
     private final CustomCheckBox rankTabEnabledCheckBox = new CustomCheckBox(I18n.getText("netRank"));
@@ -240,20 +294,24 @@ public class SettingDialog extends AbstractTitledDialog {
     public SettingDialog(MainFrame f) {
         super(f, I18n.getText("settingTitle"));
 
-        Color textColor = UIStyleStorage.currUIStyle.getTextColor();
         okButton = new DialogButton(I18n.getText("save"), textColor);
         applyButton = new DialogButton(I18n.getText("dialogApply"), textColor);
         cancelButton = new DialogButton(I18n.getText("cancel"), textColor);
     }
 
     public void showDialog() {
-        setSize(WIDTH, HEIGHT);
+        GraphicsConfiguration screen = f.getGraphicsConfiguration();
+        Rectangle bounds = screen.getBounds();
+        Insets insets = Toolkit.getDefaultToolkit().getScreenInsets(screen);
+        setSize(Math.min(WIDTH, bounds.width - insets.left - insets.right),
+                Math.min(HEIGHT, bounds.height - insets.top - insets.bottom));
 
         initTitleBar();
         initView();
         initSettings();
+        showPage(pages.get(0));
 
-        setLocationRelativeTo(null);
+        setLocationRelativeTo(f);
         updateBgImg();
 
         f.currDialogs.add(this);
@@ -261,27 +319,43 @@ public class SettingDialog extends AbstractTitledDialog {
     }
 
     private void initView() {
-        addSettingsTab(generalPanel, generalLabel, generalScrollPane);
-        addSettingsTab(appearancePanel, appearanceLabel, appearanceScrollPane);
-        addSettingsTab(downloadAndCachePanel, downloadAndCacheLabel, downloadAndCacheScrollPane);
-        addSettingsTab(playbackPanel, playbackLabel, playbackScrollPane);
-        addSettingsTab(hotKeyPanel, hotKeyLabel, hotKeyScrollPane);
-        tabbedPane.setUI(new CustomTabbedPaneUI());
-        tabbedPane.addChangeListener(e -> f.updateTabUI(tabbedPane, UIStyleStorage.currUIStyle));
+        CustomBox interfaceGroup = addNavigationGroup("settingsGroupInterface");
+        initAppearanceView(addPage(interfaceGroup, "appearance", "title.style"),
+                addPage(interfaceGroup, "settingsLyrics", "control.lyricStyle"));
+        CustomBox musicGroup = addNavigationGroup("settingsGroupMusic");
+        initPlaybackView(addPage(musicGroup, "settingsPlayback", "control.play"));
+        initDownloadView(addPage(musicGroup, "settingsDownloads", "control.download"));
+        CustomBox applicationGroup = addNavigationGroup("settingsGroupApplication");
+        initGeneralView(addPage(applicationGroup, "generalTab", "menu.settings"));
+        initStorageView(addPage(applicationGroup, "settingsStorage", "menu.folder"));
+        initHotKeyView(addPage(addNavigationGroup("settingsGroupAdvanced"), "hotkey", "tab.playQueue"));
 
-        initGeneralView();
-        initAppearanceView();
-        initDownloadAndCacheView();
-        initPlaybackView();
-        initHotKeyView();
-
-        CustomBox[] contentBoxes = {generalContentBox, appearanceContentBox, downloadAndCacheContentBox,
-                playbackContentBox, hotKeyContentBox};
-        for (CustomBox box : contentBoxes) box.add(CustomBox.createVerticalGlue());
-
-        centerPanel.setLayout(new BorderLayout());
-        centerPanel.add(tabbedPane, BorderLayout.CENTER);
-        globalPanel.add(centerPanel, BorderLayout.CENTER);
+        configureScrollPane(settingsScrollPane);
+        settingsScrollPane.getViewport().addChangeListener(e -> updateActiveAnchor());
+        settingsScrollPane.addMouseWheelListener(e -> {
+            if (scrollTarget == null) return;
+            stopAnchorScroll();
+            updateActiveAnchor();
+        });
+        settingsScrollPane.getVerticalScrollBar().addAdjustmentListener(e -> {
+            if (scrollTarget == null || e.getValue() == anchorScrollY) return;
+            stopAnchorScroll();
+            SwingUtilities.invokeLater(this::updateActiveAnchor);
+        });
+        noResultsLabel.setForeground(secondaryTextColor);
+        topPanel.removeAll();
+        topPanel.setLayout(new BorderLayout(ScaleUtil.scale(12), 0));
+        topPanel.setBorder(new HDEmptyBorder(12, 20, 8, 18));
+        titleLabel.setFont(Fonts.NORMAL_TITLE);
+        titleLabel.setPreferredSize(null);
+        closeButton.setToolTipText(I18n.getText("settingsClose"));
+        closeButton.getAccessibleContext().setAccessibleName(closeButton.getToolTipText());
+        topPanel.add(titleLabel, BorderLayout.CENTER);
+        topPanel.add(closeButton, BorderLayout.LINE_END);
+        anchorBar.setBorder(new HDEmptyBorder(0, 12, 0, 16));
+        CustomPanel header = new CustomPanel(new BorderLayout());
+        header.add(topPanel, BorderLayout.NORTH);
+        header.add(anchorBar, BorderLayout.CENTER);
 
         okButton.addActionListener(e -> {
             if (!applySettings()) return;
@@ -295,17 +369,34 @@ public class SettingDialog extends AbstractTitledDialog {
         buttonPanel.add(okButton);
         buttonPanel.add(applyButton);
         buttonPanel.add(cancelButton);
-        buttonPanel.setBorder(new HDEmptyBorder(10, 0, 10, 0));
-        globalPanel.add(buttonPanel, BorderLayout.SOUTH);
+        buttonPanel.setBorder(new HDEmptyBorder(8, 18, 12, 18));
+        CustomPanel main = new CustomPanel(new BorderLayout());
+        main.add(header, BorderLayout.NORTH);
+        main.add(settingsScrollPane, BorderLayout.CENTER);
+        main.add(buttonPanel, BorderLayout.SOUTH);
+        CustomPanel layout = new CustomPanel(new BorderLayout());
+        layout.add(createSidebar(), BorderLayout.LINE_START);
+        layout.add(main, BorderLayout.CENTER);
+        globalPanel.add(layout, BorderLayout.CENTER);
     }
 
-    // 常规
-    private void initGeneralView() {
-        addSettingRow(generalContentBox, autoUpdatePanel, autoUpdateCheckBox);
-        addComboRow(generalContentBox, langPanel, langLabel, langComboBox, I18n.NAMES);
-        addComboRow(generalContentBox, closeOptionPanel, closeOptionLabel, closeOptionComboBox, CloseWindowOptions.NAMES);
+    // 应用语言、关闭行为、更新和历史
+    private void initGeneralView(SettingsPage page) {
+        CustomBox application = addCard(page, "settingsApplicationBehavior").rows;
+        addComboRow(application, langPanel, langLabel, langComboBox, I18n.NAMES);
+        addComboRow(application, closeOptionPanel, closeOptionLabel, closeOptionComboBox, CloseWindowOptions.NAMES);
+        addSettingRow(application, autoUpdatePanel, autoUpdateCheckBox);
 
-        Color textColor = UIStyleStorage.currUIStyle.getTextColor();
+        CustomBox history = addCard(page, "settingsHistory").rows;
+        maxHistoryCountTextField.setDocumentFilter(new LimitedDocumentFilter(0, maxHistoryCountLimit));
+        addSettingRow(history, maxHistoryCountPanel, maxHistoryCountLabel, maxHistoryCountTextField);
+        maxSearchHistoryCountTextField.setDocumentFilter(new LimitedDocumentFilter(0, maxSearchHistoryLimit));
+        addSettingRow(history, maxSearchHistoryCountPanel, maxSearchHistoryCountLabel, maxSearchHistoryCountTextField);
+    }
+
+    // 备份与恢复沿用现有播放列表文件格式
+    private void initBackupView(SettingsPage page) {
+        CustomBox backup = addCard(page, "settingsBackupRestore").rows;
         FileChooser fileChooser = new FileChooser();
         FileChooser.ExtensionFilter filter = new FileChooser.ExtensionFilter(I18n.getText("jsonFile"), "*.json");
         fileChooser.getExtensionFilters().add(filter);
@@ -333,88 +424,122 @@ public class SettingDialog extends AbstractTitledDialog {
                 new TipDialog(f, I18n.getText("restoreSuccess"), true).showDialog();
             });
         });
-        addSettingRow(generalContentBox, backupPanel, backupLabel, backupListButton, restoreListButton);
+        backupLabel.setText(HtmlUtil.renderFontFallback(I18n.getText("settingsBackupDescription")));
+        addSettingRow(backup, backupPanel, backupLabel);
+        addSettingRow(backup, new CustomPanel(), backupListButton, restoreListButton);
     }
 
-    // 外观
-    private void initAppearanceView() {
-        addComboRow(appearanceContentBox, fontPanel, fontLabel, fontComboBox, Fonts.NAMES);
-        addComboRow(appearanceContentBox, windowSizePanel, windowSizeLabel, windowSizeComboBox, WindowSize.NAMES);
-        addSettingRow(appearanceContentBox, showTabTextPanel, showTabTextCheckBox);
+    // 将界面、动态效果和歌词设置拆分成可独立浏览的分组
+    private void initAppearanceView(SettingsPage page, SettingsPage lyricsPage) {
+        CustomBox window = addCard(page, "settingsWindowAndText").rows;
+        addComboRow(window, fontPanel, fontLabel, fontComboBox, Fonts.NAMES);
+        addComboRow(window, windowSizePanel, windowSizeLabel, windowSizeComboBox, WindowSize.NAMES);
 
-        addSettingRow(appearanceContentBox, tabEnabledPanel, tabEnabledLabel);
-        HDFlowLayout flow = new HDFlowLayout(HDFlowLayout.LEFT, 15, 5);
-        tabEnabledGroupPanel.setLayout(flow);
-        addSettingComponents(tabEnabledGroupPanel, recommendTabEnabledCheckBox, rankTabEnabledCheckBox,
-                playlistTabEnabledCheckBox, albumTabEnabledCheckBox, artistTabEnabledCheckBox,
+        CustomBox sidebar = addCard(page, "settingsNavigation").rows;
+        addSettingRow(sidebar, showTabTextPanel, showTabTextCheckBox);
+        addSettingRow(sidebar, new CustomPanel(), recommendTabEnabledCheckBox, rankTabEnabledCheckBox);
+
+        CustomBox musicHall = addCard(page, "settingsMusicHallSearch").rows;
+        GridLayout enabledTabsLayout = new GridLayout(0, 2, ScaleUtil.scale(10), ScaleUtil.scale(6));
+        tabEnabledGroupPanel.setLayout(enabledTabsLayout);
+        addSettingComponents(tabEnabledGroupPanel, playlistTabEnabledCheckBox, albumTabEnabledCheckBox, artistTabEnabledCheckBox,
                 radioTabEnabledCheckBox, mvTabEnabledCheckBox, userTabEnabledCheckBox);
+        tabEnabledGroupPanel.setBorder(new HDEmptyBorder(4, 0, 4, 0));
+        if (tabEnabledGroupPanel.getPreferredSize().width > getSettingRowWidth()) enabledTabsLayout.setColumns(1);
+        tabEnabledGroupPanel.setMaximumSize(new Dimension(Integer.MAX_VALUE, tabEnabledGroupPanel.getPreferredSize().height));
+        musicHall.add(tabEnabledGroupPanel);
 
-        // 预留侧栏、边距和滚动条空间，再按流式布局测量换行后的高度
-        int availableWidth = WIDTH - 2 * pixels - appearancePanel.getPreferredSize().width
-                - appearanceScrollPane.getVBar().getPreferredSize().width - ScaleUtil.scale(25);
-        Dimension groupSize = tabEnabledGroupPanel.getPreferredSize();
-        groupSize.width = Math.min(groupSize.width, availableWidth);
-        tabEnabledGroupPanel.setSize(groupSize);
-        tabEnabledGroupPanel.doLayout();
-        for (Component checkBox : tabEnabledGroupPanel.getComponents())
-            groupSize.height = Math.max(groupSize.height, checkBox.getY() + checkBox.getHeight() + flow.getVgap());
-        tabEnabledGroupPanel.setPreferredSize(groupSize);
-        tabEnabledGroupPanel.setMaximumSize(new Dimension(Integer.MAX_VALUE, groupSize.height));
-        appearanceContentBox.add(tabEnabledGroupPanel);
+        CustomBox player = addCard(page, "settingsPlayerButtons").rows;
+        addSettingRow(player, showSheetButtonPanel, showSheetButtonCheckBox);
+        addSettingRow(player, showFobButtonPanel, showFobButtonCheckBox);
 
-        addSettingRow(appearanceContentBox, showSheetButtonPanel, showSheetButtonCheckBox);
-        addSettingRow(appearanceContentBox, showFobButtonPanel, showFobButtonCheckBox);
-        addSettingRow(appearanceContentBox, albumCoverJellyPanel, albumCoverJellyCheckBox);
-        addSettingRow(appearanceContentBox, albumCoverTiltPanel, albumCoverTiltCheckBox);
-        addSettingRow(appearanceContentBox, lockDesktopLyricPanel, lockDesktopLyricCheckBox);
-        addComboRow(appearanceContentBox, lyricListStylePanel, lyricListStyleLabel, lyricListStyleComboBox, LyricListStyle.getNames());
-        addComboRow(appearanceContentBox, lyricAlignmentPanel, lyricAlignmentLabel, lyricAlignmentComboBox, LyricAlignment.NAMES);
+        CustomBox cover = addCard(page, "settingsCoverEffects").rows;
+        addSettingRow(cover, albumCoverJellyPanel, albumCoverJellyCheckBox);
+        addSettingRow(cover, albumCoverTiltPanel, albumCoverTiltCheckBox);
+        CustomBox background = addCard(page, "settingsBackgroundSpectrum").rows;
         specMaxHeightTextField.setDocumentFilter(new LimitedDocumentFilter(0, specMaxHeightLimit));
-        addSettingRow(appearanceContentBox, specMaxHeightPanel, specMaxHeightLabel, specMaxHeightTextField);
-        addComboRow(appearanceContentBox, gsFactorPanel, gsFactorLabel, gsFactorComboBox, BackgroundEffectConstants.GAUSSIAN_FACTOR_NAME);
-        addComboRow(appearanceContentBox, darkerFactorPanel, darkerFactorLabel, darkerFactorComboBox, BackgroundEffectConstants.DARKER_FACTOR_NAME);
+        addSettingRow(background, specMaxHeightPanel, specMaxHeightLabel, specMaxHeightTextField);
+        addComboRow(background, gsFactorPanel, gsFactorLabel, gsFactorComboBox, BackgroundEffectConstants.GAUSSIAN_FACTOR_NAME);
+        addComboRow(background, darkerFactorPanel, darkerFactorLabel, darkerFactorComboBox, BackgroundEffectConstants.DARKER_FACTOR_NAME);
+
+        CustomBox lyricList = addCard(lyricsPage, "settingsLyricList").rows;
+        addComboRow(lyricList, lyricListStylePanel, lyricListStyleLabel, lyricListStyleComboBox, LyricListStyle.getNames());
+        addComboRow(lyricList, lyricAlignmentPanel, lyricAlignmentLabel, lyricAlignmentComboBox, LyricAlignment.NAMES);
+        addSettingRow(addCard(lyricsPage, "settingsDesktopLyrics").rows, lockDesktopLyricPanel, lockDesktopLyricCheckBox);
     }
 
-    // 下载与缓存
-    private void initDownloadAndCacheView() {
-        addSettingRow(downloadAndCacheContentBox, autoDownloadLyricPanel, autoDownloadLyricCheckBox);
-        addSettingRow(downloadAndCacheContentBox, verbatimTimelinePanel, verbatimTimelineCheckBox);
-        addComboRow(downloadAndCacheContentBox, audioDownQualityPanel, audioDownQualityLabel, audioDownQualityComboBox, AudioQuality.NAMES);
-        addComboRow(downloadAndCacheContentBox, videoDownQualityPanel, videoDownQualityLabel, videoDownQualityComboBox, VideoQuality.NAMES);
+    // 下载音质、任务数量及歌词下载选项
+    private void initDownloadView(SettingsPage page) {
+        CustomBox quality = addCard(page, "settingsMediaQuality").rows;
+        addComboRow(quality, audioDownQualityPanel, audioDownQualityLabel, audioDownQualityComboBox, AudioQuality.NAMES);
+        addComboRow(quality, videoDownQualityPanel, videoDownQualityLabel, videoDownQualityComboBox, VideoQuality.NAMES);
+        maxConcurrentTaskCountTextField.setDocumentFilter(new LimitedDocumentFilter(1, maxConcurrentTaskCountLimit));
+        addSettingRow(addCard(page, "settingsDownloadTasks").rows, maxConcurrentTaskCountPanel,
+                maxConcurrentTaskCountLabel, maxConcurrentTaskCountTextField);
+        CustomBox lyrics = addCard(page, "settingsDownloadLyrics").rows;
+        addSettingRow(lyrics, autoDownloadLyricPanel, autoDownloadLyricCheckBox);
+        addSettingRow(lyrics, verbatimTimelinePanel, verbatimTimelineCheckBox);
+    }
 
+    // 缓存配置、实际占用和播放列表备份依次排列
+    private void initStorageView(SettingsPage page) {
+        CustomBox cache = addCard(page, "settingsMediaCache").rows;
         DirectoryChooser dirChooser = new DirectoryChooser();
         dirChooser.setTitle(I18n.getText("chooseFolder"));
-        addDirectoryRow(musicDownPanel, musicDownLabel, musicDownPathTextField, dirChooser);
-        addDirectoryRow(mvDownPanel, mvDownLabel, mvDownPathTextField, dirChooser);
-        addDirectoryRow(cachePanel, cacheLabel, cachePathTextField, dirChooser);
-
+        addDirectoryRow(cache, cachePanel, cacheLabel, cachePathTextField, dirChooser);
         maxCacheSizeTextField.setDocumentFilter(new LimitedDocumentFilter(0, maxCacheSizeLimit));
-        addSettingRow(downloadAndCacheContentBox, maxCacheSizePanel, maxCacheSizeLabel, maxCacheSizeTextField);
-        maxConcurrentTaskCountTextField.setDocumentFilter(new LimitedDocumentFilter(1, maxConcurrentTaskCountLimit));
-        addSettingRow(downloadAndCacheContentBox, maxConcurrentTaskCountPanel, maxConcurrentTaskCountLabel, maxConcurrentTaskCountTextField);
+        addSettingRow(cache, maxCacheSizePanel, maxCacheSizeLabel, maxCacheSizeTextField);
+        CustomBox downloads = addCard(page, "settingsDownloadDirectories").rows;
+        addDirectoryRow(downloads, musicDownPanel, musicDownLabel, musicDownPathTextField, dirChooser);
+        addDirectoryRow(downloads, mvDownPanel, mvDownLabel, mvDownPathTextField, dirChooser);
+
+        cacheDetailsCard = addCard(page, "settingsCacheDetails");
+        CustomBox summary = cacheDetailsCard.rows;
+        addSettingRow(summary, new CustomPanel(), label("settingsCacheTotal", textColor), cacheTotalValue);
+        addSettingRow(summary, new CustomPanel(), label("settingsCacheImages", textColor), cacheImagesValue);
+        addSettingRow(summary, new CustomPanel(), label("settingsCacheOther", textColor), cacheOtherValue);
+        DialogButton refresh = new DialogButton(I18n.getText("refreshTip"), textColor);
+        refresh.addActionListener(e -> refreshCacheDetails());
+        DialogButton clear = new DialogButton(I18n.getText("settingsClearCache"), textColor);
+        clear.addActionListener(e -> {
+            boolean started = f.requestCacheClear(() -> {
+                if (!isDisplayable()) return;
+                cacheClearing = false;
+                clear.setEnabled(true);
+                refresh.setEnabled(true);
+                refreshCacheDetails();
+            });
+            if (!started) return;
+            cacheClearing = true;
+            if (cacheScan != null) cacheScan.cancel(true);
+            clear.setEnabled(false);
+            refresh.setEnabled(false);
+            cacheScanStatus.setText(I18n.getText("settingsCacheClearing"));
+        });
+        addSettingRow(summary, new CustomPanel(), cacheScanStatus, refresh, clear);
+        cacheScanStatus.setForeground(secondaryTextColor);
+        initBackupView(page);
     }
 
-    // 播放与历史
-    private void initPlaybackView() {
-        addComboRow(playbackContentBox, audioPlayQualityPanel, audioPlayQualityLabel, audioPlayQualityComboBox, AudioQuality.NAMES);
-        addComboRow(playbackContentBox, videoPlayQualityPanel, videoPlayQualityLabel, videoPlayQualityComboBox, VideoQuality.NAMES);
-        addSettingRow(playbackContentBox, videoOnlyPanel, videoOnlyCheckBox);
+    // 播放音质与控制
+    private void initPlaybackView(SettingsPage page) {
+        CustomBox quality = addCard(page, "settingsPlaybackQuality").rows;
+        addComboRow(quality, audioPlayQualityPanel, audioPlayQualityLabel, audioPlayQualityComboBox, AudioQuality.NAMES);
+        addComboRow(quality, videoPlayQualityPanel, videoPlayQualityLabel, videoPlayQualityComboBox, VideoQuality.NAMES);
+        CustomBox controls = addCard(page, "settingsPlaybackControls").rows;
+        addSettingRow(controls, videoOnlyPanel, videoOnlyCheckBox);
 
-        fobComboBox.setUI(new StringComboBoxUI(fobComboBox, f));
-        for (int i = 5; i <= 60; i += 5) fobComboBox.addItem(i + I18n.getText("seconds"));
-        addSettingRow(playbackContentBox, fobPanel, fobLabel, fobComboBox);
-        addComboRow(playbackContentBox, balancePanel, balanceLabel, balanceComboBox,
+        String[] seconds = new String[12];
+        for (int i = 0; i < seconds.length; i++) seconds[i] = ((i + 1) * 5) + I18n.getText("seconds");
+        addComboRow(controls, fobPanel, fobLabel, fobComboBox, seconds);
+        addComboRow(controls, balancePanel, balanceLabel, balanceComboBox,
                 I18n.getText("leftChannel"), I18n.getText("stereo"), I18n.getText("rightChannel"));
-
-        maxHistoryCountTextField.setDocumentFilter(new LimitedDocumentFilter(0, maxHistoryCountLimit));
-        addSettingRow(playbackContentBox, maxHistoryCountPanel, maxHistoryCountLabel, maxHistoryCountTextField);
-        maxSearchHistoryCountTextField.setDocumentFilter(new LimitedDocumentFilter(0, maxSearchHistoryLimit));
-        addSettingRow(playbackContentBox, maxSearchHistoryCountPanel, maxSearchHistoryCountLabel, maxSearchHistoryCountTextField);
     }
+
 
     // 热键
-    private void initHotKeyView() {
-        addSettingRow(hotKeyContentBox, keyPanel, keyLabel, enableKeyCheckBox);
+    private void initHotKeyView(SettingsPage page) {
+        addSettingRow(addCard(page, "settingsShortcutGeneral").rows, keyPanel, keyLabel, enableKeyCheckBox);
         KeyAdapter keyAdapter = new KeyAdapter() {
             @Override
             public void keyPressed(KeyEvent e) {
@@ -486,50 +611,348 @@ public class SettingDialog extends AbstractTitledDialog {
                 return null;
             }
         };
-        addHotKeyRow(playOrPausePanel, playOrPauseLabel, playOrPauseTextField, keyAdapter);
-        addHotKeyRow(playLastPanel, playLastLabel, playLastTextField, keyAdapter);
-        addHotKeyRow(playNextPanel, playNextLabel, playNextTextField, keyAdapter);
-        addHotKeyRow(backwardPanel, backwardLabel, backwardTextField, keyAdapter);
-        addHotKeyRow(forwardPanel, forwardLabel, forwardTextField, keyAdapter);
-        addHotKeyRow(videoFullScreenPanel, videoFullScreenLabel, videoFullScreenTextField, keyAdapter);
+        CustomBox playback = addCard(page, "settingsPlaybackControls").rows;
+        addHotKeyRow(playback, playOrPausePanel, playOrPauseLabel, playOrPauseTextField, playOrPauseKeys, keyAdapter);
+        addHotKeyRow(playback, playLastPanel, playLastLabel, playLastTextField, playLastKeys, keyAdapter);
+        addHotKeyRow(playback, playNextPanel, playNextLabel, playNextTextField, playNextKeys, keyAdapter);
+        addHotKeyRow(playback, backwardPanel, backwardLabel, backwardTextField, backwardKeys, keyAdapter);
+        addHotKeyRow(playback, forwardPanel, forwardLabel, forwardTextField, forwardKeys, keyAdapter);
+        addHotKeyRow(addCard(page, "settingsVideoShortcuts").rows, videoFullScreenPanel, videoFullScreenLabel,
+                videoFullScreenTextField, videoFullScreenKeys, keyAdapter);
     }
 
-    // 添加设置标签页
-    private void addSettingsTab(CustomPanel panel, CustomLabel label, CustomScrollPane scrollPane) {
-        panel.setLayout(new BorderLayout());
-        panel.setBorder(new HDEmptyBorder(0, 10, 0, 0));
-        panel.setPreferredSize(new HDDimension(120, 40));
-        label.setHorizontalAlignment(SwingConstants.LEFT);
-        label.setForeground(UIStyleStorage.currUIStyle.getTextColor());
-        panel.add(label, BorderLayout.CENTER);
-        tabbedPane.add(scrollPane);
-        tabbedPane.setTabComponentAt(tabbedPane.getTabCount() - 1, panel);
+    // 固定左栏宽度，导航列表可独立滚动
+    private CustomPanel createSidebar() {
+        RoundedCard sidebar = new RoundedCard(0.06f, false,
+                new BorderLayout(0, ScaleUtil.scale(16)));
+        sidebar.setPreferredSize(new Dimension(SIDEBAR_WIDTH, 0));
+        sidebar.setBorder(new HDEmptyBorder(16, 14, 14, 14));
+        CustomBox header = CustomBox.createVerticalBox();
+        CustomLabel heading = label("settingTitle", textColor);
+        heading.setFont(Fonts.NORMAL_TITLE2);
+        heading.setBorder(new HDEmptyBorder(0, 6, 0, 0));
+        heading.setAlignmentX(Component.LEFT_ALIGNMENT);
+        header.add(heading);
+        header.add(Box.createVerticalStrut(ScaleUtil.scale(16)));
+
+        RoundedCard search = new RoundedCard(0.1f, false, new BorderLayout(ScaleUtil.scale(6), 0));
+        search.setBorder(new HDEmptyBorder(5, 8, 5, 8));
+        search.setMaximumSize(new HDDimension(Integer.MAX_VALUE, 35));
+        search.setAlignmentX(Component.LEFT_ALIGNMENT);
+        search.add(new CustomLabel(ImageUtil.dye(LMIconManager.getIcon("toolbar.search"), iconColor)), BorderLayout.LINE_START);
+        search.add(settingsSearchField, BorderLayout.CENTER);
+        search.highlightOnFocus(settingsSearchField);
+        settingsSearchField.setBorder(new HDEmptyBorder(2, 0, 2, 0));
+        settingsSearchField.setHorizontalAlignment(SwingConstants.LEADING);
+        settingsSearchField.setFont(Fonts.NORMAL_TINY);
+        applyTextFieldStyle(settingsSearchField);
+        settingsSearchField.getAccessibleContext().setAccessibleName(I18n.getText("settingsSearch"));
+        settingsSearchField.getDocument().addDocumentListener(new DocumentListener() {
+            @Override
+            public void insertUpdate(DocumentEvent e) {
+                filterSettings();
+            }
+
+            @Override
+            public void removeUpdate(DocumentEvent e) {
+                filterSettings();
+            }
+
+            @Override
+            public void changedUpdate(DocumentEvent e) {
+                filterSettings();
+            }
+        });
+        header.add(search);
+        sidebar.add(header, BorderLayout.NORTH);
+        CustomScrollPane sidebarScrollPane = new CustomScrollPane(navigation);
+        configureScrollPane(sidebarScrollPane);
+        sidebar.add(sidebarScrollPane, BorderLayout.CENTER);
+        return sidebar;
+    }
+
+    // 导航按功能分组，搜索时可以整组隐藏无关页面
+    private CustomBox addNavigationGroup(String titleKey) {
+        CustomBox group = CustomBox.createVerticalBox();
+        group.setAlignmentX(Component.LEFT_ALIGNMENT);
+        group.setBorder(new HDEmptyBorder(0, 0, 16, 0));
+        CustomLabel heading = label(titleKey, secondaryTextColor);
+        heading.setFont(Fonts.NORMAL_TINY);
+        heading.setAlignmentX(Component.LEFT_ALIGNMENT);
+        heading.setBorder(new HDEmptyBorder(0, 8, 8, 0));
+        group.add(heading);
+        navigation.add(group);
+        navigationGroups.add(group);
+        return group;
+    }
+
+    // 创建左侧导航入口及其主内容页
+    private SettingsPage addPage(CustomBox group, String titleKey, String iconKey) {
+        ImageIcon icon = LMIconManager.getIcon(iconKey, IconSizes.PRIMARY_NAVIGATION);
+        SettingsPage page = new SettingsPage(I18n.getText(titleKey), icon);
+        page.button.addActionListener(e -> showPage(page));
+        group.add(page.button);
+        pages.add(page);
+        return page;
+    }
+
+    // 使用同一个标题创建圆角卡片和顶部锚点
+    private SettingsCard addCard(SettingsPage page, String titleKey) {
+        SettingsCard card = new SettingsCard(I18n.getText(titleKey));
+        card.anchor.addActionListener(e -> jumpToCard(card));
+        page.cards.add(card);
+        page.content.add(card);
+        return card;
+    }
+
+    // 左侧分类切换整页卡片，右侧导航显示当前可见的锚点
+    private void showPage(SettingsPage page) {
+        stopAnchorScroll();
+        stopCardEmphasis();
+        currentPage = page;
+        for (SettingsPage item : pages) item.button.setSelected(item == page);
+        titleLabel.setText(page.button.getText());
+        setTitle(I18n.getText("settingTitle") + " · " + titleLabel.getText());
+        anchorUnderline.select(null);
+        anchorBar.removeAll();
+        for (SettingsCard card : page.cards) {
+            if (card.isVisible()) anchorBar.add(card.anchor);
+        }
+        anchorBar.setVisible(true);
+        anchorBar.revalidate();
+        anchorBar.repaint();
+        if (settingsScrollPane.getViewportView() != page.content) settingsScrollPane.setViewportView(page.content);
+        settingsScrollPane.scrollToTop();
+        updateActiveAnchor();
+    }
+
+    // 从当前滚动位置开始定位，连续点击时可直接切换目标
+    private void jumpToCard(SettingsCard card) {
+        if (!card.isVisible() || card.getParent() != settingsScrollPane.getViewportView()) return;
+        validate();
+        settingsScrollPane.stopWheelScrolling();
+        stopCardEmphasis();
+        anchorStartY = anchorScrollY = settingsScrollPane.getVBarValue();
+        if (anchorStartY == getAnchorPosition(card)) {
+            stopAnchorScroll();
+            updateActiveAnchor();
+            startCardEmphasis(card);
+            return;
+        }
+        scrollTarget = card;
+        selectAnchor(card);
+        anchorScrollStart = System.nanoTime();
+        anchorScrollTimer.restart();
+    }
+
+    // 每帧按真实耗时缓入缓出，到达时对齐卡片顶部
+    private void updateAnchorScroll() {
+        SettingsCard card = scrollTarget;
+        double progress = Math.min(1.0, (double) (System.nanoTime() - anchorScrollStart) / ANCHOR_SCROLL_DURATION_NANOS);
+        double eased = progress * progress * (3.0 - 2.0 * progress);
+        int destination = getAnchorPosition(card);
+        anchorScrollY = anchorStartY + (int) Math.round((destination - anchorStartY) * eased);
+        settingsScrollPane.setVBarValue(anchorScrollY);
+        if (progress == 1.0 && scrollTarget == card) {
+            stopAnchorScroll();
+            updateActiveAnchor();
+            startCardEmphasis(card);
+        }
+    }
+
+    // 限制锚点位置，避免布局变化后超出滚动范围
+    private int getAnchorPosition(SettingsCard card) {
+        JScrollBar bar = settingsScrollPane.getVerticalScrollBar();
+        int position = card.getY() - currentPage.content.getInsets().top;
+        return Math.max(bar.getMinimum(), Math.min(position, bar.getMaximum() - bar.getVisibleAmount()));
+    }
+
+    // 清除滚动目标，由调用方在视口就绪后同步选中项
+    private void stopAnchorScroll() {
+        if (scrollTarget == null) return;
+        anchorScrollTimer.stop();
+        scrollTarget = null;
+    }
+
+    // 到达锚点后单独强调目标卡片的边缘
+    private void startCardEmphasis(SettingsCard card) {
+        emphasizedCard = card;
+        cardEmphasisStart = System.nanoTime();
+        cardEmphasisTimer.restart();
+    }
+
+    // 边框亮起后停留片刻，再平滑渐隐
+    private void updateCardEmphasis() {
+        long elapsed = System.nanoTime() - cardEmphasisStart;
+        long fadeElapsed = Math.max(0L, elapsed - CARD_EMPHASIS_RISE_NANOS - CARD_EMPHASIS_HOLD_NANOS);
+        if (fadeElapsed >= CARD_EMPHASIS_FADE_NANOS) {
+            stopCardEmphasis();
+            return;
+        }
+        float intensity = elapsed < CARD_EMPHASIS_RISE_NANOS
+                ? (float) elapsed / CARD_EMPHASIS_RISE_NANOS
+                : 1f - (float) fadeElapsed / CARD_EMPHASIS_FADE_NANOS;
+        emphasizedCard.surface.setEmphasis(intensity * intensity * (3f - 2f * intensity));
+    }
+
+    // 清除上一次定位的边框状态
+    private void stopCardEmphasis() {
+        if (emphasizedCard == null) return;
+        cardEmphasisTimer.stop();
+        emphasizedCard.surface.setEmphasis(0f);
+        emphasizedCard = null;
+    }
+
+    // 随视口位置更新指示线，并在缓存详情进入视口时读取统计
+    private void updateActiveAnchor() {
+        if (currentPage == null || settingsScrollPane.getViewportView() != currentPage.content) return;
+        Rectangle visible = settingsScrollPane.getViewport().getViewRect();
+        if (cacheDetailsCard.getParent() == currentPage.content && cacheDetailsCard.isVisible()
+                && visible.intersects(cacheDetailsCard.getBounds())
+                && !cachePathTextField.getText().trim().equals(measuredCachePath)) refreshCacheDetails();
+        // 自动跳转期间保持目标选中，避免经过的锚点抢占指示线
+        if (scrollTarget != null) return;
+        int top = visible.y + currentPage.content.getInsets().top;
+        SettingsCard active = null;
+        for (SettingsCard card : currentPage.cards) {
+            if (!card.isVisible()) continue;
+            if (active != null && (card.getHeight() == 0 || card.getY() > top)) break;
+            active = card;
+        }
+        selectAnchor(active);
+    }
+
+    // 锚点文字状态独立过渡，底部指示线在组内移动
+    private void selectAnchor(SettingsCard active) {
+        for (SettingsCard card : currentPage.cards) card.anchor.setSelected(card == active);
+        anchorUnderline.select(active == null ? null : active.anchor);
+    }
+
+    // 搜索设置名称，保留原有控件和正在编辑的值
+    private void filterSettings() {
+        stopAnchorScroll();
+        stopCardEmphasis();
+        String query = settingsSearchField.getText().trim().toLowerCase(Locale.ROOT);
+        SettingsPage firstMatch = null;
+        for (SettingsPage page : pages) {
+            boolean pageMatches = false;
+            boolean wholePage = containsSettingText(page.button.getText(), query);
+            for (SettingsCard card : page.cards) {
+                boolean wholeCard = wholePage || containsSettingText(card.title, query);
+                boolean hasRows = false;
+                for (Component row : card.rows.getComponents()) {
+                    boolean visible = wholeCard || matchesSettingRow(row, query);
+                    row.setVisible(visible);
+                    hasRows |= visible;
+                }
+                card.setVisible(hasRows);
+                pageMatches |= hasRows;
+            }
+            page.button.setVisible(pageMatches);
+            if (pageMatches && firstMatch == null) firstMatch = page;
+        }
+        for (CustomBox group : navigationGroups) {
+            boolean hasPage = false;
+            for (Component component : group.getComponents()) {
+                if (component instanceof NavigationButton && component.isVisible()) hasPage = true;
+            }
+            group.setVisible(hasPage);
+        }
+        if (firstMatch == null) {
+            titleLabel.setText(I18n.getText("settingsSearch"));
+            anchorUnderline.select(null);
+            anchorBar.setVisible(false);
+            settingsScrollPane.setViewportView(noResultsLabel);
+        } else {
+            showPage(currentPage != null && currentPage.button.isVisible() ? currentPage : firstMatch);
+        }
+    }
+
+    // 匹配设置项的标签和开关名称
+    private boolean matchesSettingRow(Component component, String query) {
+        if (component instanceof JLabel) return containsSettingText(((JLabel) component).getText(), query);
+        if (component instanceof AbstractButton)
+            return containsSettingText(((AbstractButton) component).getText(), query);
+        if (component instanceof Container) {
+            for (Component child : ((Container) component).getComponents()) {
+                if (matchesSettingRow(child, query)) return true;
+            }
+        }
+        return false;
+    }
+
+    // 设置标签可能使用 Swing HTML 做字体回退
+    private boolean containsSettingText(String value, String query) {
+        if (value == null) return false;
+        if (value.startsWith("<html>")) value = HtmlUtil.strip(value);
+        return value.toLowerCase(Locale.ROOT).contains(query);
+    }
+
+    private static void configureScrollPane(CustomScrollPane pane) {
+        pane.setHorizontalScrollBarPolicy(ScrollPaneConstants.HORIZONTAL_SCROLLBAR_NEVER);
+        pane.getViewport().setOpaque(false);
+    }
+
+    // 计算右侧栏和卡片内的可用宽度，预留滚动条的位置
+    private int getMainColumnWidth() {
+        return getWidth() - 2 * pixels - SIDEBAR_WIDTH;
+    }
+
+    private int getSettingRowWidth() {
+        Insets content = contentPadding.getBorderInsets();
+        Insets card = cardPadding.getBorderInsets();
+        return getMainColumnWidth() - settingsScrollPane.getThickness() - content.left - content.right - card.left - card.right;
+    }
+
+    private static CustomLabel label(String key, Color color) {
+        CustomLabel result = new CustomLabel(I18n.getText(key));
+        result.setForeground(color);
+        result.setHorizontalAlignment(SwingConstants.LEADING);
+        return result;
     }
 
     // 添加一行设置项
     private void addSettingRow(CustomBox contentBox, CustomPanel panel, JComponent... components) {
-        panel.setLayout(new HDFlowLayout(HDFlowLayout.LEFT));
-        panel.setMaximumSize(new HDDimension(Integer.MAX_VALUE, 30));
-        addSettingComponents(panel, components);
-        if (contentBox.getComponentCount() > 0) contentBox.add(CustomBox.createVerticalStrut(ScaleUtil.scale(10)));
+        panel.setBorder(new HDEmptyBorder(5, 0, 5, 0));
+        if (components.length > 1 && components[0] instanceof JLabel) {
+            panel.setLayout(new SettingRowLayout());
+            components[0].setForeground(textColor);
+            ((JLabel) components[0]).setHorizontalAlignment(SwingConstants.LEADING);
+            panel.add(components[0], BorderLayout.LINE_START);
+            CustomPanel controls = new CustomPanel(new HDFlowLayout(FlowLayout.TRAILING, 8, 0));
+            for (int i = 1; i < components.length; i++) addSettingComponents(controls, components[i]);
+            panel.add(controls, BorderLayout.CENTER);
+        } else if (components.length == 1 && components[0] instanceof JLabel) {
+            panel.setLayout(new BorderLayout());
+            addSettingComponents(panel, components);
+        } else {
+            panel.setLayout(new HDFlowLayout(FlowLayout.LEADING, components.length > 1 ? 8 : 0, 0));
+            addSettingComponents(panel, components);
+        }
+        if (!(panel.getLayout() instanceof SettingRowLayout))
+            panel.setMaximumSize(new Dimension(Integer.MAX_VALUE, panel.getPreferredSize().height));
         contentBox.add(panel);
     }
 
     // 在设置项 Panel 中添加组件
     private void addSettingComponents(CustomPanel panel, JComponent... components) {
-        Color textColor = UIStyleStorage.currUIStyle.getTextColor();
         for (JComponent component : components) {
             component.setForeground(textColor);
             if (component instanceof CustomCheckBox) {
                 ((CustomCheckBox) component).updateIconStyle();
             } else if (component instanceof CustomTextField) {
-                CustomTextField field = (CustomTextField) component;
-                field.setCaretColor(textColor);
-                field.setSelectedTextColor(textColor);
-                field.setSelectionColor(ColorUtil.deriveAlpha(ColorUtil.darker(textColor), 0.5f));
+                applyTextFieldStyle((CustomTextField) component);
             }
             panel.add(component);
         }
+    }
+
+    // 搜索和输入框共用主题文字、光标和选区颜色
+    private void applyTextFieldStyle(JTextField field) {
+        field.setForeground(textColor);
+        field.setCaretColor(textColor);
+        field.setSelectedTextColor(textColor);
+        field.setSelectionColor(selectionColor);
     }
 
     // 添加一行下拉框设置项
@@ -541,12 +964,11 @@ public class SettingDialog extends AbstractTitledDialog {
     }
 
     // 添加一行文件夹设置项
-    private void addDirectoryRow(CustomPanel panel, CustomLabel label, CustomTextField field, DirectoryChooser chooser) {
-        Color textColor = UIStyleStorage.currUIStyle.getTextColor();
+    private void addDirectoryRow(CustomBox contentBox, CustomPanel panel, CustomLabel label, CustomTextField field, DirectoryChooser chooser) {
         DialogButton changeButton = new DialogButton(I18n.getText("change"), textColor);
         changeButton.addActionListener(e -> Platform.runLater(() -> {
             File dir = chooser.showDialog(null);
-            if (dir != null && dir.exists()) field.setText(dir.getAbsolutePath());
+            if (dir != null && dir.exists()) SwingUtilities.invokeLater(() -> field.setText(dir.getAbsolutePath()));
         }));
 
         DialogButton openButton = new DialogButton(I18n.getText("dialogOpen"), textColor);
@@ -556,14 +978,101 @@ public class SettingDialog extends AbstractTitledDialog {
             else new TipDialog(f, CATALOG_NOT_FOUND_MSG, true).showDialog();
         });
 
-        addSettingRow(downloadAndCacheContentBox, panel, label, field, changeButton, openButton);
+        panel.setLayout(new BorderLayout(0, ScaleUtil.scale(5)));
+        panel.setBorder(new HDEmptyBorder(5, 0, 5, 0));
+        label.setForeground(textColor);
+        label.setHorizontalAlignment(SwingConstants.LEADING);
+        panel.add(label, BorderLayout.NORTH);
+        CustomPanel path = new CustomPanel(new BorderLayout(ScaleUtil.scale(8), 0));
+        addSettingComponents(path, field);
+        field.setHorizontalAlignment(SwingConstants.LEADING);
+        CustomPanel actions = new CustomPanel(new HDFlowLayout(FlowLayout.TRAILING, 8, 0));
+        addSettingComponents(actions, changeButton, openButton);
+        path.add(actions, BorderLayout.LINE_END);
+        panel.add(path, BorderLayout.CENTER);
+        panel.setMaximumSize(new Dimension(Integer.MAX_VALUE, panel.getPreferredSize().height));
+        contentBox.add(panel);
     }
 
     // 添加一行热键设置项
-    private void addHotKeyRow(CustomPanel panel, CustomLabel label, CustomTextField field, KeyAdapter listener) {
+    private void addHotKeyRow(CustomBox contentBox, CustomPanel panel, CustomLabel label, CustomTextField field,
+                              List<Integer> keys, KeyAdapter listener) {
         field.setEditable(false);
+        field.setAfterClear(keys::clear);
         field.addKeyListener(listener);
-        addSettingRow(hotKeyContentBox, panel, label, field);
+        addSettingRow(contentBox, panel, label, field);
+    }
+
+    // 在后台读取当前缓存目录，避免扫描期间阻塞设置窗口
+    private void refreshCacheDetails() {
+        if (cacheClearing) return;
+        if (cacheScan != null) cacheScan.cancel(true);
+        String path = cachePathTextField.getText().trim();
+        measuredCachePath = path;
+        cacheTotalValue.setText("—");
+        cacheImagesValue.setText("—");
+        cacheOtherValue.setText("—");
+        if (path.isEmpty()) {
+            cacheScanStatus.setText(I18n.getText("settingsCacheUnavailable"));
+            return;
+        }
+        cacheScanStatus.setText(I18n.getText("settingsCacheScanning"));
+        cacheScan = new SwingWorker<CacheUsage, Void>() {
+            @Override
+            protected CacheUsage doInBackground() throws IOException {
+                return scanCache(Paths.get(path).toRealPath());
+            }
+
+            @Override
+            protected void done() {
+                if (cacheScan != this || isCancelled()) return;
+                try {
+                    CacheUsage usage = get();
+                    cacheTotalValue.setText(FileUtil.getUnitString(usage.total));
+                    cacheImagesValue.setText(FileUtil.getUnitString(usage.images));
+                    cacheOtherValue.setText(FileUtil.getUnitString(usage.total - usage.images));
+                    cacheScanStatus.setText("");
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                } catch (ExecutionException e) {
+                    cacheScanStatus.setText(I18n.getText("settingsCacheUnavailable"));
+                }
+            }
+        };
+        cacheScan.execute();
+    }
+
+    // 一次遍历汇总缓存，并使用应用的 img 子目录区分图片
+    private static CacheUsage scanCache(Path directory) throws IOException {
+        if (!Files.isDirectory(directory)) throw new NotDirectoryException(directory.toString());
+        CacheUsage usage = new CacheUsage();
+        Path images = directory.resolve("img");
+        Files.walkFileTree(directory, new SimpleFileVisitor<Path>() {
+            @Override
+            public FileVisitResult preVisitDirectory(Path dir, BasicFileAttributes attributes) throws IOException {
+                if (Thread.currentThread().isInterrupted()) return FileVisitResult.TERMINATE;
+                return dir.toRealPath().equals(dir) ? FileVisitResult.CONTINUE : FileVisitResult.SKIP_SUBTREE;
+            }
+
+            @Override
+            public FileVisitResult visitFile(Path file, BasicFileAttributes attributes) {
+                if (Thread.currentThread().isInterrupted()) return FileVisitResult.TERMINATE;
+                if (attributes.isRegularFile()) {
+                    usage.total += attributes.size();
+                    if (file.startsWith(images)) usage.images += attributes.size();
+                }
+                return FileVisitResult.CONTINUE;
+            }
+        });
+        return usage;
+    }
+
+    @Override
+    public void dispose() {
+        stopAnchorScroll();
+        stopCardEmphasis();
+        if (cacheScan != null) cacheScan.cancel(true);
+        super.dispose();
     }
 
     // 按标签页的显示顺序加载设置
@@ -635,24 +1144,28 @@ public class SettingDialog extends AbstractTitledDialog {
     private boolean applySettings() {
         // 按显示顺序验证输入，全部通过后再更新设置
         String specMaxHeight = specMaxHeightTextField.getText();
-        if (StringUtil.isEmpty(specMaxHeight)) return showInvalidSetting("invalidSpecMaxHeight");
+        if (StringUtil.isEmpty(specMaxHeight))
+            return showInvalidSetting("invalidSpecMaxHeight", specMaxHeightTextField);
 
         File musicDir = new File(musicDownPathTextField.getText());
-        if (!musicDir.exists()) return showInvalidSetting("invalidMusicDown");
+        if (!musicDir.exists()) return showInvalidSetting("invalidMusicDown", musicDownPathTextField);
         File mvDir = new File(mvDownPathTextField.getText());
-        if (!mvDir.exists()) return showInvalidSetting("invalidMvDown");
+        if (!mvDir.exists()) return showInvalidSetting("invalidMvDown", mvDownPathTextField);
         File cacheDir = new File(cachePathTextField.getText());
-        if (!cacheDir.exists()) return showInvalidSetting("invalidCache");
+        if (!cacheDir.exists()) return showInvalidSetting("invalidCache", cachePathTextField);
 
         String maxCacheSize = maxCacheSizeTextField.getText();
-        if (StringUtil.isEmpty(maxCacheSize)) return showInvalidSetting("invalidMaxCacheSize");
+        if (StringUtil.isEmpty(maxCacheSize)) return showInvalidSetting("invalidMaxCacheSize", maxCacheSizeTextField);
         String maxConcurrentTaskCount = maxConcurrentTaskCountTextField.getText();
-        if (StringUtil.isEmpty(maxConcurrentTaskCount)) return showInvalidSetting("invalidConcurrentTaskCount");
+        if (StringUtil.isEmpty(maxConcurrentTaskCount))
+            return showInvalidSetting("invalidConcurrentTaskCount", maxConcurrentTaskCountTextField);
 
         String maxHistoryCount = maxHistoryCountTextField.getText();
-        if (StringUtil.isEmpty(maxHistoryCount)) return showInvalidSetting("invalidHistoryCount");
+        if (StringUtil.isEmpty(maxHistoryCount))
+            return showInvalidSetting("invalidHistoryCount", maxHistoryCountTextField);
         String maxSearchHistoryCount = maxSearchHistoryCountTextField.getText();
-        if (StringUtil.isEmpty(maxSearchHistoryCount)) return showInvalidSetting("invalidSearchHistoryCount");
+        if (StringUtil.isEmpty(maxSearchHistoryCount))
+            return showInvalidSetting("invalidSearchHistoryCount", maxSearchHistoryCountTextField);
 
         // 常规
         f.autoUpdate = autoUpdateCheckBox.isSelected();
@@ -754,8 +1267,152 @@ public class SettingDialog extends AbstractTitledDialog {
         return true;
     }
 
-    private boolean showInvalidSetting(String textKey) {
+    // 提示不合法的值，并滚动到对应的设置卡片
+    private boolean showInvalidSetting(String textKey, CustomTextField field) {
+        settingsSearchField.setText("");
+        for (SettingsPage page : pages) {
+            for (SettingsCard card : page.cards) {
+                if (!SwingUtilities.isDescendingFrom(field, card)) continue;
+                showPage(page);
+                SwingUtilities.invokeLater(() -> {
+                    validate();
+                    settingsScrollPane.setVBarValue(getAnchorPosition(card));
+                    field.scrollRectToVisible(new Rectangle(0, 0, field.getWidth(), field.getHeight()));
+                    field.requestFocus();
+                });
+            }
+        }
         new TipDialog(f, I18n.getText(textKey), true).showDialog();
         return false;
+    }
+
+    private final class SettingsPage {
+        final NavigationButton button;
+        final SettingsContent content = new SettingsContent();
+        final List<SettingsCard> cards = new ArrayList<>();
+
+        SettingsPage(String title, ImageIcon icon) {
+            button = new NavigationButton(title, icon, false);
+        }
+    }
+
+    private final class SettingsContent extends CustomPanel implements Scrollable {
+        SettingsContent() {
+            setLayout(new BoxLayout(this, BoxLayout.Y_AXIS));
+            setBorder(contentPadding);
+        }
+
+        // 为末尾卡片留出足够的滚动空间，使每个锚点都能对齐到顶部
+        @Override
+        public Dimension getPreferredSize() {
+            Dimension size = super.getPreferredSize();
+            Container viewport = getParent();
+            if (viewport == null) return size;
+            for (int i = getComponentCount() - 1; i >= 0; i--) {
+                Component card = getComponent(i);
+                if (!card.isVisible()) continue;
+                Insets insets = getInsets();
+                size.height += Math.max(0, viewport.getHeight() - card.getPreferredSize().height - insets.top - insets.bottom);
+                break;
+            }
+            return size;
+        }
+
+        @Override
+        public void doLayout() {
+            super.doLayout();
+            if (settingsScrollPane.getViewportView() == this) updateActiveAnchor();
+        }
+
+        @Override
+        public Dimension getPreferredScrollableViewportSize() {
+            return getPreferredSize();
+        }
+
+        @Override
+        public int getScrollableUnitIncrement(Rectangle visibleRect, int orientation, int direction) {
+            return ScaleUtil.scale(24);
+        }
+
+        @Override
+        public int getScrollableBlockIncrement(Rectangle visibleRect, int orientation, int direction) {
+            return Math.max(ScaleUtil.scale(24), visibleRect.height - ScaleUtil.scale(24));
+        }
+
+        @Override
+        public boolean getScrollableTracksViewportWidth() {
+            return true;
+        }
+
+        @Override
+        public boolean getScrollableTracksViewportHeight() {
+            return false;
+        }
+    }
+
+    // 窄窗口中将控件放到标签下方，保证按钮和输入框的间距
+    private final class SettingRowLayout extends BorderLayout {
+        SettingRowLayout() {
+            super(ScaleUtil.scale(12), ScaleUtil.scale(6));
+        }
+
+        @Override
+        public Dimension preferredLayoutSize(Container parent) {
+            Dimension size = super.preferredLayoutSize(parent);
+            if (size.width <= getSettingRowWidth()) return size;
+            Insets insets = parent.getInsets();
+            int labelHeight = getLayoutComponent(parent, WEST).getPreferredSize().height;
+            int controlsHeight = getLayoutComponent(parent, CENTER).getPreferredSize().height;
+            size.height = insets.top + labelHeight + getVgap() + controlsHeight + insets.bottom;
+            return size;
+        }
+
+        @Override
+        public void layoutContainer(Container parent) {
+            if (super.preferredLayoutSize(parent).width <= getSettingRowWidth()) {
+                super.layoutContainer(parent);
+                return;
+            }
+            Insets insets = parent.getInsets();
+            Component label = getLayoutComponent(parent, WEST);
+            Component controls = getLayoutComponent(parent, CENTER);
+            int width = Math.max(0, parent.getWidth() - insets.left - insets.right);
+            int labelHeight = label.getPreferredSize().height;
+            label.setBounds(insets.left, insets.top, width, labelHeight);
+            controls.setBounds(insets.left, insets.top + labelHeight + getVgap(), width, controls.getPreferredSize().height);
+        }
+    }
+
+    private final class SettingsCard extends CustomPanel {
+        final String title;
+        final NavigationButton anchor;
+        final CustomBox rows = CustomBox.createVerticalBox();
+        final RoundedCard surface = new RoundedCard(0.1f, true, new BorderLayout(0, ScaleUtil.scale(6)));
+
+        SettingsCard(String title) {
+            super(new BorderLayout());
+            this.title = title;
+            anchor = new NavigationButton(title, null, true);
+            setAlignmentX(Component.LEFT_ALIGNMENT);
+            setBorder(new HDEmptyBorder(0, 0, 12, 0));
+            surface.setBorder(cardPadding);
+            CustomLabel heading = new CustomLabel(title);
+            heading.setHorizontalAlignment(SwingConstants.LEADING);
+            heading.setForeground(textColor);
+            heading.setFont(Fonts.NORMAL_TITLE2);
+            surface.add(heading, BorderLayout.NORTH);
+            surface.add(rows, BorderLayout.CENTER);
+            add(surface, BorderLayout.CENTER);
+        }
+
+        @Override
+        public Dimension getMaximumSize() {
+            return new Dimension(Integer.MAX_VALUE, getPreferredSize().height);
+        }
+    }
+
+    private static final class CacheUsage {
+        long total;
+        long images;
     }
 }

@@ -2,6 +2,7 @@ package net.doge.ui.widget.tooltip;
 
 import net.doge.constant.core.ui.Colors;
 import net.doge.constant.core.ui.Fonts;
+import net.doge.util.core.text.HtmlUtil;
 import net.doge.util.ui.ColorUtil;
 import net.doge.util.ui.GraphicsUtil;
 import net.doge.util.ui.ScaleUtil;
@@ -26,6 +27,18 @@ public class CustomToolTip extends JToolTip {
         setForeground(Colors.DARK_GRAY);
         // 阴影边框
         setBorder(new EmptyBorder(pixels, pixels, pixels, pixels));
+    }
+
+    // 提示内容过宽时先换行，再由 Swing 计算弹窗尺寸
+    @Override
+    public void setTipText(String text) {
+        if (text == null) {
+            super.setTipText(null);
+            return;
+        }
+        String plain = text.startsWith("<html>") ? HtmlUtil.strip(text) : text;
+        String wrapped = HtmlUtil.wrapLineByWidth(plain, ScaleUtil.scale(420), getFont().getSize());
+        super.setTipText(wrapped.equals(plain) && !plain.contains("\n") ? text : HtmlUtil.renderFontFallback(wrapped));
     }
 
     @Override

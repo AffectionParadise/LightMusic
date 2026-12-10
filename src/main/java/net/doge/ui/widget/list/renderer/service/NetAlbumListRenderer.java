@@ -99,7 +99,7 @@ public class NetAlbumListRenderer extends CustomListCellRenderer {
         String source = "<html></html>";
         String name = albumInfo.hasName() ? HtmlUtil.renderFontFallback(HtmlUtil.wrapLineByWidth(StringUtil.shorten(albumInfo.getName(), RendererConstants.STRING_MAX_LENGTH), tw)) : "";
         String artist = albumInfo.hasArtist() ? HtmlUtil.renderFontFallback(HtmlUtil.wrapLineByWidth(
-                StringUtil.shorten(albumInfo.getArtist(), RendererConstants.STRING_MAX_LENGTH), tw)) : "";
+                StringUtil.shorten(albumInfo.getArtist(), RendererConstants.STRING_MAX_LENGTH), tw, tinyFont.getSize())) : "";
         String songNum = albumInfo.hasSongNum() ? HtmlUtil.renderFontFallback(albumInfo.isPhoto() ? albumInfo.getSongNum() + " 图片" : albumInfo.getSongNum() + " 歌曲") : "";
         String publishTime = albumInfo.hasPublishTime() ? HtmlUtil.renderFontFallback(albumInfo.getPublishTime() + " 发行") : "";
 

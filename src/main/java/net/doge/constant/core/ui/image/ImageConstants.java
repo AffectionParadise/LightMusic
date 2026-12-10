@@ -1,5 +1,6 @@
 package net.doge.constant.core.ui.image;
 
+import net.doge.constant.core.ui.IconSizes;
 import net.doge.util.lmdata.manager.LMIconManager;
 import net.doge.util.ui.ScaleUtil;
 
@@ -12,7 +13,7 @@ import java.awt.image.BufferedImage;
  */
 public class ImageConstants {
     // 小图标
-    public static final int SMALL_WIDTH = ScaleUtil.scale(30);
+    public static final int SMALL_WIDTH = ScaleUtil.scale(IconSizes.LIST_ITEM);
     // 头像图标
     public static final int PROFILE_WIDTH = ScaleUtil.scale(70);
     // 中等图标

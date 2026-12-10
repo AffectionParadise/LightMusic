@@ -10,21 +10,28 @@ import java.awt.*;
  * @date 2020/12/13
  */
 public class CustomTabbedPaneUI extends BasicTabbedPaneUI {
-    private boolean isHiddenVerticalTab(int tabPlacement, int index) {
-        if ((tabPlacement != LEFT && tabPlacement != RIGHT) || index < 0) return false;
+    // 隐藏标签头时，在对应的导航方向上收起它占用的位置
+    private boolean isHiddenTab(int index) {
+        if (index < 0) return false;
         Component header = tabPane.getTabComponentAt(index);
         return header != null && !header.isVisible();
     }
 
     @Override
     protected int calculateTabHeight(int tabPlacement, int tabIndex, int fontHeight) {
-        if (isHiddenVerticalTab(tabPlacement, tabIndex)) return 0;
+        if ((tabPlacement == LEFT || tabPlacement == RIGHT) && isHiddenTab(tabIndex)) return 0;
         return super.calculateTabHeight(tabPlacement, tabIndex, fontHeight);
     }
 
     @Override
+    protected int calculateTabWidth(int tabPlacement, int tabIndex, FontMetrics metrics) {
+        if ((tabPlacement == TOP || tabPlacement == BOTTOM) && isHiddenTab(tabIndex)) return 0;
+        return super.calculateTabWidth(tabPlacement, tabIndex, metrics);
+    }
+
+    @Override
     protected Insets getSelectedTabPadInsets(int tabPlacement) {
-        if (isHiddenVerticalTab(tabPlacement, tabPane.getSelectedIndex())) return new Insets(0, 0, 0, 0);
+        if (isHiddenTab(tabPane.getSelectedIndex())) return new Insets(0, 0, 0, 0);
         return super.getSelectedTabPadInsets(tabPlacement);
     }
 

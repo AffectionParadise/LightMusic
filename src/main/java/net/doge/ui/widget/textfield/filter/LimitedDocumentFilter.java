@@ -50,7 +50,10 @@ public class LimitedDocumentFilter extends DocumentFilter {
 
     @Override
     public void replace(FilterBypass fb, int offset, int length, String text, AttributeSet attrs) throws BadLocationException {
-        if (StringUtil.isEmpty(text)) return;
+        if (StringUtil.isEmpty(text)) {
+            if (length > 0) fb.remove(offset, length);
+            return;
+        }
         Document doc = fb.getDocument();
         String ot = doc.getText(0, doc.getLength());
         String ns = StringUtil.replace(ot, offset, length, text);

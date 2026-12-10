@@ -106,7 +106,8 @@ public class NetMvListRenderer extends CustomListCellRenderer {
         int pw = RendererConstants.CELL_WIDTH, tw = RendererConstants.TEXT_WIDTH;
         String source = "<html></html>";
         String name = mvInfo.hasName() ? HtmlUtil.renderFontFallback(HtmlUtil.wrapLineByWidth(StringUtil.shorten(mvInfo.getName(), RendererConstants.STRING_MAX_LENGTH), tw)) : "";
-        String artist = mvInfo.hasArtist() ? HtmlUtil.renderFontFallback(HtmlUtil.wrapLineByWidth(StringUtil.shorten(mvInfo.getArtist(), RendererConstants.STRING_MAX_LENGTH), tw)) : "";
+        String artist = mvInfo.hasArtist() ? HtmlUtil.renderFontFallback(HtmlUtil.wrapLineByWidth(
+                StringUtil.shorten(mvInfo.getArtist(), RendererConstants.STRING_MAX_LENGTH), tw, tinyFont.getSize())) : "";
         String duration = HtmlUtil.renderFontFallback(mvInfo.hasDuration() ? DurationUtil.format(mvInfo.getDuration()) : "--:--");
         String playCount = mvInfo.hasPlayCount() ? HtmlUtil.renderFontFallback(LangUtil.formatNumber(mvInfo.getPlayCount()) + " 播放") : "";
         String pubTime = mvInfo.hasPubTime() ? HtmlUtil.renderFontFallback(mvInfo.getPubTime()) : "";

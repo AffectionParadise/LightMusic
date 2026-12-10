@@ -7,6 +7,8 @@ import net.doge.constant.core.ui.style.UIStyleStorage;
 import net.doge.ui.core.dimension.HDDimension;
 import net.doge.ui.widget.base.ExtendedOpacitySupported;
 import net.doge.ui.widget.border.HDEmptyBorder;
+import net.doge.ui.widget.border.InputFocusOutline;
+import net.doge.ui.widget.button.ClearTextButton;
 import net.doge.ui.widget.textfield.listener.TextFieldHintListener;
 import net.doge.util.core.StringUtil;
 import net.doge.util.ui.ColorUtil;
@@ -31,23 +33,38 @@ public class CustomTextField extends JTextField implements ExtendedOpacitySuppor
     @Getter
     private boolean hintHolding;
     private TextFieldHintListener hintListener;
+    private final InputFocusOutline focusOutline;
+    private final ClearTextButton clearButton;
     @Getter
     private float extendedOpacity = 1f;
 
     public CustomTextField(int length) {
+        this(length, false);
+    }
+
+    // 工具栏搜索框使用左对齐和紧凑尺寸
+    public CustomTextField(int length, boolean search) {
+        this(length, search, true);
+    }
+
+    // 复合输入框可由外层容器绘制背景和焦点边框
+    protected CustomTextField(int length, boolean search, boolean paintInputSurface) {
         super(length);
-        init();
+        focusOutline = paintInputSurface ? new InputFocusOutline(this, this::repaint) : null;
+        clearButton = new ClearTextButton(this);
+        init(search);
     }
 
     // 解决设置文本后不刷新的问题
-    private void init() {
+    private void init(boolean search) {
         setOpaque(false);
         setBackground(Colors.TRANSPARENT);
         setFocusable(false);
-        setHorizontalAlignment(CENTER);
+        setHorizontalAlignment(search ? LEADING : CENTER);
         setFont(Fonts.NORMAL);
-        setMaximumSize(new HDDimension(3000, 30));
+        if (search) setMaximumSize(new HDDimension(260, 30));
         setBorder(BORDER);
+        add(clearButton);
 //        setHighlighter(new CustomHighlighter());
 
         addMouseListener(new MouseAdapter() {
@@ -65,6 +82,30 @@ public class CustomTextField extends JTextField implements ExtendedOpacitySuppor
                 repaint();
             }
         });
+    }
+
+    // 普通输入框按列数限制宽度，工具栏搜索框使用统一的宽度上限
+    @Override
+    public Dimension getMaximumSize() {
+        return isMaximumSizeSet() ? super.getMaximumSize() : getPreferredSize();
+    }
+
+    // 固定预留清除按钮空间，按钮出现时文本位置不会跳动
+    @Override
+    public Insets getInsets(Insets insets) {
+        Insets result = super.getInsets(insets);
+        return clearButton == null ? result : clearButton.reserveSpace(result);
+    }
+
+    @Override
+    public Insets getInsets() {
+        return getInsets(new Insets(0, 0, 0, 0));
+    }
+
+    @Override
+    public void doLayout() {
+        super.doLayout();
+        clearButton.positionInside(new Rectangle(getSize()), true);
     }
 
     public void updateStyle() {
@@ -94,6 +135,12 @@ public class CustomTextField extends JTextField implements ExtendedOpacitySuppor
     public void setHintHolding(boolean hintHolding) {
         this.hintHolding = hintHolding;
         updateStyle();
+        if (clearButton != null) clearButton.refresh();
+    }
+
+    // 清除文本后同步由输入框管理的关联值
+    public void setAfterClear(Runnable afterClear) {
+        clearButton.setAfterClear(afterClear);
     }
 
     @Override
@@ -103,8 +150,8 @@ public class CustomTextField extends JTextField implements ExtendedOpacitySuppor
 
     // 设置文本后决定是否中断占位属性
     public void setText(String t, boolean breakHint) {
-        super.setText(t);
         if (breakHint && hintHolding) setHintHolding(false);
+        super.setText(t);
         // 解决设置文本后不刷新的问题
         if (hintListener != null) return;
         revalidate();
@@ -131,6 +178,7 @@ public class CustomTextField extends JTextField implements ExtendedOpacitySuppor
     @Override
     public void setExtendedOpacity(float extendedOpacity) {
         this.extendedOpacity = extendedOpacity;
+        if (clearButton != null) clearButton.setExtendedOpacity(extendedOpacity);
         repaint();
     }
 
@@ -141,14 +189,20 @@ public class CustomTextField extends JTextField implements ExtendedOpacitySuppor
 
     @Override
     public void paintComponent(Graphics g) {
-        Graphics2D g2d = GraphicsUtil.setup(g);
+        Graphics2D g2d = GraphicsUtil.setup(g.create());
+        if (focusOutline != null) paintInputBackground(g2d);
+        GraphicsUtil.srcOver(g2d, extendedOpacity);
+        super.paintComponent(g2d);
+        g2d.dispose();
+    }
+
+    // 绘制输入框底色，聚焦时叠加强调边框
+    private void paintInputBackground(Graphics2D g2d) {
         int w = getWidth(), h = getHeight();
-        // 画背景
+        int arc = ScaleUtil.scale(10);
         g2d.setColor(getForeground());
         GraphicsUtil.srcOver(g2d, extendedOpacity * 0.2f);
-        int arc = ScaleUtil.scale(10);
         g2d.fillRoundRect(0, 0, w, h, arc, arc);
-        GraphicsUtil.srcOver(g2d, extendedOpacity);
-        super.paintComponent(g);
+        focusOutline.paint(g2d, w, h, extendedOpacity);
     }
 }

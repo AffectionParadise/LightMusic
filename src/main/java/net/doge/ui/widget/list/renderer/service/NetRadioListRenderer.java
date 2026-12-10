@@ -109,7 +109,7 @@ public class NetRadioListRenderer extends CustomListCellRenderer {
         String source = "<html></html>";
         String name = radioInfo.hasName() ? HtmlUtil.renderFontFallback(HtmlUtil.wrapLineByWidth(StringUtil.shorten(radioInfo.getName(), RendererConstants.STRING_MAX_LENGTH), tw)) : "";
         String dj = HtmlUtil.renderFontFallback(HtmlUtil.wrapLineByWidth(
-                StringUtil.shorten(radioInfo.hasDj() ? radioInfo.getDj() : "", RendererConstants.STRING_MAX_LENGTH), tw));
+                StringUtil.shorten(radioInfo.hasDj() ? radioInfo.getDj() : "", RendererConstants.STRING_MAX_LENGTH), tw, tinyFont.getSize()));
         String category = radioInfo.hasCategory() ? HtmlUtil.renderFontFallback(radioInfo.getCategory()) : "";
         String trackCount = radioInfo.hasTrackCount() ? HtmlUtil.renderFontFallback(radioInfo.getTrackCount() + " 节目") : "";
         String playCount = radioInfo.hasPlayCount() ? HtmlUtil.renderFontFallback(LangUtil.formatNumber(radioInfo.getPlayCount()) + " 播放") : "";

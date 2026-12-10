@@ -74,22 +74,24 @@ public class KeywordsPanel extends CustomPanel implements Scrollable {
 
     private Dimension layoutSections(int width, boolean position) {
         synchronized (getTreeLock()) {
-            int y = 0, preferredWidth = 0;
+            Insets insets = getInsets();
+            int contentWidth = Math.max(0, width - insets.left - insets.right);
+            int y = insets.top, preferredWidth = 0;
             for (Component component : getComponents()) {
                 if (!component.isVisible()) continue;
                 Container section = (Container) component;
                 int sectionHeight = 0;
                 for (Component row : section.getComponents()) {
                     if (!row.isVisible()) continue;
-                    Dimension size = ROW_LAYOUT.layoutRows((Container) row, width, false);
-                    if (position) row.setBounds(0, sectionHeight, width, size.height);
+                    Dimension size = ROW_LAYOUT.layoutRows((Container) row, contentWidth, false);
+                    if (position) row.setBounds(0, sectionHeight, contentWidth, size.height);
                     sectionHeight += size.height;
                     preferredWidth = Math.max(preferredWidth, size.width);
                 }
-                if (position) section.setBounds(0, y, width, sectionHeight);
+                if (position) section.setBounds(insets.left, y, contentWidth, sectionHeight);
                 y += sectionHeight;
             }
-            return new Dimension(preferredWidth, y);
+            return new Dimension(preferredWidth + insets.left + insets.right, y + insets.bottom);
         }
     }
 

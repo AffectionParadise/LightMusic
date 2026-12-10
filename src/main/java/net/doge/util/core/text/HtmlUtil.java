@@ -231,39 +231,67 @@ public class HtmlUtil {
         return Entities.escape(text);
     }
 
-    // 按默认字号测宽，在返回的纯文本中插入换行
+    /**
+     * 按默认字号测宽，在返回的纯文本中插入换行
+     *
+     * @param text
+     * @param thresholdWidth
+     * @return
+     */
     public static String wrapLineByWidth(String text, int thresholdWidth) {
         return wrapLineByWidth(text, thresholdWidth, Fonts.FONT_SIZE);
     }
 
-    // 使用与字体回退渲染相同的字符簇边界和字体顺序测宽
+    /**
+     * 使用与字体回退渲染相同的字符簇边界和字体顺序测宽
+     *
+     * @param text
+     * @param thresholdWidth
+     * @param fontSize
+     * @return
+     */
     public static String wrapLineByWidth(String text, int thresholdWidth, int fontSize) {
-        if (thresholdWidth < 0 || StringUtil.isEmpty(text)) return text;
+        if (thresholdWidth <= 0 || StringUtil.isEmpty(text)) return text;
         StringBuilder wrapped = new StringBuilder(text.length());
         int lineWidth = 0;
+        int lineStart = 0;
+        int breakAt = -1;
+        int widthAtBreak = 0;
         JLabel label = new JLabel();
         Map<Font, FontMetrics> metrics = new HashMap<>();
         Font defaultFont = Fonts.NORMAL != null ? Fonts.NORMAL : LOGICAL_FONT;
         Font currentFont = defaultFont;
         BreakIterator breaks = BreakIterator.getCharacterInstance(Locale.ROOT);
         breaks.setText(text);
+        BreakIterator lines = BreakIterator.getLineInstance(Locale.ROOT);
+        lines.setText(text);
+        int softBreak = lines.first();
         for (int start = breaks.first(), end = breaks.next(); end != BreakIterator.DONE; start = end, end = breaks.next()) {
             if (isLineBreak(text.codePointAt(start))) {
-                wrapped.append(text, start, end);
+                wrapped.append(text, lineStart, end);
+                lineStart = end;
                 lineWidth = 0;
+                breakAt = -1;
                 currentFont = defaultFont;
                 continue;
+            }
+            while (softBreak != BreakIterator.DONE && softBreak < start) softBreak = lines.next();
+            if (softBreak == start && start > lineStart) {
+                breakAt = start;
+                widthAtBreak = lineWidth;
             }
             currentFont = findDisplayFont(text, start, end, currentFont);
             FontMetrics fm = metrics.computeIfAbsent(currentFont, font -> label.getFontMetrics(font.deriveFont((float) fontSize)));
             int clusterWidth = fm.stringWidth(text.substring(start, end));
             if (lineWidth > 0 && lineWidth + clusterWidth > thresholdWidth) {
-                wrapped.append('\n');
-                lineWidth = 0;
+                int split = breakAt > lineStart && lineWidth - widthAtBreak + clusterWidth <= thresholdWidth ? breakAt : start;
+                wrapped.append(text, lineStart, split).append('\n');
+                lineWidth = split == start ? 0 : lineWidth - widthAtBreak;
+                lineStart = split;
+                breakAt = -1;
             }
-            wrapped.append(text, start, end);
             lineWidth += clusterWidth;
         }
-        return wrapped.toString();
+        return wrapped.append(text, lineStart, text.length()).toString();
     }
 }

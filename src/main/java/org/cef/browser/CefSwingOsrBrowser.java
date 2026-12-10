@@ -1,6 +1,5 @@
 package org.cef.browser;
 
-import net.doge.constant.core.ui.Colors;
 import net.doge.ui.widget.panel.CustomPanel;
 import org.cef.CefBrowserSettings;
 import org.cef.CefClient;
@@ -24,15 +23,11 @@ import java.util.function.Consumer;
 public final class CefSwingOsrBrowser extends CefBrowser_N {
     private static final int MAX_SUPERSAMPLED_EDGE = 1600;
     private static final double SUPERSAMPLE_SCALE = 1.5;
-    private static final int EDGE_FADE_SIZE = 28;
-    private static final Color[] FADE_COLORS = {Colors.TRANSPARENT, Color.BLACK, Color.BLACK, Colors.TRANSPARENT};
 
     private final Object frameLock = new Object();
     private volatile Rectangle viewport = new Rectangle(1, 1);
     private volatile double scale = 1;
     private BufferedImage image;
-    private int fadeWidth, fadeHeight;
-    private LinearGradientPaint horizontalFade, verticalFade;
 
     // 用 Swing 面板显示最近一帧透明位图
     private final CustomPanel view = new CustomPanel(null) {
@@ -67,20 +62,17 @@ public final class CefSwingOsrBrowser extends CefBrowser_N {
             return CefSwingOsrBrowser.this.getScreenInfo(browser, info);
         }
 
-        // 复制浏览器主画面的像素，处理边缘渐隐后请求 Swing 重绘
+        // 保留浏览器像素及其透明度，并请求 Swing 重绘
         @Override
         public void onPaint(CefBrowser browser, boolean popup, Rectangle[] dirtyRects,
                             ByteBuffer buffer, int width, int height) {
             if (popup || width <= 0 || height <= 0 || isClosed()) return;
             synchronized (frameLock) {
-                if (image == null || image.getWidth() != width || image.getHeight() != height) {
+                if (image == null || image.getWidth() != width || image.getHeight() != height)
                     image = new BufferedImage(width, height, BufferedImage.TYPE_INT_ARGB_PRE);
-                    updateEdgeFade(width, height);
-                }
                 int[] pixels = ((DataBufferInt) image.getRaster().getDataBuffer()).getData();
                 // CEF 提供预乘 Alpha 的 BGRA 像素，按小端整数读入即可匹配 TYPE_INT_ARGB_PRE
                 buffer.duplicate().order(ByteOrder.LITTLE_ENDIAN).asIntBuffer().get(pixels);
-                fadeEdges(width, height);
             }
             view.repaint();
         }
@@ -141,43 +133,6 @@ public final class CefSwingOsrBrowser extends CefBrowser_N {
         scale = renderScale;
         viewport = bounds;
         wasResized(bounds.width, bounds.height);
-    }
-
-    // 按位图尺寸缓存四边的透明度渐变
-    private void updateEdgeFade(int width, int height) {
-        int fadeSize = (int) Math.round(EDGE_FADE_SIZE * scale);
-        fadeWidth = Math.min(fadeSize, (width - 1) / 8);
-        fadeHeight = Math.min(fadeSize, (height - 1) / 8);
-        horizontalFade = fadeWidth == 0 ? null : edgeGradient(width - 1, fadeWidth, true);
-        verticalFade = fadeHeight == 0 ? null : edgeGradient(height - 1, fadeHeight, false);
-    }
-
-    // 创建中部不透明、两端逐渐透明的单轴渐变遮罩
-    private static LinearGradientPaint edgeGradient(int span, int edge, boolean horizontal) {
-        float fraction = (float) edge / span;
-        return new LinearGradientPaint(0, 0, horizontal ? span : 0, horizontal ? 0 : span,
-                new float[]{0, fraction, 1 - fraction, 1}, FADE_COLORS);
-    }
-
-    // 仅对四周的像素降低不透明度，保留画面中部的文字和素材
-    private void fadeEdges(int width, int height) {
-        if (horizontalFade == null && verticalFade == null) return;
-        Graphics2D g = image.createGraphics();
-        try {
-            g.setComposite(AlphaComposite.DstIn);
-            if (horizontalFade != null) {
-                g.setPaint(horizontalFade);
-                g.fillRect(0, 0, fadeWidth, height);
-                g.fillRect(width - fadeWidth, 0, fadeWidth, height);
-            }
-            if (verticalFade != null) {
-                g.setPaint(verticalFade);
-                g.fillRect(0, 0, width, fadeHeight);
-                g.fillRect(0, height - fadeHeight, width, fadeHeight);
-            }
-        } finally {
-            g.dispose();
-        }
     }
 
     // 提供可嵌入歌词界面的 Swing 组件

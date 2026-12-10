@@ -1,9 +1,11 @@
 package net.doge.ui;
 
+import net.doge.constant.core.ui.Fonts;
 import net.doge.ui.core.resource.HDInsetsUIResource;
 import net.doge.util.core.log.LogUtil;
 
 import javax.swing.*;
+import javax.swing.plaf.FontUIResource;
 
 class UIPreProcessor {
     // 虚拟机图形参数
@@ -46,6 +48,15 @@ class UIPreProcessor {
         // 列表不按照行块为单位滚动，提升动画流畅性
         UIManager.put("List.lockToPositionOnScroll", false);
         UIManager.put("TabbedPane.tabInsets", new HDInsetsUIResource(0, 4, 0, 4));
+        // Swing 原生控件与项目自定义控件采用同一套字号
+        FontUIResource bodyFont = new FontUIResource(Fonts.NORMAL);
+        for (Object key : UIManager.getLookAndFeelDefaults().keySet()) {
+            if (key instanceof String && ((String) key).endsWith(".font")) UIManager.put(key, bodyFont);
+        }
+        FontUIResource smallFont = new FontUIResource(Fonts.NORMAL_TINY);
+        UIManager.put("ToolTip.font", smallFont);
+        UIManager.put("TableHeader.font", smallFont);
+        UIManager.put("ProgressBar.font", smallFont);
     }
 
     static void process() {

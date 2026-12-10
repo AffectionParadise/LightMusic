@@ -20,6 +20,7 @@ import net.doge.ui.widget.panel.CustomPanel;
 import net.doge.ui.widget.scrollpane.CustomScrollPane;
 import net.doge.ui.widget.textarea.CustomTextArea;
 import net.doge.ui.widget.textfield.CustomTextField;
+import net.doge.util.core.StringUtil;
 import net.doge.util.core.img.ImageUtil;
 import net.doge.util.core.io.FileUtil;
 import net.doge.util.core.text.HtmlUtil;
@@ -153,8 +154,8 @@ public class EditInfoDialog extends AbstractTitledDialog {
         centerPanel.setLayout(new GridLayout(13, 2));
 
         // 获得传入的歌曲信息
-        String fileName = HtmlUtil.wrapLineByWidth(file.getName(), ScaleUtil.scale(300));
-        String filePath = HtmlUtil.wrapLineByWidth(file.getParent(), ScaleUtil.scale(300));
+        String fileName = file.getName();
+        String filePath = file.getParent();
         String fileSize = FileUtil.getUnitString(FileUtil.size(file));
         String creationTime = TimeUtil.msToDatetime(FileUtil.getCreationTime(file));
         String lastModifiedTime = TimeUtil.msToDatetime(file.lastModified());
@@ -224,7 +225,13 @@ public class EditInfoDialog extends AbstractTitledDialog {
             if (components[i] instanceof CustomLabel) {
                 CustomLabel label = (CustomLabel) components[i];
                 label.setForeground(textColor);
-                label.setText(HtmlUtil.renderFontFallback((String) results[i]));
+                String value = (String) results[i];
+                if (i == 0 || i == 1) {
+                    String shortened = StringUtil.shorten(value, 100);
+                    label.setText(HtmlUtil.renderFontFallback(HtmlUtil.wrapLineByWidth(shortened, ScaleUtil.scale(300))));
+                    if (value != null && !value.equals(shortened))
+                        label.setToolTipText(HtmlUtil.renderFontFallback(value));
+                } else label.setText(HtmlUtil.renderFontFallback(value));
             } else if (components[i] instanceof CustomTextField) {
                 CustomTextField textField = (CustomTextField) components[i];
                 textField.setForeground(textColor);

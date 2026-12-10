@@ -5,6 +5,7 @@ import lombok.Setter;
 import net.doge.constant.core.ui.Fonts;
 import net.doge.constant.core.ui.style.UIStyleStorage;
 import net.doge.ui.widget.base.ExtendedOpacitySupported;
+import net.doge.ui.widget.base.VerticalEdgeFade;
 import net.doge.util.core.StringUtil;
 import net.doge.util.core.img.ImageUtil;
 import net.doge.util.ui.GraphicsUtil;
@@ -23,6 +24,7 @@ public class CustomLabel extends JLabel implements ExtendedOpacitySupported {
     protected float opacity = 1f;
     private float destOpacity = 1f;
     private final Timer opacityTimer;
+    private VerticalEdgeFade edgeFade;
     @Getter
     private float extendedOpacity = 1f;
 
@@ -88,14 +90,27 @@ public class CustomLabel extends JLabel implements ExtendedOpacitySupported {
 
     @Override
     protected void paintComponent(Graphics g) {
+        Graphics2D canvas = GraphicsUtil.setup(g.create());
         // 画背景
         if (drawBg) {
-            Graphics2D g2d = GraphicsUtil.setup(g);
-            g2d.setColor(bgColor);
-            GraphicsUtil.srcOver(g2d, extendedOpacity * 0.1f);
+            canvas.setColor(bgColor);
+            GraphicsUtil.srcOver(canvas, extendedOpacity * 0.1f);
             int arc = ScaleUtil.scale(10);
-            g2d.fillRoundRect(0, 0, getWidth(), getHeight(), arc, arc);
+            canvas.fillRoundRect(0, 0, getWidth(), getHeight(), arc, arc);
         }
+        GraphicsUtil.srcOver(canvas);
+        if (!isTextEmpty() && getUI().getPreferredSize(this).height > getHeight()) {
+            int distance = ScaleUtil.scale(8);
+            int alignment = getVerticalAlignment();
+            if (edgeFade == null) edgeFade = new VerticalEdgeFade();
+            edgeFade.paint(canvas, getWidth(), getHeight(), alignment == TOP ? 0 : distance,
+                    alignment == BOTTOM ? 0 : distance, this::paintContent);
+        } else paintContent(canvas);
+        canvas.dispose();
+    }
+
+    // 离屏绘制文字时保留标签原有的透明度
+    private void paintContent(Graphics g) {
         GraphicsUtil.srcOver(g, extendedOpacity * opacity);
         super.paintComponent(g);
     }

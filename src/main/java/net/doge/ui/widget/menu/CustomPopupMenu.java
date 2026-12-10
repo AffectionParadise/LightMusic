@@ -5,10 +5,7 @@ import net.doge.constant.core.ui.Colors;
 import net.doge.ui.MainFrame;
 import net.doge.ui.widget.base.ExtendedOpacitySupported;
 import net.doge.ui.widget.menu.ui.CustomPopupMenuUI;
-import net.doge.util.ui.ColorUtil;
-import net.doge.util.ui.GraphicsUtil;
-import net.doge.util.ui.ScaleUtil;
-import net.doge.util.ui.SwingUtil;
+import net.doge.util.ui.*;
 
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
@@ -78,9 +75,34 @@ public class CustomPopupMenu extends JPopupMenu implements ExtendedOpacitySuppor
         setUI(new CustomPopupMenuUI());
     }
 
-    // 向上弹出
-    public void showAbove(Component invoker, int x, int y) {
-        show(invoker, x, y - getPreferredSize().height);
+    // 普通点击和右键都使用按钮位置作为菜单的锚点
+    public void bindToButton(AbstractButton button) {
+        button.setComponentPopupMenu(this);
+        button.addActionListener(e -> show(button, 0, 0));
+    }
+
+    @Override
+    public void show(Component invoker, int x, int y) {
+        if (invoker == null || !invoker.isShowing()) return;
+        Dimension size = getPreferredSize();
+        Point location;
+        if (invoker instanceof AbstractButton) {
+            location = PopupPlacement.forButton(invoker, size);
+        } else {
+            Point anchor = new Point(x, y);
+            SwingUtilities.convertPointToScreen(anchor, invoker);
+            location = PopupPlacement.atPoint(anchor, size, PopupPlacement.screenArea(invoker, anchor), false);
+        }
+        SwingUtilities.convertPointFromScreen(location, invoker);
+        super.show(invoker, location.x, location.y);
+    }
+
+    // 托盘菜单没有窗口内的触发组件，直接使用托盘图标的屏幕坐标
+    public void showAtScreenPoint(Point anchor) {
+        Point location = PopupPlacement.atPoint(anchor, getPreferredSize(), PopupPlacement.screenArea(null, anchor), true);
+        setLocation(location);
+        setInvoker(this);
+        setVisible(true);
     }
 
     @Override

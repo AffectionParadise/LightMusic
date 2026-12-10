@@ -100,6 +100,12 @@ public class FoliaLyricPanel extends CustomPanel {
         if (browserReady) cards.show(this, loading ? LOADING_CARD : BROWSER_CARD);
     }
 
+    // 背景画布仅负责渲染，不参与鼠标命中测试
+    @Override
+    public boolean contains(int x, int y) {
+        return false;
+    }
+
     // 在样式、歌词、字幕、时长、配色或莫奈封面变化时重新发送配置
     public void updateTrack(LyricListStyle style, List<Statement> lines, LyricType lyricType, MetaMusicInfo track,
                             Color foreground, Color accent) {

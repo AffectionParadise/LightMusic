@@ -11,8 +11,10 @@ import net.doge.ui.widget.box.CustomBox;
 import net.doge.ui.widget.button.CustomButton;
 import net.doge.ui.widget.label.CustomLabel;
 import net.doge.ui.widget.panel.CustomPanel;
+import net.doge.util.core.StringUtil;
 import net.doge.util.core.img.ImageUtil;
 import net.doge.util.core.text.HtmlUtil;
+import net.doge.util.ui.ScaleUtil;
 
 import javax.swing.*;
 import java.awt.*;
@@ -31,6 +33,7 @@ public abstract class AbstractTitledDialog extends AbstractShadowDialog {
     private final CustomPanel windowCtrlPanel = new CustomPanel();
     protected final CustomButton closeButton = new CustomButton();
     private final String title;
+    private static final int TITLE_MAX_LENGTH = 60;
 
     public AbstractTitledDialog(MainFrame f, String title) {
         super(f, true);
@@ -60,7 +63,13 @@ public abstract class AbstractTitledDialog extends AbstractShadowDialog {
         });
 
         titleLabel.setFont(Fonts.NORMAL_TITLE2);
-        titleLabel.setText(title);
+        int textWidth = getWidth() > 0 ? Math.max(1, Math.min(ScaleUtil.scale(560), getWidth() - ScaleUtil.scale(90)))
+                : ScaleUtil.scale(560);
+        String plainTitle = title != null && title.startsWith("<html>") ? HtmlUtil.strip(title) : title;
+        String shortened = StringUtil.shorten(plainTitle, TITLE_MAX_LENGTH);
+        titleLabel.setText(HtmlUtil.renderFontFallback(HtmlUtil.wrapLineByWidth(shortened, textWidth, titleLabel.getFont().getSize())));
+        if (plainTitle != null && !plainTitle.equals(shortened))
+            titleLabel.setToolTipText(HtmlUtil.renderFontFallback(plainTitle));
         setTitle(HtmlUtil.strip(title));
 
         UIStyle style = UIStyleStorage.currUIStyle;
@@ -69,7 +78,8 @@ public abstract class AbstractTitledDialog extends AbstractShadowDialog {
 
         titleLabel.setForeground(textColor);
         titleLabel.setHorizontalAlignment(SwingConstants.LEFT);
-        titleLabel.setPreferredSize(new HDDimension(600, 30));
+        titleLabel.setPreferredSize(new Dimension(ScaleUtil.scale(600),
+                Math.max(ScaleUtil.scale(30), titleLabel.getPreferredSize().height)));
         closeButton.setIcon(ImageUtil.dye(f.closeWindowIcon, iconColor));
         // 关闭窗口
         closeButton.addActionListener(e -> close());

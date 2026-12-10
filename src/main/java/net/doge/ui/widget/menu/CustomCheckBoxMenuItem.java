@@ -1,11 +1,6 @@
 package net.doge.ui.widget.menu;
 
-import net.doge.constant.core.ui.style.UIStyleStorage;
-import net.doge.util.core.img.ImageUtil;
-import net.doge.util.lmdata.manager.LMIconManager;
-
-import javax.swing.*;
-import java.awt.*;
+import net.doge.ui.widget.checkbox.AnimatedCheckBoxIcon;
 
 /**
  * @author Doge
@@ -13,8 +8,7 @@ import java.awt.*;
  * @date 2020/12/13
  */
 public class CustomCheckBoxMenuItem extends CustomMenuItem {
-    // 选定勾图标
-    private static final ImageIcon tickIcon = LMIconManager.getIcon("menu.tick");
+    private final AnimatedCheckBoxIcon checkIcon;
 
     public CustomCheckBoxMenuItem() {
         this(null);
@@ -22,18 +16,12 @@ public class CustomCheckBoxMenuItem extends CustomMenuItem {
 
     public CustomCheckBoxMenuItem(String text) {
         super(text);
-    }
-
-    @Override
-    public void setSelected(boolean b) {
-        super.setSelected(b);
-        updateIconStyle();
+        checkIcon = new AnimatedCheckBoxIcon(this);
+        setIcon(checkIcon);
     }
 
     public void updateIconStyle() {
-        if (isSelected()) {
-            Color iconColor = UIStyleStorage.currUIStyle.getIconColor();
-            setIcon(ImageUtil.dye(tickIcon, iconColor));
-        } else setIcon(null);
+        checkIcon.updateStyle();
+        repaint();
     }
 }
