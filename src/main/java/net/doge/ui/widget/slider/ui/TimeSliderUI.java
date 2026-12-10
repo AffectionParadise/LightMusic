@@ -1,7 +1,7 @@
 package net.doge.ui.widget.slider.ui;
 
-import javafx.scene.media.MediaPlayer;
 import net.doge.constant.core.lang.I18n;
+import net.doge.entity.core.player.GstMediaSession;
 import net.doge.entity.core.player.MusicPlayer;
 import net.doge.ui.MainFrame;
 import net.doge.ui.core.dimension.HDDimension;
@@ -16,6 +16,7 @@ import javax.swing.*;
 import javax.swing.plaf.basic.BasicSliderUI;
 import java.awt.*;
 import java.awt.event.MouseEvent;
+import java.util.function.Supplier;
 
 /**
  * @author Doge
@@ -29,7 +30,7 @@ public class TimeSliderUI extends BasicSliderUI {
     private final boolean isTimeBar;
     private final MainFrame f;
     private final MusicPlayer player;
-    private final MediaPlayer mp;
+    private final Supplier<GstMediaSession> video;
     private final TipDialog dialog;
     private final TipDialog lyricDialog;
 
@@ -43,21 +44,21 @@ public class TimeSliderUI extends BasicSliderUI {
         this.trackBgColor = ColorUtil.darker(trackColor);
         this.f = f;
         this.player = player;
-        this.mp = null;
+        this.video = null;
         dialog = new TipDialog(f, 0);
         lyricDialog = isTimeBar ? new TipDialog(f, 0) : null;
         this.isTimeBar = isTimeBar;
     }
 
     // 视频播放器
-    public TimeSliderUI(JSlider slider, Color thumbColor, Color trackColor, MainFrame f, MediaPlayer mp, boolean isTimeBar) {
+    public TimeSliderUI(JSlider slider, Color thumbColor, Color trackColor, MainFrame f, Supplier<GstMediaSession> video, boolean isTimeBar) {
         super(slider);
         this.thumbColor = thumbColor;
         this.trackColor = trackColor;
         this.trackBgColor = ColorUtil.darker(trackColor);
         this.f = f;
         this.player = null;
-        this.mp = mp;
+        this.video = video;
         dialog = new TipDialog(f, 0);
         dialog.setAlwaysOnTop(true);
         lyricDialog = null;
@@ -101,9 +102,11 @@ public class TimeSliderUI extends BasicSliderUI {
         g2d.fillRoundRect(thx, thy, trackRect.width - thx + trackRect.x, height, arc, arc);
         // 在时间条画出缓冲完成的部分
         if (isTimeBar) {
-            int w = mp == null ? (int) (player.getBufferedSeconds() / player.getDurationSeconds() * trackRect.width)
-                    : (int) (mp.getBufferProgressTime() == null ? 0 : mp.getBufferProgressTime().toSeconds() / mp.getMedia().getDuration().toSeconds() * trackRect.width);
-            GraphicsUtil.srcOver(g2d, 0.2f);
+            GstMediaSession session = video == null ? null : video.get();
+            double buffered = video == null ? player.getBufferedProgress() : session == null ? 0 : session.getBufferedProgress();
+            int w = (int) Math.round(buffered * trackRect.width);
+            g2d.setColor(trackColor);
+            GraphicsUtil.srcOver(g2d, 0.3f);
             g2d.fillRoundRect(thx, thy,
                     // 缓冲长度没超过已填充长度时可以不画；缓冲长度超出轨道长度时取轨道长度
                     Math.min(Math.max(w - thx + trackRect.x, 0), trackRect.width - thx + trackRect.x), height, arc, arc);
@@ -123,9 +126,10 @@ public class TimeSliderUI extends BasicSliderUI {
                 slider.setValue((int) ((double) (e.getX() - trackRect.x) / trackRect.width * slider.getMaximum()));
                 if (!showDialog) return;
                 if (isTimeBar) {
-                    boolean isMusic = mp == null;
-                    String dStr = isMusic ? player.getDurationString() : DurationUtil.format(mp.getMedia().getDuration().toSeconds());
-                    double dSec = isMusic ? player.getDurationSeconds() : mp.getMedia().getDuration().toSeconds();
+                    boolean isMusic = video == null;
+                    GstMediaSession session = isMusic ? null : video.get();
+                    double dSec = isMusic ? player.getDurationSeconds() : session == null ? 0 : session.getDurationSeconds();
+                    String dStr = DurationUtil.format(dSec);
                     double cSec = (double) slider.getValue() / slider.getMaximum() * dSec;
                     String lyric = isMusic ? f.getTimeLyric(cSec) : "";
                     dialog.setMessage(String.format("%s / %s", DurationUtil.format(cSec), dStr));

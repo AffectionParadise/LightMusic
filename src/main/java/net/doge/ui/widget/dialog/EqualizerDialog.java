@@ -22,7 +22,7 @@ import java.awt.event.ItemEvent;
 
 /**
  * @author Doge
- * @description 音效对话框
+ * @description 均衡器对话框
  * @date 2020/12/15
  */
 public class EqualizerDialog extends AbstractTitledDialog {
@@ -73,16 +73,16 @@ public class EqualizerDialog extends AbstractTitledDialog {
             new CustomSlider()
     };
     private final CustomLabel[] hzs = {
-            new CustomLabel("31"),
-            new CustomLabel("62"),
-            new CustomLabel("125"),
-            new CustomLabel("250"),
-            new CustomLabel("500"),
-            new CustomLabel("1k"),
-            new CustomLabel("2k"),
-            new CustomLabel("4k"),
-            new CustomLabel("8k"),
-            new CustomLabel("16k")
+            new CustomLabel("29"),
+            new CustomLabel("59"),
+            new CustomLabel("119"),
+            new CustomLabel("237"),
+            new CustomLabel("474"),
+            new CustomLabel("947"),
+            new CustomLabel("1.9k"),
+            new CustomLabel("3.8k"),
+            new CustomLabel("7.5k"),
+            new CustomLabel("15k")
     };
     private boolean fitting;
 

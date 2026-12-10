@@ -1,4 +1,4 @@
-package net.doge.entity.core.player.processor;
+package net.doge.entity.core.player.spectrum;
 
 import lombok.Getter;
 import net.doge.util.core.math.MathUtil;
@@ -6,8 +6,8 @@ import net.doge.util.core.math.MathUtil;
 import java.util.Arrays;
 
 /**
- * 面向 JavaFX MediaPlayer 的视觉优先频谱处理器。
- * 输入：来自 AudioSpectrumListener 的 magnitudes[]，值以 dB 为单位，范围 [-80, 0]。
+ * 音频频谱绘制的平滑与节奏处理器。
+ * 输入为 GStreamer spectrum 的幅度数组，单位为 dB，范围 [-80, 0]。
  * 输出：条形高度 [0, maxHeight]，默认 32 个条形。
  * <p>
  * 对同一个播放器按顺序调用 process(...)；切换歌曲/跳转时重置。

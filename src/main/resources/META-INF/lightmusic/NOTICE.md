@@ -8,6 +8,18 @@ only. The full text is in the accompanying `LICENSE`. The legacy Apache 2.0 text
 - [LightMusic releases and corresponding source](https://github.com/AffectionParadise/LightMusic/releases)
 - [GNU AGPL version 3](https://www.gnu.org/licenses/agpl-3.0.html)
 
+## Media playback
+
+LightMusic uses the GStreamer runtime through the gst1-java-core and gst1-java-swing bindings. The Windows package keeps
+the
+native runtime and its plugins in a separate directory. Preserve their upstream notices and corresponding source
+information
+when distributing the runtime.
+
+- [GStreamer licensing and source information](https://gstreamer.freedesktop.org/documentation/frequently-asked-questions/licensing.html)
+- [gst1-java-core source](https://github.com/gstreamer-java/gst1-java-core)
+- [gst1-java-swing source](https://github.com/gstreamer-java/gst1-java-swing)
+
 ## Bundled lyric styles
 
 This build includes Folia v0.8.2 at `2ac1f6262d2f9f342217ea7a0b3df5bf63c9f72b` and the official 52Hz v1.0.1 visualizer

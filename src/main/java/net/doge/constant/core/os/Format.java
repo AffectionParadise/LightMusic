@@ -15,11 +15,13 @@ public class Format {
     public static final String MP3 = "mp3";
     public static final String MP4 = "mp4";
     public static final String WAV = "wav";
-    // 不支持的格式
     public static final String FLAC = "flac";
     public static final String FLV = "flv";
+    public static final String OGG = "ogg";
+    public static final String OPUS = "opus";
+    public static final String AAC = "aac";
 
-    public static final String[] AUDIO_TYPE_SUPPORTED = {AIF, AIFF, M3U8, M4A, M4V, MP3, MP4, WAV};
+    public static final String[] AUDIO_TYPE_SUPPORTED = {AIF, AIFF, M3U8, M4A, M4V, MP3, MP4, WAV, FLAC, OGG, OPUS, AAC};
 
     // 歌词文件格式
     public static final String LRC = "lrc";

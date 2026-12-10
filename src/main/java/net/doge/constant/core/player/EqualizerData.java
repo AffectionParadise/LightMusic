@@ -1,6 +1,5 @@
 package net.doge.constant.core.player;
 
-import javafx.scene.media.EqualizerBand;
 import net.doge.constant.core.lang.I18n;
 
 /**
@@ -10,7 +9,7 @@ import net.doge.constant.core.lang.I18n;
  */
 public class EqualizerData {
     public static final int BAND_NUM = 10;
-    public static final double MAX_GAIN = EqualizerBand.MAX_GAIN;
+    public static final double MAX_GAIN = 12;
     public static final double MIN_GAIN = -12;
 
     private static final double[] OFF = {0, 0, 0, 0, 0, 0, 0, 0, 0, 0};

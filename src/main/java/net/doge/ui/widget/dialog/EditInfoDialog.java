@@ -1,8 +1,6 @@
 package net.doge.ui.widget.dialog;
 
-import javafx.application.Platform;
-import javafx.collections.ObservableList;
-import javafx.stage.FileChooser;
+import net.doge.constant.core.async.GlobalExecutors;
 import net.doge.constant.core.lang.I18n;
 import net.doge.constant.core.os.Format;
 import net.doge.constant.core.ui.style.UIStyleStorage;
@@ -17,6 +15,7 @@ import net.doge.ui.widget.button.DialogButton;
 import net.doge.ui.widget.dialog.base.AbstractTitledDialog;
 import net.doge.ui.widget.label.CustomLabel;
 import net.doge.ui.widget.panel.CustomPanel;
+import net.doge.ui.widget.pathchooser.PathChooser;
 import net.doge.ui.widget.scrollpane.CustomScrollPane;
 import net.doge.ui.widget.textarea.CustomTextArea;
 import net.doge.ui.widget.textfield.CustomTextField;
@@ -287,26 +286,26 @@ public class EditInfoDialog extends AbstractTitledDialog {
                 DialogButton dialogButton = (DialogButton) components[i];
                 // 图片文件选择
                 dialogButton.addActionListener(e -> {
-                    FileChooser fileChooser = new FileChooser();
-                    fileChooser.setTitle(I18n.getText("chooseImg"));
-                    ObservableList<FileChooser.ExtensionFilter> filters = fileChooser.getExtensionFilters();
-                    // 添加可读取的图片格式
-                    StringBuilder allSuffix = new StringBuilder();
-                    for (String suffix : Format.READ_IMAGE_TYPE_SUPPORTED) {
-                        filters.add(new FileChooser.ExtensionFilter(suffix.toUpperCase(), "*." + suffix));
-                        allSuffix.append("*.").append(suffix).append(";");
-                    }
-                    filters.add(0, new FileChooser.ExtensionFilter(I18n.getText("imgFile"), allSuffix.toString()));
-                    Platform.runLater(() -> {
-                        File file = fileChooser.showOpenDialog(null);
-                        if (file != null) {
-                            BufferedImage image = ImageUtil.read(file);
+                    File cover = PathChooser.openFile(this, I18n.getText("chooseImg"), I18n.getText("imgFile"), Format.READ_IMAGE_TYPE_SUPPORTED);
+                    if (cover == null) return;
+                    dialogButton.setEnabled(false);
+                    okButton.setEnabled(false);
+                    GlobalExecutors.requestExecutor.execute(() -> {
+                        BufferedImage image = ImageUtil.read(cover);
+                        SwingUtilities.invokeLater(() -> {
+                            if (!isDisplayable()) return;
+                            dialogButton.setEnabled(true);
+                            okButton.setEnabled(true);
+                            if (image == null) {
+                                new TipDialog(f, I18n.getText("imgNotValidMsg"), true).showDialog();
+                                return;
+                            }
                             results[finalI] = image;
                             if (image.getWidth() >= image.getHeight())
                                 labels[finalI].setIcon(new ImageIcon(ImageUtil.width(image, imgWidth)));
                             else labels[finalI].setIcon(new ImageIcon(ImageUtil.height(image, imgHeight)));
                             setLocationRelativeTo(null);
-                        }
+                        });
                     });
                 });
             }

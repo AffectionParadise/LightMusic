@@ -48,7 +48,7 @@ public class TipDialog extends AbstractShadowDialog {
     }
 
     public TipDialog(MainFrame f, String message, boolean onTop) {
-        this(f, message, 1000, onTop);
+        this(f, message, 2000, onTop);
     }
 
     public TipDialog(MainFrame f, String message, int ms) {

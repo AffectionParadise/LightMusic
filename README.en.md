@@ -29,7 +29,7 @@
 
 <p align="center"><a href="README.md">简体中文</a> · <strong>English</strong></p>
 
-<p align="center">A desktop music player built with Java 8, Swing, and JavaFX, with a local music library, multi-source search, and word-by-word lyrics.</p>
+<p align="center">A desktop music player built with Java 8, Swing, and GStreamer, with a local music library, multi-source search, and word-by-word lyrics.</p>
 
 <p align="center">
     <a href="https://github.com/AffectionParadise/LightMusic/releases/tag/application"><strong>Download for Windows</strong></a>
@@ -175,7 +175,8 @@ local configuration and data in the working directory. For the Windows release, 
 ### The app fails to start or interface assets are missing
 
 Extract the full release archive, confirm the app's working directory is the extracted folder, and make sure that folder
-is writable. When running from source, verify that your IDE uses a JDK with JavaFX 8 and marks `src/main/resources`
+is writable. When running from source, verify that your IDE uses the project's JDK version and marks
+`src/main/resources`
 as a resource directory. Check the IDE console for exceptions.
 
 ### The same track sounds different on another source
@@ -184,13 +185,16 @@ Sources can offer different recordings, lyrics, and metadata. When one source ca
 looks for alternatives using the track title, artist, album, and duration. If it picks a different recording or a
 similarly named track, switch sources manually and check the artist and album.
 
-### FLAC downloads work, but playback requires conversion
+### GStreamer runtime and codecs
 
-When you prefer lossless downloads and the source offers FLAC, LightMusic can save the original file. For formats the
-playback engine cannot decode directly, the app extracts its bundled FFmpeg to the Java temporary directory
-(`java.io.tmpdir`) on first use. If a track will not play, check that this directory is writable or try a lower
-preferred
-playback quality to narrow down the cause.
+On Windows, use the [GStreamer runtime](https://gstreamer.freedesktop.org/download/#windows) matching the JDK
+architecture, with version 1.20 or later and the playback plugins. LightMusic looks for `gstreamer/` beside the app or
+in the working directory, installer-configured and common installation locations, and the process `PATH`. For a custom
+location, use `-Dlightmusic.gstreamer.home=<install directory>` and point it to the directory containing `bin/`, `lib/`,
+and `libexec/`.
+
+FLAC and other supported formats play directly through the installed decoders. Online playback also needs HTTP/TLS and
+the applicable streaming plugins. If playback reports a missing decoder, check the installed plugin set.
 
 ### Lyric animations fail to load
 
@@ -200,6 +204,11 @@ keep
 viewing lyrics. If you report a rendering issue, include the style, whether the lyrics use line- or word-level timing,
 the playback position, and whether you were playing, paused, or
 seeking. [Folia assets and build](third-party/folia/README.md)
+
+### System file dialogs
+
+Import, export, and folder selection use Windows Explorer dialogs on Windows and AppKit panels on macOS. On Linux, make
+KDialog or Zenity available on `PATH`. LightMusic prefers KDialog on KDE and Zenity on other desktops.
 
 ### How to manage cache usage
 
@@ -212,12 +221,9 @@ Check the cache location and size limit in **Settings → Download & Cache**. To
 
 | Tool          | Requirements                                                                                                       |
 |---------------|--------------------------------------------------------------------------------------------------------------------|
-| JDK           | Use JDK 8 with JavaFX 8. The player and updater POMs both target Java 8                                            |
+| JDK           | Use JDK 8. The player and updater POMs both target Java 8                                                          |
 | Maven         | Use Maven to resolve dependencies. When running Maven under JDK 8, choose a compatible version such as Maven 3.9.x |
 | IntelliJ IDEA | The repository includes JAR artifact configurations for the player and updater                                     |
-
-JavaFX availability varies by JDK distribution and update. Check the notes for your chosen
-build. [Oracle JDK 8 release notes](https://www.oracle.com/java/technologies/javase/8all-relnotes.html)
 
 Run `java -version` and `mvn -version` to confirm which Java versions the shell and Maven
 use. [Apache Maven releases and Java requirements](https://maven.apache.org/docs/history.html)
@@ -230,8 +236,8 @@ cd LightMusic
 ```
 
 1. Open the repository root in IntelliJ IDEA and import the root [pom.xml](pom.xml).
-2. Set the project SDK and run configuration JRE to JDK 8 with JavaFX 8. Let Maven resolve the dependencies and keep the
-   repository's `lib/` directory.
+2. Set the project SDK and run configuration JRE to JDK 8. Let Maven resolve the dependencies and keep the
+   repository's `lib/` directory. Install GStreamer or place the runtime in `gstreamer/` at the project root.
 3. Run the player entry point [net.doge.App](src/main/java/net/doge/App.java) with the repository root as the working
    directory for local settings and data. Maven and IDEA load the bundled assets from `src/main/resources`.
 4. The updater is a separate Maven project with its own entry point also named `net.doge.App`. Select the entry point
@@ -244,7 +250,8 @@ cd LightMusic
 2. Open the [LightMusic-Updater](LightMusic-Updater/pom.xml) project separately and build `LightMusic-Updater:jar`. The
    output is `LightMusic-Updater/out/artifacts/LightMusic_Updater_jar/LightMusic-Updater.jar`.
 3. Use a launcher tool such as exe4j or Launch4j to wrap the JARs as `LightMusic.exe` and `Updater.exe`. Configure the
-   player to use its executable folder as its working directory and a runtime that includes JavaFX 8.
+   player to use its executable folder as its working directory and a Java 8 runtime. The app looks for `gstreamer/` in
+   the release folder.
 4. Assemble the release using the layout below. The player JAR inside `LightMusic.exe` contains the bundled assets, and
    the app creates writable directories as needed. Place the JRE at the location configured in the launcher.
 
@@ -252,11 +259,16 @@ cd LightMusic
 LightMusic/
 ├── LightMusic.exe
 ├── Updater.exe
-└── jre/
+├── jre/
+└── gstreamer/
+    ├── bin/
+    ├── lib/
+    └── libexec/
 ```
 
 The player checks for and downloads updates. It launches `Updater.exe` to install them. To test the package, extract it
-to a clean folder and verify that the app starts, loads themes, plays a local MP3, converts FLAC, and opens the lyrics
+to a clean folder and verify that the app starts, loads themes, plays local MP3 and FLAC files and an MV, and opens the
+lyrics
 and
 settings screens. On the same release page as the binaries, provide a complete source archive from the exact build
 commit.
@@ -287,9 +299,8 @@ downloaded on first use. [Renderer source and build](third-party/folia/README.md
 - `App` calls `MainFrame.launch()`. The main window initializes the UI and coordinates playback, the library, search,
   downloads, and
   settings. [App.java](src/main/java/net/doge/App.java) · [MainFrame.java](src/main/java/net/doge/ui/MainFrame.java)
-- The player uses JavaFX Media for playback, volume, channel balance, and equalizer controls. Media utilities call
-  FFmpeg to convert
-  formats. [MusicPlayer.java](src/main/java/net/doge/entity/core/player/MusicPlayer.java) · [MediaUtil.java](src/main/java/net/doge/util/media/MediaUtil.java)
+- GStreamer handles audio and video decoding, channel balance, equalization, and spectrum analysis through a shared
+  playback session. [GstMediaSession.java](src/main/java/net/doge/entity/core/player/GstMediaSession.java)
 - When switching sources, the request layer matches candidate tracks and tries to obtain a playable URL in match
   order. [MusicUrlReq.java](src/main/java/net/doge/sdk/service/music/info/MusicUrlReq.java) · [MusicSourceMatcher.java](src/main/java/net/doge/sdk/service/music/info/entity/MusicSourceMatcher.java)
 - The lyric pipeline parses line-level and word-level timestamps and aligns secondary lyrics. The list follows the
@@ -305,7 +316,8 @@ downloaded on first use. [Renderer source and build](third-party/folia/README.md
 
 | Dependency                                 | Purpose                                                                                   |
 |--------------------------------------------|-------------------------------------------------------------------------------------------|
-| Swing, JavaFX, JNA                         | Desktop UI, media playback, and native system calls                                       |
+| Swing, JNA                                 | Desktop UI, file and directory choosers, and native system calls                          |
+| GStreamer, gst1-java                       | Audio and video playback, equalizer, and spectrum                                         |
 | JCEF, Folia                                | Embedded Chromium and lyric animation rendering                                           |
 | OkHttp, Fastjson2, Jsoup                   | HTTP requests, JSON processing, and HTML parsing                                          |
 | jaudiotagger, FFmpeg                       | Audio metadata editing and media format conversion                                        |

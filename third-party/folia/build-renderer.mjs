@@ -251,7 +251,7 @@ const ObsBrowserSourceApp: React.FC = () => {`);
         if (lastPaused) {`);
             }
             if (path.endsWith('/mods/visualizer52hz/beatDetector.mjs')) {
-                // 按实际频谱分辨率采样低频，供 JavaFX 的频谱驱动 52Hz 节拍
+                // 按实际频谱分辨率采样低频，为 52Hz 提供节拍数据
                 let detector = replaceRendererSource(code,
                     `const LOW_BIN_START = 1;       // ~21 Hz per bin at the host's FFT size
 const LOW_BIN_END = 12;        // up to ~260 Hz: kick and bass`,

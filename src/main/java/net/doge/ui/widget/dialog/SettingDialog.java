@@ -1,9 +1,6 @@
 package net.doge.ui.widget.dialog;
 
 import com.alibaba.fastjson2.JSONObject;
-import javafx.application.Platform;
-import javafx.stage.DirectoryChooser;
-import javafx.stage.FileChooser;
 import net.doge.constant.core.async.GlobalExecutors;
 import net.doge.constant.core.lang.I18n;
 import net.doge.constant.core.media.AudioQuality;
@@ -36,6 +33,7 @@ import net.doge.ui.widget.dialog.base.AbstractTitledDialog;
 import net.doge.ui.widget.label.CustomLabel;
 import net.doge.ui.widget.panel.CustomPanel;
 import net.doge.ui.widget.panel.RoundedCard;
+import net.doge.ui.widget.pathchooser.PathChooser;
 import net.doge.ui.widget.scrollpane.CustomScrollPane;
 import net.doge.ui.widget.textfield.CustomTextField;
 import net.doge.ui.widget.textfield.filter.LimitedDocumentFilter;
@@ -397,31 +395,34 @@ public class SettingDialog extends AbstractTitledDialog {
     // 备份与恢复沿用现有播放列表文件格式
     private void initBackupView(SettingsPage page) {
         CustomBox backup = addCard(page, "settingsBackupRestore").rows;
-        FileChooser fileChooser = new FileChooser();
-        FileChooser.ExtensionFilter filter = new FileChooser.ExtensionFilter(I18n.getText("jsonFile"), "*.json");
-        fileChooser.getExtensionFilters().add(filter);
+        String jsonFile = I18n.getText("jsonFile");
         DialogButton backupListButton = new DialogButton(I18n.getText("backup"), textColor);
         backupListButton.addActionListener(e -> {
-            Platform.runLater(() -> {
-                fileChooser.setTitle(I18n.getText("saveFile"));
-                File output = fileChooser.showSaveDialog(null);
-                if (output == null) return;
-                JSONObject config = new JSONObject();
-                f.putLocalMusicList(config);
-                f.putCollectedItemList(config);
-                new TipDialog(f, JsonUtil.toFile(config, output) ? I18n.getText("backupSuccess") : I18n.getText("backupFailed"), true).showDialog();
+            File output = PathChooser.saveFile(this, I18n.getText("saveFile"), jsonFile, "json");
+            if (output == null) return;
+            JSONObject config = new JSONObject();
+            f.putLocalMusicList(config);
+            f.putCollectedItemList(config);
+            GlobalExecutors.requestExecutor.execute(() -> {
+                String result = JsonUtil.toFile(config, output) ? "backupSuccess" : "backupFailed";
+                SwingUtilities.invokeLater(() -> new TipDialog(f, I18n.getText(result), true).showDialog());
             });
         });
         DialogButton restoreListButton = new DialogButton(I18n.getText("restore"), textColor);
         restoreListButton.addActionListener(e -> {
-            Platform.runLater(() -> {
-                fileChooser.setTitle(I18n.getText("chooseFile"));
-                File input = fileChooser.showOpenDialog(null);
-                if (input == null) return;
-                JSONObject config = JsonUtil.readOrCreate(input);
-                f.loadLocalMusicList(config);
-                f.loadCollectedMusicList(config);
-                new TipDialog(f, I18n.getText("restoreSuccess"), true).showDialog();
+            File input = PathChooser.openFile(this, I18n.getText("chooseFile"), jsonFile, "json");
+            if (input == null) return;
+            GlobalExecutors.requestExecutor.execute(() -> {
+                JSONObject config = JsonUtil.read(input);
+                SwingUtilities.invokeLater(() -> {
+                    if (config == null) {
+                        new TipDialog(f, I18n.getText("restoreFailed"), true).showDialog();
+                        return;
+                    }
+                    f.loadLocalMusicList(config);
+                    f.loadCollectedMusicList(config);
+                    new TipDialog(f, I18n.getText("restoreSuccess"), true).showDialog();
+                });
             });
         });
         backupLabel.setText(HtmlUtil.renderFontFallback(I18n.getText("settingsBackupDescription")));
@@ -484,14 +485,12 @@ public class SettingDialog extends AbstractTitledDialog {
     // 缓存配置、实际占用和播放列表备份依次排列
     private void initStorageView(SettingsPage page) {
         CustomBox cache = addCard(page, "settingsMediaCache").rows;
-        DirectoryChooser dirChooser = new DirectoryChooser();
-        dirChooser.setTitle(I18n.getText("chooseFolder"));
-        addDirectoryRow(cache, cachePanel, cacheLabel, cachePathTextField, dirChooser);
+        addDirectoryRow(cache, cachePanel, cacheLabel, cachePathTextField);
         maxCacheSizeTextField.setDocumentFilter(new LimitedDocumentFilter(0, maxCacheSizeLimit));
         addSettingRow(cache, maxCacheSizePanel, maxCacheSizeLabel, maxCacheSizeTextField);
         CustomBox downloads = addCard(page, "settingsDownloadDirectories").rows;
-        addDirectoryRow(downloads, musicDownPanel, musicDownLabel, musicDownPathTextField, dirChooser);
-        addDirectoryRow(downloads, mvDownPanel, mvDownLabel, mvDownPathTextField, dirChooser);
+        addDirectoryRow(downloads, musicDownPanel, musicDownLabel, musicDownPathTextField);
+        addDirectoryRow(downloads, mvDownPanel, mvDownLabel, mvDownPathTextField);
 
         cacheDetailsCard = addCard(page, "settingsCacheDetails");
         CustomBox summary = cacheDetailsCard.rows;
@@ -964,12 +963,12 @@ public class SettingDialog extends AbstractTitledDialog {
     }
 
     // 添加一行文件夹设置项
-    private void addDirectoryRow(CustomBox contentBox, CustomPanel panel, CustomLabel label, CustomTextField field, DirectoryChooser chooser) {
+    private void addDirectoryRow(CustomBox contentBox, CustomPanel panel, CustomLabel label, CustomTextField field) {
         DialogButton changeButton = new DialogButton(I18n.getText("change"), textColor);
-        changeButton.addActionListener(e -> Platform.runLater(() -> {
-            File dir = chooser.showDialog(null);
-            if (dir != null && dir.exists()) SwingUtilities.invokeLater(() -> field.setText(dir.getAbsolutePath()));
-        }));
+        changeButton.addActionListener(e -> {
+            File dir = PathChooser.openDirectory(this, I18n.getText("chooseFolder"), new File(field.getText()));
+            if (dir != null) field.setText(dir.getAbsolutePath());
+        });
 
         DialogButton openButton = new DialogButton(I18n.getText("dialogOpen"), textColor);
         openButton.addActionListener(e -> {

@@ -2,17 +2,6 @@ package net.doge.ui;
 
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
-import javafx.animation.KeyFrame;
-import javafx.animation.KeyValue;
-import javafx.animation.Timeline;
-import javafx.application.Platform;
-import javafx.collections.ObservableList;
-import javafx.embed.swing.JFXPanel;
-import javafx.scene.media.MediaException;
-import javafx.scene.media.MediaPlayer;
-import javafx.stage.DirectoryChooser;
-import javafx.stage.FileChooser;
-import javafx.util.Duration;
 import net.doge.constant.core.async.GlobalExecutors;
 import net.doge.constant.core.config.ConfigConstants;
 import net.doge.constant.core.data.HistorySearchType;
@@ -56,6 +45,7 @@ import net.doge.constant.service.source.SourceSupported;
 import net.doge.constant.service.tag.Tags;
 import net.doge.entity.core.lyric.LyricData;
 import net.doge.entity.core.lyric.Statement;
+import net.doge.entity.core.player.GstMediaSession;
 import net.doge.entity.core.player.MetaMusicInfo;
 import net.doge.entity.core.player.MusicPlayer;
 import net.doge.entity.core.task.Task;
@@ -64,7 +54,7 @@ import net.doge.entity.service.*;
 import net.doge.entity.service.base.MusicResource;
 import net.doge.entity.service.base.NetResource;
 import net.doge.entity.service.base.Resource;
-import net.doge.exception.media.IllegalMediaException;
+import net.doge.exception.media.GstMediaException;
 import net.doge.exception.media.InvalidResourceException;
 import net.doge.sdk.common.entity.CommonResult;
 import net.doge.sdk.util.MusicServerUtil;
@@ -104,6 +94,7 @@ import net.doge.ui.widget.menu.CustomPopupMenu;
 import net.doge.ui.widget.menu.CustomRadioButtonMenuItem;
 import net.doge.ui.widget.menu.ui.CustomMenuItemUI;
 import net.doge.ui.widget.panel.*;
+import net.doge.ui.widget.pathchooser.PathChooser;
 import net.doge.ui.widget.popupfactory.CustomPopupFactory;
 import net.doge.ui.widget.scrollpane.CustomScrollPane;
 import net.doge.ui.widget.scrollpane.listener.ScrollPaneBarActiveAdapter;
@@ -125,7 +116,6 @@ import net.doge.util.core.collection.ListUtil;
 import net.doge.util.core.crypto.CryptoUtil;
 import net.doge.util.core.exception.ExceptionUtil;
 import net.doge.util.core.http.HttpRequest;
-import net.doge.util.core.http.HttpUtil;
 import net.doge.util.core.img.ImageUtil;
 import net.doge.util.core.io.FileUtil;
 import net.doge.util.core.io.PlaybackCache;
@@ -258,7 +248,7 @@ public class MainFrame extends JFrame {
             "注：\n1.此操作要求你的歌单权限是公开的，不能是私密，否则看不到\n" +
             "2.如果你确实不想公开你的歌单，也可以在“歌单”选项卡勾上“歌单 ID”，搜索你的歌单 ID\n\n" +
             "Q2：如何下载无损 FLAC 音质？\nA2：“设置”->“下载与缓存”/“播放与历史”->“优先音质”可以分别设置下载和播放时的音质\n" +
-            "注：播放音质选择无损时，不支持直接播放 FLAC，需调用 FFmpeg 转为 MP3 进行播放，但不影响下载 FLAC 文件\n\n" +
+            "无损音质可通过 GStreamer 直接播放 FLAC\n\n" +
             "Q3：如何进行收藏、下载等其他操作？\nA3：通过右键菜单操作，除此之外还有很多功能都在右键菜单里，等你探索~\n\n" +
             "Q4：如何批量操作？\nA4：列表支持 Ctrl Shift 多选，Ctrl + A 全选\n\n" +
             "Q5：为什么有些歌曲名字和音频不一致？\nA5：付费或无版权歌曲采用自动换源机制，不能100%%保证一致，可以尝试手动换源搜索\n\n" +
@@ -2442,14 +2432,6 @@ public class MainFrame extends JFrame {
         });
     }
 
-    // 初始化 JavaFX
-    private void initJavaFX() {
-        Platform.setImplicitExit(false);
-        JFXPanel jfxPanel = new JFXPanel();
-        jfxPanel.setVisible(false);
-        add(jfxPanel);
-    }
-
     // 初始化 Popup
     private void initPopup() {
         ToolTipManager toolTips = ToolTipManager.sharedInstance();
@@ -2520,9 +2502,6 @@ public class MainFrame extends JFrame {
 
         // loading 面板
         setGlassPane(loading);
-
-        // 初始化 JavaFX 组件
-        initJavaFX();
 
         // 初始化 Popup
         initPopup();
@@ -2815,6 +2794,10 @@ public class MainFrame extends JFrame {
         toolkit.addAWTEventListener(event -> {
             if (!(event instanceof KeyEvent)) return;
             KeyEvent keyEvent = (KeyEvent) event;
+            if (PathChooser.isDialogOpen()) {
+                currKeys.clear();
+                return;
+            }
             boolean released = keyEvent.getID() == KeyEvent.KEY_RELEASED, pressed = keyEvent.getID() == KeyEvent.KEY_PRESSED;
             if (!released && !pressed) return;
 
@@ -4432,95 +4415,68 @@ public class MainFrame extends JFrame {
 
     // 打开文件
     private void initOpenFile() {
-        FileChooser fileChooser = new FileChooser();
-        fileChooser.setTitle(CHOOSE_TRACK_FILE);
-        ObservableList<FileChooser.ExtensionFilter> filters = fileChooser.getExtensionFilters();
-        StringBuilder allSuffix = new StringBuilder();
-        for (String suffix : Format.AUDIO_TYPE_SUPPORTED) {
-            filters.add(new FileChooser.ExtensionFilter(suffix.toUpperCase(), "*." + suffix));
-            allSuffix.append("*.").append(suffix).append(";");
-        }
-        filters.add(0, new FileChooser.ExtensionFilter(AUDIO_FILE, allSuffix.toString()));
         // 添加歌曲菜单项也是同一个监听器
         addFileMenuItem.addActionListener(e -> {
-            Platform.runLater(() -> {
-                List<File> files = fileChooser.showOpenMultipleDialog(null);
-                if (files == null) return;
-                // 添加选中的多个不重复的文件
-                int audioFileCount = 0;
-                for (File file : files) {
-                    if (file.exists()) {
-                        AudioFile audioFile = new AudioFile(file);
-                        globalExecutor.execute(() -> {
-                            MediaUtil.fillAudioFileInfo(audioFile);
-                            musicList.repaint();
-                        });
-                        musicListModel.addElement(audioFile);
-                        audioFileCount++;
-                    }
-                }
-                boolean f = musicList.getModel() == filterModel;
-                filterPersonalMusic();
-                if (!f) {
-                    musicList.setModel(musicListModel);
-                    countLabel.setText(String.format(TOTAL_MSG, musicList.getModel().getSize()));
-                }
-                String msg = "成功添加 " + audioFileCount + " 首歌曲";
-                new TipDialog(THIS, msg).showDialog();
-            });
+            List<File> files = PathChooser.openFiles(THIS, CHOOSE_TRACK_FILE, AUDIO_FILE, Format.AUDIO_TYPE_SUPPORTED);
+            if (files.isEmpty()) return;
+            for (File file : files) addImportedTrack(file);
+            refreshImportedTracks(musicList.getModel() == filterModel, files.size());
         });
     }
 
     // 打开歌曲文件夹
     private void initOpenDir() {
-        DirectoryChooser dirChooser = new DirectoryChooser();
-        dirChooser.setTitle(CHOOSE_TRACK_FOLDER);
         // 添加歌曲文件夹菜单项也是同一个监听器
         addDirMenuItem.addActionListener(e -> {
-            Platform.runLater(() -> {
-                File dir = dirChooser.showDialog(null);
-                if (dir == null) return;
-                // 文件夹不存在直接跳出
-                if (!dir.exists()) return;
-                // 歌曲列表不为空时，询问是否保留原歌曲列表
-                ListModel model = musicList.getModel();
-                if (!musicListModel.isEmpty()) {
-                    ConfirmDialog confirmDialog = new ConfirmDialog(THIS,
-                            ASK_RETAIN_MUSIC_LIST_MSG, YES, NO, CANCEL);
-                    confirmDialog.showDialog();
-                    int response = confirmDialog.getResponse();
-                    if (response == ConfirmDialogOptions.NO) {
-                        musicList.setModel(emptyListModel);
-                        musicListModel.clear();
-                    } else if (response == ConfirmDialogOptions.CANCEL) return;
-                }
-                // 添加到歌曲目录
-                if (!catalogs.contains(dir)) catalogs.add(dir);
-
-                File[] files = dir.listFiles();
-                int audioFileCount = 0;
-                for (File file : files) {
-                    // 支持这种文件格式才添加
-                    if (!player.support(FileUtil.getSuffix(file))) continue;
-                    audioFileCount++;
-                    AudioFile audioFile = new AudioFile(file);
-                    globalExecutor.execute(() -> {
-                        MediaUtil.fillAudioFileInfo(audioFile);
-                        musicList.repaint();
-                    });
-                    musicListModel.addElement(audioFile);
-                }
-                musicList.setModel(model);
-                boolean f = model == filterModel;
-                filterPersonalMusic();
-                if (!f) {
-                    musicList.setModel(musicListModel);
-                    countLabel.setText(String.format(TOTAL_MSG, musicList.getModel().getSize()));
-                }
-                String msg = String.format(TRACK_ADDED, audioFileCount);
-                new TipDialog(THIS, msg).showDialog();
+            File dir = PathChooser.openDirectory(THIS, CHOOSE_TRACK_FOLDER, null);
+            if (dir == null) return;
+            globalExecutor.execute(() -> {
+                File[] files = dir.listFiles(file -> file.isFile() && player.support(FileUtil.getSuffix(file)));
+                SwingUtilities.invokeLater(() -> importTrackDirectory(dir, files));
             });
         });
+    }
+
+    // 确认文件夹可读后再更新目录和歌曲列表
+    private void importTrackDirectory(File dir, File[] files) {
+        if (files == null) {
+            new TipDialog(THIS, I18n.getText("catalogNotFoundMsg"), true).showDialog();
+            return;
+        }
+        ListModel<MusicResource> model = musicList.getModel();
+        if (!musicListModel.isEmpty()) {
+            ConfirmDialog dialog = new ConfirmDialog(THIS, ASK_RETAIN_MUSIC_LIST_MSG, YES, NO, CANCEL);
+            dialog.showDialog();
+            int response = dialog.getResponse();
+            if (response == ConfirmDialogOptions.NO) {
+                musicList.setModel(emptyListModel);
+                musicListModel.clear();
+            } else if (response == ConfirmDialogOptions.CANCEL) return;
+        }
+        if (!catalogs.contains(dir)) catalogs.add(dir);
+        for (File file : files) addImportedTrack(file);
+        musicList.setModel(model);
+        refreshImportedTracks(model == filterModel, files.length);
+    }
+
+    // 文件标签在后台读取，列表模型由 Swing 事件线程更新
+    private void addImportedTrack(File file) {
+        AudioFile audioFile = new AudioFile(file);
+        globalExecutor.execute(() -> {
+            MediaUtil.fillAudioFileInfo(audioFile);
+            musicList.repaint();
+        });
+        musicListModel.addElement(audioFile);
+    }
+
+    // 导入完成后按当前筛选状态刷新歌曲列表及数量
+    private void refreshImportedTracks(boolean filtered, int count) {
+        filterPersonalMusic();
+        if (!filtered) {
+            musicList.setModel(musicListModel);
+            countLabel.setText(String.format(TOTAL_MSG, musicList.getModel().getSize()));
+        }
+        new TipDialog(THIS, String.format(TRACK_ADDED, count)).showDialog();
     }
 
     // 初始化个性化菜单
@@ -15778,21 +15734,9 @@ public class MainFrame extends JFrame {
         // 导出用户头像
         netCommentSaveProfileMenuItem.addActionListener(e -> {
             NetCommentInfo commentInfo = netCommentList.getSelectedValue();
-            if (commentInfo.hasProfileUrl()) {
-                FileChooser fileChooser = new FileChooser();
-                fileChooser.setTitle(SAVE_IMG);
-                ObservableList<FileChooser.ExtensionFilter> filters = fileChooser.getExtensionFilters();
-                // 添加可保存的图片格式
-                for (String suffix : Format.WRITE_IMAGE_TYPE_SUPPORTED) {
-                    filters.add(new FileChooser.ExtensionFilter(suffix.toUpperCase(), "*." + suffix));
-                }
-                Platform.runLater(() -> {
-                    File outputFile = fileChooser.showSaveDialog(null);
-                    if (outputFile != null) {
-                        ImageUtil.toFile(commentInfo.getProfileUrl(), outputFile);
-                    }
-                });
-            }
+            if (!commentInfo.hasProfileUrl()) return;
+            File output = PathChooser.saveFile(THIS, SAVE_IMG, null, Format.WRITE_IMAGE_TYPE_SUPPORTED);
+            if (output != null) globalExecutor.execute(() -> ImageUtil.toFile(commentInfo.getProfileUrl(), output));
         });
         // 查看用户
         netCommentUserMenuItem.addActionListener(e -> {
@@ -20196,149 +20140,146 @@ public class MainFrame extends JFrame {
     }
 
     // mp 出错后重置
-    private void resetMp() {
-        player.disposeMp();
-        player.initMp();
-        if (!player.isPlaying()) return;
-        playLoaded(false);
-        seekLyric(0);
+    private void resetMp(GstMediaSession previous) {
+        GstMediaSession replacement = player.reopenMp(previous);
+        if (replacement == null) return;
+        SwingUtilities.invokeLater(() -> {
+            if (player.getMp() != replacement || !player.isPlaying()) return;
+            playLoaded(false);
+            seekLyric(0);
+        });
     }
 
-    // 初始化播放器设置
+    // 初始化播放器参数和事件，切歌后只处理当前会话的回调
     public void initPlayer() {
+        GstMediaSession session = player.getMp();
         player.setMute(isMute);
         player.setVolume((float) volumeSlider.getValue() / MAX_VOLUME);
         player.setRate(currRate);
         player.setBalance(currBalance);
         player.adjustEqualizerBands(ed);
+        session.setListener(new GstMediaSession.Listener() {
+            @Override
+            public void stateChanged() {
+                if (session != player.getMp()) return;
+                if (player.isLoaded() && session.isPrepared() && !READY.equals(statusText)) updatePlaybackStatus(READY);
+                else if (player.isMediaPlaying() && !PLAYING.equals(statusText)) updatePlaybackStatus(PLAYING);
+                else if (player.isPaused() && !PAUSING.equals(statusText)) updatePlaybackStatus(PAUSING);
+            }
 
-        MediaPlayer mp = player.getMp();
-        // 设置频谱更新间隔
-        mp.setAudioSpectrumInterval(SpectrumConstants.UPDATE_INTERVAL);
-        // 设置频谱带数量
-        mp.setAudioSpectrumNumBands(SpectrumConstants.NUM_BANDS);
-        // 设置频谱阈值，默认是 -60
-        mp.setAudioSpectrumThreshold(SpectrumConstants.THRESHOLD);
+            @Override
+            public void timeChanged(double position, double duration, double buffered) {
+                if (session != player.getMp()) return;
+                updateMediaDuration(duration);
+                timeBar.repaint();
+                if (!timeBar.getValueIsAdjusting()) timeBar.setValue((int) (player.getCurrProgress() * TIME_BAR_MAX));
+                updatePlaybackLyrics(position);
+            }
 
-        // 部分无法提前获取时长的歌曲，等待播放时更新时长
-        mp.totalDurationProperty().addListener((observable, oldValue, newValue) -> {
-            MetaMusicInfo musicInfo = player.getMetaMusicInfo();
-            boolean loadedNetMusic = player.loadedNetMusic();
-            double duration = newValue.toSeconds();
-            // 存在时长信息 且 时长误差范围可接受(部分情况本地歌曲读取时长出现异常值)，跳过
-            if (musicInfo.hasDuration() && (loadedNetMusic || Math.abs(duration - musicInfo.getDuration()) <= 2))
-                return;
-            musicInfo.setDuration(duration);
-            // 填充音乐时长
-            if (loadedNetMusic) player.getMusicInfo().setDuration(duration);
-            else player.getAudioFile().setDuration(duration);
-            // 刷新列表时长显示
-            if (musicList.isShowing()) musicList.repaint();
-            else if (netMusicList.isShowing()) netMusicList.repaint();
-            else if (playQueue.isShowing()) playQueue.repaint();
-            // 更新时间标签
-            updateTimeLabel();
+            @Override
+            public void spectrum(float[] magnitudes) {
+                if (session != player.getMp()) return;
+                player.processMagnitudes(magnitudes, SpectrumConstants.UPDATE_INTERVAL);
+                foliaLyricPanel.updateAudio(magnitudes, SpectrumConstants.THRESHOLD);
+            }
+
+            @Override
+            public void failed(GstMediaException failure) {
+                if (session != player.getMp()) return;
+                handleMediaFailure(session, failure);
+            }
+
+            @Override
+            public void ended() {
+                if (session != player.getMp()) return;
+                switch (currPlayMode) {
+                    case DISABLED:
+                        stopPlayback();
+                        break;
+                    case SINGLE:
+                        playLoaded(true);
+                        seekLyric(0);
+                        break;
+                    case SEQUENCE:
+                        if (currSong < playQueueModel.size() - 1) playNext();
+                        else unload();
+                        break;
+                    case LIST_CYCLE:
+                        playNext();
+                        break;
+                    case SHUFFLE:
+                        playNextShuffle();
+                        break;
+                }
+            }
         });
-        // 错误处理
-        mp.setOnError(() -> {
-            // 错误计数，超出后加载失败
-            player.countsMpError();
-            if (player.mpErrorExceeded()) {
-                LogUtil.error("播放器重试后仍失败", mp.getError());
-                updatePlaybackStatus(LOAD_TRACK_FAILED);
-                return;
-            }
+    }
 
-            MediaException.Type type = mp.getError().getType();
-            NetMusicInfo musicInfo = player.getMusicInfo();
+    // 元数据缺失或本地头信息明显不准确时，采用管线报告的实际时长
+    private void updateMediaDuration(double duration) {
+        if (duration <= 0) return;
+        MetaMusicInfo info = player.getMetaMusicInfo();
+        if (info.hasDuration() && (player.loadedNetMusic() || Math.abs(duration - info.getDuration()) <= 2)) return;
+        info.setDuration(duration);
+        if (player.loadedNetMusic()) player.getMusicInfo().setDuration(duration);
+        else if (player.loadedAudioFile()) player.getAudioFile().setDuration(duration);
+        if (musicList.isShowing()) musicList.repaint();
+        else if (netMusicList.isShowing()) netMusicList.repaint();
+        else if (playQueue.isShowing()) playQueue.repaint();
+        updateTimeLabel();
+    }
 
-            // 耳机取下导致的播放异常 或者 转格式后的未知异常，重新播放
-            if (type == MediaException.Type.PLAYBACK_HALTED || type == MediaException.Type.UNKNOWN && musicInfo.isFlacPlayFormat()) {
-                resetMp();
-            }
-            // 歌曲 url 过期后重新加载 url 再播放
-            else if (type == MediaException.Type.MEDIA_INACCESSIBLE
-                    || type == MediaException.Type.MEDIA_UNAVAILABLE
-                    || type == MediaException.Type.UNKNOWN) {
-                // 显示正在刷新播放链接
-                updatePlaybackStatus(REFRESH_URL);
-                playExecutor.execute(() -> {
-                    musicInfo.setPlayUrl("");
-                    MusicServerUtil.fillMusicUrl(musicInfo, false);
-                    resetMp();
+    // 音源链接失效时只刷新当前曲目，切歌后丢弃旧任务
+    private void handleMediaFailure(GstMediaSession session, GstMediaException failure) {
+        player.countsMpError();
+        NetMusicInfo info = player.getMusicInfo();
+        boolean refresh = failure.getKind() == GstMediaException.Kind.NETWORK && info != null;
+        boolean reopen = failure.getKind() == GstMediaException.Kind.OUTPUT;
+        LogUtil.error("GStreamer 音频播放失败", failure);
+        if (player.mpErrorExceeded() || !refresh && !reopen) {
+            stopPlayback();
+            updatePlaybackStatus(LOAD_TRACK_FAILED);
+            return;
+        }
+        if (refresh) updatePlaybackStatus(REFRESH_URL);
+        playExecutor.execute(() -> {
+            if (session != player.getMp()) return;
+            try {
+                if (refresh) {
+                    info.setPlayUrl("");
+                    MusicServerUtil.fillMusicUrl(info, false);
+                }
+                resetMp(session);
+            } catch (RuntimeException error) {
+                LogUtil.error("重新加载 GStreamer 音频失败", error);
+                SwingUtilities.invokeLater(() -> {
+                    if (session == player.getMp() || player.getMp() == null && info == player.getMusicInfo()) {
+                        stopPlayback();
+                        updatePlaybackStatus(LOAD_TRACK_FAILED);
+                    }
                 });
             }
         });
-        // 频谱监听器
-        mp.setAudioSpectrumListener((timestamp, duration, magnitudes, phases) -> {
-            player.processMagnitudes(magnitudes, duration);
-            foliaLyricPanel.updateAudio(magnitudes, mp.getAudioSpectrumThreshold());
-        });
-        // 播放器状态监听
-        mp.statusProperty().addListener((observable, oldValue, newValue) -> {
-            // 排除正在销毁的 mp 对象的事件调用
-            if (mp != player.getMp()) return;
-            if (player.isLoaded() && !READY.equals(statusText)) updatePlaybackStatus(READY);
-            else if (player.isPlaying() && !PLAYING.equals(statusText)) updatePlaybackStatus(PLAYING);
-            else if (player.isPaused() && !PAUSING.equals(statusText)) updatePlaybackStatus(PAUSING);
-        });
-        // 缓冲时间改变后刷新时间条
-        mp.bufferProgressTimeProperty().addListener((observable, oldValue, newValue) -> timeBar.repaint());
-        mp.currentTimeProperty().addListener((observable, oldValue, newValue) -> {
-            // 随着播放，设置进度条和时间标签的值
-            try {
-                // 未被操作时频繁更新时间条
-                if (!timeBar.getValueIsAdjusting()) timeBar.setValue((int) (player.getCurrProgress() * TIME_BAR_MAX));
-                // 监听并更新歌词(若有歌词)
-                if (nextLyric < 0) return;
-                double currTimeSeconds = newValue.toSeconds();
-                // 判断是否该高亮下一行歌词，每次时间更新可能跳过多行歌词
-                boolean wrapped = false;
-                while (nextLyric < statements.size() && currTimeSeconds >= statements.get(nextLyric).getTime() - lyricOffset) {
-                    row = nextLyric;
-                    if (!lyricScrollWaiting) {
-                        if (!lyricDelayScrollTimer.isRunning()) lyricDelayScrollTimer.start();
-                    }
-                    LyricListRenderer renderer = (LyricListRenderer) lyricList.getCellRenderer();
-                    renderer.setRow(row);
-                    nextLyric++;
-                    originalRatio = 0;
-                    wrapped = true;
-                }
-                if (wrapped) return;
-                updateOriginalDrop(currTimeSeconds);
-                // 每一句歌词最后一个 originalRatio 设成 1 避免歌词滚动不完整！
-                if (nextLyric > 0 && nextLyric < statements.size() && currTimeSeconds + 0.15 > statements.get(nextLyric).getTime() - lyricOffset)
-                    originalRatio = 1;
-                else updateOriginalRatio(currTimeSeconds);
-            } catch (NullPointerException | ArrayIndexOutOfBoundsException e) {
+    }
 
-            }
-        });
-        // 播放结束
-        mp.setOnEndOfMedia(() -> {
-            switch (currPlayMode) {
-                case DISABLED:
-                    stopPlayback();
-                    break;
-                case SINGLE:
-                    playLoaded(true);
-                    seekLyric(0);
-                    break;
-                case SEQUENCE:
-                    if (currSong < playQueueModel.size() - 1) playNext();
-                        // 播放完后卸载文件
-                    else unload();
-                    break;
-                case LIST_CYCLE:
-                    playNext();
-                    break;
-                case SHUFFLE:
-                    // 播放下一个随机
-                    playNextShuffle();
-                    break;
-            }
-        });
+    // 用同一个 GStreamer 时钟推进普通歌词和逐字高亮
+    private void updatePlaybackLyrics(double position) {
+        List<Statement> activeLyrics = statements;
+        if (nextLyric < 0 || activeLyrics == null || activeLyrics.isEmpty()) return;
+        boolean wrapped = false;
+        while (nextLyric >= 0 && nextLyric < activeLyrics.size() && position >= activeLyrics.get(nextLyric).getTime() - lyricOffset) {
+            row = nextLyric;
+            if (!lyricScrollWaiting && !lyricDelayScrollTimer.isRunning()) lyricDelayScrollTimer.start();
+            ((LyricListRenderer) lyricList.getCellRenderer()).setRow(row);
+            nextLyric++;
+            originalRatio = 0;
+            wrapped = true;
+        }
+        if (wrapped || activeLyrics != statements || nextLyric > activeLyrics.size()) return;
+        updateOriginalDrop(position);
+        if (nextLyric > 0 && nextLyric < activeLyrics.size() && position + 0.15 > activeLyrics.get(nextLyric).getTime() - lyricOffset)
+            originalRatio = 1;
+        else updateOriginalRatio(position);
     }
 
     // 更新 OriginalDrop
@@ -20386,6 +20327,28 @@ public class MainFrame extends JFrame {
 
     // 播放载入的歌曲
     private void playLoaded(boolean replay) {
+        GstMediaSession current = player.getMp();
+        if (current != null && current.hasFailed()) {
+            playExecutor.execute(() -> {
+                if (current != player.getMp()) return;
+                try {
+                    GstMediaSession replacement = player.reopenMp(current);
+                    if (replacement == null) return;
+                    SwingUtilities.invokeLater(() -> {
+                        if (player.getMp() != replacement) return;
+                        playLoaded(true);
+                        seekLyric(0);
+                    });
+                } catch (RuntimeException failure) {
+                    SwingUtilities.invokeLater(() -> {
+                        if (player.getMp() == current || player.getMp() == null && player.isStopped())
+                            ExceptionUtil.handlePlaybackException(failure, THIS);
+                    });
+                }
+            });
+            return;
+        }
+        if (current == null) return;
         // 播放器停止后重新播放需要手动同步状态
         if (player.isStopped()) updatePlaybackStatus(PLAYING);
         if (replay) player.replay();
@@ -20565,9 +20528,6 @@ public class MainFrame extends JFrame {
             player.load(file, musicInfo);
             loadUI(file, musicInfo);
 
-            if (isAudioFile && !file.isIntegrated())
-                throw new IllegalMediaException("音频文件损坏");
-
             // 本地音乐直接加载歌词，在线音乐等待歌词缓冲完成再加载 url
             if (isAudioFile) {
                 loadLyric(file, null, currLyricType, false, lyricRequest);
@@ -20593,38 +20553,11 @@ public class MainFrame extends JFrame {
                 String url = musicInfo.getPlayUrl();
                 // 歌曲无版权
                 if (StringUtil.isEmpty(url)) throw new InvalidResourceException("歌曲资源获取失败");
-                // 酷狗的链接给的 wav，实际上是 mp3 格式，这种情况以 mp3 格式下载到本地再播放
-                // 另外 flac 格式文件先下载 flac 文件，转为 mp3 格式再播放
-                if (url.endsWith(Format.WAV) || musicInfo.isFlacPlayFormat()) {
-                    String fileName = musicInfo.toCacheFileName();
-                    file = new AudioFile(FileUtil.resolvePath(SimplePath.cachePath, fileName));
-                    AudioFile tmpFile = new AudioFile(FileUtil.replaceSuffix(file, Format.MP3));
-                    if (!tmpFile.exists()) {
-                        // 下载歌曲
-                        if (!file.exists() || FileUtil.startsWithLeftBrace(file)) {
-                            loading.start();
-                            loading.setText(LOADING_MSG);
-                            HttpUtil.download(musicInfo.getPlayUrl(), file.getPath(), (finishedSize, totalSize) -> {
-                                loading.setText("加载歌曲文件，" + String.format("%.1f%%", (double) finishedSize / totalSize * 100).replace(".0", ""));
-                            });
-                        }
-                        // Flac 文件需要转换格式，并删除原来的文件
-                        if (musicInfo.isFlacPlayFormat()) {
-                            loading.setText("转换音频文件格式......");
-                            MediaUtil.convert(file, tmpFile);
-                            file.delete();
-                        }
-                    }
-                    file = tmpFile;
-                    if (loading.isShowing()) loading.stop();
-                    // 刷新加载歌曲
-                    player.load(file, musicInfo);
-                }
                 // 加载 url 时可能拖动进度条导致歌词偏移，让歌词重头开始
                 if (lyricTask.isDone() && nextLyric > 0) seekLyric(0);
             }
 
-            // 初始化 MediaPlayer 对象
+            // 初始化 GStreamer 播放管线
             player.initMp();
 
             if (instantPlay) playLoaded(false);
@@ -20643,6 +20576,8 @@ public class MainFrame extends JFrame {
             applyLoadedLyrics(lyricRequest, null, currLyricType, false);
             updatePlaybackStatus(LOAD_TRACK_FAILED);
             ExceptionUtil.handlePlaybackException(e, THIS);
+            if (e instanceof GstMediaException && ((GstMediaException) e).getKind() == GstMediaException.Kind.RUNTIME)
+                return false;
         }
         if (allowRetry) retryPlay();
         return false;
@@ -21985,29 +21920,22 @@ public class MainFrame extends JFrame {
                 break;
             // 就绪状态
             case LOADED:
-                playLoaded(false);
-                break;
             // 暂停状态
             case PAUSED:
-                player.play();
-                playOrPauseButton.setIcon(ImageUtil.dye(pauseIcon, UIStyleStorage.currUIStyle.getIconColor()));
-                playOrPauseButton.setToolTipText(PAUSE_TIP);
-                if (miniDialog != null) {
-                    miniDialog.playOrPauseButton.setIcon(playOrPauseButton.getIcon());
-                    miniDialog.playOrPauseButton.setToolTipText(playOrPauseButton.getToolTipText());
-                }
-                // 专辑封面回弹动画
-                albumImageLabel.animateRebound();
+                playLoaded(false);
                 break;
             // 播放状态
             case PLAYING:
-                // 淡出式暂停
-                Timeline timeline = new Timeline(new KeyFrame(Duration.seconds(0.25), new KeyValue(player.getMp().volumeProperty(), 0)));
-                timeline.setOnFinished(event -> {
-                    player.pause();
-                    player.setVolume((float) volumeSlider.getValue() / MAX_VOLUME);
-                });
-                timeline.play();
+                // 再次点击取消尚未结束的淡出，恢复当前音量
+                if (playbackPauseFade != null && playbackPauseFade.isRunning()
+                        && playbackPauseSession == player.getMp()) {
+                    playbackPauseFade.stop();
+                    playbackPauseSession = null;
+                    player.setVolume((double) volumeSlider.getValue() / MAX_VOLUME);
+                    playLoaded(false);
+                    break;
+                }
+                fadePlaybackPause();
                 playOrPauseButton.setIcon(ImageUtil.dye(playIcon, UIStyleStorage.currUIStyle.getIconColor()));
                 playOrPauseButton.setToolTipText(PLAY_TIP);
                 if (miniDialog != null) {
@@ -22025,8 +21953,43 @@ public class MainFrame extends JFrame {
         }
     }
 
+    // 淡出只作用于发起暂停时的会话，切歌后旧计时器自动结束
+    private Timer playbackPauseFade;
+    private GstMediaSession playbackPauseSession;
+
+    private void fadePlaybackPause() {
+        GstMediaSession session = player.getMp();
+        if (session == null) return;
+        if (playbackPauseFade != null) playbackPauseFade.stop();
+        playbackPauseSession = session;
+        long start = System.nanoTime();
+        playbackPauseFade = new Timer(15, event -> {
+            Timer timer = (Timer) event.getSource();
+            if (session != player.getMp() || !player.isPlaying()) {
+                timer.stop();
+                playbackPauseSession = null;
+                return;
+            }
+            double remaining = Math.max(0, 1 - (System.nanoTime() - start) / 250_000_000d);
+            double volume = (double) volumeSlider.getValue() / MAX_VOLUME;
+            session.setVolume(remaining * volume);
+            if (remaining == 0) {
+                timer.stop();
+                playbackPauseSession = null;
+                player.pause();
+                session.setVolume(volume);
+            }
+        });
+        playbackPauseFade.start();
+    }
+
     // 停止播放
     private void stopPlayback() {
+        if (playbackPauseFade != null && playbackPauseFade.isRunning()) {
+            playbackPauseFade.stop();
+            if (playbackPauseSession == player.getMp()) player.setVolume((double) volumeSlider.getValue() / MAX_VOLUME);
+            playbackPauseSession = null;
+        }
         updatePlaybackStatus(STOPPED);
         player.stop();
         playOrPauseButton.setIcon(ImageUtil.dye(playIcon, UIStyleStorage.currUIStyle.getIconColor()));
@@ -22042,19 +22005,8 @@ public class MainFrame extends JFrame {
     // 导出图片
     private void saveImg(BufferedImage albumImage) {
         if (albumImage == null) return;
-        FileChooser fileChooser = new FileChooser();
-        fileChooser.setTitle(SAVE_IMG);
-        ObservableList<FileChooser.ExtensionFilter> filters = fileChooser.getExtensionFilters();
-        // 添加可保存的图片格式
-        for (String suffix : Format.WRITE_IMAGE_TYPE_SUPPORTED) {
-            filters.add(new FileChooser.ExtensionFilter(suffix.toUpperCase(), "*." + suffix));
-        }
-        Platform.runLater(() -> {
-            File outputFile = fileChooser.showSaveDialog(null);
-            if (outputFile != null) {
-                ImageUtil.toFile(albumImage, outputFile);
-            }
-        });
+        File output = PathChooser.saveFile(THIS, SAVE_IMG, null, Format.WRITE_IMAGE_TYPE_SUPPORTED);
+        if (output != null) globalExecutor.execute(() -> ImageUtil.toFile(albumImage, output));
     }
 
     // 下载歌词
@@ -22145,12 +22097,11 @@ public class MainFrame extends JFrame {
             if (!new File(dest).exists()) {
                 new TipDialog(THIS, FILE_NOT_FOUND_MSG).showDialog();
             } else {
-                if (player.isPlaying()) playOrPause();
-                if (videoOnly) setVisible(false);
-                videoDialog = new VideoDialog(mvInfo, dest, THIS);
-                videoDialog.showDialog();
-                videoDialog = null;
-                setVisible(true);
+                try {
+                    showVideo(mvInfo, dest);
+                } catch (RuntimeException failure) {
+                    ExceptionUtil.handlePlaybackException(failure, THIS);
+                }
             }
             return;
         }
@@ -22183,15 +22134,11 @@ public class MainFrame extends JFrame {
                 MusicServerUtil.fillMvInfo(mvInfo, false);
                 String url = mvInfo.getPlayUrl();
                 if (StringUtil.isEmpty(url)) throw new InvalidResourceException(" MV 资源获取失败");
-                if (player.isPlaying()) playOrPause();
                 dialog.transitionClose();
-                if (videoOnly) setVisible(false);
-                videoDialog = new VideoDialog(mvInfo, null, THIS);
-                videoDialog.showDialog();
-                videoDialog = null;
-                setVisible(true);
+                showVideo(mvInfo, null);
             } catch (Exception e) {
-                ExceptionUtil.handleResourceException(e, THIS);
+                if (e instanceof GstMediaException) ExceptionUtil.handlePlaybackException(e, THIS);
+                else ExceptionUtil.handleResourceException(e, THIS);
             } finally {
                 dialog.transitionClose();
                 if (videoOnly) setVisible(true);
@@ -22215,48 +22162,28 @@ public class MainFrame extends JFrame {
                 String url = mvInfo.getPlayUrl();
                 if (StringUtil.isEmpty(url)) throw new InvalidResourceException(" MV 资源获取失败");
 
-                // 不支持的格式转为 mp4 格式再播放
-                if (!mvInfo.isMp4PlayFormat()) {
-                    String fileName = mvInfo.toCacheFileName();
-                    file = new File(SimplePath.cachePath, fileName);
-                    // 转为 mp4 再播放
-                    File tmpFile = FileUtil.replaceSuffix(file, Format.MP4);
-                    if (!tmpFile.exists()) {
-                        // 下载 MV
-                        if (!file.exists() || FileUtil.startsWithLeftBrace(file)) {
-                            dialog.setMessage("加载视频文件......");
-                            dialog.updateSize();
-                            dialog.setLocationRelativeTo(null);
-                            Map<String, String> headers = null;
-                            if (mvInfo.getSource() == NetResourceSource.BI) {
-                                headers = new HashMap<>();
-                                headers.put("referer", "https://www.bilibili.com/");
-                            }
-                            HttpUtil.download(mvInfo.getPlayUrl(), file.getPath(), headers);
-                        }
-                        dialog.setMessage("转换视频文件格式......");
-                        dialog.updateSize();
-                        dialog.setLocationRelativeTo(null);
-                        MediaUtil.convert(file, tmpFile);
-                        // 转换成功后删除原文件
-                        file.delete();
-                    }
-                    file = tmpFile;
-                }
-
-                if (player.isPlaying()) playOrPause();
                 dialog.transitionClose();
-                if (videoOnly) setVisible(false);
-                videoDialog = new VideoDialog(mvInfo, file == null ? null : file.getPath(), THIS);
-                videoDialog.showDialog();
-                videoDialog = null;
-                setVisible(true);
+                showVideo(mvInfo, null);
             } catch (Exception e) {
-                ExceptionUtil.handleResourceException(e, THIS);
+                if (e instanceof GstMediaException) ExceptionUtil.handlePlaybackException(e, THIS);
+                else ExceptionUtil.handleResourceException(e, THIS);
             } finally {
                 dialog.transitionClose();
                 if (videoOnly) setVisible(true);
             }
+        }
+    }
+
+    // 播放窗口关闭或初始化失败后恢复主界面
+    private void showVideo(NetMvInfo info, String localPath) {
+        if (player.isPlaying()) playOrPause();
+        if (videoOnly) setVisible(false);
+        try {
+            videoDialog = new VideoDialog(info, localPath, THIS);
+            videoDialog.showDialog();
+        } finally {
+            videoDialog = null;
+            setVisible(true);
         }
     }
 
@@ -22313,6 +22240,13 @@ public class MainFrame extends JFrame {
 
     // 移动歌词
     private void seekLyric(double t) {
+        if (!SwingUtilities.isEventDispatchThread()) {
+            GstMediaSession session = player.getMp();
+            SwingUtilities.invokeLater(() -> {
+                if (session == player.getMp()) seekLyric(t);
+            });
+            return;
+        }
         if (nextLyric < 0) return;
         for (int i = 0, size = statements.size(); i < size; i++) {
             if (t < statements.get(i).getTime() - lyricOffset) nextLyric = i;
@@ -22653,8 +22587,8 @@ public class MainFrame extends JFrame {
 
     // 退出应用
     private void exit() {
-        // 先暂停播放
-        player.pause();
+        player.disposeMp();
+        if (videoDialog != null) videoDialog.dispose();
         // 缓存超出最大值时清理
         try {
             Path directory = PlaybackCache.directory();
@@ -22664,6 +22598,7 @@ public class MainFrame extends JFrame {
         }
         SystemTray.getSystemTray().remove(trayIconImg);
         saveConfig();
+        GstMediaSession.awaitPendingClose();
         System.exit(0);
     }
 

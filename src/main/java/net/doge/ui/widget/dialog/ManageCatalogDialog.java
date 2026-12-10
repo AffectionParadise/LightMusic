@@ -1,7 +1,5 @@
 package net.doge.ui.widget.dialog;
 
-import javafx.application.Platform;
-import javafx.stage.DirectoryChooser;
 import net.doge.constant.core.lang.I18n;
 import net.doge.constant.core.ui.dialog.ConfirmDialogOptions;
 import net.doge.constant.core.ui.style.UIStyleStorage;
@@ -16,6 +14,7 @@ import net.doge.ui.widget.label.CustomLabel;
 import net.doge.ui.widget.list.CustomList;
 import net.doge.ui.widget.list.renderer.core.CatalogListRenderer;
 import net.doge.ui.widget.panel.CustomPanel;
+import net.doge.ui.widget.pathchooser.PathChooser;
 import net.doge.ui.widget.scrollpane.CustomScrollPane;
 import net.doge.util.core.os.DesktopUtil;
 import net.doge.util.ui.ScaleUtil;
@@ -108,8 +107,6 @@ public class ManageCatalogDialog extends AbstractTitledDialog {
         });
         // 取消全选事件
         nonSelectButton.addActionListener(e -> catalogList.clearSelection());
-        DirectoryChooser dirChooser = new DirectoryChooser();
-        dirChooser.setTitle(I18n.getText("chooseTrackFolder"));
         // 打开文件夹事件
         locateButton.addActionListener(e -> {
             File dir = catalogList.getSelectedValue();
@@ -122,20 +119,16 @@ public class ManageCatalogDialog extends AbstractTitledDialog {
         });
         // 添加事件
         addButton.addActionListener(e -> {
-            Platform.runLater(() -> {
-                File dir = dirChooser.showDialog(null);
-                if (dir == null) return;
-                // 文件夹不存在直接跳出
-                if (!dir.exists()) return;
-                for (int i = 0, size = catalogListModel.size(); i < size; i++) {
-                    if (catalogListModel.get(i).getAbsolutePath().equals(dir.getAbsolutePath())) {
-                        new TipDialog(f, CATALOG_EXISTS_MSG, true).showDialog();
-                        return;
-                    }
+            File dir = PathChooser.openDirectory(this, I18n.getText("chooseTrackFolder"), catalogList.getSelectedValue());
+            if (dir == null) return;
+            for (int i = 0, size = catalogListModel.size(); i < size; i++) {
+                if (catalogListModel.get(i).getAbsolutePath().equals(dir.getAbsolutePath())) {
+                    new TipDialog(f, CATALOG_EXISTS_MSG, true).showDialog();
+                    return;
                 }
-                catalogListModel.addElement(dir);
-                catalogs.add(dir);
-            });
+            }
+            catalogListModel.addElement(dir);
+            catalogs.add(dir);
         });
         // 删除事件
         removeButton.addActionListener(e -> {

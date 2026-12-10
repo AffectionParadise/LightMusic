@@ -1,9 +1,7 @@
 package net.doge.ui.widget.dialog;
 
-import javafx.application.Platform;
-import javafx.collections.ObservableList;
-import javafx.stage.FileChooser;
 import lombok.Getter;
+import net.doge.constant.core.async.GlobalExecutors;
 import net.doge.constant.core.lang.I18n;
 import net.doge.constant.core.os.Format;
 import net.doge.constant.core.os.SimplePath;
@@ -18,6 +16,7 @@ import net.doge.ui.widget.button.DialogButton;
 import net.doge.ui.widget.dialog.base.AbstractTitledDialog;
 import net.doge.ui.widget.label.CustomLabel;
 import net.doge.ui.widget.panel.CustomPanel;
+import net.doge.ui.widget.pathchooser.PathChooser;
 import net.doge.ui.widget.scrollpane.CustomScrollPane;
 import net.doge.ui.widget.textfield.CustomTextField;
 import net.doge.util.core.StringUtil;
@@ -182,30 +181,26 @@ public class CustomStyleDialog extends AbstractTitledDialog implements DocumentL
                 int finalI = i;
                 // 图片文件选择
                 dialogButton.addActionListener(e -> {
-                    FileChooser fileChooser = new FileChooser();
-                    fileChooser.setTitle(I18n.getText("chooseImg"));
-                    ObservableList<FileChooser.ExtensionFilter> filters = fileChooser.getExtensionFilters();
-                    // 添加可读取的图片格式
-                    StringBuilder allSuffix = new StringBuilder();
-                    for (String suffix : Format.READ_IMAGE_TYPE_SUPPORTED) {
-                        filters.add(new FileChooser.ExtensionFilter(suffix.toUpperCase(), "*." + suffix));
-                        allSuffix.append("*.").append(suffix).append(";");
-                    }
-                    filters.add(0, new FileChooser.ExtensionFilter(I18n.getText("imgFile"), allSuffix.toString()));
-                    Platform.runLater(() -> {
-                        File file = fileChooser.showOpenDialog(null);
-                        if (file == null) return;
-                        String path = file.getPath();
-                        results[finalI] = path;
-                        BufferedImage img = ImageUtil.read(path);
-                        if (img == null) {
-                            new TipDialog(f, IMG_NOT_VALID_MSG, true).showDialog();
-                            return;
-                        }
-                        if (img.getWidth() >= img.getHeight())
-                            labels[finalI].setIcon(new ImageIcon(ImageUtil.width(img, imgWidth)));
-                        else labels[finalI].setIcon(new ImageIcon(ImageUtil.height(img, imgHeight)));
-                        setLocationRelativeTo(null);
+                    File file = PathChooser.openFile(this, I18n.getText("chooseImg"), I18n.getText("imgFile"), Format.READ_IMAGE_TYPE_SUPPORTED);
+                    if (file == null) return;
+                    dialogButton.setEnabled(false);
+                    okButton.setEnabled(false);
+                    GlobalExecutors.requestExecutor.execute(() -> {
+                        BufferedImage img = ImageUtil.read(file);
+                        SwingUtilities.invokeLater(() -> {
+                            if (!isDisplayable()) return;
+                            dialogButton.setEnabled(true);
+                            okButton.setEnabled(true);
+                            if (img == null) {
+                                new TipDialog(f, IMG_NOT_VALID_MSG, true).showDialog();
+                                return;
+                            }
+                            results[finalI] = file.getPath();
+                            if (img.getWidth() >= img.getHeight())
+                                labels[finalI].setIcon(new ImageIcon(ImageUtil.width(img, imgWidth)));
+                            else labels[finalI].setIcon(new ImageIcon(ImageUtil.height(img, imgHeight)));
+                            setLocationRelativeTo(null);
+                        });
                     });
                 });
             } else if (components[i] instanceof CustomLabel) {

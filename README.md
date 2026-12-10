@@ -29,7 +29,7 @@
 
 <p align="center"><strong>简体中文</strong> · <a href="README.en.md">English</a></p>
 
-<p align="center">基于 Java 8、Swing 和 JavaFX 的桌面音乐播放器，支持本地曲库、多音源搜索和逐字歌词。</p>
+<p align="center">基于 Java 8、Swing 和 GStreamer 的桌面音乐播放器，支持本地曲库、多音源搜索和逐字歌词。</p>
 
 <p align="center">
     <a href="https://github.com/AffectionParadise/LightMusic/releases/tag/application"><strong>下载 Windows 版</strong></a>
@@ -152,7 +152,7 @@ Windows 发布包时通常是解压后的程序目录。
 
 ### 无法启动或界面资源缺失
 
-确认已经完整解压发布包，程序以解压目录为工作目录，且该目录可写。若从源码启动，请检查 IDE 使用的 JDK 是否包含 JavaFX 8，并确认
+确认已经完整解压发布包，程序以解压目录为工作目录，且该目录可写。若从源码启动，请检查 IDE 使用的 JDK 版本，并确认
 `src/main/resources` 已标记为资源目录。从 IDE 运行时可在控制台查看异常堆栈。
 
 ### 为什么同一首歌在不同音源的表现不一样
@@ -166,10 +166,19 @@ JAR 内是否包含 `folia/app.asar`。
 遇到渲染错误时，可以切换到 **普通** 样式继续查看歌词。反馈时请注明样式、歌词使用逐行还是逐字时间轴、播放位置，以及问题发生在播放、暂停还是拖动进度时。
 [Folia 资源与构建](third-party/folia/README.md)
 
-### 为什么可以下载 FLAC，但播放时需要转换
+### GStreamer 运行环境与解码
 
-选择无损优先音质后，音源提供 FLAC 时可下载原文件。对于播放引擎无法直接解码的格式，程序会在首次转换时将内置的 FFmpeg 解包到
-Java 系统临时目录（`java.io.tmpdir`）。遇到此类曲目无法播放时，可检查该目录是否可写，或临时调低播放优先音质以确认问题。
+Windows 上使用与 JDK 架构匹配的 [GStreamer 运行时](https://gstreamer.freedesktop.org/download/#windows)，最低版本为
+1.20，并需要播放插件。LightMusic 会查找发布目录或工作目录下的 `gstreamer/`、安装器配置的目录和常见安装目录，也支持依靠
+`PATH` 查找。使用自定义安装目录时可指定 `-Dlightmusic.gstreamer.home=安装目录`，该目录应包含 `bin/`、`lib/` 和 `libexec/`。
+
+播放器使用运行时提供的解码器直接播放 FLAC 和其他支持的音视频。在线播放还需要 HTTP/TLS
+和相应的流媒体插件。遇到缺少解码器的错误，请检查运行时是否安装了相应插件。
+
+### 系统文件选择器
+
+导入、导出和选择目录时，Windows 使用资源管理器的系统对话框，macOS 使用 AppKit 面板。Linux 需要在 `PATH` 中提供 KDialog 或
+Zenity，KDE 优先使用 KDialog，其他桌面优先使用 Zenity。
 
 ### 如何调整缓存用量
 
@@ -179,14 +188,11 @@ Java 系统临时目录（`java.io.tmpdir`）。遇到此类曲目无法播放�
 
 ### 开发环境
 
-| 工具          | 项目要求                                                                        |
-|---------------|---------------------------------------------------------------------------------|
-| JDK           | 使用包含 JavaFX 8 的 JDK 8。主程序与更新器的 POM 均将 Java 源码和目标版本设为 8 |
-| Maven         | 用于导入依赖。若由 JDK 8 直接运行 Maven，请选择兼容的版本，例如 Maven 3.9.x     |
-| IntelliJ IDEA | 仓库包含主程序和更新器各自的 JAR 工件配置，可直接按下文构建                     |
-
-不同 JDK 8 发行版和更新版的 JavaFX
-随附情况不同，请核对所选发行版。[Oracle JDK 8 发行说明](https://www.oracle.com/java/technologies/javase/8all-relnotes.html)
+| 工具          | 项目要求                                                                    |
+|---------------|-----------------------------------------------------------------------------|
+| JDK           | 使用 JDK 8。主程序与更新器的 POM 均将 Java 源码和目标版本设为 8             |
+| Maven         | 用于导入依赖。若由 JDK 8 直接运行 Maven，请选择兼容的版本，例如 Maven 3.9.x |
+| IntelliJ IDEA | 仓库包含主程序和更新器各自的 JAR 工件配置，可直接按下文构建                 |
 
 在 JDK 8 环境使用命令行 Maven 前，可运行 `java -version` 和 `mvn -version`，检查终端和 Maven 实际使用的 Java
 版本。[Apache Maven 版本与 Java 要求](https://maven.apache.org/docs/history.html)
@@ -199,7 +205,8 @@ cd LightMusic
 ```
 
 1. 用 IntelliJ IDEA 打开仓库根目录，导入根目录的 [pom.xml](pom.xml)。
-2. 将项目 SDK 和运行配置的 JRE 指向含 JavaFX 8 的 JDK 8。检查 Maven 依赖导入完成，并保留仓库中的 `lib/`。
+2. 将项目 SDK 和运行配置的 JRE 指向 JDK 8。安装 GStreamer，或将运行时放进项目根目录的 `gstreamer/`。检查 Maven
+   依赖导入完成，并保留仓库中的 `lib/`。
 3. 运行主项目的 [net.doge.App](src/main/java/net/doge/App.java)，将工作目录设为仓库根目录，以便读写该目录下的本地配置和数据。
    Maven 和 IDEA 从 `src/main/resources` 加载内置资源。
 4. 更新器是拥有独立 POM 的 Maven 项目，其入口同样叫 `net.doge.App`。开发和调试播放器时，请选择主项目的入口。
@@ -209,8 +216,8 @@ cd LightMusic
 1. 在 IDEA 的 **Build → Build Artifacts** 中构建 `LightMusic:jar`，输出为 `out/artifacts/LightMusic_jar/LightMusic.jar`。
 2. 单独打开 [LightMusic-Updater](LightMusic-Updater/pom.xml) 项目，构建 `LightMusic-Updater:jar`，输出为
    `LightMusic-Updater/out/artifacts/LightMusic_Updater_jar/LightMusic-Updater.jar`。
-3. 使用 exe4j 或 Launch4j 等工具，将两个 JAR 分别封装成 `LightMusic.exe` 和 `Updater.exe`。设置主程序以可执行文件所在目录为工作目录，并为其配置包含
-   JavaFX 8 的运行环境。
+3. 使用 exe4j 或 Launch4j 等工具，将两个 JAR 分别封装成 `LightMusic.exe` 和 `Updater.exe`。设置主程序以可执行文件所在目录为工作目录，并配置
+   Java 8 运行环境。程序会直接查找发布目录下的 `gstreamer/`。
 4. 按下列布局组装发布包。默认资源随 `LightMusic.exe` 内的主程序 JAR 分发，应用按需创建可写目录。启动器如果配置了其他 JRE
    路径，
    请按实际配置放置运行环境。
@@ -219,11 +226,16 @@ cd LightMusic
 LightMusic/
 ├── LightMusic.exe
 ├── Updater.exe
-└── jre/
+├── jre/
+└── gstreamer/
+    ├── bin/
+    ├── lib/
+    └── libexec/
 ```
 
 主程序负责检查版本与下载更新，`Updater.exe` 由主程序在安装更新时调用。打包后可将发布包解压到新目录，检查程序能否启动、读取主题、播放本地
-MP3，转换 FLAC 并正常打开歌词和设置界面。发布二进制时，在同一发布页提供与构建提交对应的完整源码压缩包及源码入口，
+MP3 和 FLAC、播放 MV，并正常打开歌词和设置界面。GStreamer
+的运行时目录应按安装包布局整体复制，随包保留其许可证和归属声明。发布二进制时，在同一发布页提供与构建提交对应的完整源码压缩包及源码入口，
 包括 `third-party/folia/` 中的上游快照、LIZI 和 IronTime 模组源码、适配和构建脚本，以及本次发布使用的启动器配置。保留发行包中的许可证和归属说明。
 发布前可在新目录验证 **普通**、**52Hz**、**IronTime** 和一个 **LIZI** 样式。内置样式的渲染资源随主程序 JAR 分发，Chromium
 首次使用时按需下载。
@@ -248,8 +260,8 @@ MP3，转换 FLAC 并正常打开歌词和设置界面。发布二进制时，�
 
 - **启动时**，`App` 调用 `MainFrame.launch()`
   。主窗口负责初始化界面，协调播放、本地曲库、搜索、下载与设置。[App.java](src/main/java/net/doge/App.java) · [MainFrame.java](src/main/java/net/doge/ui/MainFrame.java)
-- **播放媒体时**，播放器使用 JavaFX Media 控制播放进度、音量、声道平衡和均衡器。媒体工具调用 FFmpeg
-  转换格式。[MusicPlayer.java](src/main/java/net/doge/entity/core/player/MusicPlayer.java) · [MediaUtil.java](src/main/java/net/doge/util/media/MediaUtil.java)
+- **播放媒体时**，GStreamer 管线负责解码、声道平衡、均衡器与频谱，音频和 MV
+  共享播放时钟接口。 [GstMediaSession.java](src/main/java/net/doge/entity/core/player/GstMediaSession.java)
 - **在线换源时**
   ，请求层按曲目信息筛选其他音源的候选，再按匹配结果尝试获取可用地址。[MusicUrlReq.java](src/main/java/net/doge/sdk/service/music/info/MusicUrlReq.java) · [MusicSourceMatcher.java](src/main/java/net/doge/sdk/service/music/info/entity/MusicSourceMatcher.java)
 - **显示歌词时**
@@ -261,15 +273,16 @@ MP3，转换 FLAC 并正常打开歌词和设置界面。发布二进制时，�
 
 ### 主要依赖
 
-| 依赖                                 | 用途                                 |
-|--------------------------------------|--------------------------------------|
-| Swing、JavaFX、JNA                   | 桌面界面、媒体播放和本地系统调用     |
-| JCEF、Folia                          | 内嵌 Chromium 与歌词动效渲染         |
-| OkHttp、Fastjson2、Jsoup             | HTTP 请求、JSON 数据处理和 HTML 解析 |
-| jaudiotagger、FFmpeg                 | 读取和编辑音频元数据、转换媒体格式   |
-| Thumbnailator、JH Labs、ImageIO 扩展 | 图片缩放、滤镜、WebP 与 JPEG 解码    |
-| Kuromoji、OpenCC4J、ICU4J            | 日语分词、繁简转换及文本处理         |
-| Lombok                               | 源代码编译时生成方法与构造器         |
+| 依赖                                 | 用途                                   |
+|--------------------------------------|----------------------------------------|
+| Swing、JNA                           | 桌面界面、文件和目录选择、本地系统调用 |
+| GStreamer、gst1-java                 | 音视频播放、均衡器与频谱               |
+| JCEF、Folia                          | 内嵌 Chromium 与歌词动效渲染           |
+| OkHttp、Fastjson2、Jsoup             | HTTP 请求、JSON 数据处理和 HTML 解析   |
+| jaudiotagger、FFmpeg                 | 读取和编辑音频元数据、转换媒体格式     |
+| Thumbnailator、JH Labs、ImageIO 扩展 | 图片缩放、滤镜、WebP 与 JPEG 解码      |
+| Kuromoji、OpenCC4J、ICU4J            | 日语分词、繁简转换及文本处理           |
+| Lombok                               | 源代码编译时生成方法与构造器           |
 
 版本与传递依赖以 Maven 配置为准。[主项目 pom.xml](pom.xml)
 

@@ -62,6 +62,7 @@ public class I18n {
         LANG_MAP.put("illegalPageMsg", new String[]{"请输入合法页码", "Please enter a legal page number"});
         LANG_MAP.put("fileNotFoundMsg", new String[]{"文件不存在", "File does not exist"});
         LANG_MAP.put("unsupportedAudioFileMsg", new String[]{"不支持该格式的音频文件", "Audio files in this format are not supported"});
+        LANG_MAP.put("gstreamerRuntimeError", new String[]{"无法加载 GStreamer。请使用与 Java 架构一致的 GStreamer 1.20 或更新版本。也可以将完整运行时放到程序旁的 gstreamer 目录。", "GStreamer could not be loaded. Install GStreamer 1.20 or later with playback plugins matching the Java architecture, or place the complete runtime in the gstreamer directory beside the application."});
         LANG_MAP.put("invalidAudioFileMsg", new String[]{"不是有效的音频文件", "Not a valid audio file"});
         LANG_MAP.put("noCatalogMsg", new String[]{"无歌曲目录", "No track catalog"});
         LANG_MAP.put("noMusicMsg", new String[]{"没有可以播放的歌曲", "No tracks to play"});
@@ -449,7 +450,7 @@ public class I18n {
         LANG_MAP.put("aboutTitle", new String[]{"关于", "Abouts"});
         LANG_MAP.put("version", new String[]{"版本：", "Version: "});
         LANG_MAP.put("jdkVersion", new String[]{"JDK 版本：", "JDK Version: "});
-        LANG_MAP.put("techno", new String[]{"基于 Swing 与 JavaFX 构建", "Built on Swing and JavaFX"});
+        LANG_MAP.put("techno", new String[]{"基于 Swing 与 GStreamer 构建", "Built on Swing and GStreamer"});
         LANG_MAP.put("website", new String[]{"网址：", "Website: "});
         LANG_MAP.put("lightMusicSource", new String[]{"LightMusic 源码", "LightMusic source"});
         LANG_MAP.put("foliaSource", new String[]{"Folia 源码", "Folia source"});
@@ -720,11 +721,16 @@ public class I18n {
         LANG_MAP.put("jsonFile", new String[]{"Json 文件", "Json files"});
         LANG_MAP.put("backup", new String[]{"备份", "Backup"});
         LANG_MAP.put("saveFile", new String[]{"保存文件", "Save file"});
+        LANG_MAP.put("chooserInvalidSelection", new String[]{"请选择有效的路径和受支持的文件格式。", "Choose a valid path and a supported file format."});
+        LANG_MAP.put("chooserReplaceFile", new String[]{"已存在同名文件，是否替换？\n%s", "Replace the existing file?\n%s"});
+        LANG_MAP.put("chooserUnavailable", new String[]{"无法打开系统文件选择器。", "Could not open the system file dialog."});
+        LANG_MAP.put("chooserUnavailableLinux", new String[]{"无法打开系统文件选择器。请安装 Zenity 或 KDialog，并确保其可通过 PATH 启动。", "Could not open the system file dialog. Install Zenity or KDialog and make sure it is available on PATH."});
         LANG_MAP.put("backupSuccess", new String[]{"备份成功", "Backup successfully"});
         LANG_MAP.put("backupFailed", new String[]{"备份失败", "Backup failed"});
         LANG_MAP.put("restore", new String[]{"恢复", "Restore"});
         LANG_MAP.put("chooseFile", new String[]{"选择文件", "Choose file"});
         LANG_MAP.put("restoreSuccess", new String[]{"恢复成功", "Restore successfully"});
+        LANG_MAP.put("restoreFailed", new String[]{"无法读取播放列表备份", "Could not read the playlist backup"});
         LANG_MAP.put("seconds", new String[]{" 秒", " s"});
         LANG_MAP.put("leftChannel", new String[]{"左声道", "Left"});
         LANG_MAP.put("stereo", new String[]{"立体声", "Stereo"});

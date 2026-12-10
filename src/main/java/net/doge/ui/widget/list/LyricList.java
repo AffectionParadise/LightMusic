@@ -205,7 +205,7 @@ public class LyricList<E> extends CustomList<E> {
     }
 
     /**
-     * 线程安全的活动歌词索引更新入口，例如可从 JavaFX 音频回调中调用
+     * 线程安全的活动歌词索引更新入口，可从媒体回调中调用
      */
     public void setActiveIndex(int index) {
         setActiveIndex(index, true);

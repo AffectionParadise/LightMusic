@@ -1,23 +1,15 @@
 package net.doge.ui.widget.dialog;
 
-import com.sun.media.jfxmedia.locator.Locator;
-import javafx.application.Platform;
-import javafx.embed.swing.JFXPanel;
-import javafx.scene.Scene;
-import javafx.scene.layout.BorderPane;
-import javafx.scene.media.Media;
-import javafx.scene.media.MediaException;
-import javafx.scene.media.MediaPlayer;
-import javafx.scene.media.MediaView;
-import javafx.util.Duration;
 import net.doge.constant.core.async.GlobalExecutors;
 import net.doge.constant.core.lang.I18n;
 import net.doge.constant.core.ui.Fonts;
 import net.doge.constant.core.ui.style.UIStyleStorage;
 import net.doge.constant.core.ui.window.WindowSize;
 import net.doge.constant.service.source.NetResourceSource;
+import net.doge.entity.core.player.GstMediaSession;
 import net.doge.entity.core.ui.UIStyle;
 import net.doge.entity.service.NetMvInfo;
+import net.doge.exception.media.GstMediaException;
 import net.doge.sdk.util.MusicServerUtil;
 import net.doge.ui.MainFrame;
 import net.doge.ui.core.dimension.HDDimension;
@@ -34,10 +26,12 @@ import net.doge.ui.widget.panel.CustomPanel;
 import net.doge.ui.widget.slider.CustomSlider;
 import net.doge.ui.widget.slider.ui.TimeSliderUI;
 import net.doge.util.core.img.ImageUtil;
+import net.doge.util.core.log.LogUtil;
 import net.doge.util.lmdata.manager.LMIconManager;
 import net.doge.util.media.DurationUtil;
 import net.doge.util.ui.ColorUtil;
 import net.doge.util.ui.ScaleUtil;
+import org.freedesktop.gstreamer.swing.GstVideoComponent;
 
 import javax.swing.*;
 import java.awt.*;
@@ -46,7 +40,6 @@ import java.awt.event.ComponentEvent;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.io.File;
-import java.lang.reflect.Field;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -108,7 +101,7 @@ public class VideoDialog extends AbstractTitledDialog {
 
     private boolean isMute;
 
-    private final JFXPanel jfxPanel = new JFXPanel();
+    private final CustomPanel videoPanel = new CustomPanel(new BorderLayout());
 
     // 进度条面板
     private final CustomPanel progressPanel = new CustomPanel();
@@ -146,7 +139,7 @@ public class VideoDialog extends AbstractTitledDialog {
     // 底部盒子
     private final CustomBox bottomBox = new CustomBox(BoxLayout.Y_AXIS);
 
-    private boolean resized;
+    private double displayedDuration;
     private int tryTime;
     private final boolean isLocal;
     private boolean fullScreen;
@@ -155,9 +148,7 @@ public class VideoDialog extends AbstractTitledDialog {
     private final int x = 0x3f3f3f3f;
     private final int y = 0x3f3f3f3f;
 
-    private Media media;
-    MediaPlayer mp;
-    private MediaView mediaView;
+    private volatile GstMediaSession mp;
 
     // 全局字体
     private final Font globalFont = Fonts.NORMAL;
@@ -173,7 +164,13 @@ public class VideoDialog extends AbstractTitledDialog {
         mediaCanvasWidth = WindowSize.VIDEO_DIMENSIONS[f.windowSize][0];
         mediaCanvasHeight = WindowSize.VIDEO_DIMENSIONS[f.windowSize][1];
 
-        initUI();
+        try {
+            GstMediaSession.initialize();
+            initUI();
+        } catch (RuntimeException failure) {
+            dispose();
+            throw failure;
+        }
     }
 
     private void initUI() {
@@ -196,10 +193,11 @@ public class VideoDialog extends AbstractTitledDialog {
         setSize(mediaCanvasWidth + 2 * pixels, mediaCanvasHeight + 2 * pixels);
 
         initTitleBar();
-        initCloseResponse();
+        globalPanel.add(videoPanel, BorderLayout.CENTER);
         initView();
         initTimeBar();
         initControlPanel();
+        volumeSlider.setValue(f.volumeSlider.getValue());
         playVideo();
 
         updateBgImg();
@@ -207,33 +205,6 @@ public class VideoDialog extends AbstractTitledDialog {
 
     public void showDialog() {
         setVisible(true);
-    }
-
-    private void initRequestHeaders() {
-        // b 站视频需要设置请求头
-        if (isLocal || mvInfo.getSource() != NetResourceSource.BI) return;
-        try {
-            // 由于 Media 类不能重写，只能通过反射机制设置请求头
-            Field field = Media.class.getDeclaredField("jfxLocator");
-            field.setAccessible(true);
-            Locator locator = (Locator) field.get(media);
-            locator.setConnectionProperty("referer", "http://www.bilibili.com/");
-        } catch (NoSuchFieldException | IllegalAccessException e) {
-            throw new RuntimeException(e);
-        }
-    }
-
-    private void fitMediaView() {
-        // 视频实际尺寸
-        int mediaWidth = media.getWidth(), mediaHeight = media.getHeight();
-        if (mediaWidth == 0 || mediaHeight == 0) return;
-        Dimension ss = Toolkit.getDefaultToolkit().getScreenSize();
-        int dw = fullScreen ? ss.width : mediaCanvasWidth, dh = fullScreen ? ss.height : mediaCanvasHeight;
-        double scale = Math.min((double) dw / mediaWidth, (double) dh / mediaHeight);
-        // 调整为合适的尺寸
-        int fw = (int) Math.round(mediaWidth * scale), fh = (int) Math.round(mediaHeight * scale);
-        mediaView.setFitWidth(fw);
-        mediaView.setFitHeight(fh);
     }
 
     // 更新时间标签
@@ -246,92 +217,125 @@ public class VideoDialog extends AbstractTitledDialog {
         durationLabel.setPreferredSize(d);
     }
 
-    // 初始化视频界面
+    // 使用 Swing 视频输出组件，画面随窗口调整并保持原始宽高比
     private void initView() {
-        if (isLocal) {
-            File mediaFile = new File(uri);
-            media = new Media(mediaFile.toURI().toString());
-        } else media = new Media(uri);
-        initRequestHeaders();
-        mp = new MediaPlayer(media);
-        mediaView = new MediaView(mp);
-        // 视频宽高控制
-        media.heightProperty().addListener((observable, oldValue, newValue) -> fitMediaView());
-        // 刷新缓冲长度
-        mp.bufferProgressTimeProperty().addListener((observable, oldValue, newValue) -> timeBar.repaint());
-        mp.currentTimeProperty().addListener((observable, oldValue, newValue) -> {
-            double currTimeSeconds = newValue.toSeconds(), durationSeconds = media.getDuration().toSeconds();
-            // 未被操作时频繁更新时间条
-            if (!timeBar.getValueIsAdjusting())
-                timeBar.setValue((int) (currTimeSeconds / durationSeconds * TIME_BAR_MAX));
-            if (resized) return;
-            if (!f.videoTimeElapsedMode) currTimeLabel.setText(DurationUtil.format(durationSeconds));
-            durationLabel.setText(DurationUtil.format(durationSeconds));
-            updateTimeLabel();
-            resized = true;
-        });
-        mp.setOnEndOfMedia(() -> {
-            mp.seek(Duration.seconds(0));
-            mp.pause();
-            playOrPauseButton.setIcon(ImageUtil.dye(playIcon, UIStyleStorage.currUIStyle.getIconColor()));
-            timeBar.setValue(0);
-        });
-        mp.setOnError(() -> {
-            MediaException.Type type = mp.getError().getType();
-            // 耳机取下导致的播放异常，重新播放
-            if (type == MediaException.Type.PLAYBACK_HALTED) {
-                initAgain();
+        GstVideoComponent video = new GstVideoComponent();
+        video.setKeepAspect(true);
+        GstMediaSession session;
+        try {
+            String source = isLocal ? new File(uri).toURI().toString() : uri;
+            session = new GstMediaSession(source, !isLocal && mvInfo.getSource() == NetResourceSource.BI, video.getElement());
+        } catch (RuntimeException failure) {
+            video.getElement().dispose();
+            throw failure;
+        }
+        mp = session;
+        MouseAdapter videoClicks = new MouseAdapter() {
+            @Override
+            public void mouseReleased(MouseEvent e) {
+                if (fullScreen && SwingUtilities.isRightMouseButton(e)
+                        || e.getClickCount() == 2 && SwingUtilities.isLeftMouseButton(e)) switchWindow();
             }
-            // 歌曲 url 过期后重新加载 url 再播放
-            else if (type == MediaException.Type.MEDIA_INACCESSIBLE
-                    || type == MediaException.Type.MEDIA_UNAVAILABLE
-                    || type == MediaException.Type.UNKNOWN) {
-                if (!isLocal) {
-                    mvInfo.setPlayUrl("");
-                    MusicServerUtil.fillMvInfo(mvInfo, false);
-                    uri = mvInfo.getPlayUrl();
-                }
-                initAgain();
-            }
-            // 尝试多次无效直接关闭窗口
-            if (++tryTime >= 3) {
-                closeButton.doClick();
-                new TipDialog(f, ERROR_MSG, true).showDialog();
-            }
-        });
+        };
+        video.addMouseListener(videoClicks);
+        for (Component child : video.getComponents()) child.addMouseListener(videoClicks);
+        videoPanel.removeAll();
+        videoPanel.add(video, BorderLayout.CENTER);
+        videoPanel.revalidate();
+        videoPanel.repaint();
 
-        Scene scene = new Scene(new BorderPane(mediaView));
-        // 视频边缘黑幕
-        scene.setFill(javafx.scene.paint.Color.BLACK);
-        jfxPanel.setScene(scene);
-        globalPanel.add(jfxPanel, BorderLayout.CENTER);
+        session.setListener(new GstMediaSession.Listener() {
+            @Override
+            public void timeChanged(double position, double duration, double buffered) {
+                if (session != mp) return;
+                timeBar.repaint();
+                if (duration <= 0) return;
+                if (!timeBar.getValueIsAdjusting())
+                    timeBar.setValue((int) (Math.min(1, position / duration) * TIME_BAR_MAX));
+                if (Math.abs(duration - displayedDuration) < 0.05) return;
+                displayedDuration = duration;
+                if (!f.videoTimeElapsedMode) currTimeLabel.setText(DurationUtil.format(duration));
+                durationLabel.setText(DurationUtil.format(duration));
+                updateTimeLabel();
+            }
+
+            @Override
+            public void ended() {
+                if (session != mp) return;
+                session.pause();
+                session.seek(0);
+                updatePlayButton(false);
+                timeBar.setValue(0);
+            }
+
+            @Override
+            public void failed(GstMediaException failure) {
+                if (session == mp) handleVideoError(session, failure);
+            }
+        });
+        session.prepare();
     }
 
-    // 出错时重新初始化
-    private void initAgain() {
-        initView();
-        Color timeBarColor = UIStyleStorage.currUIStyle.getTimeBarColor();
-        timeBar.setUI(new TimeSliderUI(timeBar, timeBarColor, timeBarColor, f, mp, true));
-        playVideo();
+    // 链接刷新在后台进行，关闭窗口后丢弃请求和旧管线事件
+    private void handleVideoError(GstMediaSession session, GstMediaException failure) {
+        LogUtil.error("GStreamer 视频播放失败", failure);
+        boolean refresh = !isLocal && failure.getKind() == GstMediaException.Kind.NETWORK;
+        boolean reopen = failure.getKind() == GstMediaException.Kind.OUTPUT;
+        if (++tryTime >= 3 || !refresh && !reopen) {
+            closeButton.doClick();
+            new TipDialog(f, ERROR_MSG, true).showDialog();
+            return;
+        }
+        if (!refresh) {
+            reopenVideo(session, uri);
+            return;
+        }
+        GlobalExecutors.requestExecutor.execute(() -> {
+            if (session != mp) return;
+            try {
+                mvInfo.setPlayUrl("");
+                MusicServerUtil.fillMvInfo(mvInfo, false);
+                String newUri = mvInfo.getPlayUrl();
+                SwingUtilities.invokeLater(() -> reopenVideo(session, newUri));
+            } catch (RuntimeException error) {
+                LogUtil.error("刷新 GStreamer 视频链接失败", error);
+                SwingUtilities.invokeLater(() -> {
+                    if (session != mp) return;
+                    closeButton.doClick();
+                    new TipDialog(f, ERROR_MSG, true).showDialog();
+                });
+            }
+        });
     }
 
-    // 初始化关闭响应事件
-    private void initCloseResponse() {
-        closeButton.addActionListener(e -> {
-            // 恢复桌面歌词置顶
-            f.desktopLyricDialog.setAlwaysOnTop(f.desktopLyricOnTop);
-//            Future<?> future = GlobalExecutors.requestExecutor.submit(() -> mp.dispose());
-//            try {
-//                future.get(100, TimeUnit.MILLISECONDS);
-//            } catch (Exception ex) {
-//
-//            } finally {
-//                if (!future.isDone()) future.cancel(true);
-//            }
-            // 先暂停播放，避免 runLater 延迟调用
-            mp.pause();
-            Platform.runLater(() -> mp.dispose());
-        });
+    private void reopenVideo(GstMediaSession previous, String source) {
+        if (mp != previous) return;
+        previous.close();
+        mp = null;
+        try {
+            uri = source;
+            displayedDuration = 0;
+            initView();
+            playVideo();
+        } catch (RuntimeException error) {
+            LogUtil.error("重新初始化 GStreamer 视频失败", error);
+            closeButton.doClick();
+            new TipDialog(f, ERROR_MSG, true).showDialog();
+        }
+    }
+
+    @Override
+    public void dispose() {
+        GstMediaSession session = mp;
+        mp = null;
+        if (session != null) session.close();
+        f.desktopLyricDialog.setAlwaysOnTop(f.desktopLyricOnTop);
+        super.dispose();
+    }
+
+    private double getDurationSeconds() {
+        GstMediaSession session = mp;
+        return session == null ? 0 : session.getDurationSeconds();
     }
 
     // 进度条
@@ -359,7 +363,7 @@ public class VideoDialog extends AbstractTitledDialog {
                 f.videoTimeElapsedMode = !f.videoTimeElapsedMode;
                 // 更新当前播放时间
                 int val = timeBar.getValue();
-                double t = (double) (f.videoTimeElapsedMode ? val : TIME_BAR_MAX - val) / TIME_BAR_MAX * media.getDuration().toSeconds();
+                double t = (double) (f.videoTimeElapsedMode ? val : TIME_BAR_MAX - val) / TIME_BAR_MAX * getDurationSeconds();
                 currTimeLabel.setText(DurationUtil.format(t));
             }
         });
@@ -367,19 +371,19 @@ public class VideoDialog extends AbstractTitledDialog {
         timeBar.setMinimum(TIME_BAR_MIN);
         timeBar.setMaximum(TIME_BAR_MAX);
         timeBar.setValue(TIME_BAR_MIN);
-        timeBar.setUI(new TimeSliderUI(timeBar, timeBarColor, timeBarColor, f, mp, true));      // 自定义进度条 UI
+        timeBar.setUI(new TimeSliderUI(timeBar, timeBarColor, timeBarColor, f, () -> mp, true));      // 自定义进度条 UI
         // 拖动播放时间条
         timeBar.addMouseListener(new MouseAdapter() {
             @Override
             public void mouseReleased(MouseEvent e) {
-                double t = (double) timeBar.getValue() / TIME_BAR_MAX * media.getDuration().toSeconds();
-                mp.seek(Duration.seconds(t));
+                double t = (double) timeBar.getValue() / TIME_BAR_MAX * getDurationSeconds();
+                if (mp != null) mp.seek(t);
             }
         });
         // 改变时间条的值，当前时间标签的值随之改变
         timeBar.addChangeListener(e -> {
             int val = timeBar.getValue();
-            double t = (double) (f.videoTimeElapsedMode ? val : TIME_BAR_MAX - val) / TIME_BAR_MAX * media.getDuration().toSeconds();
+            double t = (double) (f.videoTimeElapsedMode ? val : TIME_BAR_MAX - val) / TIME_BAR_MAX * getDurationSeconds();
             currTimeLabel.setText(DurationUtil.format(t));
         });
         // 设置进度条最佳大小
@@ -402,14 +406,14 @@ public class VideoDialog extends AbstractTitledDialog {
         backwardButton.setToolTipText(BACKWARD_TIP);
         backwardButton.updateIconStyle();
         backwardButton.addActionListener(e -> {
-            mp.seek(mp.getCurrentTime().subtract(Duration.seconds(f.videoForwardOrBackwardTime)));
+            if (mp != null) mp.seek(mp.getPositionSeconds() - f.videoForwardOrBackwardTime);
         });
         backwardButton.setVisible(f.showFobButton);
         // 快进
         forwardButton.setToolTipText(FORWARD_TIP);
         forwardButton.updateIconStyle();
         forwardButton.addActionListener(e -> {
-            mp.seek(mp.getCurrentTime().add(Duration.seconds(f.videoForwardOrBackwardTime)));
+            if (mp != null) mp.seek(mp.getPositionSeconds() + f.videoForwardOrBackwardTime);
         });
         forwardButton.setVisible(f.showFobButton);
         // 静音
@@ -423,18 +427,18 @@ public class VideoDialog extends AbstractTitledDialog {
                 muteButton.setToolTipText(SOUND_TIP);
                 muteButton.setIcon(ImageUtil.dye(soundIcon, iconColor));
             }
-            mp.setMute(isMute);
+            if (mp != null) mp.setMute(isMute);
         });
         // 音量调节滑动条
-        volumeSlider.setUI(new TimeSliderUI(volumeSlider, sliderColor, sliderColor, f, mp, false));
+        volumeSlider.setUI(new TimeSliderUI(volumeSlider, sliderColor, sliderColor, f, () -> mp, false));
         volumeSlider.setPreferredSize(new HDDimension(100, 20));
         volumeSlider.setMaximum(MAX_VOLUME);
         volumeSlider.addChangeListener(e -> {
-            mp.setVolume((float) volumeSlider.getValue() / MAX_VOLUME);
+            if (mp != null) mp.setVolume((float) volumeSlider.getValue() / MAX_VOLUME);
             if (!isMute) return;
             muteButton.setToolTipText(SOUND_TIP);
             muteButton.setIcon(ImageUtil.dye(soundIcon, iconColor));
-            mp.setMute(isMute = false);
+            if (mp != null) mp.setMute(isMute = false);
         });
         // 收藏
         collectButton.setToolTipText(COLLECT_TIP);
@@ -492,16 +496,7 @@ public class VideoDialog extends AbstractTitledDialog {
         fullScreenButton.setToolTipText(FULL_SCREEN_TIP);
         fullScreenButton.updateIconStyle();
         fullScreenButton.addActionListener(e -> toFullScreen());
-        jfxPanel.addMouseListener(new MouseAdapter() {
-            @Override
-            public void mouseReleased(MouseEvent e) {
-                // 右键或者左键双击切换全屏
-                if (fullScreen && SwingUtilities.isRightMouseButton(e)
-                        || e.getClickCount() == 2 && SwingUtilities.isLeftMouseButton(e)) {
-                    switchWindow();
-                }
-            }
-        });
+
 
         updateMenuItemStatus(selectedFobMenuItem);
 
@@ -542,7 +537,6 @@ public class VideoDialog extends AbstractTitledDialog {
         bottomBox.setVisible(false);
         globalPanel.eraseBorder();
         setBounds(0, 0, ss.width, ss.height);
-        fitMediaView();
     }
 
     private void restoreWindow() {
@@ -551,33 +545,38 @@ public class VideoDialog extends AbstractTitledDialog {
         topPanel.setVisible(true);
         bottomBox.setVisible(true);
         globalPanel.initBorder();
-        fitMediaView();
     }
 
     private void playVideo() {
-        volumeSlider.setValue(f.volumeSlider.getValue());
-        mp.setRate(f.currVideoRate);
-        mp.play();
-        playOrPauseButton.setIcon(ImageUtil.dye(pauseIcon, UIStyleStorage.currUIStyle.getIconColor()));
-        playOrPauseButton.setToolTipText(PAUSE_TIP);
+        GstMediaSession session = mp;
+        if (session == null) return;
+        session.setVolume((double) volumeSlider.getValue() / MAX_VOLUME);
+        session.setMute(isMute);
+        session.setRate(f.currVideoRate);
+        session.play();
+        updatePlayButton(true);
     }
 
     public void playOrPause() {
-        switch (mp.getStatus()) {
-            case PLAYING:
-                mp.pause();
-                playOrPauseButton.setIcon(ImageUtil.dye(playIcon, UIStyleStorage.currUIStyle.getIconColor()));
-                playOrPauseButton.setToolTipText(PLAY_TIP);
-                break;
-            case PAUSED:
-                mp.play();
-                playOrPauseButton.setIcon(ImageUtil.dye(pauseIcon, UIStyleStorage.currUIStyle.getIconColor()));
-                playOrPauseButton.setToolTipText(PAUSE_TIP);
-                break;
-            case READY:
-                playVideo();
-                break;
+        GstMediaSession session = mp;
+        if (session == null) return;
+        if (session.isPlayRequested()) {
+            session.pause();
+            updatePlayButton(false);
+        } else {
+            session.play();
+            updatePlayButton(true);
         }
+    }
+
+    public void setRate(double rate) {
+        GstMediaSession session = mp;
+        if (session != null) session.setRate(rate);
+    }
+
+    private void updatePlayButton(boolean playing) {
+        playOrPauseButton.setIcon(ImageUtil.dye(playing ? pauseIcon : playIcon, UIStyleStorage.currUIStyle.getIconColor()));
+        playOrPauseButton.setToolTipText(playing ? PAUSE_TIP : PLAY_TIP);
     }
 
     // 下载 MV

@@ -21,7 +21,6 @@
         <maven.compiler.target>8</maven.compiler.target>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
 
-        <!--        <jfx.version>11.0.2</jfx.version>-->
         <jaudiotagger.version>3.0.1</jaudiotagger.version>
         <thumbnailator.version>0.4.21</thumbnailator.version>
         <filters.version>2.0.235-1</filters.version>
@@ -34,43 +33,14 @@
         <kuromoji-ipadic.version>0.9.0</kuromoji-ipadic.version>
         <icu4j.version>77.1</icu4j.version>
         <jna.version>5.19.1</jna.version>
+        <gst1-java-core.version>1.4.0</gst1-java-core.version>
+        <gst1-java-swing.version>0.9.0</gst1-java-swing.version>
         <jcefmaven.version>152.0.6</jcefmaven.version>
         <hutool.version>5.8.48</hutool.version>
         <okhttp.version>5.5.1</okhttp.version>
     </properties>
 
     <dependencies>
-        <!-- jdk 9 及以上需要引入 javafx 依赖 -->
-        <!--        <dependency>-->
-        <!--            <groupId>org.openjfx</groupId>-->
-        <!--            <artifactId>javafx-fxml</artifactId>-->
-        <!--            <version>${jfx.version}</version>-->
-        <!--        </dependency>-->
-
-        <!--        <dependency>-->
-        <!--            <groupId>org.openjfx</groupId>-->
-        <!--            <artifactId>javafx-controls</artifactId>-->
-        <!--            <version>${jfx.version}</version>-->
-        <!--        </dependency>-->
-
-        <!--        <dependency>-->
-        <!--            <groupId>org.openjfx</groupId>-->
-        <!--            <artifactId>javafx-media</artifactId>-->
-        <!--            <version>${jfx.version}</version>-->
-        <!--        </dependency>-->
-
-        <!--        <dependency>-->
-        <!--            <groupId>org.openjfx</groupId>-->
-        <!--            <artifactId>javafx-swing</artifactId>-->
-        <!--            <version>${jfx.version}</version>-->
-        <!--        </dependency>-->
-
-        <!--        <dependency>-->
-        <!--            <groupId>org.openjfx</groupId>-->
-        <!--            <artifactId>javafx-graphics</artifactId>-->
-        <!--            <version>${jfx.version}</version>-->
-        <!--        </dependency>-->
-
         <!-- jaudiotagger 读取和写入媒体信息(该包是原版的重制版，支持更多功能，api 有所变化) -->
         <dependency>
             <groupId>net.jthink</groupId>
@@ -208,6 +178,32 @@
             <groupId>net.java.dev.jna</groupId>
             <artifactId>jna</artifactId>
             <version>${jna.version}</version>
+        </dependency>
+
+        <!-- GStreamer 音视频播放 -->
+        <dependency>
+            <groupId>org.freedesktop.gstreamer</groupId>
+            <artifactId>gst1-java-core</artifactId>
+            <version>${gst1-java-core.version}</version>
+            <exclusions>
+                <exclusion>
+                    <groupId>net.java.dev.jna</groupId>
+                    <artifactId>jna</artifactId>
+                </exclusion>
+            </exclusions>
+        </dependency>
+
+        <!-- GStreamer Swing 支持 -->
+        <dependency>
+            <groupId>org.freedesktop.gstreamer</groupId>
+            <artifactId>gst1-java-swing</artifactId>
+            <version>${gst1-java-swing.version}</version>
+            <exclusions>
+                <exclusion>
+                    <groupId>org.freedesktop.gstreamer</groupId>
+                    <artifactId>gst1-java-core</artifactId>
+                </exclusion>
+            </exclusions>
         </dependency>
 
         <!-- Chromium 接入 -->

@@ -189,7 +189,7 @@ public class FoliaLyricPanel extends CustomPanel {
         return Double.isFinite(value) ? value : 0;
     }
 
-    // 将 JavaFX 的频谱发送给原版渲染器的音频响应层
+    // 将 GStreamer 的频谱发送给原版渲染器的音频响应层
     public void updateAudio(float[] magnitudes, int threshold) {
         FoliaObsSource current = source;
         if (current != null && magnitudes.length > 0) current.updateAudio(magnitudes, threshold);

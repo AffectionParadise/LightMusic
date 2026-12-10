@@ -1,9 +1,9 @@
 package net.doge.util.core.exception;
 
-import javafx.scene.media.MediaException;
 import net.doge.constant.core.lang.I18n;
 import net.doge.exception.io.ConnectRuntimeException;
 import net.doge.exception.io.TimeoutRuntimeException;
+import net.doge.exception.media.GstMediaException;
 import net.doge.exception.media.IllegalMediaException;
 import net.doge.ui.MainFrame;
 import net.doge.ui.widget.dialog.TipDialog;
@@ -74,7 +74,12 @@ public class ExceptionUtil {
     public static void handlePlaybackException(Exception e, MainFrame f) {
         LogUtil.error("播放失败", e);
         String msg;
-        if (e instanceof MediaException) msg = UNSUPPORTED_AUDIO_FILE_MSG;
+        if (e instanceof GstMediaException) {
+            GstMediaException.Kind kind = ((GstMediaException) e).getKind();
+            if (kind == GstMediaException.Kind.RUNTIME) msg = I18n.getText("gstreamerRuntimeError");
+            else if (kind == GstMediaException.Kind.NETWORK) msg = NET_ERROR_MSG;
+            else msg = UNSUPPORTED_AUDIO_FILE_MSG;
+        }
         else if (e instanceof IllegalArgumentException || e instanceof IllegalMediaException)
             msg = INVALID_AUDIO_FILE_MSG;
         else if (e instanceof ConnectRuntimeException) msg = NET_ERROR_MSG;

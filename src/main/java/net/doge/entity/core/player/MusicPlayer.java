@@ -1,35 +1,24 @@
 package net.doge.entity.core.player;
 
-import com.sun.media.jfxmedia.locator.Locator;
-import javafx.application.Platform;
-import javafx.collections.ObservableList;
-import javafx.scene.media.AudioEqualizer;
-import javafx.scene.media.EqualizerBand;
-import javafx.scene.media.Media;
-import javafx.scene.media.MediaPlayer;
-import javafx.util.Duration;
 import lombok.Getter;
 import net.doge.constant.core.async.GlobalExecutors;
 import net.doge.constant.core.lang.I18n;
 import net.doge.constant.core.os.Format;
-import net.doge.constant.core.player.EqualizerData;
 import net.doge.constant.core.player.PlayerStatus;
 import net.doge.constant.core.ui.image.ImageConstants;
 import net.doge.constant.core.ui.spectrum.SpectrumConstants;
 import net.doge.constant.service.source.NetResourceSource;
-import net.doge.entity.core.player.processor.VisualSpectrumProcessor;
+import net.doge.entity.core.player.spectrum.VisualSpectrumProcessor;
 import net.doge.entity.service.AudioFile;
 import net.doge.entity.service.NetMusicInfo;
 import net.doge.entity.service.base.MusicResource;
 import net.doge.ui.MainFrame;
 import net.doge.util.core.StringUtil;
-import net.doge.util.core.math.MathUtil;
 import net.doge.util.media.DurationUtil;
 import net.doge.util.media.MediaUtil;
 import net.doge.util.ui.ScaleUtil;
 
 import java.awt.image.BufferedImage;
-import java.lang.reflect.Field;
 
 /**
  * @author Doge
@@ -49,7 +38,7 @@ public class MusicPlayer {
     // 当前播放器状态
     private volatile PlayerStatus status;
     // 播放器
-    private volatile MediaPlayer mp;
+    private volatile GstMediaSession mp;
 
     // mp 错误计数
     private int mpErrorCount;
@@ -81,10 +70,10 @@ public class MusicPlayer {
         load(new AudioFile(source), musicInfo);
     }
 
-    public void load(AudioFile source, NetMusicInfo musicInfo) {
+    public synchronized void load(AudioFile source, NetMusicInfo musicInfo) {
         // 先清除上一次播放数据
         clearMetadata();
-        // 释放上一个 MediaPlayer 对象
+        // 释放上一个播放会话
         disposeMp();
         // 加载音乐信息
         initMusicInfo(source, musicInfo);
@@ -116,7 +105,7 @@ public class MusicPlayer {
     }
 
     // 卸载当前文件
-    public void unload() {
+    public synchronized void unload() {
         disposeMp();
         clearMetadata();
         status = PlayerStatus.EMPTY;
@@ -169,10 +158,10 @@ public class MusicPlayer {
         return status == PlayerStatus.PLAYING;
     }
 
-    // 确认 JavaFX 已进入实际播放状态，供外部歌词时钟同步使用
+    // 确认管线已进入实际播放状态，供外部歌词时钟同步使用
     public boolean isMediaPlaying() {
-        MediaPlayer current = mp;
-        return isPlaying() && current != null && current.getStatus() == MediaPlayer.Status.PLAYING;
+        GstMediaSession current = mp;
+        return isPlaying() && current != null && current.isPlaying();
     }
 
     // 判断是否在暂停状态
@@ -256,107 +245,95 @@ public class MusicPlayer {
         return mpErrorCount > MAX_ERROR_COUNT;
     }
 
-    // 释放 MediaPlayer 对象
-    public void disposeMp() {
-        if (mp == null) return;
-        // 可能会造成死锁，交给线程池处理
-//        Future<?> future = GlobalExecutors.requestExecutor.submit(() -> mp.dispose());
-//        try {
-//            future.get(100, TimeUnit.MILLISECONDS);
-//        } catch (Exception e) {
-//
-//        } finally {
-//            if (!future.isDone()) future.cancel(true);
-//        }
-        MediaPlayer tmp = mp;
+    // 切歌时先解除当前引用，再异步释放旧管线
+    public synchronized void disposeMp() {
+        GstMediaSession current = mp;
         mp = null;
-        // 先暂停播放，避免 runLater 延迟调用
-        tmp.pause();
-        Platform.runLater(() -> tmp.dispose());
+        if (current != null) current.close();
     }
 
-    private void initRequestHeaders(NetMusicInfo musicInfo, Media media) {
-        if (musicInfo == null || musicInfo.getSource() != NetResourceSource.BI) return;
-        try {
-            // 由于 Media 类不能重写，只能通过反射机制设置请求头
-            Field field = Media.class.getDeclaredField("jfxLocator");
-            field.setAccessible(true);
-            Locator locator = (Locator) field.get(media);
-            locator.setConnectionProperty("referer", "http://www.bilibili.com/");
-        } catch (NoSuchFieldException | IllegalAccessException e) {
-            throw new RuntimeException(e);
-        }
-    }
-
-    // 初始化 MediaPlayer 对象
-    public void initMp() {
-        // 加载文件(在线音乐直接播放 url)
+    // 为当前曲目构建 GStreamer 管线并提前准备解码
+    public synchronized void initMp() {
         String src = audioFile != null ? audioFile.toURI().toString() : musicInfo.getPlayUrl();
-        Media media = new Media(src);
-        initRequestHeaders(musicInfo, media);
-        mp = new MediaPlayer(media);
-        // 初始化 MediaPlayer 设置
+        GstMediaSession session = new GstMediaSession(src, musicInfo != null && musicInfo.getSource() == NetResourceSource.BI, null);
+        mp = session;
         f.initPlayer();
+        session.prepare();
+    }
+
+    // 重连时仅更换预计的旧管线，避免关闭用户已经切换到的新歌曲。
+    public synchronized GstMediaSession reopenMp(GstMediaSession expected) {
+        if (mp != expected) return null;
+        disposeMp();
+        initMp();
+        return mp;
     }
 
     // 播放
     public boolean play() {
-        if (mp == null) return false;
-        mp.play();
+        GstMediaSession current = mp;
+        if (current == null) return false;
         status = PlayerStatus.PLAYING;
+        current.play();
         return true;
     }
 
     // 暂停
     public void pause() {
-        if (mp == null) return;
-        mp.pause();
+        GstMediaSession current = mp;
+        if (current == null) return;
         status = PlayerStatus.PAUSED;
+        current.pause();
     }
 
     // 停止
     public void stop() {
-        if (mp == null) return;
+        GstMediaSession current = mp;
+        if (current == null) return;
         status = PlayerStatus.STOPPED;
+        current.pause();
     }
 
     // 重新播放
     public void replay() {
-        if (mp == null) return;
-        mp.seek(Duration.seconds(0));
+        GstMediaSession current = mp;
+        if (current == null) return;
         status = PlayerStatus.PLAYING;
+        current.seek(0);
+        current.play();
     }
 
     // 设置音量
     public void setVolume(double volume) {
-        if (mp == null) return;
-        mp.setVolume(volume);
+        GstMediaSession current = mp;
+        if (current != null) current.setVolume(volume);
     }
 
     // 设置静音
     public void setMute(boolean mute) {
-        if (mp == null) return;
-        mp.setMute(mute);
+        GstMediaSession current = mp;
+        if (current != null) current.setMute(mute);
     }
 
     // 设置均衡
     public void setBalance(double b) {
-        if (mp == null) return;
-        mp.setBalance(b);
+        GstMediaSession current = mp;
+        if (current != null) current.setBalance(b);
     }
 
     // 设置当前播放时间
     public void seek(double t) {
-        if (mp == null) return;
-        mp.seek(Duration.seconds(t));
+        GstMediaSession current = mp;
+        if (current == null) return;
+        current.seek(t);
         // 如果停止播放，改变播放进度时先暂停，不然会自动播放
         if (isStopped()) pause();
     }
 
     // 设置播放速率
     public void setRate(double rate) {
-        if (mp == null) return;
-        mp.setRate(rate);
+        GstMediaSession current = mp;
+        if (current != null) current.setRate(rate);
     }
 
     //处理频谱数据
@@ -380,33 +357,26 @@ public class MusicPlayer {
 
     // 调整均衡器增益
     public void adjustEqualizerBands(double[] ds) {
-        if (mp == null) return;
-        AudioEqualizer audioEqualizer = mp.getAudioEqualizer();
-        if (audioEqualizer == null) return;
-        ObservableList<EqualizerBand> bands = audioEqualizer.getBands();
-        bands.get(0).setCenterFrequency(31.25);
-        bands.get(1).setCenterFrequency(62.5);
-        for (int i = 0, size = bands.size(); i < size; i++) {
-            EqualizerBand band = bands.get(i);
-            double val = MathUtil.clamp(ds[i], EqualizerData.MIN_GAIN, EqualizerData.MAX_GAIN);
-            band.setGain(val);
-        }
+        GstMediaSession current = mp;
+        if (current != null) current.setEqualizer(ds);
     }
 
     // 获取缓冲完成的时间
     public double getBufferedSeconds() {
-        MediaPlayer current = mp;
-        if (current == null) return 0;
-        Duration bufferProgressTime = current.getBufferProgressTime();
-        return bufferProgressTime != null ? bufferProgressTime.toSeconds() : 0;
+        GstMediaSession current = mp;
+        return current == null ? 0 : current.getBufferedSeconds();
+    }
+
+    // 时长尚未解析时也可以显示在线音源的下载比例
+    public double getBufferedProgress() {
+        GstMediaSession current = mp;
+        return current == null ? 0 : current.getBufferedProgress();
     }
 
     // 获取当前播放时间
     public double getCurrTimeSeconds() {
-        MediaPlayer current = mp;
-        if (current == null) return 0;
-        Duration currentTime = current.getCurrentTime();
-        return currentTime != null ? currentTime.toSeconds() : 0;
+        GstMediaSession current = mp;
+        return current == null ? 0 : current.getPositionSeconds();
     }
 
     // 获取总时间秒
@@ -421,7 +391,7 @@ public class MusicPlayer {
 
     // 获取当前进度比例
     public double getCurrProgress() {
-        double s = getCurrTimeSeconds() / metaMusicInfo.getDuration();
-        return s <= 1 ? s : Double.isInfinite(s) ? 0 : 1;
+        double duration = getDurationSeconds();
+        return duration > 0 ? Math.min(1, getCurrTimeSeconds() / duration) : 0;
     }
 }

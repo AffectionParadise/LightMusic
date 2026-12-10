@@ -1,8 +1,5 @@
 package net.doge.ui.widget.dialog;
 
-import javafx.application.Platform;
-import javafx.collections.ObservableList;
-import javafx.stage.FileChooser;
 import net.doge.constant.core.async.GlobalExecutors;
 import net.doge.constant.core.lang.I18n;
 import net.doge.constant.core.os.Format;
@@ -17,6 +14,7 @@ import net.doge.ui.widget.button.CustomButton;
 import net.doge.ui.widget.dialog.base.AbstractTitledDialog;
 import net.doge.ui.widget.label.CustomLabel;
 import net.doge.ui.widget.panel.CustomPanel;
+import net.doge.ui.widget.pathchooser.PathChooser;
 import net.doge.ui.widget.textfield.CustomTextField;
 import net.doge.ui.widget.textfield.filter.LimitedDocumentFilter;
 import net.doge.util.core.PageUtil;
@@ -350,19 +348,9 @@ public abstract class ImageViewDialog extends AbstractTitledDialog {
 
     // 导出第 i 张图片
     private void saveImg() {
-        if (img == null) return;
-        FileChooser fileChooser = new FileChooser();
-        fileChooser.setTitle(I18n.getText("saveImg"));
-        ObservableList<FileChooser.ExtensionFilter> filters = fileChooser.getExtensionFilters();
-        // 添加可保存的图片格式
-        for (String suffix : Format.WRITE_IMAGE_TYPE_SUPPORTED) {
-            filters.add(new FileChooser.ExtensionFilter(suffix.toUpperCase(), "*." + suffix));
-        }
-        Platform.runLater(() -> {
-            File outputFile = fileChooser.showSaveDialog(null);
-            if (outputFile != null) {
-                ImageUtil.toFile(img, outputFile);
-            }
-        });
+        BufferedImage image = img;
+        if (image == null) return;
+        File output = PathChooser.saveFile(this, I18n.getText("saveImg"), null, Format.WRITE_IMAGE_TYPE_SUPPORTED);
+        if (output != null) GlobalExecutors.requestExecutor.execute(() -> ImageUtil.toFile(image, output));
     }
 }

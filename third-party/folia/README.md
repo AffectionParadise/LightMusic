@@ -71,7 +71,7 @@ LIZI 场景的预览和原始说明见模组仓库。 [lizi-mods](https://github
 ## 模组来源
 
 其中 **52Hz** 来自 Folia Mod Samples 的官方模组 `visualizer52hz` v1.0.1，源码在快照的 `mods/visualizer52hz/`。
-LightMusic 在 2026-12-08 为内置浏览器添加了按需注册，将节拍检测的低频范围映射到 JavaFX 频谱，并沿用 Folia 的透明画布和字幕层。
+LightMusic 在内置浏览器中按需注册该模组，使用 GStreamer 频谱的低频分量进行节拍检测，并沿用 Folia 的透明画布和字幕层。
 模组附带的 PixiJS 依 MIT 许可证提供，声明保留在源码包中，并随 `app.asar` 打包到 `dist/licenses/pixi-52hz.txt`。
 [Folium 模组市场](https://folium-compound.cielaniska.top/?c=visualizer) · [52Hz 上游源码](https://github.com/chthollyphile/folium-compound/tree/main/mods/official/visualizer52hz)
 

@@ -103,7 +103,7 @@ public class RateDialog extends AbstractShadowDialog {
             String txt = String.format("%.1fx", newVal).replace(".0", "");
             valLabel.setText(txt);
             if (d == null) f.player.setRate(f.currRate = newVal);
-            else d.mp.setRate(f.currVideoRate = newVal);
+            else d.setRate(f.currVideoRate = newVal);
         });
 
         // 重置按钮
