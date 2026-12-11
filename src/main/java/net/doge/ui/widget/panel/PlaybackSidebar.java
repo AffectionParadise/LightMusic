@@ -14,6 +14,7 @@ public final class PlaybackSidebar extends CustomPanel {
     private final JComponent metadata;
     private final JComponent collectButton;
     private final JComponent moreButton;
+    private final JComponent spectrum;
     private final JComponent controlsSlot;
     private final IntSupplier controlsHeight;
     private final int sideMargin = ScaleUtil.scale(24);
@@ -21,16 +22,18 @@ public final class PlaybackSidebar extends CustomPanel {
     private final int buttonGap = ScaleUtil.scale(6);
 
     public PlaybackSidebar(JComponent cover, JComponent metadata, JComponent collectButton, JComponent moreButton,
-                           JComponent controlsSlot, IntSupplier controlsHeight) {
+                           JComponent spectrum, JComponent controlsSlot, IntSupplier controlsHeight) {
         super(null);
         this.cover = cover;
         this.metadata = metadata;
         this.collectButton = collectButton;
         this.moreButton = moreButton;
+        this.spectrum = spectrum;
         this.controlsSlot = controlsSlot;
         this.controlsHeight = controlsHeight;
         add(cover);
         add(metadata);
+        add(spectrum);
         add(controlsSlot);
     }
 
@@ -46,19 +49,21 @@ public final class PlaybackSidebar extends CustomPanel {
         int x = (getWidth() - width) / 2;
         int available = Math.max(0, getHeight() - 2 * verticalMargin);
         int controls = Math.min(controlsHeight.getAsInt(), available);
-        int toolsGap = Math.min(ScaleUtil.scale(9), available - controls);
+        int spectrumHeight = spectrum.isVisible() ? Math.min(spectrum.getPreferredSize().height, available - controls) : 0;
+        int toolsHeight = controls + spectrumHeight;
+        int toolsGap = Math.min(ScaleUtil.scale(9), available - toolsHeight);
         Dimension collectSize = collectButton.getPreferredSize(), moreSize = moreButton.getPreferredSize();
         int actionGap = Math.min(buttonGap, width / 4);
         int actionsWidth = Math.min(width, collectSize.width + actionGap + moreSize.width);
-        int infoSpace = available - controls - toolsGap;
+        int infoSpace = available - toolsHeight - toolsGap;
         int actionsHeight = Math.min(infoSpace, Math.max(collectSize.height, moreSize.height));
         int rowGap = Math.min(ScaleUtil.scale(3), infoSpace - actionsHeight);
         int textHeight = Math.min(metadata.getPreferredSize().height, infoSpace - actionsHeight - rowGap);
         int infoHeight = textHeight + rowGap + actionsHeight;
-        int coverSpace = available - controls - toolsGap - infoHeight;
+        int coverSpace = infoSpace - infoHeight;
         int coverGap = Math.min(ScaleUtil.scale(3), coverSpace);
         int edge = Math.round(Math.min(width, coverSpace - coverGap) * 0.9f);
-        int y = (getHeight() - edge - coverGap - infoHeight - toolsGap - controls) / 2;
+        int y = (getHeight() - edge - coverGap - infoHeight - toolsGap - toolsHeight) / 2;
         cover.setBounds((getWidth() - edge) / 2, y, edge, edge);
         int infoY = y + edge + coverGap;
         metadata.setBounds(x, infoY, width, textHeight);
@@ -68,7 +73,10 @@ public final class PlaybackSidebar extends CustomPanel {
         layoutInfoButton(collectButton, actionsX, actionsY, collectWidth, actionsHeight);
         layoutInfoButton(moreButton, actionsX + collectWidth + actionGap, actionsY,
                 actionsWidth - collectWidth - actionGap, actionsHeight);
-        controlsSlot.setBounds(x, infoY + infoHeight + toolsGap, width, controls);
+        int toolsY = infoY + infoHeight + toolsGap;
+        int spectrumInset = Math.min(ScaleUtil.scale(8), width / 2);
+        spectrum.setBounds(x + spectrumInset, toolsY, width - 2 * spectrumInset, spectrumHeight);
+        controlsSlot.setBounds(x, toolsY + spectrumHeight, width, controls);
     }
 
     // 让收藏和三点按钮对齐在同一行

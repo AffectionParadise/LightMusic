@@ -14,7 +14,7 @@ public abstract class CustomComboBoxRenderer extends CustomListCellRenderer {
     private final CustomLabel popupLabel = createLabel();
     private final CustomLabel currentValueLabel = createLabel();
 
-    private static final HDEmptyBorder BORDER = new HDEmptyBorder(5, 0, 5, 0);
+    private static final HDEmptyBorder BORDER = new HDEmptyBorder(5, 6, 5, 6);
 
     public CustomComboBoxRenderer(CustomComboBox<?> comboBox) {
         this.comboBox = comboBox;
@@ -30,11 +30,13 @@ public abstract class CustomComboBoxRenderer extends CustomListCellRenderer {
     }
 
     protected CustomLabel getLabel(int index) {
-        if (index >= 0) return popupLabel;
+        CustomLabel label = index < 0 ? currentValueLabel : popupLabel;
+        label.setFont(comboBox.getFont());
+        if (index >= 0) return label;
         // 当前值使用下拉框本身的透明度，独立于弹层动画
         float opacity = comboBox.getExtendedOpacity();
-        if (currentValueLabel.getExtendedOpacity() != opacity) currentValueLabel.setExtendedOpacity(opacity);
-        return currentValueLabel;
+        if (label.getExtendedOpacity() != opacity) label.setExtendedOpacity(opacity);
+        return label;
     }
 
     @Override

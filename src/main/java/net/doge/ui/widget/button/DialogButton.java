@@ -57,13 +57,28 @@ public class DialogButton extends BaseButton implements ExtendedOpacitySupported
     }
 
     public void transitionHighlightBg(boolean drawBgIncreasing) {
+        if (!isEnabled()) return;
         this.highlightBgIncreasing = drawBgIncreasing;
         if (highlightBgTimer.isRunning()) return;
         highlightBgTimer.start();
     }
 
     public void setHighlightBg(boolean highlightBg) {
+        if (!isEnabled()) return;
+        highlightBgTimer.stop();
         bgAlpha = highlightBg ? destBgAlpha : startBgAlpha;
+        repaint();
+    }
+
+    @Override
+    public void setEnabled(boolean enabled) {
+        super.setEnabled(enabled);
+        setCursor(Cursor.getPredefinedCursor(enabled ? Cursor.HAND_CURSOR : Cursor.DEFAULT_CURSOR));
+        if (!enabled && highlightBgTimer != null) {
+            highlightBgTimer.stop();
+            bgAlpha = startBgAlpha;
+            repaint();
+        }
     }
 
     public String getPlainText() {
@@ -86,7 +101,7 @@ public class DialogButton extends BaseButton implements ExtendedOpacitySupported
         Graphics2D g2d = GraphicsUtil.setup(g);
         // 画背景
         g2d.setColor(getForeground());
-        GraphicsUtil.srcOver(g2d, extendedOpacity * bgAlpha);
+        GraphicsUtil.srcOver(g2d, extendedOpacity * (isEnabled() ? bgAlpha : bgAlpha * 0.5f));
         int arc = ScaleUtil.scale(8);
         g2d.fillRoundRect(0, 0, getWidth(), getHeight(), arc, arc);
         GraphicsUtil.srcOver(g2d, extendedOpacity);

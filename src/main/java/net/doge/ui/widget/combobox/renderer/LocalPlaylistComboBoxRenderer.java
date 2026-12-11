@@ -24,7 +24,7 @@ public class LocalPlaylistComboBoxRenderer extends CustomComboBoxRenderer {
         LocalPlaylist playlist = (LocalPlaylist) value;
 
         label.setDrawBg(isSelected);
-        label.setText(playlist.getName());
+        label.setText(playlist == null ? "" : playlist.getName());
 
         return label;
     }

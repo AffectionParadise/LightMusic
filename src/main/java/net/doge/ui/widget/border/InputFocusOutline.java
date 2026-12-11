@@ -34,7 +34,12 @@ public final class InputFocusOutline {
 
     // 边框随焦点变化渐显或渐隐
     public void paint(Graphics g, int width, int height, float opacity) {
-        float alpha = opacity * 0.9f * focus.getProgress();
+        paintOutline(g, width, height, opacity * focus.getProgress());
+    }
+
+    // 文本框与可选按钮共用相同的强调边框
+    public static void paintOutline(Graphics g, int width, int height, float opacity) {
+        float alpha = opacity * 0.9f;
         int inset = ScaleUtil.scale(1);
         if (alpha <= 0f || width <= 2 * inset || height <= 2 * inset) return;
         Graphics2D canvas = GraphicsUtil.setup(g.create());

@@ -106,7 +106,7 @@ public final class NavigationButton extends BaseButton implements ExtendedOpacit
                 canvas.fillRoundRect(0, gap, getWidth(), getHeight() - 2 * gap, radius, radius);
             }
         }
-        float brightness = underline ? Math.max(progress, hoverProgress) : progress;
+        float brightness = underline ? Math.max(progress, 0.35f * hoverProgress) : progress;
         GraphicsUtil.srcOver(canvas, extendedOpacity * (0.75f + 0.25f * brightness));
         super.paintComponent(canvas);
         canvas.dispose();

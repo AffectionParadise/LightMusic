@@ -32,6 +32,14 @@ public final class OpacityTransition {
         return progress;
     }
 
+    // 页面切换时直接收起不属于目标页面的浮层
+    public void jumpTo(boolean active) {
+        float target = active ? 1f : 0f;
+        if (progress == target && to == target) return;
+        to = target;
+        finish();
+    }
+
     // 从当前透明度继续，快速切换状态时保留过渡的连续性
     public void transitionTo(boolean active) {
         float target = active ? 1f : 0f;

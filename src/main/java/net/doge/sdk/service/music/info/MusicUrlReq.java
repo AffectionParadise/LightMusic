@@ -48,7 +48,8 @@ public class MusicUrlReq {
             musicInfo.setDownQuality(AudioQuality.downQuality);
         } else {
             // 歌曲信息是完整的且音质与设置的音质相同
-            if (musicInfo.isIntegrated() && musicInfo.isPlayQualityMatch()) return;
+            if (musicInfo.hasPlayUrl() && musicInfo.isPlayQualityMatch()) return;
+            musicInfo.setPlayUrl(null);
             // 若无链接，直接换源
             String url = fetchMusicUrl(musicInfo, false);
             if (StringUtil.notEmpty(url)) musicInfo.setPlayUrl(url);
@@ -60,7 +61,7 @@ public class MusicUrlReq {
             else if (realUrl.contains(".flac")) musicInfo.setPlayFormat(Format.FLAC);
             else if (realUrl.contains(".m4a")) musicInfo.setPlayFormat(Format.M4A);
             // 更新音质
-            musicInfo.setPlayQuality(AudioQuality.playQuality);
+            musicInfo.setPlayQuality(AudioQuality.preferredPlaybackQuality());
         }
     }
 
@@ -68,18 +69,27 @@ public class MusicUrlReq {
      * 根据歌曲 id 获取歌曲地址
      */
     public String fetchMusicUrl(NetMusicInfo musicInfo, boolean forDownload) {
+        if (forDownload) return fetchMusicUrl(musicInfo, AudioQuality.downQuality);
+        int preferred = AudioQuality.preferredPlaybackQuality();
+        String url = fetchMusicUrl(musicInfo, preferred);
+        if (StringUtil.isEmpty(url) && preferred != AudioQuality.playQuality)
+            url = fetchMusicUrl(musicInfo, AudioQuality.playQuality);
+        return url;
+    }
+
+    private String fetchMusicUrl(NetMusicInfo musicInfo, int quality) {
         int source = musicInfo.getSource();
         switch (source) {
             case NetResourceSource.NC:
-                return NcMusicUrlReq.getInstance().fetchMusicUrl(musicInfo, forDownload);
+                return NcMusicUrlReq.getInstance().fetchMusicUrl(musicInfo, quality);
             case NetResourceSource.KG:
-                return KgMusicUrlReq.getInstance().fetchMusicUrl(musicInfo, forDownload);
+                return KgMusicUrlReq.getInstance().fetchMusicUrl(musicInfo, quality);
             case NetResourceSource.QQ:
-                return QqMusicUrlReq.getInstance().fetchMusicUrl(musicInfo, forDownload);
+                return QqMusicUrlReq.getInstance().fetchMusicUrl(musicInfo, quality);
             case NetResourceSource.KW:
-                return KwMusicUrlReq.getInstance().fetchMusicUrl(musicInfo, forDownload);
+                return KwMusicUrlReq.getInstance().fetchMusicUrl(musicInfo, quality);
             case NetResourceSource.MG:
-                return MgMusicUrlReq.getInstance().fetchMusicUrl(musicInfo, forDownload);
+                return MgMusicUrlReq.getInstance().fetchMusicUrl(musicInfo, quality);
             case NetResourceSource.QI:
                 return QiMusicUrlReq.getInstance().fetchMusicUrl(musicInfo);
             case NetResourceSource.HF:
@@ -87,19 +97,19 @@ public class MusicUrlReq {
             case NetResourceSource.GG:
                 return GgMusicUrlReq.getInstance().fetchMusicUrl(musicInfo);
             case NetResourceSource.FS:
-                return FsMusicUrlReq.getInstance().fetchMusicUrl(musicInfo, forDownload);
+                return FsMusicUrlReq.getInstance().fetchMusicUrl(musicInfo, quality);
             case NetResourceSource.XM:
                 return XmMusicUrlReq.getInstance().fetchMusicUrl(musicInfo);
             case NetResourceSource.ME:
-                return MeMusicUrlReq.getInstance().fetchMusicUrl(musicInfo, forDownload);
+                return MeMusicUrlReq.getInstance().fetchMusicUrl(musicInfo, quality);
             case NetResourceSource.BI:
                 return BiMusicUrlReq.getInstance().fetchMusicUrl(musicInfo);
             case NetResourceSource.FA:
                 return FaMusicUrlReq.getInstance().fetchMusicUrl(musicInfo);
             case NetResourceSource.LZ:
-                return LzMusicUrlReq.getInstance().fetchMusicUrl(musicInfo, forDownload);
+                return LzMusicUrlReq.getInstance().fetchMusicUrl(musicInfo, quality);
             case NetResourceSource.QS:
-                return QsMusicUrlReq.getInstance().fetchMusicUrl(musicInfo, forDownload);
+                return QsMusicUrlReq.getInstance().fetchMusicUrl(musicInfo, quality);
             default:
                 return "";
         }

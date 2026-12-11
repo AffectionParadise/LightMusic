@@ -61,17 +61,17 @@ The theme, layout, and playback content shown here may differ from the version y
 
 ## Features
 
-| Feature                    | What you can do                                                                                                                                                    |
-|----------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| Local library              | Add multiple tracks or import a folder, filter and sort tracks, and manage the queue and local playlists                                                           |
-| Online discovery           | Search for tracks across sources and browse recommendations, charts, playlists, albums, artists, radio, music videos, and users                                    |
-| Favorites and playlists    | Save online tracks and playlists, find public playlists on supported sources, and back up or restore local music lists and favorites                               |
-| Playback and audio         | Play in order, repeat a track or playlist, shuffle, or pause when a track ends. Adjust volume, equalizer settings, and channel balance                             |
-| Album cover animation      | The cover in the now-playing view scales with a jelly-like bounce when you pause or resume playback                                                                |
-| Lyrics                     | Follow the current line with spring animations and word-by-word highlights with a soft glow. View translations, romanization, or desktop lyrics, and adjust timing |
-| Lyric styles               | Switch between Normal and 40 Folia animations, including 52Hz, IronTime, and 21 LIZI effects                                                                       |
-| Music videos and downloads | Play music videos, set separate quality preferences for playback and downloads, and manage track, lyric, and video downloads                                       |
-| Interface                  | Use mini mode, customize themes, fonts, background effects, and the spectrum display, or hide individual sidebar tabs                                              |
+| Feature                    | What you can do                                                                                                                                                              |
+|----------------------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| Local library              | Add multiple tracks or import a folder, filter and sort tracks, and manage the queue and local playlists                                                                     |
+| Online discovery           | Search for tracks across sources and browse recommendations, charts, playlists, albums, artists, radio, music videos, and users                                              |
+| Favorites and playlists    | Save online tracks and playlists, find public playlists on supported sources, and back up or restore local music lists and favorites                                         |
+| Playback and audio         | Play in order, repeat a track or playlist, shuffle, or pause when a track ends. Open Audio Effects from the player bar to adjust speed, pitch, EQ, stereo, and filters live. |
+| Album cover animation      | The cover in the now-playing view scales with a jelly-like bounce when you pause or resume playback                                                                          |
+| Lyrics                     | Follow the current line with spring animations and word-by-word highlights with a soft glow. View translations, romanization, or desktop lyrics, and adjust timing           |
+| Lyric styles               | Switch between Normal and 40 Folia animations, including 52Hz, IronTime, and 21 LIZI effects                                                                                 |
+| Music videos and downloads | Play music videos, set separate quality preferences for playback and downloads, and manage track, lyric, and video downloads                                                 |
+| Interface                  | Use mini mode, customize themes, fonts, background effects, and the spectrum display, or hide individual sidebar tabs                                                        |
 
 Search results, playlist availability, lyrics, and audio or video quality depend on the source, the track, and the
 service status.
@@ -131,13 +131,13 @@ list, the context menu lets you queue tracks, add them to favorites, or locate t
 
 To switch the app to English, open **设置 → 常规**, choose **English** under **界面语言**, and restart LightMusic.
 
-| Settings tab       | Main options                                                                                                                                                 |
-|--------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| General            | Check for updates on startup, change the interface language and window close behavior, and back up or restore playlists                                      |
-| Appearance         | Font, window size, sidebar labels and tabs, playback buttons, desktop lyric lock, lyric list style, lyric alignment, spectrum height, and background effects |
-| Download & Cache   | Lyric downloads, preferred audio and video quality, track and music video download folders, cache location and size limit, and concurrent task count         |
-| Playback & History | Preferred audio and video quality, main window behavior during video playback, seek interval, channel balance, and playback and search history limits        |
-| Hotkey             | Turn shortcuts on or off and change the keys for playback, track navigation, seeking, and video fullscreen                                                   |
+| Settings tab       | Main options                                                                                                                                         |
+|--------------------|------------------------------------------------------------------------------------------------------------------------------------------------------|
+| General            | Check for updates on startup, change the interface language and window close behavior, and back up or restore playlists                              |
+| Appearance         | Font, window size, sidebar labels and tabs, playback buttons, desktop lyric lock, lyric list style, lyric alignment, and background effects          |
+| Download & Cache   | Lyric downloads, preferred audio and video quality, track and music video download folders, cache location and size limit, and concurrent task count |
+| Playback & History | Preferred audio and video quality, main window behavior during video playback, seek interval, and playback and search history limits                 |
+| Hotkey             | Turn shortcuts on or off and change the keys for playback, track navigation, seeking, and video fullscreen                                           |
 
 ### Default keyboard shortcuts
 
@@ -195,6 +195,36 @@ and `libexec/`.
 
 FLAC and other supported formats play directly through the installed decoders. Online playback also needs HTTP/TLS and
 the applicable streaming plugins. If playback reports a missing decoder, check the installed plugin set.
+
+### Audio effects and playback speed
+
+**Audio Effects** in the player bar opens Speed & Pitch, Equalizer, Soundstage, Special Effects, and Advanced tabs.
+The speed control shares its value with the player bar, and effects also apply to music videos. The master switch
+bypasses optional effects and keeps the current playback speed. Custom EQ presets are saved with the app configuration.
+Built-in presets cover common genres, vocals, dialogue, and frequency boosts and cuts. Upgrades preserve saved band
+gains and custom presets. The song details page shows the spectrum above the seek bar at 24 logical pixels high.
+
+Independent pitch control requires GStreamer's SoundTouch `pitch` element. Run `gst-inspect-1.0 pitch` to check the
+current
+runtime. The panel marks controls whose plugins are missing. Standard speed control preserves pitch with `scaletempo`,
+while tape mode changes pitch along with speed.
+When packaging the portable Windows build, include a JDK-compatible `gstreamer/` runtime and keep `gstsoundtouch.dll` in
+its
+plugin directory. Use `-Dlightmusic.gstreamer.plugin.path=<directory>` to load plugins from a separate location.
+[GStreamer SoundTouch documentation](https://gstreamer.freedesktop.org/documentation/soundtouch/pitch.html)
+
+### Playback transitions and audio output
+
+**Settings → Playback** offers normal switching, gapless playback, and crossfade, along with preloading, volume fades,
+and startup resume controls. Compatible tracks use GStreamer's `about-to-finish` signal for gapless playback.
+Crossfade plays two concurrent sessions through a shared device. Music playback uses shared output on Windows while
+crossfade is selected.
+
+**Settings → Audio Output** lets you follow the system default or pick a device and configure latency, sample rate,
+bit depth, resampling quality, and effect bypass. The volume panel includes a quick device switcher. Windows retries
+with shared mode if the exclusive endpoint fails to open. The endpoint negotiates the final sample rate and bit depth.
+Bit-perfect playback also depends on processing, software volume, format conversion, and the driver.
+[GStreamer WASAPI sink documentation](https://gstreamer.freedesktop.org/documentation/wasapi/wasapisink.html)
 
 ### Lyric animations fail to load
 

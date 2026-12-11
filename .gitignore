@@ -9,7 +9,6 @@ target/
 /download/
 /config.lmd
 /resource/folia/
-/gstreamer/
 
 ### IntelliJ IDEA ###
 .idea/modules.xml

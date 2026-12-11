@@ -12,7 +12,6 @@ import net.doge.ui.widget.button.CustomButton;
 import net.doge.ui.widget.label.CustomLabel;
 import net.doge.ui.widget.panel.CustomPanel;
 import net.doge.util.core.StringUtil;
-import net.doge.util.core.img.ImageUtil;
 import net.doge.util.core.text.HtmlUtil;
 import net.doge.util.ui.ScaleUtil;
 
@@ -74,19 +73,15 @@ public abstract class AbstractTitledDialog extends AbstractShadowDialog {
 
         UIStyle style = UIStyleStorage.currUIStyle;
         Color textColor = style.getTextColor();
-        Color iconColor = style.getIconColor();
 
         titleLabel.setForeground(textColor);
         titleLabel.setHorizontalAlignment(SwingConstants.LEFT);
         titleLabel.setPreferredSize(new Dimension(ScaleUtil.scale(600),
                 Math.max(ScaleUtil.scale(30), titleLabel.getPreferredSize().height)));
-        closeButton.setIcon(ImageUtil.dye(f.closeWindowIcon, iconColor));
-        // 关闭窗口
-        closeButton.addActionListener(e -> close());
         HDFlowLayout fl = new HDFlowLayout(HDFlowLayout.RIGHT);
         windowCtrlPanel.setLayout(fl);
         windowCtrlPanel.setMinimumSize(new HDDimension(40, 30));
-        windowCtrlPanel.add(closeButton);
+        windowCtrlPanel.add(createCloseSlot(closeButton));
         topPanel.setLayout(new BoxLayout(topPanel, BoxLayout.X_AXIS));
         topPanel.add(titleLabel);
         topPanel.add(CustomBox.createHorizontalGlue());

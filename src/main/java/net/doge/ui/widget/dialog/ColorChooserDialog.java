@@ -8,6 +8,7 @@ import net.doge.entity.core.color.HSL;
 import net.doge.entity.core.color.HSV;
 import net.doge.ui.MainFrame;
 import net.doge.ui.core.dimension.HDDimension;
+import net.doge.ui.widget.base.TextSelectionStyle;
 import net.doge.ui.widget.border.HDEmptyBorder;
 import net.doge.ui.widget.box.CustomBox;
 import net.doge.ui.widget.button.DialogButton;
@@ -209,7 +210,6 @@ public class ColorChooserDialog extends AbstractTitledDialog implements Document
         globalPanel.add(buttonPanel, BorderLayout.SOUTH);
 
         Color textColor = UIStyleStorage.currUIStyle.getTextColor();
-        Color darkerTextAlphaColor = ColorUtil.deriveAlpha(ColorUtil.darker(textColor), 0.5f);
 
         // 预设
         preLabel.setForeground(textColor);
@@ -297,29 +297,25 @@ public class ColorChooserDialog extends AbstractTitledDialog implements Document
         rLabel.setForeground(textColor);
         rTextField.setForeground(textColor);
         rTextField.setCaretColor(textColor);
-        rTextField.setSelectedTextColor(textColor);
-        rTextField.setSelectionColor(darkerTextAlphaColor);
+        TextSelectionStyle.apply(rTextField);
         rTextField.addDocumentListener(this);
 
         gLabel.setForeground(textColor);
         gTextField.setForeground(textColor);
         gTextField.setCaretColor(textColor);
-        gTextField.setSelectedTextColor(textColor);
-        gTextField.setSelectionColor(darkerTextAlphaColor);
+        TextSelectionStyle.apply(gTextField);
         gTextField.addDocumentListener(this);
 
         bLabel.setForeground(textColor);
         bTextField.setForeground(textColor);
         bTextField.setCaretColor(textColor);
-        bTextField.setSelectedTextColor(textColor);
-        bTextField.setSelectionColor(darkerTextAlphaColor);
+        TextSelectionStyle.apply(bTextField);
         bTextField.addDocumentListener(this);
 
         hexLabel.setForeground(textColor);
         hexTextField.setForeground(textColor);
         hexTextField.setCaretColor(textColor);
-        hexTextField.setSelectedTextColor(textColor);
-        hexTextField.setSelectionColor(darkerTextAlphaColor);
+        TextSelectionStyle.apply(hexTextField);
         hexTextField.setDocumentFilter(new LimitedDocumentFilter(7));
         hexTextField.addDocumentListener(this);
 

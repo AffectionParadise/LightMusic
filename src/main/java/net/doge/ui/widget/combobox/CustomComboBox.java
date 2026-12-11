@@ -11,6 +11,8 @@ import net.doge.util.ui.SwingUtil;
 
 import javax.swing.*;
 import java.awt.*;
+import java.awt.event.ComponentAdapter;
+import java.awt.event.ComponentEvent;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 
@@ -34,6 +36,12 @@ public class CustomComboBox<T> extends JComboBox<T> implements ExtendedOpacitySu
         setMaximumRowCount(15);
         setFont(Fonts.NORMAL);
         setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+        addComponentListener(new ComponentAdapter() {
+            @Override
+            public void componentResized(ComponentEvent e) {
+                if (getUI() instanceof CustomComboBoxUI) getPopup().scheduleResize();
+            }
+        });
 
         addMouseListener(new MouseAdapter() {
             @Override
@@ -79,6 +87,10 @@ public class CustomComboBox<T> extends JComboBox<T> implements ExtendedOpacitySu
 
     public CustomComboPopup getPopup() {
         return ((CustomComboBoxUI) getUI()).getPopup();
+    }
+
+    public void refreshItemWidths() {
+        if (getUI() instanceof CustomComboBoxUI) ((CustomComboBoxUI) getUI()).refreshItemWidths();
     }
 
     @Override

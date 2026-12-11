@@ -1,8 +1,8 @@
 package net.doge.ui.widget.slider.ui;
 
 import net.doge.constant.core.lang.I18n;
-import net.doge.entity.core.player.GstMediaSession;
 import net.doge.entity.core.player.MusicPlayer;
+import net.doge.entity.core.player.gstreamer.GstMediaSession;
 import net.doge.ui.MainFrame;
 import net.doge.ui.core.dimension.HDDimension;
 import net.doge.ui.widget.dialog.TipDialog;
@@ -13,7 +13,6 @@ import net.doge.util.ui.GraphicsUtil;
 import net.doge.util.ui.ScaleUtil;
 
 import javax.swing.*;
-import javax.swing.plaf.basic.BasicSliderUI;
 import java.awt.*;
 import java.awt.event.MouseEvent;
 import java.util.function.Supplier;
@@ -23,7 +22,7 @@ import java.util.function.Supplier;
  * @description 播放时间条自定义 UI
  * @date 2020/12/13
  */
-public class TimeSliderUI extends BasicSliderUI {
+public class TimeSliderUI extends FocuslessSliderUI {
     private static final long BUFFER_ANIMATION_NANOS = 220_000_000L;
 
     private final Color thumbColor;
@@ -53,8 +52,8 @@ public class TimeSliderUI extends BasicSliderUI {
         this.f = f;
         this.player = player;
         this.video = null;
-        dialog = new TipDialog(f, 0);
-        lyricDialog = isTimeBar ? new TipDialog(f, 0) : null;
+        dialog = createReadout(f);
+        lyricDialog = isTimeBar ? createReadout(f) : null;
         this.isTimeBar = isTimeBar;
     }
 
@@ -67,10 +66,18 @@ public class TimeSliderUI extends BasicSliderUI {
         this.f = f;
         this.player = null;
         this.video = video;
-        dialog = new TipDialog(f, 0);
+        dialog = createReadout(f);
         dialog.setAlwaysOnTop(true);
         lyricDialog = null;
         this.isTimeBar = isTimeBar;
+    }
+
+    // 滑条读数只提供反馈，显示时不改变主窗口焦点
+    private static TipDialog createReadout(MainFrame frame) {
+        TipDialog tip = new TipDialog(frame, 0);
+        tip.setFocusableWindowState(false);
+        tip.setAutoRequestFocus(false);
+        return tip;
     }
 
     @Override

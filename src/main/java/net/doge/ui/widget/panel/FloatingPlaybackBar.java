@@ -1,9 +1,6 @@
 package net.doge.ui.widget.panel;
 
-import net.doge.constant.core.ui.style.UIStyleStorage;
 import net.doge.ui.core.layout.PlaybackBarLayout;
-import net.doge.util.ui.ColorUtil;
-import net.doge.util.ui.GraphicsUtil;
 import net.doge.util.ui.ScaleUtil;
 
 import javax.swing.*;
@@ -17,7 +14,6 @@ import java.util.function.IntConsumer;
  * 将播放控件悬浮在主内容上方，并保留底下页面的可见层次。
  */
 public final class FloatingPlaybackBar extends CustomPanel {
-    private static final float SURFACE_OPACITY = 0.76f;
     private static final long MORPH_DURATION_NANOS = 360_000_000L;
     private static final int CONTROL_GROUPS = 5;
     private final int sideMargin = ScaleUtil.scale(14);
@@ -36,10 +32,12 @@ public final class FloatingPlaybackBar extends CustomPanel {
     private float startSidebarProgress;
     private long morphStarted;
     private int lastClearance;
+    private final FrostedSurface.ContentBackdrop backdrop;
 
     public FloatingPlaybackBar(GlobalPanel content, IntConsumer updateClearance) {
         super(null);
         this.content = content;
+        this.backdrop = new FrostedSurface.ContentBackdrop(content, this);
         this.updateClearance = updateClearance;
     }
 
@@ -81,6 +79,14 @@ public final class FloatingPlaybackBar extends CustomPanel {
 
     public boolean isMorphing() {
         return morph.isRunning();
+    }
+
+    boolean hasGlass() {
+        return sidebarProgress < 1f;
+    }
+
+    FrostedSurface.ContentBackdrop getBackdrop() {
+        return backdrop;
     }
 
     // 从当前各组位置继续移动，快速反向切换时也能接续
@@ -161,23 +167,9 @@ public final class FloatingPlaybackBar extends CustomPanel {
 
     @Override
     public void paintComponent(Graphics g) {
-        int width = getWidth(), height = getHeight();
         float remainingOpacity = 1f - sidebarProgress;
-        if (remainingOpacity <= 0f || width <= 0 || height <= 0) return;
-        Graphics2D canvas = GraphicsUtil.setup(g.create());
-        Color text = UIStyleStorage.currUIStyle.getTextColor();
-        Color tint = content.getBgDominantColor();
-        // 依据主题文字明暗选择底色，混入背景色相后用 SrcOver 叠加
-        int base = ColorUtil.luminance(text) >= 0.46 ? 18 : 242;
-        Color surface = new Color((3 * base + tint.getRed()) / 4,
-                (3 * base + tint.getGreen()) / 4, (3 * base + tint.getBlue()) / 4);
+        if (remainingOpacity <= 0f) return;
         int round = arc - Math.round(sidebarProgress * ScaleUtil.scale(26));
-        GraphicsUtil.srcOver(canvas, SURFACE_OPACITY * remainingOpacity);
-        canvas.setColor(surface);
-        canvas.fillRoundRect(0, 0, width, height, round, round);
-        GraphicsUtil.srcOver(canvas, 0.23f * remainingOpacity);
-        canvas.setColor(text);
-        canvas.drawRoundRect(0, 0, width - 1, height - 1, round, round);
-        canvas.dispose();
+        backdrop.paint(g, this, round, remainingOpacity);
     }
 }

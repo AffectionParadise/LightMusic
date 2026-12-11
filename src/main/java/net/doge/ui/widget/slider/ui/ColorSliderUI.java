@@ -6,7 +6,6 @@ import net.doge.util.ui.GraphicsUtil;
 import net.doge.util.ui.ScaleUtil;
 
 import javax.swing.*;
-import javax.swing.plaf.basic.BasicSliderUI;
 import java.awt.*;
 import java.awt.event.MouseEvent;
 
@@ -15,7 +14,7 @@ import java.awt.event.MouseEvent;
  * @description 颜色滑动条自定义 UI
  * @date 2020/12/13
  */
-public class ColorSliderUI extends BasicSliderUI {
+public class ColorSliderUI extends FocuslessSliderUI {
     private final ColorChooserDialog d;
 
     private final float[] ratios = {0, 0.125f, 0.25f, 0.375f, 0.5f, 0.625f, 0.75f, 0.875f, 1};

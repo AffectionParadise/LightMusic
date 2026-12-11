@@ -9,6 +9,7 @@ import net.doge.entity.service.AudioFile;
 import net.doge.entity.service.MediaInfo;
 import net.doge.ui.MainFrame;
 import net.doge.ui.core.layout.HDFlowLayout;
+import net.doge.ui.widget.base.TextSelectionStyle;
 import net.doge.ui.widget.border.HDEmptyBorder;
 import net.doge.ui.widget.box.CustomBox;
 import net.doge.ui.widget.button.DialogButton;
@@ -26,7 +27,6 @@ import net.doge.util.core.text.HtmlUtil;
 import net.doge.util.core.time.TimeUtil;
 import net.doge.util.media.DurationUtil;
 import net.doge.util.media.MediaUtil;
-import net.doge.util.ui.ColorUtil;
 import net.doge.util.ui.ScaleUtil;
 
 import javax.swing.*;
@@ -212,7 +212,6 @@ public class EditInfoDialog extends AbstractTitledDialog {
 
         UIStyle style = UIStyleStorage.currUIStyle;
         Color textColor = style.getTextColor();
-        Color darkerTextAlphaColor = ColorUtil.deriveAlpha(ColorUtil.darker(textColor), 0.5f);
         for (int i = 0, size = labels.length; i < size; i++) {
             // 左对齐容器
             CustomPanel panel = new CustomPanel(new HDFlowLayout(HDFlowLayout.LEFT));
@@ -235,8 +234,7 @@ public class EditInfoDialog extends AbstractTitledDialog {
                 CustomTextField textField = (CustomTextField) components[i];
                 textField.setForeground(textColor);
                 textField.setCaretColor(textColor);
-                textField.setSelectedTextColor(textColor);
-                textField.setSelectionColor(darkerTextAlphaColor);
+                TextSelectionStyle.apply(textField);
                 textField.setText((String) results[i]);
             } else if (components[i] instanceof CustomScrollPane) {
                 CustomScrollPane sp = (CustomScrollPane) components[i];
@@ -245,8 +243,7 @@ public class EditInfoDialog extends AbstractTitledDialog {
                 CustomTextArea textArea = (CustomTextArea) sp.getViewportView();
                 textArea.setForeground(textColor);
                 textArea.setCaretColor(textColor);
-                textArea.setSelectedTextColor(textColor);
-                textArea.setSelectionColor(darkerTextAlphaColor);
+                TextSelectionStyle.apply(textArea);
                 textArea.setText((String) results[i]);
             }
 //            else if (components[i] instanceof CustomComboBox) {

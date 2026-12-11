@@ -8,6 +8,7 @@ import net.doge.entity.core.ui.UIStyle;
 import net.doge.sdk.common.entity.CommonResult;
 import net.doge.ui.MainFrame;
 import net.doge.ui.core.layout.HDFlowLayout;
+import net.doge.ui.widget.base.TextSelectionStyle;
 import net.doge.ui.widget.border.HDEmptyBorder;
 import net.doge.ui.widget.box.CustomBox;
 import net.doge.ui.widget.button.CustomButton;
@@ -22,7 +23,6 @@ import net.doge.util.core.StringUtil;
 import net.doge.util.core.collection.ListUtil;
 import net.doge.util.core.img.ImageUtil;
 import net.doge.util.lmdata.manager.LMIconManager;
-import net.doge.util.ui.ColorUtil;
 import net.doge.util.ui.ScaleUtil;
 
 import javax.swing.*;
@@ -154,7 +154,6 @@ public abstract class ImageViewDialog extends AbstractTitledDialog {
 
         UIStyle style = UIStyleStorage.currUIStyle;
         Color textColor = style.getTextColor();
-        Color darkerTextAlphaColor = ColorUtil.deriveAlpha(ColorUtil.darker(textColor), 0.5f);
         Color iconColor = style.getIconColor();
 
         // 标签
@@ -231,8 +230,7 @@ public abstract class ImageViewDialog extends AbstractTitledDialog {
         });
         pageTextField.setForeground(textColor);
         pageTextField.setCaretColor(textColor);
-        pageTextField.setSelectedTextColor(textColor);
-        pageTextField.setSelectionColor(darkerTextAlphaColor);
+        TextSelectionStyle.apply(pageTextField);
         // 跳页按钮
         goButton.setToolTipText(GO_TIP);
         goButton.updateIconStyle();

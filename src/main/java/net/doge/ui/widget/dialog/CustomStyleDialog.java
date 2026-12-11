@@ -10,6 +10,7 @@ import net.doge.constant.core.ui.style.UIStyleStorage;
 import net.doge.entity.core.ui.UIStyle;
 import net.doge.ui.MainFrame;
 import net.doge.ui.core.layout.HDFlowLayout;
+import net.doge.ui.widget.base.TextSelectionStyle;
 import net.doge.ui.widget.border.HDEmptyBorder;
 import net.doge.ui.widget.box.CustomBox;
 import net.doge.ui.widget.button.DialogButton;
@@ -23,7 +24,6 @@ import net.doge.util.core.StringUtil;
 import net.doge.util.core.img.ImageUtil;
 import net.doge.util.core.io.FileUtil;
 import net.doge.util.lmdata.manager.LMStyleManager;
-import net.doge.util.ui.ColorUtil;
 import net.doge.util.ui.ScaleUtil;
 
 import javax.swing.*;
@@ -144,7 +144,6 @@ public class CustomStyleDialog extends AbstractTitledDialog implements DocumentL
         HDEmptyBorder eb = new HDEmptyBorder(0, 20, 0, 20);
 
         Color textColor = UIStyleStorage.currUIStyle.getTextColor();
-        Color darkerTextAlphaColor = ColorUtil.deriveAlpha(ColorUtil.darker(textColor), 0.5f);
         for (int i = 0, size = labels.length; i < size; i++) {
             // 左对齐容器
             CustomPanel panel = new CustomPanel(new HDFlowLayout(HDFlowLayout.LEFT));
@@ -157,8 +156,7 @@ public class CustomStyleDialog extends AbstractTitledDialog implements DocumentL
                 CustomTextField textField = (CustomTextField) components[i];
                 textField.setForeground(textColor);
                 textField.setCaretColor(textColor);
-                textField.setSelectedTextColor(textColor);
-                textField.setSelectionColor(darkerTextAlphaColor);
+                TextSelectionStyle.apply(textField);
                 textField.addDocumentListener(this);
                 textField.setText((String) results[i]);
             } else if (components[i] instanceof DialogButton) {

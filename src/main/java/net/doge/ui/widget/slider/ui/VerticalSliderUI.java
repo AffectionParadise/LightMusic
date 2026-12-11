@@ -5,7 +5,6 @@ import net.doge.util.ui.GraphicsUtil;
 import net.doge.util.ui.ScaleUtil;
 
 import javax.swing.*;
-import javax.swing.plaf.basic.BasicSliderUI;
 import java.awt.*;
 import java.awt.event.MouseEvent;
 
@@ -14,7 +13,7 @@ import java.awt.event.MouseEvent;
  * @description 垂直滑动条自定义 UI
  * @date 2020/12/13
  */
-public class VerticalSliderUI extends BasicSliderUI {
+public class VerticalSliderUI extends FocuslessSliderUI {
     private final Color thumbColor;
     private final Color trackColor;
 

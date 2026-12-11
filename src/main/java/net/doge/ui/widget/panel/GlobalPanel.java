@@ -26,6 +26,7 @@ public class GlobalPanel extends BasePanel {
 
     private BufferedImage lImg;
     private BufferedImage bgImg;
+    private volatile BufferedImage blurredBgImg;
     // 菜单与加载面板共用背景主色，避免在 EDT 重复提取调色板
     private Color bgDominantColor = Colors.DARK_GRAY;
     // 放大后的背景图，用于旋转
@@ -63,6 +64,8 @@ public class GlobalPanel extends BasePanel {
         lImgScaled = this.bgImgScaled;
         this.bgImg = bgImg;
         bgDominantColor = ImageUtil.getDominantColor(bgImg);
+        if (getLayout() instanceof BackgroundBorderLayout)
+            blurredBgImg = FrostedSurface.createBackdrop(bgImg, bgDominantColor);
         // 确保旋转后完全覆盖区域的最小放大 k 值
         SwingUtilities.invokeLater(() -> {
             int w = bgImg.getWidth(), h = bgImg.getHeight();

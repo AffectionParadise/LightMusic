@@ -103,7 +103,22 @@ public class NetMusicInfo implements MusicResource, NetResource, Downloadable {
 
     // 判断当前播放音质是否与设置的匹配
     public boolean isPlayQualityMatch() {
-        return playQuality == AudioQuality.playQuality;
+        return playQuality == AudioQuality.preferredPlaybackQuality();
+    }
+
+    // 为异步换源建立单独的请求对象，结果仅在原会话仍有效时应用
+    public NetMusicInfo copyForPlaybackUrl() {
+        NetMusicInfo copy = new NetMusicInfo();
+        copy.source = source;
+        copy.id = id;
+        copy.hash = hash;
+        copy.programId = programId;
+        copy.name = name;
+        copy.artist = artist;
+        copy.albumName = albumName;
+        copy.duration = duration;
+        copy.qualityType = qualityType;
+        return copy;
     }
 
     // 判断当前下载音质是否与设置的匹配

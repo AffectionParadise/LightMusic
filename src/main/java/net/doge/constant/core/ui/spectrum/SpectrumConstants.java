@@ -44,12 +44,10 @@ public class SpectrumConstants {
     public static final int THRESHOLD = -80;
     // UI 更新频谱 Timer 时间间隔(ms)
     public static final int TIMER_INTERVAL = 10;
-    // 频谱条数量(由界面宽度决定)
-    public static int barNum;
+    // 进度条上方频谱的默认高度
+    public static final int VIEW_HEIGHT = ScaleUtil.scale(24);
     // 频谱每条宽度
-    public static final int BAR_WIDTH = ScaleUtil.scale(7);
-    // 频谱最大高度(DPI 像素)
-    public static int maxBarHeight = 100;
+    public static final int BAR_WIDTH = ScaleUtil.scale(4);
     // 频谱条与条之间的间距
-    public static final int BAR_GAP = ScaleUtil.scale(3);
+    public static final int BAR_GAP = ScaleUtil.scale(2);
 }

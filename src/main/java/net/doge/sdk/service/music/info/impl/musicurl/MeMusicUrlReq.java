@@ -26,6 +26,10 @@ public class MeMusicUrlReq {
      * 根据歌曲 id 获取歌曲地址
      */
     public String fetchMusicUrl(NetMusicInfo musicInfo, boolean forDownload) {
+        return fetchMusicUrl(musicInfo, forDownload ? AudioQuality.downQuality : AudioQuality.preferredPlaybackQuality());
+    }
+
+    public String fetchMusicUrl(NetMusicInfo musicInfo, int requestedQuality) {
         String id = musicInfo.getId();
         Map<String, Object> params = new HashMap<>();
         params.put("soundid", id);
@@ -33,7 +37,7 @@ public class MeMusicUrlReq {
                 .queryParams(params)
                 .executeAsStr();
         JSONObject data = JSONObject.parseObject(songBody).getJSONObject("info").getJSONObject("sound");
-        int quality = forDownload ? AudioQuality.downQuality : AudioQuality.playQuality;
+        int quality = requestedQuality;
         return data.getString(quality == AudioQuality.STANDARD ? "soundurl_128" : "soundurl");
     }
 }

@@ -1,8 +1,11 @@
 package net.doge.ui.widget.dialog.base;
 
-import lombok.Setter;
+import net.doge.constant.core.lang.I18n;
 import net.doge.constant.core.ui.Colors;
 import net.doge.ui.MainFrame;
+import net.doge.ui.core.dimension.HDDimension;
+import net.doge.ui.widget.button.CustomButton;
+import net.doge.ui.widget.panel.CustomPanel;
 import net.doge.util.ui.ColorUtil;
 import net.doge.util.ui.GraphicsUtil;
 import net.doge.util.ui.ScaleUtil;
@@ -47,12 +50,23 @@ public abstract class AbstractShadowDialog extends BaseDialog {
         globalPanel.setBgImg(img);
     }
 
+    // 使用固定尺寸的关闭按钮，留位随标题栏高度垂直居中
+    protected final CustomPanel createCloseSlot(CustomButton button) {
+        button.setPreferredSize(new HDDimension(34, 34));
+        button.setStyledIcon(f.closeWindowIcon);
+        button.setToolTipText(I18n.getText("closeWindowTip"));
+        button.getAccessibleContext().setAccessibleName(button.getToolTipText());
+        button.addActionListener(e -> close());
+        CustomPanel slot = new CustomPanel(new GridBagLayout());
+        slot.add(button);
+        return slot;
+    }
+
     protected void close() {
         if (f != null) f.currDialogs.remove(this);
         dispose();
     }
 
-    @Setter
     protected class DialogPanel extends JPanel {
         private BufferedImage bgImg;
 

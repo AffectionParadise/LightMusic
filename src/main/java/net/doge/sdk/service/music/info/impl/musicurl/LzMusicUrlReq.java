@@ -28,6 +28,10 @@ public class LzMusicUrlReq {
      * 根据歌曲 id 获取歌曲地址
      */
     public String fetchMusicUrl(NetMusicInfo musicInfo, boolean forDownload) {
+        return fetchMusicUrl(musicInfo, forDownload ? AudioQuality.downQuality : AudioQuality.preferredPlaybackQuality());
+    }
+
+    public String fetchMusicUrl(NetMusicInfo musicInfo, int requestedQuality) {
         String id = musicInfo.getId();
         String albumId = musicInfo.getAlbumId();
         String albumSongBody = HttpRequest.get(SONG_URL_LZ_API)
@@ -37,7 +41,7 @@ public class LzMusicUrlReq {
         String albumSongJsonStr = article.attr("data-tracks");
         JSONArray songArray = JSONArray.parseArray(albumSongJsonStr);
         JSONObject songJson = JsonUtil.findObject(songArray, "track_id", id);
-        int quality = forDownload ? AudioQuality.downQuality : AudioQuality.playQuality;
+        int quality = requestedQuality;
         return songJson.getString(quality == AudioQuality.STANDARD ? "audio_url" : "hq_audio_url");
     }
 }

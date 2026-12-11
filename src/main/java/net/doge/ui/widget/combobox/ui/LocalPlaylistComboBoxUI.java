@@ -2,7 +2,6 @@ package net.doge.ui.widget.combobox.ui;
 
 import net.doge.entity.service.LocalPlaylist;
 import net.doge.ui.MainFrame;
-import net.doge.ui.core.dimension.HDDimension;
 import net.doge.ui.widget.combobox.CustomComboBox;
 import net.doge.ui.widget.combobox.renderer.LocalPlaylistComboBoxRenderer;
 import net.doge.ui.widget.combobox.ui.base.CustomComboBoxUI;
@@ -21,6 +20,5 @@ public class LocalPlaylistComboBoxUI extends CustomComboBoxUI {
         super(comboBox, f, width);
         // 下拉列表渲染
         comboBox.setRenderer(new LocalPlaylistComboBoxRenderer(comboBox));
-        comboBox.setMaximumSize(new HDDimension(width, 30));
     }
 }

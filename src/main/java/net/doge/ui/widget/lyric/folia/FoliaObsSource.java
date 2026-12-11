@@ -68,8 +68,8 @@ final class FoliaObsSource implements AutoCloseable {
     }
 
     // Folia 使用自己的高频时钟，LightMusic 发送时间锚点用于播放、暂停和跳转
-    void updateClock(double time, double duration, double rate, double offset, boolean playing) {
-        clock = event("clock", JSONObject.of("currentTime", time, "duration", duration, "playbackRate", rate,
+    void updateClock(double time, double duration, double speed, double offset, boolean playing) {
+        clock = event("clock", JSONObject.of("currentTime", time, "duration", duration, "playbackRate", speed,
                 "lyricOffsetMs", -offset * 1000, "playerState", playing ? "PLAYING" : "PAUSED",
                 "sentAtMs", System.currentTimeMillis()));
     }

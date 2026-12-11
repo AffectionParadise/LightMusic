@@ -11,17 +11,24 @@ import net.doge.constant.core.ui.IconSizes;
 import net.doge.constant.core.ui.image.BackgroundEffectConstants;
 import net.doge.constant.core.ui.lyric.LyricAlignment;
 import net.doge.constant.core.ui.lyric.LyricListStyle;
-import net.doge.constant.core.ui.spectrum.SpectrumConstants;
 import net.doge.constant.core.ui.style.UIStyleStorage;
 import net.doge.constant.core.ui.window.CloseWindowOptions;
 import net.doge.constant.core.ui.window.WindowSize;
 import net.doge.constant.core.ui.window.WindowState;
+import net.doge.entity.core.player.PlaybackPreferences;
+import net.doge.entity.core.player.gstreamer.AudioDevices;
+import net.doge.entity.core.player.gstreamer.AudioEffectSettings;
+import net.doge.entity.core.player.gstreamer.AudioOutputSettings;
+import net.doge.entity.core.player.gstreamer.MediaNetworkSettings;
 import net.doge.entity.core.ui.UIStyle;
 import net.doge.ui.MainFrame;
 import net.doge.ui.core.dimension.HDDimension;
 import net.doge.ui.core.layout.HDFlowLayout;
 import net.doge.ui.core.layout.KeywordFlowLayout;
+import net.doge.ui.core.layout.SettingControlColumn;
+import net.doge.ui.core.layout.SettingRowLayout;
 import net.doge.ui.widget.base.SlidingUnderline;
+import net.doge.ui.widget.base.TextSelectionStyle;
 import net.doge.ui.widget.border.HDEmptyBorder;
 import net.doge.ui.widget.box.CustomBox;
 import net.doge.ui.widget.button.DialogButton;
@@ -31,10 +38,10 @@ import net.doge.ui.widget.combobox.CustomComboBox;
 import net.doge.ui.widget.combobox.ui.StringComboBoxUI;
 import net.doge.ui.widget.dialog.base.AbstractTitledDialog;
 import net.doge.ui.widget.label.CustomLabel;
-import net.doge.ui.widget.panel.CustomPanel;
-import net.doge.ui.widget.panel.RoundedCard;
+import net.doge.ui.widget.panel.*;
 import net.doge.ui.widget.pathchooser.PathChooser;
 import net.doge.ui.widget.scrollpane.CustomScrollPane;
+import net.doge.ui.widget.spinner.CustomSpinner;
 import net.doge.ui.widget.textfield.CustomTextField;
 import net.doge.ui.widget.textfield.filter.LimitedDocumentFilter;
 import net.doge.util.core.StringUtil;
@@ -60,6 +67,7 @@ import java.io.IOException;
 import java.nio.file.*;
 import java.nio.file.attribute.BasicFileAttributes;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
 import java.util.concurrent.ExecutionException;
@@ -72,6 +80,38 @@ import java.util.concurrent.ThreadPoolExecutor;
  * @date 2020/12/15
  */
 public class SettingDialog extends AbstractTitledDialog {
+    private final SettingControlColumn comboColumn = new SettingControlColumn();
+    private final SettingControlColumn fieldColumn = new SettingControlColumn();
+    private final SettingControlColumn spinnerColumn = new SettingControlColumn();
+    private static final int[] OUTPUT_RATES = {0, 44100, 48000, 88200, 96000, 176400, 192000};
+    private static final int[] OUTPUT_BITS = {0, 16, 24, 32};
+    private final SegmentedControl transitionMode = new SegmentedControl(I18n.getText("settingsTransitionNormal"),
+            I18n.getText("settingsTransitionGapless"), I18n.getText("settingsTransitionCrossfade"));
+    private final CustomSpinner crossfadeSeconds = new CustomSpinner(5, 1, 12, 1);
+    private final CustomCheckBox preloadTrack = new CustomCheckBox(I18n.getText("settingsPreloadTrack"));
+    private final CustomCheckBox smoothPause = new CustomCheckBox(I18n.getText("settingsSmoothPause"));
+    private final CustomCheckBox fadeStop = new CustomCheckBox(I18n.getText("settingsFadeStop"));
+    private final CustomCheckBox replayGain = new CustomCheckBox(I18n.getText("settingsReplayGain"));
+    private final CustomCheckBox rememberPosition = new CustomCheckBox(I18n.getText("settingsRememberPosition"));
+    private final CustomCheckBox autoResume = new CustomCheckBox(I18n.getText("settingsAutoResume"));
+    private final CustomCheckBox keepEffects = new CustomCheckBox(I18n.getText("settingsKeepEffects"));
+    private final CustomComboBox<String> outputDevice = new CustomComboBox<>();
+    private final SegmentedControl outputMode = new SegmentedControl(I18n.getText("settingsAudioAutoShort"),
+            I18n.getText("settingsAudioWasapi"), I18n.getText("settingsAudioExclusive"));
+    private final CustomComboBox<String> outputRate = new CustomComboBox<>();
+    private final SegmentedControl outputBits = new SegmentedControl(outputChoices(OUTPUT_BITS, " bit", "settingsAudioAutoShort"));
+    private final CustomSpinner resampleQuality = new CustomSpinner(4, 0, 10, 1);
+    private final CustomSpinner networkRetries = new CustomSpinner(2, 0, 5, 1);
+    private final CustomSpinner networkTimeout = new CustomSpinner(15, 3, 120, 1);
+    private final CustomSpinner networkBuffer = new CustomSpinner(4, 1, 64, 1);
+    private final CustomSpinner networkBufferSeconds = new CustomSpinner(0, 0, 30, 1);
+    private final CustomTextField networkProxy = new CustomTextField(20);
+    private final CustomCheckBox mediaDiskCache = new CustomCheckBox(I18n.getText("settingsMediaDiskCache"));
+    private final CustomCheckBox preferLossless = new CustomCheckBox(I18n.getText("settingsPreferLossless"));
+    private final CustomCheckBox lowLatency = new CustomCheckBox(I18n.getText("settingsAudioLowLatency"));
+    private final CustomCheckBox bypassEffects = new CustomCheckBox(I18n.getText("settingsAudioBypass"));
+    private List<AudioDevices.Device> audioDevices = java.util.Collections.emptyList();
+    private boolean offeredWasapi;
     private static final long ANCHOR_SCROLL_DURATION_NANOS = 300_000_000L;
     private static final long CARD_EMPHASIS_RISE_NANOS = 90_000_000L;
     private static final long CARD_EMPHASIS_HOLD_NANOS = 180_000_000L;
@@ -80,7 +120,6 @@ public class SettingDialog extends AbstractTitledDialog {
     private final Color textColor = style.getTextColor();
     private final Color iconColor = style.getIconColor();
     private final Color secondaryTextColor = ColorUtil.deriveAlpha(textColor, 0.8f);
-    private final Color selectionColor = ColorUtil.deriveAlpha(style.getSelectedColor(), 0.32f);
     private final int WIDTH = ScaleUtil.scale(920);
     private final int HEIGHT = ScaleUtil.scale(670);
     private final int SIDEBAR_WIDTH = ScaleUtil.scale(208);
@@ -150,23 +189,22 @@ public class SettingDialog extends AbstractTitledDialog {
     private final CustomCheckBox autoUpdateCheckBox = new CustomCheckBox(I18n.getText("autoUpdate"));
     private final CustomPanel langPanel = new CustomPanel();
     private final CustomLabel langLabel = new CustomLabel(I18n.getText("lang"));
-    private final CustomComboBox<String> langComboBox = new CustomComboBox<>();
+    private final SegmentedControl langOptions = new SegmentedControl(I18n.getLanguageNames());
     private final CustomPanel closeOptionPanel = new CustomPanel();
     private final CustomLabel closeOptionLabel = new CustomLabel(I18n.getText("closeOption"));
-    private final CustomComboBox<String> closeOptionComboBox = new CustomComboBox<>();
+    private final SegmentedControl closeOptions = new SegmentedControl(CloseWindowOptions.NAMES);
     private final CustomPanel backupPanel = new CustomPanel();
     private final CustomLabel backupLabel = new CustomLabel(I18n.getText("backupAndRestore"));
 
     // 外观
     private final CustomPanel fontPanel = new CustomPanel();
     private final CustomLabel fontLabel = new CustomLabel(I18n.getText("font"));
-    private final CustomComboBox<String> fontComboBox = new CustomComboBox<>();
+    private final SegmentedControl fontOptions = new SegmentedControl(Fonts.NAMES);
     private final CustomPanel windowSizePanel = new CustomPanel();
     private final CustomLabel windowSizeLabel = new CustomLabel(I18n.getText("windowSize"));
     private final CustomComboBox<String> windowSizeComboBox = new CustomComboBox<>();
     private final CustomPanel showTabTextPanel = new CustomPanel();
     private final CustomCheckBox showTabTextCheckBox = new CustomCheckBox(I18n.getText("showTabText"));
-    private final CustomPanel tabEnabledGroupPanel = new CustomPanel();
     private final CustomCheckBox recommendTabEnabledCheckBox = new CustomCheckBox(I18n.getText("netRecommend"));
     private final CustomCheckBox rankTabEnabledCheckBox = new CustomCheckBox(I18n.getText("netRank"));
     private final CustomCheckBox playlistTabEnabledCheckBox = new CustomCheckBox(I18n.getText("netPlaylist"));
@@ -190,11 +228,7 @@ public class SettingDialog extends AbstractTitledDialog {
     private final CustomComboBox<String> lyricListStyleComboBox = new CustomComboBox<>();
     private final CustomPanel lyricAlignmentPanel = new CustomPanel();
     private final CustomLabel lyricAlignmentLabel = new CustomLabel(I18n.getText("lyricAlignment"));
-    private final CustomComboBox<String> lyricAlignmentComboBox = new CustomComboBox<>();
-    private final int specMaxHeightLimit = 150;
-    private final CustomPanel specMaxHeightPanel = new CustomPanel();
-    private final CustomLabel specMaxHeightLabel = new CustomLabel(String.format(I18n.getText("specMaxHeight"), specMaxHeightLimit));
-    private final CustomTextField specMaxHeightTextField = new CustomTextField(10);
+    private final SegmentedControl lyricAlignmentOptions = new SegmentedControl(LyricAlignment.NAMES);
     private final CustomPanel gsFactorPanel = new CustomPanel();
     private final CustomLabel gsFactorLabel = new CustomLabel(I18n.getText("gsFactor"));
     private final CustomComboBox<String> gsFactorComboBox = new CustomComboBox<>();
@@ -243,9 +277,6 @@ public class SettingDialog extends AbstractTitledDialog {
     private final CustomPanel fobPanel = new CustomPanel();
     private final CustomLabel fobLabel = new CustomLabel(I18n.getText("fob"));
     private final CustomComboBox<String> fobComboBox = new CustomComboBox<>();
-    private final CustomPanel balancePanel = new CustomPanel();
-    private final CustomLabel balanceLabel = new CustomLabel(I18n.getText("balance"));
-    private final CustomComboBox<String> balanceComboBox = new CustomComboBox<>();
     private final int maxHistoryCountLimit = 500;
     private final CustomPanel maxHistoryCountPanel = new CustomPanel();
     private final CustomLabel maxHistoryCountLabel = new CustomLabel(String.format(I18n.getText("maxHistoryCount"), maxHistoryCountLimit));
@@ -264,8 +295,7 @@ public class SettingDialog extends AbstractTitledDialog {
     private final List<Integer> videoFullScreenKeys = new ArrayList<>();
     private final List<Integer> currKeys = new ArrayList<>();
     private final CustomPanel keyPanel = new CustomPanel();
-    private final CustomLabel keyLabel = new CustomLabel(I18n.getText("key"));
-    private final CustomCheckBox enableKeyCheckBox = new CustomCheckBox(I18n.getText("enableKey"));
+    private final CustomCheckBox enableKeyCheckBox = new CustomCheckBox(I18n.getText("key"));
     private final CustomPanel playOrPausePanel = new CustomPanel();
     private final CustomLabel playOrPauseLabel = new CustomLabel(I18n.getText("playOrPause"));
     private final CustomTextField playOrPauseTextField = new CustomTextField(10);
@@ -288,6 +318,8 @@ public class SettingDialog extends AbstractTitledDialog {
     private final DialogButton okButton;
     private final DialogButton applyButton;
     private final DialogButton cancelButton;
+    private SettingsPage enginePage;
+    private PlaybackDiagnosticsView playbackDiagnostics;
 
     public SettingDialog(MainFrame f) {
         super(f, I18n.getText("settingTitle"));
@@ -313,7 +345,17 @@ public class SettingDialog extends AbstractTitledDialog {
         updateBgImg();
 
         f.currDialogs.add(this);
-        setVisible(true);
+        Timer watchDevices = new Timer(1000, e -> {
+            if (audioDevices != AudioDevices.getDevices() || offeredWasapi != AudioDevices.supportsWasapi())
+                refreshAudioDeviceOptions(selectedAudioDevice(), selectedOutputMode());
+        });
+        watchDevices.start();
+        try {
+            setVisible(true);
+        } finally {
+            watchDevices.stop();
+            playbackDiagnostics.setActive(false);
+        }
     }
 
     private void initView() {
@@ -322,13 +364,18 @@ public class SettingDialog extends AbstractTitledDialog {
                 addPage(interfaceGroup, "settingsLyrics", "control.lyricStyle"));
         CustomBox musicGroup = addNavigationGroup("settingsGroupMusic");
         initPlaybackView(addPage(musicGroup, "settingsPlayback", "control.play"));
+        initAudioOutputView(addPage(musicGroup, "settingsAudioOutput", "control.sound"));
         initDownloadView(addPage(musicGroup, "settingsDownloads", "control.download"));
         CustomBox applicationGroup = addNavigationGroup("settingsGroupApplication");
         initGeneralView(addPage(applicationGroup, "generalTab", "menu.settings"));
-        initStorageView(addPage(applicationGroup, "settingsStorage", "menu.folder"));
-        initHotKeyView(addPage(addNavigationGroup("settingsGroupAdvanced"), "hotkey", "tab.playQueue"));
+        initStorageView(addPage(applicationGroup, "settingsNetworkCache", "menu.folder"));
+        CustomBox advancedGroup = addNavigationGroup("settingsGroupAdvanced");
+        enginePage = addPage(advancedGroup, "settingsPlaybackEngine", "control.equalizer");
+        initEngineView(enginePage);
+        initHotKeyView(addPage(advancedGroup, "hotkey", "tab.playQueue"));
 
         configureScrollPane(settingsScrollPane);
+        settingsScrollPane.setVerticalScrollBarPolicy(ScrollPaneConstants.VERTICAL_SCROLLBAR_ALWAYS);
         settingsScrollPane.getViewport().addChangeListener(e -> updateActiveAnchor());
         settingsScrollPane.addMouseWheelListener(e -> {
             if (scrollTarget == null) return;
@@ -341,6 +388,7 @@ public class SettingDialog extends AbstractTitledDialog {
             SwingUtilities.invokeLater(this::updateActiveAnchor);
         });
         noResultsLabel.setForeground(secondaryTextColor);
+        Container closeSlot = closeButton.getParent();
         topPanel.removeAll();
         topPanel.setLayout(new BorderLayout(ScaleUtil.scale(12), 0));
         topPanel.setBorder(new HDEmptyBorder(12, 20, 8, 18));
@@ -349,7 +397,7 @@ public class SettingDialog extends AbstractTitledDialog {
         closeButton.setToolTipText(I18n.getText("settingsClose"));
         closeButton.getAccessibleContext().setAccessibleName(closeButton.getToolTipText());
         topPanel.add(titleLabel, BorderLayout.CENTER);
-        topPanel.add(closeButton, BorderLayout.LINE_END);
+        topPanel.add(closeSlot, BorderLayout.LINE_END);
         anchorBar.setBorder(new HDEmptyBorder(0, 12, 0, 16));
         CustomPanel header = new CustomPanel(new BorderLayout());
         header.add(topPanel, BorderLayout.NORTH);
@@ -381,8 +429,8 @@ public class SettingDialog extends AbstractTitledDialog {
     // 应用语言、关闭行为、更新和历史
     private void initGeneralView(SettingsPage page) {
         CustomBox application = addCard(page, "settingsApplicationBehavior").rows;
-        addComboRow(application, langPanel, langLabel, langComboBox, I18n.NAMES);
-        addComboRow(application, closeOptionPanel, closeOptionLabel, closeOptionComboBox, CloseWindowOptions.NAMES);
+        addSettingRow(application, langPanel, langLabel, langOptions);
+        addSettingRow(application, closeOptionPanel, closeOptionLabel, closeOptions);
         addSettingRow(application, autoUpdatePanel, autoUpdateCheckBox);
 
         CustomBox history = addCard(page, "settingsHistory").rows;
@@ -433,22 +481,18 @@ public class SettingDialog extends AbstractTitledDialog {
     // 将界面、动态效果和歌词设置拆分成可独立浏览的分组
     private void initAppearanceView(SettingsPage page, SettingsPage lyricsPage) {
         CustomBox window = addCard(page, "settingsWindowAndText").rows;
-        addComboRow(window, fontPanel, fontLabel, fontComboBox, Fonts.NAMES);
+        addSettingRow(window, fontPanel, fontLabel, fontOptions);
         addComboRow(window, windowSizePanel, windowSizeLabel, windowSizeComboBox, WindowSize.NAMES);
 
         CustomBox sidebar = addCard(page, "settingsNavigation").rows;
         addSettingRow(sidebar, showTabTextPanel, showTabTextCheckBox);
-        addSettingRow(sidebar, new CustomPanel(), recommendTabEnabledCheckBox, rankTabEnabledCheckBox);
+        addSettingRow(sidebar, new CustomPanel(), recommendTabEnabledCheckBox);
+        addSettingRow(sidebar, new CustomPanel(), rankTabEnabledCheckBox);
 
         CustomBox musicHall = addCard(page, "settingsMusicHallSearch").rows;
-        GridLayout enabledTabsLayout = new GridLayout(0, 2, ScaleUtil.scale(10), ScaleUtil.scale(6));
-        tabEnabledGroupPanel.setLayout(enabledTabsLayout);
-        addSettingComponents(tabEnabledGroupPanel, playlistTabEnabledCheckBox, albumTabEnabledCheckBox, artistTabEnabledCheckBox,
-                radioTabEnabledCheckBox, mvTabEnabledCheckBox, userTabEnabledCheckBox);
-        tabEnabledGroupPanel.setBorder(new HDEmptyBorder(4, 0, 4, 0));
-        if (tabEnabledGroupPanel.getPreferredSize().width > getSettingRowWidth()) enabledTabsLayout.setColumns(1);
-        tabEnabledGroupPanel.setMaximumSize(new Dimension(Integer.MAX_VALUE, tabEnabledGroupPanel.getPreferredSize().height));
-        musicHall.add(tabEnabledGroupPanel);
+        for (CustomCheckBox checkBox : new CustomCheckBox[]{playlistTabEnabledCheckBox, albumTabEnabledCheckBox,
+                artistTabEnabledCheckBox, radioTabEnabledCheckBox, mvTabEnabledCheckBox, userTabEnabledCheckBox})
+            addSettingRow(musicHall, new CustomPanel(), checkBox);
 
         CustomBox player = addCard(page, "settingsPlayerButtons").rows;
         addSettingRow(player, showSheetButtonPanel, showSheetButtonCheckBox);
@@ -457,16 +501,16 @@ public class SettingDialog extends AbstractTitledDialog {
         CustomBox cover = addCard(page, "settingsCoverEffects").rows;
         addSettingRow(cover, albumCoverJellyPanel, albumCoverJellyCheckBox);
         addSettingRow(cover, albumCoverTiltPanel, albumCoverTiltCheckBox);
-        CustomBox background = addCard(page, "settingsBackgroundSpectrum").rows;
-        specMaxHeightTextField.setDocumentFilter(new LimitedDocumentFilter(0, specMaxHeightLimit));
-        addSettingRow(background, specMaxHeightPanel, specMaxHeightLabel, specMaxHeightTextField);
+        CustomBox background = addCard(page, "settingsBackground").rows;
         addComboRow(background, gsFactorPanel, gsFactorLabel, gsFactorComboBox, BackgroundEffectConstants.GAUSSIAN_FACTOR_NAME);
         addComboRow(background, darkerFactorPanel, darkerFactorLabel, darkerFactorComboBox, BackgroundEffectConstants.DARKER_FACTOR_NAME);
 
         CustomBox lyricList = addCard(lyricsPage, "settingsLyricList").rows;
-        addComboRow(lyricList, lyricListStylePanel, lyricListStyleLabel, lyricListStyleComboBox, LyricListStyle.getNames());
-        addComboRow(lyricList, lyricAlignmentPanel, lyricAlignmentLabel, lyricAlignmentComboBox, LyricAlignment.NAMES);
-        addSettingRow(addCard(lyricsPage, "settingsDesktopLyrics").rows, lockDesktopLyricPanel, lockDesktopLyricCheckBox);
+        addDescribedComboRow(lyricList, lyricListStylePanel, "settingsLyricListStyleHelp",
+                lyricListStyleLabel, lyricListStyleComboBox, LyricListStyle.getNames());
+        addSettingRow(lyricList, lyricAlignmentPanel, lyricAlignmentLabel, lyricAlignmentOptions);
+        addDescribedSettingRow(addCard(lyricsPage, "settingsDesktopLyrics").rows, lockDesktopLyricPanel,
+                "settingsLockDesktopLyricHelp", lockDesktopLyricCheckBox);
     }
 
     // 下载音质、任务数量及歌词下载选项
@@ -479,15 +523,23 @@ public class SettingDialog extends AbstractTitledDialog {
                 maxConcurrentTaskCountLabel, maxConcurrentTaskCountTextField);
         CustomBox lyrics = addCard(page, "settingsDownloadLyrics").rows;
         addSettingRow(lyrics, autoDownloadLyricPanel, autoDownloadLyricCheckBox);
-        addSettingRow(lyrics, verbatimTimelinePanel, verbatimTimelineCheckBox);
+        addDescribedSettingRow(lyrics, verbatimTimelinePanel, "settingsVerbatimTimelineHelp", verbatimTimelineCheckBox);
     }
 
     // 缓存配置、实际占用和播放列表备份依次排列
     private void initStorageView(SettingsPage page) {
+        CustomBox network = addCard(page, "settingsMediaNetwork").rows;
+        addDescribedSettingRow(network, new CustomPanel(), "settingsNetworkRetriesHelp",
+                label("settingsNetworkRetries", textColor), networkRetries);
+        addDescribedSettingRow(network, new CustomPanel(), "settingsNetworkTimeoutHelp",
+                label("settingsNetworkTimeout", textColor), networkTimeout);
+        addDescribedSettingRow(network, new CustomPanel(), "settingsNetworkProxyHelp",
+                label("settingsNetworkProxy", textColor), networkProxy);
         CustomBox cache = addCard(page, "settingsMediaCache").rows;
+        addDescribedSettingRow(cache, new CustomPanel(), "settingsMediaDiskCacheHelp", mediaDiskCache);
         addDirectoryRow(cache, cachePanel, cacheLabel, cachePathTextField);
         maxCacheSizeTextField.setDocumentFilter(new LimitedDocumentFilter(0, maxCacheSizeLimit));
-        addSettingRow(cache, maxCacheSizePanel, maxCacheSizeLabel, maxCacheSizeTextField);
+        addDescribedSettingRow(cache, maxCacheSizePanel, "settingsMaxCacheSizeHelp", maxCacheSizeLabel, maxCacheSizeTextField);
         CustomBox downloads = addCard(page, "settingsDownloadDirectories").rows;
         addDirectoryRow(downloads, musicDownPanel, musicDownLabel, musicDownPathTextField);
         addDirectoryRow(downloads, mvDownPanel, mvDownLabel, mvDownPathTextField);
@@ -520,10 +572,41 @@ public class SettingDialog extends AbstractTitledDialog {
         initBackupView(page);
     }
 
+    // 引擎信息、缓冲、音频路由和播放错误共用高级页的分组与锚点
+    private void initEngineView(SettingsPage page) {
+        playbackDiagnostics = new PlaybackDiagnosticsView(textColor, f::getSessionForDiagnostics);
+        CustomBox engine = addCard(page, "diagnosticsEngine").rows;
+        addSettingRow(engine, new CustomPanel(), label("audioDetailsEngineName", textColor), playbackDiagnostics.engineVersion);
+        addSettingRow(engine, new CustomPanel(), label("diagnosticsPluginCheck", textColor), playbackDiagnostics.scanPlugins);
+        addDiagnosticReport(engine, playbackDiagnostics.pluginsScroll);
+        addSettingRow(engine, new CustomPanel(), label("diagnosticsCurrentPipeline", textColor), playbackDiagnostics.pipelineState);
+        addDiagnosticReport(engine, playbackDiagnostics.pipelineScroll);
+
+        CustomBox buffering = addCard(page, "diagnosticsBufferingSettings").rows;
+        addDescribedSettingRow(buffering, new CustomPanel(), "settingsNetworkBufferHelp",
+                label("settingsNetworkBuffer", textColor), networkBuffer);
+        addDescribedSettingRow(buffering, new CustomPanel(), "settingsBufferSecondsHelp",
+                label("settingsBufferSeconds", textColor), networkBufferSeconds);
+
+        CustomBox pipeline = addCard(page, "diagnosticsAudioPipeline").rows;
+        addSettingRow(pipeline, new CustomPanel(), label("diagnosticsEffectsState", textColor));
+        addDiagnosticReport(pipeline, playbackDiagnostics.effectsScroll);
+
+        CustomBox diagnostics = addCard(page, "diagnosticsTitle").rows;
+        addSettingRow(diagnostics, new CustomPanel(), label("diagnosticsRecentLog", textColor), playbackDiagnostics.copyLog);
+        addDiagnosticReport(diagnostics, playbackDiagnostics.logScroll);
+    }
+
+    private void addDiagnosticReport(CustomBox box, CustomScrollPane report) {
+        report.setMaximumSize(new Dimension(Integer.MAX_VALUE, report.getPreferredSize().height));
+        box.add(report);
+    }
+
     // 播放音质与控制
     private void initPlaybackView(SettingsPage page) {
         CustomBox quality = addCard(page, "settingsPlaybackQuality").rows;
         addComboRow(quality, audioPlayQualityPanel, audioPlayQualityLabel, audioPlayQualityComboBox, AudioQuality.NAMES);
+        addDescribedSettingRow(quality, new CustomPanel(), "settingsPreferLosslessHelp", preferLossless);
         addComboRow(quality, videoPlayQualityPanel, videoPlayQualityLabel, videoPlayQualityComboBox, VideoQuality.NAMES);
         CustomBox controls = addCard(page, "settingsPlaybackControls").rows;
         addSettingRow(controls, videoOnlyPanel, videoOnlyCheckBox);
@@ -531,14 +614,81 @@ public class SettingDialog extends AbstractTitledDialog {
         String[] seconds = new String[12];
         for (int i = 0; i < seconds.length; i++) seconds[i] = ((i + 1) * 5) + I18n.getText("seconds");
         addComboRow(controls, fobPanel, fobLabel, fobComboBox, seconds);
-        addComboRow(controls, balancePanel, balanceLabel, balanceComboBox,
-                I18n.getText("leftChannel"), I18n.getText("stereo"), I18n.getText("rightChannel"));
+
+        CustomBox transition = addCard(page, "settingsTrackTransition").rows;
+        addDescribedSettingRow(transition, new CustomPanel(), "settingsTransitionModeHelp", label("settingsTransitionMode", textColor), transitionMode);
+        addSettingRow(transition, new CustomPanel(), label("settingsCrossfadeDuration", textColor), crossfadeSeconds);
+        crossfadeSeconds.setEnabled(false);
+        transitionMode.addChangeListener(e -> crossfadeSeconds.setEnabled(
+                transitionMode.getSelectedIndex() == PlaybackPreferences.Transition.CROSSFADE.ordinal()));
+        addDescribedSettingRow(transition, new CustomPanel(), "settingsPreloadTrackHelp", preloadTrack);
+        addSettingRow(controls, new CustomPanel(), smoothPause);
+        addSettingRow(controls, new CustomPanel(), fadeStop);
+        addDescribedSettingRow(controls, new CustomPanel(), "settingsReplayGainHelp", replayGain);
+        addSettingRow(controls, new CustomPanel(), keepEffects);
+        CustomBox restore = addCard(page, "settingsPlaybackRestore").rows;
+        addSettingRow(restore, new CustomPanel(), rememberPosition);
+        addDescribedSettingRow(restore, new CustomPanel(), "settingsAutoResumeHelp", autoResume);
+    }
+
+    private void initAudioOutputView(SettingsPage page) {
+        CustomBox device = addCard(page, "settingsAudioDevice").rows;
+        addDescribedComboRow(device, new CustomPanel(), "settingsAudioDeviceHelp", label("settingsAudioDevice", textColor), outputDevice);
+        addDescribedSettingRow(device, new CustomPanel(), "settingsAudioExclusiveHint", label("settingsAudioMode", textColor), outputMode);
+        addDescribedSettingRow(device, new CustomPanel(), "settingsAudioLowLatencyHelp", lowLatency);
+        addDescribedSettingRow(device, new CustomPanel(), "settingsAudioBypassHelp", bypassEffects);
+        CustomBox format = addCard(page, "settingsAudioFormat").rows;
+        addDescribedComboRow(format, new CustomPanel(), "settingsAudioRateHelp", label("settingsAudioRate", textColor), outputRate,
+                outputChoices(OUTPUT_RATES, " Hz", "settingsAudioAuto"));
+        addDescribedSettingRow(format, new CustomPanel(), "settingsAudioDepthHelp", label("settingsAudioDepth", textColor), outputBits);
+        addDescribedSettingRow(format, new CustomPanel(), "settingsAudioQualityHelp", label("settingsAudioQuality", textColor), resampleQuality);
+        refreshAudioDeviceOptions(f.getAudioOutputSettings().deviceId, f.getAudioOutputSettings().mode);
+    }
+
+    private static String[] outputChoices(int[] values, String unit, String autoKey) {
+        String[] options = new String[values.length];
+        options[0] = I18n.getText(autoKey);
+        for (int i = 1; i < values.length; i++) options[i] = values[i] + unit;
+        return options;
+    }
+
+    // 刷新设备时保留待应用的选择，移除的端点回到系统默认
+    private void refreshAudioDeviceOptions(String deviceId, AudioOutputSettings.Mode mode) {
+        audioDevices = AudioDevices.getDevices();
+        offeredWasapi = AudioDevices.supportsWasapi();
+        DefaultComboBoxModel<String> devices = new DefaultComboBoxModel<>();
+        devices.addElement(I18n.getText("settingsAudioDefault"));
+        int index = 0;
+        for (AudioDevices.Device device : audioDevices) {
+            devices.addElement(device.name);
+            if (device.id.equals(deviceId)) index = devices.getSize() - 1;
+        }
+        outputDevice.setModel(devices);
+        outputDevice.setSelectedIndex(index);
+        String unsupported = I18n.getText("settingsAudioWasapiUnavailable");
+        outputMode.setOptionEnabled(AudioOutputSettings.Mode.WASAPI.ordinal(), offeredWasapi, unsupported);
+        outputMode.setOptionEnabled(AudioOutputSettings.Mode.EXCLUSIVE.ordinal(), offeredWasapi, unsupported);
+        outputMode.setSelectedIndex(offeredWasapi ? mode.ordinal() : 0);
+    }
+
+    private String selectedAudioDevice() {
+        int index = outputDevice.getSelectedIndex();
+        return index <= 0 ? "" : audioDevices.get(index - 1).id;
+    }
+
+    private AudioOutputSettings.Mode selectedOutputMode() {
+        return AudioOutputSettings.Mode.values()[Math.max(0, outputMode.getSelectedIndex())];
+    }
+
+    private static int optionIndex(int[] options, int value) {
+        for (int i = 0; i < options.length; i++) if (options[i] == value) return i;
+        return 0;
     }
 
 
     // 热键
     private void initHotKeyView(SettingsPage page) {
-        addSettingRow(addCard(page, "settingsShortcutGeneral").rows, keyPanel, keyLabel, enableKeyCheckBox);
+        addSettingRow(addCard(page, "settingsShortcutGeneral").rows, keyPanel, enableKeyCheckBox);
         KeyAdapter keyAdapter = new KeyAdapter() {
             @Override
             public void keyPressed(KeyEvent e) {
@@ -709,6 +859,7 @@ public class SettingDialog extends AbstractTitledDialog {
         stopAnchorScroll();
         stopCardEmphasis();
         currentPage = page;
+        playbackDiagnostics.setActive(page == enginePage);
         for (SettingsPage item : pages) item.button.setSelected(item == page);
         titleLabel.setText(page.button.getText());
         setTitle(I18n.getText("settingTitle") + " · " + titleLabel.getText());
@@ -869,6 +1020,8 @@ public class SettingDialog extends AbstractTitledDialog {
 
     // 匹配设置项的标签和开关名称
     private boolean matchesSettingRow(Component component, String query) {
+        if (component instanceof SettingHeading)
+            return containsSettingText(((SettingHeading) component).getTitle(), query);
         if (component instanceof JLabel) return containsSettingText(((JLabel) component).getText(), query);
         if (component instanceof AbstractButton)
             return containsSettingText(((AbstractButton) component).getText(), query);
@@ -914,13 +1067,10 @@ public class SettingDialog extends AbstractTitledDialog {
     private void addSettingRow(CustomBox contentBox, CustomPanel panel, JComponent... components) {
         panel.setBorder(new HDEmptyBorder(5, 0, 5, 0));
         if (components.length > 1 && components[0] instanceof JLabel) {
-            panel.setLayout(new SettingRowLayout());
-            components[0].setForeground(textColor);
-            ((JLabel) components[0]).setHorizontalAlignment(SwingConstants.LEADING);
-            panel.add(components[0], BorderLayout.LINE_START);
-            CustomPanel controls = new CustomPanel(new HDFlowLayout(FlowLayout.TRAILING, 8, 0));
-            for (int i = 1; i < components.length; i++) addSettingComponents(controls, components[i]);
-            panel.add(controls, BorderLayout.CENTER);
+            JLabel title = (JLabel) components[0];
+            title.setForeground(textColor);
+            title.setHorizontalAlignment(SwingConstants.LEADING);
+            layoutLabeledSettingRow(panel, title, Arrays.copyOfRange(components, 1, components.length));
         } else if (components.length == 1 && components[0] instanceof JLabel) {
             panel.setLayout(new BorderLayout());
             addSettingComponents(panel, components);
@@ -933,33 +1083,115 @@ public class SettingDialog extends AbstractTitledDialog {
         contentBox.add(panel);
     }
 
+    // 胶囊开关使用同一条右边线，标题保留在左侧并可点击
+    private void addSettingRow(CustomBox content, CustomPanel row, CustomCheckBox checkBox) {
+        row.setBorder(new HDEmptyBorder(5, 0, 5, 0));
+        layoutLabeledSettingRow(row, new SettingHeading(checkBox.getText(), checkBox, textColor), checkBox);
+        content.add(row);
+    }
+
+    // 设置标题和右侧控件沿用同一套行布局
+    private void layoutLabeledSettingRow(CustomPanel panel, JComponent heading, JComponent... components) {
+        panel.setLayout(new SettingRowLayout(this::getSettingRowWidth, heading instanceof SettingHeading));
+        panel.add(heading, BorderLayout.LINE_START);
+        SettingControlColumn column = null;
+        if (components.length == 1) {
+            JComponent input = components[0];
+            if (input instanceof CustomComboBox) column = comboColumn;
+            else if (input instanceof CustomTextField) column = fieldColumn;
+            else if (input instanceof CustomSpinner) column = spinnerColumn;
+        }
+        CustomPanel controls;
+        if (components.length == 1 && components[0] instanceof SegmentedControl) {
+            controls = SettingControlColumn.fitSegmented((SegmentedControl) components[0], this::getSettingRowWidth);
+        } else if (column == null) {
+            controls = new CustomPanel(new HDFlowLayout(FlowLayout.TRAILING, 8, 0));
+            addSettingComponents(controls, components);
+        } else {
+            applySettingComponentStyle(components[0]);
+            controls = column.add(components[0], this::getSettingRowWidth);
+        }
+        panel.add(controls, BorderLayout.CENTER);
+    }
+
+    // 在标题旁放置说明入口，说明内容在当前设置项下方展开
+    private void addDescribedSettingRow(CustomBox content, CustomPanel row, String descriptionKey,
+                                        JLabel title, JComponent control) {
+        SettingExplanation explanation = new SettingExplanation(title.getText(), I18n.getText(descriptionKey), textColor, this::getSettingRowWidth);
+        title.setForeground(textColor);
+        title.setHorizontalAlignment(SwingConstants.LEADING);
+        title.setLabelFor(control);
+        CustomPanel heading = new CustomPanel(new BorderLayout(ScaleUtil.scale(4), 0));
+        heading.add(title, BorderLayout.CENTER);
+        heading.add(explanation.getButton(), BorderLayout.LINE_END);
+        addExplainedSettingRow(content, row, heading, control, explanation);
+    }
+
+    // 说明内容独立于控件行，占用当前卡片的整行宽度
+    private void addExplainedSettingRow(CustomBox content, CustomPanel row, JComponent heading,
+                                        JComponent control, SettingExplanation explanation) {
+        row.setBorder(new HDEmptyBorder(5, 0, 5, 0));
+        layoutLabeledSettingRow(row, heading, control);
+
+        CustomPanel setting = new CustomPanel(new BorderLayout()) {
+            @Override
+            public Dimension getMaximumSize() {
+                return new Dimension(Integer.MAX_VALUE, getPreferredSize().height);
+            }
+        };
+        setting.add(row, BorderLayout.NORTH);
+        setting.add(explanation, BorderLayout.CENTER);
+        content.add(setting);
+    }
+
+    // 说明按钮紧贴开关名称，点击名称仍可切换原来的复选框
+    private void addDescribedSettingRow(CustomBox content, CustomPanel row, String descriptionKey, CustomCheckBox checkBox) {
+        SettingHeading heading = new SettingHeading(checkBox.getText(), checkBox, textColor);
+        SettingExplanation explanation = new SettingExplanation(heading.getTitle(), I18n.getText(descriptionKey), textColor, this::getSettingRowWidth);
+        heading.add(explanation.getButton(), BorderLayout.LINE_END);
+        addExplainedSettingRow(content, row, heading, checkBox, explanation);
+    }
+
     // 在设置项 Panel 中添加组件
     private void addSettingComponents(CustomPanel panel, JComponent... components) {
         for (JComponent component : components) {
-            component.setForeground(textColor);
-            if (component instanceof CustomCheckBox) {
-                ((CustomCheckBox) component).updateIconStyle();
-            } else if (component instanceof CustomTextField) {
-                applyTextFieldStyle((CustomTextField) component);
-            }
+            applySettingComponentStyle(component);
             panel.add(component);
         }
+    }
+
+    // 列式输入框和其他设置控件共用主题样式
+    private void applySettingComponentStyle(JComponent component) {
+        component.setForeground(textColor);
+        if (component instanceof CustomCheckBox) ((CustomCheckBox) component).updateIconStyle();
+        else if (component instanceof CustomTextField) applyTextFieldStyle((CustomTextField) component);
     }
 
     // 搜索和输入框共用主题文字、光标和选区颜色
     private void applyTextFieldStyle(JTextField field) {
         field.setForeground(textColor);
         field.setCaretColor(textColor);
-        field.setSelectedTextColor(textColor);
-        field.setSelectionColor(selectionColor);
+        TextSelectionStyle.apply(field);
     }
 
     // 添加一行下拉框设置项
     private void addComboRow(CustomBox contentBox, CustomPanel panel, CustomLabel label,
                              CustomComboBox<String> comboBox, String... choices) {
+        prepareComboBox(comboBox, choices);
+        addSettingRow(contentBox, panel, label, comboBox);
+    }
+
+    // 为带说明的下拉设置沿用通用下拉框样式和候选项
+    private void addDescribedComboRow(CustomBox content, CustomPanel panel, String descriptionKey, CustomLabel label,
+                                      CustomComboBox<String> comboBox, String... choices) {
+        prepareComboBox(comboBox, choices);
+        addDescribedSettingRow(content, panel, descriptionKey, label, comboBox);
+    }
+
+    // 应用设置页使用的下拉框样式并填充选项
+    private void prepareComboBox(CustomComboBox<String> comboBox, String... choices) {
         comboBox.setUI(new StringComboBoxUI(comboBox, f));
         for (String choice : choices) comboBox.addItem(choice);
-        addSettingRow(contentBox, panel, label, comboBox);
     }
 
     // 添加一行文件夹设置项
@@ -1078,11 +1310,11 @@ public class SettingDialog extends AbstractTitledDialog {
     private void initSettings() {
         // 常规
         autoUpdateCheckBox.setSelected(f.autoUpdate);
-        langComboBox.setSelectedIndex(I18n.currLang);
-        closeOptionComboBox.setSelectedIndex(f.currCloseWindowOption);
+        langOptions.setSelectedIndex(I18n.getConfiguredLanguageIndex());
+        closeOptions.setSelectedIndex(f.currCloseWindowOption);
 
         // 外观
-        fontComboBox.setSelectedIndex(Fonts.currFont);
+        fontOptions.setSelectedIndex(Fonts.currFont);
         windowSizeComboBox.setSelectedIndex(f.windowSize);
         showTabTextCheckBox.setSelected(f.showTabText);
         recommendTabEnabledCheckBox.setSelected(f.recommendTabEnabled);
@@ -1099,8 +1331,7 @@ public class SettingDialog extends AbstractTitledDialog {
         albumCoverTiltCheckBox.setSelected(f.albumCoverTiltEnabled);
         lockDesktopLyricCheckBox.setSelected(f.desktopLyricLocked);
         lyricListStyleComboBox.setSelectedIndex(f.getLyricListStyle().ordinal());
-        lyricAlignmentComboBox.setSelectedIndex(LyricAlignment.lyricAlignmentIndex);
-        specMaxHeightTextField.setText(String.valueOf(SpectrumConstants.maxBarHeight));
+        lyricAlignmentOptions.setSelectedIndex(LyricAlignment.lyricAlignmentIndex);
         gsFactorComboBox.setSelectedIndex(BackgroundEffectConstants.gsFactorIndex);
         darkerFactorComboBox.setSelectedIndex(BackgroundEffectConstants.darkerFactorIndex);
 
@@ -1113,14 +1344,38 @@ public class SettingDialog extends AbstractTitledDialog {
         mvDownPathTextField.setText(new File(SimplePath.downloadMvPath).getAbsolutePath());
         cachePathTextField.setText(new File(SimplePath.cachePath).getAbsolutePath());
         maxCacheSizeTextField.setText(String.valueOf(f.maxCacheSize));
+        MediaNetworkSettings network = f.getMediaNetworkSettings();
+        networkRetries.setValue(network.retries);
+        networkTimeout.setValue(network.timeout);
+        networkBuffer.setValue(network.bufferMiB);
+        networkBufferSeconds.setValue(network.bufferSeconds);
+        networkProxy.setText(network.proxy);
+        mediaDiskCache.setSelected(network.diskCache);
+        preferLossless.setSelected(network.preferLossless);
         maxConcurrentTaskCountTextField.setText(String.valueOf(GlobalExecutors.downloadExecutor.getCorePoolSize()));
 
         // 播放与历史
         audioPlayQualityComboBox.setSelectedIndex(AudioQuality.playQuality);
         videoPlayQualityComboBox.setSelectedIndex(VideoQuality.playQuality);
         videoOnlyCheckBox.setSelected(f.videoOnly);
+        PlaybackPreferences playback = f.getPlaybackPreferences();
+        transitionMode.setSelectedIndex(playback.transition.ordinal());
+        crossfadeSeconds.setValue(playback.fadeSeconds);
+        crossfadeSeconds.setEnabled(playback.transition == PlaybackPreferences.Transition.CROSSFADE);
+        preloadTrack.setSelected(playback.preload);
+        smoothPause.setSelected(playback.smoothPause);
+        fadeStop.setSelected(playback.fadeStop);
+        rememberPosition.setSelected(playback.rememberPosition);
+        autoResume.setSelected(playback.autoResume);
+        keepEffects.setSelected(playback.keepEffects);
+        replayGain.setSelected(f.getAudioEffects().enabled(AudioEffectSettings.Parameter.REPLAY_GAIN));
+        AudioOutputSettings output = f.getAudioOutputSettings();
+        outputRate.setSelectedIndex(optionIndex(OUTPUT_RATES, output.rate));
+        outputBits.setSelectedIndex(optionIndex(OUTPUT_BITS, output.bits));
+        resampleQuality.setValue(output.resampleQuality);
+        lowLatency.setSelected(output.lowLatency);
+        bypassEffects.setSelected(output.bypass);
         fobComboBox.setSelectedItem(f.forwardOrBackwardTime + I18n.getText("seconds"));
-        balanceComboBox.setSelectedIndex((int) Math.round(f.currBalance) + 1);
         maxHistoryCountTextField.setText(String.valueOf(f.maxHistoryCount));
         maxSearchHistoryCountTextField.setText(String.valueOf(f.maxSearchHistoryCount));
 
@@ -1141,17 +1396,33 @@ public class SettingDialog extends AbstractTitledDialog {
     }
 
     private boolean applySettings() {
+        try {
+            crossfadeSeconds.commitEdit();
+            resampleQuality.commitEdit();
+            networkRetries.commitEdit();
+            networkTimeout.commitEdit();
+            networkBuffer.commitEdit();
+            networkBufferSeconds.commitEdit();
+        } catch (java.text.ParseException failure) {
+            new TipDialog(f, I18n.getText("settingsAudioInvalidValue")).showDialog();
+            return false;
+        }
+        if (!MediaNetworkSettings.validProxy(networkProxy.getText()))
+            return showInvalidSetting("settingsNetworkInvalidProxy", networkProxy);
+        AudioOutputSettings output = new AudioOutputSettings(selectedAudioDevice(), selectedOutputMode(),
+                OUTPUT_RATES[outputRate.getSelectedIndex()], OUTPUT_BITS[outputBits.getSelectedIndex()],
+                resampleQuality.intValue(), lowLatency.isSelected(), bypassEffects.isSelected());
+        if (output.mode != AudioOutputSettings.Mode.EXCLUSIVE && !AudioDevices.supportsFormat(output)) {
+            new TipDialog(f, I18n.getText("settingsAudioFormatUnsupported")).showDialog();
+            return false;
+        }
         // 按显示顺序验证输入，全部通过后再更新设置
-        String specMaxHeight = specMaxHeightTextField.getText();
-        if (StringUtil.isEmpty(specMaxHeight))
-            return showInvalidSetting("invalidSpecMaxHeight", specMaxHeightTextField);
-
         File musicDir = new File(musicDownPathTextField.getText());
         if (!musicDir.exists()) return showInvalidSetting("invalidMusicDown", musicDownPathTextField);
         File mvDir = new File(mvDownPathTextField.getText());
         if (!mvDir.exists()) return showInvalidSetting("invalidMvDown", mvDownPathTextField);
         File cacheDir = new File(cachePathTextField.getText());
-        if (!cacheDir.exists()) return showInvalidSetting("invalidCache", cachePathTextField);
+        if (!cacheDir.isDirectory()) return showInvalidSetting("invalidCache", cachePathTextField);
 
         String maxCacheSize = maxCacheSizeTextField.getText();
         if (StringUtil.isEmpty(maxCacheSize)) return showInvalidSetting("invalidMaxCacheSize", maxCacheSizeTextField);
@@ -1168,11 +1439,11 @@ public class SettingDialog extends AbstractTitledDialog {
 
         // 常规
         f.autoUpdate = autoUpdateCheckBox.isSelected();
-        I18n.currLang = langComboBox.getSelectedIndex();
-        f.currCloseWindowOption = closeOptionComboBox.getSelectedIndex();
+        I18n.setConfiguredLanguageIndex(langOptions.getSelectedIndex());
+        f.currCloseWindowOption = closeOptions.getSelectedIndex();
 
         // 外观
-        Fonts.currFont = fontComboBox.getSelectedIndex();
+        Fonts.currFont = fontOptions.getSelectedIndex();
         f.windowSize = windowSizeComboBox.getSelectedIndex();
         f.windowWidth = WindowSize.DIMENSIONS[f.windowSize][0];
         f.windowHeight = WindowSize.DIMENSIONS[f.windowSize][1];
@@ -1200,13 +1471,9 @@ public class SettingDialog extends AbstractTitledDialog {
         f.updateAlbumCoverEffects();
         f.desktopLyricLocked = lockDesktopLyricCheckBox.isSelected();
         f.updateDesktopLyricLocking();
-        LyricAlignment.lyricAlignmentIndex = lyricAlignmentComboBox.getSelectedIndex();
+        LyricAlignment.lyricAlignmentIndex = lyricAlignmentOptions.getSelectedIndex();
         f.setLyricListStyle(LyricListStyle.values()[lyricListStyleComboBox.getSelectedIndex()]);
 
-        SpectrumConstants.maxBarHeight = Integer.parseInt(specMaxHeight);
-        f.spectrumPanel.setPreferredSize(new Dimension(f.spectrumPanel.getPreferredSize().width, ScaleUtil.scale(SpectrumConstants.maxBarHeight)));
-        f.spectrumPanel.setMinimumSize(new HDDimension(1, SpectrumConstants.maxBarHeight));
-        f.spectrumPanel.revalidate();
 
         int gsFactorIndex = BackgroundEffectConstants.gsFactorIndex;
         int darkerFactorIndex = BackgroundEffectConstants.darkerFactorIndex;
@@ -1222,18 +1489,28 @@ public class SettingDialog extends AbstractTitledDialog {
         VideoQuality.downQuality = videoDownQualityComboBox.getSelectedIndex();
         SimplePath.downloadMusicPath = musicDir.getAbsolutePath();
         SimplePath.downloadMvPath = mvDir.getAbsolutePath();
+        long cacheLimit = Long.parseLong(maxCacheSize);
+        boolean cacheChanged = f.maxCacheSize != cacheLimit || !new File(SimplePath.cachePath).getAbsoluteFile().equals(cacheDir.getAbsoluteFile());
         SimplePath.cachePath = cacheDir.getAbsolutePath();
         FileUtil.mkDir(SimplePath.getImageCacheDirectory());
-        f.maxCacheSize = Long.parseLong(maxCacheSize);
+        f.maxCacheSize = cacheLimit;
+        if (cacheChanged) f.applyMediaCacheLimit();
         GlobalExecutors.downloadExecutor = (ThreadPoolExecutor) Executors.newFixedThreadPool(Integer.parseInt(maxConcurrentTaskCount));
 
         // 播放与历史
         AudioQuality.playQuality = audioPlayQualityComboBox.getSelectedIndex();
+        f.setMediaNetworkSettings(new MediaNetworkSettings(networkRetries.intValue(), networkTimeout.intValue(),
+                networkBuffer.intValue(), networkBufferSeconds.intValue(), networkProxy.getText(),
+                mediaDiskCache.isSelected(), preferLossless.isSelected()));
         VideoQuality.playQuality = videoPlayQualityComboBox.getSelectedIndex();
         f.videoOnly = videoOnlyCheckBox.isSelected();
+        f.setPlaybackPreferences(new PlaybackPreferences(PlaybackPreferences.Transition.values()[transitionMode.getSelectedIndex()],
+                crossfadeSeconds.intValue(), preloadTrack.isSelected(), smoothPause.isSelected(), fadeStop.isSelected(),
+                rememberPosition.isSelected(), autoResume.isSelected(), keepEffects.isSelected()));
+        f.getAudioEffects().set(AudioEffectSettings.Parameter.REPLAY_GAIN, replayGain.isSelected() ? 1 : 0);
+        f.applyAudioEffects();
+        f.setAudioOutputSettings(output);
         f.forwardOrBackwardTime = Integer.parseInt(((String) fobComboBox.getSelectedItem()).replace(I18n.getText("seconds"), ""));
-        f.currBalance = balanceComboBox.getSelectedIndex() - 1;
-        f.player.setBalance(f.currBalance);
 
         f.maxHistoryCount = Integer.parseInt(maxHistoryCount);
         for (int i = f.maxHistoryCount, s = f.historyModel.size(); i < s; i++)
@@ -1346,39 +1623,6 @@ public class SettingDialog extends AbstractTitledDialog {
         @Override
         public boolean getScrollableTracksViewportHeight() {
             return false;
-        }
-    }
-
-    // 窄窗口中将控件放到标签下方，保证按钮和输入框的间距
-    private final class SettingRowLayout extends BorderLayout {
-        SettingRowLayout() {
-            super(ScaleUtil.scale(12), ScaleUtil.scale(6));
-        }
-
-        @Override
-        public Dimension preferredLayoutSize(Container parent) {
-            Dimension size = super.preferredLayoutSize(parent);
-            if (size.width <= getSettingRowWidth()) return size;
-            Insets insets = parent.getInsets();
-            int labelHeight = getLayoutComponent(parent, WEST).getPreferredSize().height;
-            int controlsHeight = getLayoutComponent(parent, CENTER).getPreferredSize().height;
-            size.height = insets.top + labelHeight + getVgap() + controlsHeight + insets.bottom;
-            return size;
-        }
-
-        @Override
-        public void layoutContainer(Container parent) {
-            if (super.preferredLayoutSize(parent).width <= getSettingRowWidth()) {
-                super.layoutContainer(parent);
-                return;
-            }
-            Insets insets = parent.getInsets();
-            Component label = getLayoutComponent(parent, WEST);
-            Component controls = getLayoutComponent(parent, CENTER);
-            int width = Math.max(0, parent.getWidth() - insets.left - insets.right);
-            int labelHeight = label.getPreferredSize().height;
-            label.setBounds(insets.left, insets.top, width, labelHeight);
-            controls.setBounds(insets.left, insets.top + labelHeight + getVgap(), width, controls.getPreferredSize().height);
         }
     }
 

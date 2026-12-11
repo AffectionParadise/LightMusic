@@ -75,8 +75,6 @@ public class ConfigConstants {
     // 歌词对齐方式
     public static final String LYRIC_LIST_STYLE = "lyricListStyle";
     public static final String LYRIC_ALIGNMENT = "lyricAlignment";
-    // 频谱最大高度
-    public static final String MAX_BAR_HEIGHT = "maxBarHeight";
     // 高斯模糊因子
     public static final String GS_FACTOR_INDEX = "gsFactorIndex";
     // 暗角滤镜因子
@@ -146,22 +144,26 @@ public class ConfigConstants {
     public static final String FOB_TIME = "fobTime";
     // 视频快进/快退时间
     public static final String VIDEO_FOB_TIME = "videoFobTime";
-    // 速率
-    public static final String RATE = "rate";
-    // 视频速率
-    public static final String VIDEO_RATE = "videoRate";
+    // 播放速度
+    public static final String SPEED = "speed";
+    public static final String VIDEO_SPEED = "videoSpeed";
     // 频谱样式
     public static final String SPECTRUM_STYLE = "spectrumStyle";
-    // 均衡
+    // 旧版声道平衡配置
     public static final String BALANCE = "balance";
     // 是否静音
     public static final String MUTE = "isMute";
     // 音量
     public static final String VOLUME = "volume";
-    // 均衡器
+    // 旧版均衡器预设与频段配置
     public static final String EQUALIZER = "equalizer";
-    // 均衡数据
     public static final String EQUALIZER_DATA = "equalizerData";
+    // 音效参数与自定义预设
+    public static final String AUDIO_EFFECTS = "audioEffects";
+    public static final String PLAYBACK_PREFERENCES = "playbackPreferences";
+    public static final String MEDIA_NETWORK = "mediaNetwork";
+    public static final String AUDIO_OUTPUT = "audioOutput";
+    public static final String PLAYBACK_POSITION = "playbackPosition";
     // 迷你窗口 x
     public static final String MINIX = "miniX";
     // 迷你窗口 y

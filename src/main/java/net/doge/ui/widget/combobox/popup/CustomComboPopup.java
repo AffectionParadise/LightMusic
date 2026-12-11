@@ -21,6 +21,7 @@ public class CustomComboPopup extends BasicComboPopup implements ExtendedOpacity
     @Getter
     private float extendedOpacity = 1f;
     private Timer fadingInTimer;
+    private boolean resizePending;
 
     private final MainFrame f;
 
@@ -90,10 +91,35 @@ public class CustomComboPopup extends BasicComboPopup implements ExtendedOpacity
     protected Rectangle computePopupBounds(int x, int y, int width, int height) {
         Insets insets = getInsets();
         int horizontal = insets.left + insets.right, vertical = insets.top + insets.bottom;
-        Rectangle bounds = PopupPlacement.forDropdown(comboBox, new Dimension(width + horizontal, height + vertical));
+        int desiredWidth = Math.max(width + horizontal, comboBox.getPreferredSize().width);
+        Rectangle bounds = PopupPlacement.forDropdown(comboBox, new Dimension(desiredWidth, height + vertical));
         Point location = bounds.getLocation();
         SwingUtilities.convertPointFromScreen(location, comboBox);
         return new Rectangle(location.x, location.y, Math.max(1, bounds.width - horizontal), Math.max(1, bounds.height - vertical));
+    }
+
+    // 合并模型批量更新，已展开的菜单在下一轮布局中跟随新项目调整
+    public void scheduleResize() {
+        if (resizePending || !isVisible()) return;
+        resizePending = true;
+        SwingUtilities.invokeLater(() -> {
+            resizePending = false;
+            if (!isVisible() || !comboBox.isShowing()) return;
+            Insets insets = getInsets();
+            Rectangle bounds = computePopupBounds(0, comboBox.getHeight(),
+                    comboBox.getWidth() - insets.left - insets.right,
+                    getPopupHeightForRowCount(comboBox.getMaximumRowCount()));
+            Dimension size = bounds.getSize();
+            scroller.setMinimumSize(size);
+            scroller.setPreferredSize(size);
+            scroller.setMaximumSize(size);
+            list.revalidate();
+            list.repaint();
+            Point location = bounds.getLocation();
+            SwingUtilities.convertPointToScreen(location, comboBox);
+            setLocation(location.x, location.y);
+            pack();
+        });
     }
 
     @Override
@@ -122,7 +148,7 @@ public class CustomComboPopup extends BasicComboPopup implements ExtendedOpacity
 
     @Override
     protected void paintComponent(Graphics g) {
-        Graphics2D g2d = GraphicsUtil.setup(g);
+        Graphics2D g2d = GraphicsUtil.setup(g.create());
         int w = getWidth(), h = getHeight();
         g2d.setColor(f.globalPanel.getBgDominantColor());
         GraphicsUtil.srcOver(g2d, extendedOpacity);
@@ -134,5 +160,6 @@ public class CustomComboPopup extends BasicComboPopup implements ExtendedOpacity
             g2d.setColor(ColorUtil.deriveAlpha(Colors.BLACK, step * i));
             g2d.drawRoundRect(i, i, w - i * 2, h - i * 2, arc, arc);
         }
+        g2d.dispose();
     }
 }

@@ -12,12 +12,6 @@ import java.awt.event.MouseEvent;
  * @date 2020/12/13
  */
 public class LyricListUI extends BasicListUI {
-    public void setCellHeight(int index, int h) {
-        if (cellHeights == null) return;
-        if (index >= cellHeights.length) return;
-        cellHeights[index] = h;
-    }
-
     @Override
     protected MouseInputListener createMouseInputListener() {
         return new MouseInputHandler() {
@@ -28,19 +22,6 @@ public class LyricListUI extends BasicListUI {
                 super.mouseDragged(e);
             }
         };
-    }
-
-    @Override
-    protected void updateLayoutState() {
-        boolean cont = true;
-        while (cont) {
-            try {
-                super.updateLayoutState();
-                cont = false;
-            } catch (Exception e) {
-
-            }
-        }
     }
 
     @Override

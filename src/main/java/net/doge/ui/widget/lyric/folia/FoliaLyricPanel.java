@@ -73,7 +73,7 @@ public class FoliaLyricPanel extends CustomPanel {
     private BufferedImage lastCover;
     private String coverUrl;
     private double lastDuration;
-    private double lastTime, lastRate, lastOffset;
+    private double lastTime, lastSpeed, lastOffset;
     private boolean lastPlaying;
     private long lastClockNanos;
 
@@ -128,7 +128,7 @@ public class FoliaLyricPanel extends CustomPanel {
         status.setForeground(foreground);
         String id = Integer.toHexString(Objects.hash(track.getName(), track.getArtist(), track.getAlbumName()));
         config = FoliaTimeline.config(style, lines, lyricType, duration, id, track.getName(), track.getArtist(), track.getAlbumName(),
-                I18n.currLang == 0 ? "zh-CN" : "en", foreground, accent);
+                I18n.getConfiguredLanguageTag(), foreground, accent);
         if (coverChanged) {
             lastCover = cover;
             coverUrl = null;
@@ -160,28 +160,28 @@ public class FoliaLyricPanel extends CustomPanel {
     }
 
     // 浏览器尚在初始化时也保留最新的播放位置
-    public void updatePosition(double time, double rate, double offset, boolean playing) {
+    public void updatePosition(double time, double speed, double offset, boolean playing) {
         time = finite(time);
         offset = finite(offset);
-        rate = rate > 0 && Double.isFinite(rate) ? rate : 1;
+        speed = speed > 0 && Double.isFinite(speed) ? speed : 1;
         long now = System.nanoTime();
         long sinceLastClock = now - lastClockNanos;
         boolean timeChanged = time != lastTime;
         // 恢复时等到媒体时间推进，避免 Folia 从同一个暂停时间戳反复重算。
         playing = playing && (timeChanged || lastPlaying && sinceLastClock < CLOCK_STALL_TIMEOUT_NANOS);
-        boolean changed = playing != lastPlaying || rate != lastRate || offset != lastOffset;
+        boolean changed = playing != lastPlaying || speed != lastSpeed || offset != lastOffset;
         if (!changed && (!timeChanged || sinceLastClock < CLOCK_UPDATE_INTERVAL_NANOS)) return;
         lastTime = time;
-        lastRate = rate;
+        lastSpeed = speed;
         lastOffset = offset;
         lastPlaying = playing;
         lastClockNanos = now;
         publishClock();
     }
 
-    // 将缓存的进度、时长、倍速、偏移和播放状态发送给浏览器源
+    // 将缓存的进度、时长、播放速度、偏移和播放状态发送给浏览器源
     private void publishClock() {
-        if (source != null) source.updateClock(lastTime, lastDuration, lastRate, lastOffset, lastPlaying);
+        if (source != null) source.updateClock(lastTime, lastDuration, lastSpeed, lastOffset, lastPlaying);
     }
 
     // 将 NaN 和无穷大归零后用于播放状态

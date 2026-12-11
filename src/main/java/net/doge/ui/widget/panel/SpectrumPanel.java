@@ -6,6 +6,7 @@ import net.doge.constant.core.ui.style.UIStyleStorage;
 import net.doge.entity.core.player.MusicPlayer;
 import net.doge.ui.MainFrame;
 import net.doge.ui.widget.base.ExtendedOpacitySupported;
+import net.doge.ui.widget.base.OpacityTransition;
 import net.doge.ui.widget.panel.base.BasePanel;
 import net.doge.util.ui.ColorUtil;
 import net.doge.util.ui.GraphicsUtil;
@@ -13,13 +14,10 @@ import net.doge.util.ui.ScaleUtil;
 import net.doge.util.ui.SwingUtil;
 
 import java.awt.*;
-import java.awt.event.ComponentAdapter;
-import java.awt.event.ComponentEvent;
 import java.awt.geom.GeneralPath;
 
 public class SpectrumPanel extends BasePanel implements ExtendedOpacitySupported {
-    private final Stroke STROKE = new BasicStroke(ScaleUtil.scale(3));
-    private final int INSET = ScaleUtil.scale(90);
+    private final Stroke STROKE = new BasicStroke(ScaleUtil.scale(2));
 
     @Getter
     private float extendedOpacity = 1f;
@@ -27,20 +25,51 @@ public class SpectrumPanel extends BasePanel implements ExtendedOpacitySupported
     private boolean drawSpectrum;
 
     private final MainFrame f;
+    private final Runnable onVisibilityChanged;
+    private final OpacityTransition reveal = new OpacityTransition(this, this::updateReveal);
+    private boolean revealed;
+    private int expandedHeight;
 
-    public SpectrumPanel(MainFrame f) {
+    public SpectrumPanel(MainFrame f, Runnable onVisibilityChanged) {
         this.f = f;
-        init();
+        this.onVisibilityChanged = onVisibilityChanged;
+        setPreferredSize(new Dimension());
+        setMinimumSize(new Dimension());
+        setVisible(false);
     }
 
-    private void init() {
-        addComponentListener(new ComponentAdapter() {
-            @Override
-            public void componentResized(ComponentEvent e) {
-                int num = (getWidth() - INSET + SpectrumConstants.BAR_GAP) / (SpectrumConstants.BAR_WIDTH + SpectrumConstants.BAR_GAP);
-                SpectrumConstants.barNum = Math.min(num, SpectrumConstants.NUM_BANDS);
+    // 同步过渡频谱的布局高度和绘制透明度
+    public void setRevealed(boolean revealed, boolean animate) {
+        this.revealed = revealed;
+        if (revealed && !isVisible()) {
+            setVisible(true);
+        }
+        if (animate) reveal.transitionTo(revealed);
+        else reveal.jumpTo(revealed);
+        updateReveal();
+    }
+
+    private void updateReveal() {
+        float progress = reveal.getProgress();
+        int height = Math.round(SpectrumConstants.VIEW_HEIGHT * progress);
+        boolean visible = revealed || progress > 0f;
+        if (expandedHeight != height || isVisible() != visible) {
+            if (expandedHeight != height) {
+                expandedHeight = height;
+                Dimension size = new Dimension(0, height);
+                setMinimumSize(size);
+                setPreferredSize(size);
             }
-        });
+            setVisible(visible);
+            onVisibilityChanged.run();
+        }
+        repaint();
+    }
+
+    // 频段数量随时间条宽度变化，并与频谱处理器使用同一个值
+    public int getBarCount() {
+        int count = (getWidth() + SpectrumConstants.BAR_GAP) / (SpectrumConstants.BAR_WIDTH + SpectrumConstants.BAR_GAP);
+        return Math.min(count, SpectrumConstants.NUM_BANDS);
     }
 
     public void setDrawSpectrum(boolean drawSpectrum) {
@@ -61,19 +90,25 @@ public class SpectrumPanel extends BasePanel implements ExtendedOpacitySupported
 
     @Override
     protected void paintComponent(Graphics g) {
-        if (drawSpectrum) paintSpectrum(g);
+        float progress = reveal.getProgress();
+        if (!drawSpectrum || progress <= 0f || getHeight() == 0) return;
+        Graphics2D canvas = GraphicsUtil.setup(g.create());
+        try {
+            canvas.scale(1, getHeight() / (double) SpectrumConstants.VIEW_HEIGHT);
+            paintSpectrum(canvas, progress);
+        } finally {
+            canvas.dispose();
+        }
     }
 
-    private void paintSpectrum(Graphics g) {
+    private void paintSpectrum(Graphics2D g2d, float progress) {
         MusicPlayer player = f.player;
         double[] barHeights = player.getBarHeights();
-        int pw = getWidth(), ph = getHeight();
+        int pw = getWidth(), ph = SpectrumConstants.VIEW_HEIGHT;
         if (pw == 0 || ph == 0) return;
-        int barNum = SpectrumConstants.barNum, barWidth = SpectrumConstants.BAR_WIDTH, barGap = SpectrumConstants.BAR_GAP;
-//        int viewX = (pw - barWidth * barNum - barGap * (barNum - 1)) / 2;
-        int viewX = 0;
-        Graphics2D g2d = GraphicsUtil.setup(g);
-        GraphicsUtil.srcOver(g2d, extendedOpacity * f.specOpacity);
+        int barNum = getBarCount(), barWidth = SpectrumConstants.BAR_WIDTH, barGap = SpectrumConstants.BAR_GAP;
+        int viewX = (pw - barWidth * barNum - barGap * (barNum - 1)) / 2;
+        GraphicsUtil.srcOver(g2d, extendedOpacity * f.specOpacity * progress);
         Color spectrumColor = UIStyleStorage.currUIStyle.getSpectrumColor();
 
         // 频谱渐变

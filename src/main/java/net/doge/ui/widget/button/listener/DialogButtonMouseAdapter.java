@@ -1,7 +1,5 @@
 package net.doge.ui.widget.button.listener;
 
-import net.doge.constant.core.ui.style.UIStyleStorage;
-import net.doge.entity.core.ui.UIStyle;
 import net.doge.ui.widget.button.DialogButton;
 import net.doge.util.ui.ColorUtil;
 
@@ -17,47 +15,53 @@ import java.awt.event.MouseEvent;
  */
 public class DialogButtonMouseAdapter extends MouseAdapter {
     private final DialogButton b;
+    private Color restingColor;
 
     public DialogButtonMouseAdapter(DialogButton b) {
         this.b = b;
+        b.addPropertyChangeListener("enabled", e -> {
+            if (!b.isEnabled()) restoreColor();
+        });
     }
 
     @Override
     public void mouseEntered(MouseEvent e) {
         if (!b.isEnabled()) return;
-        UIStyle style = UIStyleStorage.currUIStyle;
-        Color textColor = style.getTextColor();
-        Color btc = ColorUtil.brighter(textColor);
-        b.setForeground(btc);
+        b.setForeground(ColorUtil.brighter(restingColor()));
         b.transitionHighlightBg(true);
     }
 
     @Override
     public void mouseExited(MouseEvent e) {
         if (!b.isEnabled()) return;
-        UIStyle style = UIStyleStorage.currUIStyle;
-        Color textColor = style.getTextColor();
-        b.setForeground(textColor);
+        restoreColor();
         b.transitionHighlightBg(false);
     }
 
     @Override
     public void mousePressed(MouseEvent e) {
-        if (!SwingUtilities.isLeftMouseButton(e)) return;
-        UIStyle style = UIStyleStorage.currUIStyle;
-        Color textColor = style.getTextColor();
-        Color dtc = ColorUtil.darker(textColor);
+        if (!b.isEnabled() || !SwingUtilities.isLeftMouseButton(e)) return;
         b.setHighlightBg(false);
-        b.setForeground(dtc);
+        b.setForeground(ColorUtil.darker(restingColor()));
     }
 
     @Override
     public void mouseReleased(MouseEvent e) {
-        UIStyle style = UIStyleStorage.currUIStyle;
-        Color textColor = style.getTextColor();
-        Color btc = ColorUtil.brighter(textColor);
-        boolean c = b.getVisibleRect().contains(e.getPoint());
-        b.setHighlightBg(c);
-        b.setForeground(c ? btc : textColor);
+        if (!b.isEnabled() || !SwingUtilities.isLeftMouseButton(e)) return;
+        boolean inside = b.getVisibleRect().contains(e.getPoint());
+        b.setHighlightBg(inside);
+        if (inside) b.setForeground(ColorUtil.brighter(restingColor()));
+        else restoreColor();
+    }
+
+    private Color restingColor() {
+        if (restingColor == null) restingColor = b.getForeground();
+        return restingColor;
+    }
+
+    private void restoreColor() {
+        if (restingColor == null) return;
+        b.setForeground(restingColor);
+        restingColor = null;
     }
 }

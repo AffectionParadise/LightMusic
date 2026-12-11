@@ -23,7 +23,7 @@ public final class PlaybackBarLayout {
         Dimension transport = preferred(bar, TRANSPORT), progress = preferred(bar, PROGRESS);
         int sideHeight = Math.max(card.height, lyrics.height);
         int centerHeight = transport.height + ScaleUtil.scale(2) + progress.height;
-        boolean wrapped = dockWraps(bar, width - insets.left - insets.right, card, lyrics);
+        boolean wrapped = dockWraps(bar, width - insets.left - insets.right, lyrics);
         int rowHeight = wrapped ? sideHeight + gap + centerHeight : Math.max(sideHeight, centerHeight);
         return rowHeight + insets.top + insets.bottom;
     }
@@ -41,15 +41,16 @@ public final class PlaybackBarLayout {
         int innerHeight = Math.max(0, height - insets.top - insets.bottom);
         Dimension card = preferred(bar, CARD), lyrics = preferred(bar, LYRICS);
         Dimension transport = preferred(bar, TRANSPORT), progress = preferred(bar, PROGRESS);
-        int sideWidth = Math.max(card.width, lyrics.width) + gap;
-        boolean wrapped = dockWraps(bar, innerWidth, card, lyrics);
-        int centerWidth = Math.min(Math.max(transport.width, progress.width), wrapped ? innerWidth : innerWidth - 2 * sideWidth);
+        boolean wrapped = dockWraps(bar, innerWidth, lyrics);
+        int sideWidth = Math.min(Math.max(card.width, lyrics.width), (innerWidth - centerMinimum(bar)) / 2 - gap);
+        int centerWidth = Math.min(Math.max(transport.width, progress.width),
+                wrapped ? innerWidth : innerWidth - 2 * (sideWidth + gap));
         int centerHeight = transport.height + ScaleUtil.scale(2) + progress.height;
         int sidesHeight = wrapped ? Math.max(card.height, lyrics.height) : innerHeight;
         int centerX = insets.left + (innerWidth - centerWidth) / 2;
         int centerY = insets.top + (wrapped ? sidesHeight + gap : (innerHeight - centerHeight) / 2);
         int lyricsWidth = Math.min(lyrics.width, innerWidth);
-        int cardWidth = Math.min(card.width, Math.max(0, innerWidth - lyricsWidth - gap));
+        int cardWidth = Math.min(card.width, wrapped ? Math.max(0, innerWidth - lyricsWidth - gap) : sideWidth);
         return new Rectangle[]{
                 new Rectangle(insets.left, insets.top + (sidesHeight - card.height) / 2, cardWidth, card.height),
                 new Rectangle(centerX, centerY, centerWidth, transport.height),
@@ -94,9 +95,14 @@ public final class PlaybackBarLayout {
         return bar.getComponent(group).getPreferredSize();
     }
 
-    private boolean dockWraps(Container bar, int width, Dimension card, Dimension lyrics) {
-        int centerMinimum = Math.max(bar.getComponent(TRANSPORT).getMinimumSize().width,
+    private int centerMinimum(Container bar) {
+        return Math.max(bar.getComponent(TRANSPORT).getMinimumSize().width,
                 bar.getComponent(PROGRESS).getMinimumSize().width);
-        return width < 2 * (Math.max(card.width, lyrics.width) + gap) + centerMinimum;
+    }
+
+    // 标题与状态在侧栏可用宽度内截断，只在各组的最小宽度也排不下时分行
+    private boolean dockWraps(Container bar, int width, Dimension lyrics) {
+        int minimumSide = Math.max(bar.getComponent(CARD).getMinimumSize().width, lyrics.width);
+        return width < 2 * (minimumSide + gap) + centerMinimum(bar);
     }
 }

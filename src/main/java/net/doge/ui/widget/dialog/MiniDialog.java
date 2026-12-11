@@ -186,8 +186,6 @@ public class MiniDialog extends AbstractMiniDialog {
 
         // 颜色
         infoLabel.setForeground(textColor);
-        // 正在播放的音乐信息
-        infoLabel.setText(f.changePaneButton.getText());
         infoLabel.setIcon(f.changePaneButton.getIcon());
         infoLabel.setHorizontalTextPosition(SwingConstants.RIGHT);
         infoLabel.setIconTextGap(ScaleUtil.scale(10));

@@ -1,4 +1,4 @@
-package net.doge.entity.core.player;
+package net.doge.entity.core.player.gstreamer;
 
 import com.sun.jna.*;
 import com.sun.jna.win32.StdCallLibrary;
@@ -40,9 +40,9 @@ final class GstNativeRuntime {
     // 在 Windows 上优先使用当前 JVM 已验证的 WASAPI 输出插件
     static void configureAudioOutput() {
         if (!Platform.isWindows()) return;
+        if (!AudioFilter.isAvailable("wasapisink")) return;
         ElementFactory wasapi = ElementFactory.find("wasapisink");
-        if (wasapi == null) return;
-        ElementFactory wasapi2 = ElementFactory.find("wasapi2sink");
+        ElementFactory wasapi2 = AudioFilter.isAvailable("wasapi2sink") ? ElementFactory.find("wasapi2sink") : null;
         try {
             wasapi.setRank(PluginFeature.Rank.PRIMARY);
             if (wasapi2 != null) wasapi2.setRank(PluginFeature.Rank.NONE);

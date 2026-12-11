@@ -2,6 +2,7 @@ package net.doge.ui.widget.slider;
 
 import lombok.Getter;
 import net.doge.ui.widget.base.ExtendedOpacitySupported;
+import net.doge.ui.widget.slider.ui.FocuslessSliderUI;
 import net.doge.util.ui.SwingUtil;
 
 import javax.swing.*;
@@ -13,6 +14,11 @@ public class CustomSlider extends JSlider implements ExtendedOpacitySupported {
 
     public CustomSlider() {
         init();
+    }
+
+    @Override
+    public void updateUI() {
+        setUI(new FocuslessSliderUI(this));
     }
 
     private void init() {

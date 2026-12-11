@@ -74,10 +74,12 @@ public class LoadingPanel extends BasePanel {
     }
 
     public void start() {
-        if (isShowing()) return;
-//        if (icon != null) icon.setAngle(0);
-        label.setOpacity(0);
-        setVisible(true);
+        if (isVisible() && !closing && bgAlpha > 0f) return;
+        // 淡出尚未结束时从当前透明度反向渐现
+        if (!isVisible()) {
+            label.setOpacity(0);
+            setVisible(true);
+        }
         closing = false;
         showTimer.start();
 //        rotationTimer.start();

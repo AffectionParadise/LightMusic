@@ -3,20 +3,26 @@ package net.doge.entity.core.player;
 import lombok.Getter;
 import net.doge.constant.core.async.GlobalExecutors;
 import net.doge.constant.core.lang.I18n;
+import net.doge.constant.core.media.AudioQuality;
 import net.doge.constant.core.os.Format;
 import net.doge.constant.core.player.PlayerStatus;
 import net.doge.constant.core.ui.image.ImageConstants;
 import net.doge.constant.core.ui.spectrum.SpectrumConstants;
 import net.doge.constant.service.source.NetResourceSource;
+import net.doge.entity.core.player.gstreamer.AudioEffectSettings;
+import net.doge.entity.core.player.gstreamer.AudioOutputSettings;
+import net.doge.entity.core.player.gstreamer.GstMediaSession;
+import net.doge.entity.core.player.gstreamer.MediaNetworkSettings;
 import net.doge.entity.core.player.spectrum.VisualSpectrumProcessor;
 import net.doge.entity.service.AudioFile;
 import net.doge.entity.service.NetMusicInfo;
 import net.doge.entity.service.base.MusicResource;
+import net.doge.sdk.util.MusicServerUtil;
 import net.doge.ui.MainFrame;
 import net.doge.util.core.StringUtil;
+import net.doge.util.core.io.PlaybackCache;
 import net.doge.util.media.DurationUtil;
 import net.doge.util.media.MediaUtil;
-import net.doge.util.ui.ScaleUtil;
 
 import java.awt.image.BufferedImage;
 
@@ -27,6 +33,8 @@ import java.awt.image.BufferedImage;
  */
 @Getter
 public class MusicPlayer {
+    private static final int PLAY_FADE_IN_MILLIS = 105;
+    private static final int PAUSE_FADE_OUT_MILLIS = 280;
     // 播放界面
     private final MainFrame f;
     // 当前载入的音乐的元信息
@@ -41,7 +49,7 @@ public class MusicPlayer {
     private volatile GstMediaSession session;
 
     // 播放会话错误计数
-    private int sessionErrorCount;
+    private int sessionErrorCount, networkErrorCount;
     private final int MAX_ERROR_COUNT = 5;
 
     // 频谱柱状图高度数据
@@ -93,6 +101,7 @@ public class MusicPlayer {
         musicInfo = null;
         clearBarHeightsData();
         sessionErrorCount = 0;
+        networkErrorCount = 0;
     }
 
     // 清除频谱数据
@@ -105,10 +114,16 @@ public class MusicPlayer {
     }
 
     // 卸载当前文件
-    public synchronized void unload() {
-        disposeSession();
+    public synchronized GstMediaSession unload(boolean fade) {
+        GstMediaSession outgoing = session;
+        session = null;
+        if (outgoing != null && (!fade || !outgoing.isPlaying())) {
+            outgoing.close();
+            outgoing = null;
+        }
         clearMetadata();
         status = PlayerStatus.EMPTY;
+        return outgoing;
     }
 
     // 判断播放器是否载入了文件
@@ -245,6 +260,15 @@ public class MusicPlayer {
         return sessionErrorCount > MAX_ERROR_COUNT;
     }
 
+    public synchronized int tryNetworkRecovery(GstMediaSession expected) {
+        if (session != expected || networkErrorCount >= f.getMediaNetworkSettings().retries) return 0;
+        return ++networkErrorCount;
+    }
+
+    public synchronized void resetNetworkRecovery() {
+        networkErrorCount = 0;
+    }
+
     // 切歌时先解除当前引用，再异步释放旧管线
     public synchronized void disposeSession() {
         GstMediaSession current = session;
@@ -254,48 +278,131 @@ public class MusicPlayer {
 
     // 为当前曲目构建 GStreamer 管线并提前准备解码
     public synchronized void initSession() {
-        String src = audioFile != null ? audioFile.toURI().toString() : musicInfo.getPlayUrl();
-        GstMediaSession session = new GstMediaSession(src, musicInfo != null && musicInfo.getSource() == NetResourceSource.BI, null);
+        GstMediaSession session = createSession(audioFile, musicInfo, f.getMusicOutputSettings(), false, false);
         this.session = session;
         f.initPlayer();
         session.prepare();
     }
 
+    // 允许下一首在独立会话中预滚，当前曲目的状态与歌词仍由主会话维护
+    public static GstMediaSession createSession(AudioFile file, NetMusicInfo info, AudioOutputSettings output) {
+        String source = file != null ? file.toURI().toString() : info.getPlayUrl();
+        return new GstMediaSession(source, info != null && info.getSource() == NetResourceSource.BI, null, output);
+    }
+
+    public PlaybackCache.Entry getMediaCache(NetMusicInfo info) {
+        MediaNetworkSettings settings = f.getMediaNetworkSettings();
+        if (info == null || !settings.diskCache) return null;
+        String id = info.hasProgramId() ? info.getProgramId() : StringUtil.notEmpty(info.getId()) ? info.getId() : info.getHash();
+        if (StringUtil.isEmpty(id)) return null;
+        return PlaybackCache.media(info.getSource() + ":" + id + ":" + AudioQuality.playQuality + ":" + settings.preferLossless,
+                f.maxCacheSize * 1024L * 1024L);
+    }
+
+    public boolean hasCachedMedia(NetMusicInfo info) {
+        PlaybackCache.Entry entry = getMediaCache(info);
+        try (PlaybackCache.Lease cached = entry == null ? null : entry.open()) {
+            return cached != null;
+        }
+    }
+
+    public GstMediaSession createSession(AudioFile file, NetMusicInfo info, AudioOutputSettings output,
+                                         boolean forceAdaptive, boolean skipCache) {
+        PlaybackCache.Entry entry = getMediaCache(info);
+        PlaybackCache.Lease lease = file != null ? PlaybackCache.retainIfCached(file.toPath())
+                : entry != null && !skipCache ? entry.open() : null;
+        try {
+            String source = lease != null ? lease.path.toUri().toString() : file != null ? file.toURI().toString() : info.getPlayUrl();
+            if (StringUtil.isEmpty(source) && info != null) {
+                MusicServerUtil.fillMusicUrl(info, false);
+                source = info.getPlayUrl();
+            }
+            if (StringUtil.isEmpty(source)) throw new IllegalArgumentException("歌曲缺少可用音源");
+            return new GstMediaSession(source, info != null && info.getSource() == NetResourceSource.BI, null, output,
+                    f.getMediaNetworkSettings(), entry, lease, forceAdaptive);
+        } catch (RuntimeException | LinkageError failure) {
+            if (lease != null) lease.close();
+            throw failure;
+        }
+    }
+
+    public synchronized boolean adoptSession(GstMediaSession expected, GstMediaSession next, AudioFile file, NetMusicInfo info) {
+        if (session != expected) return false;
+        clearMetadata();
+        session = next;
+        initMusicInfo(file, info);
+        status = PlayerStatus.PLAYING;
+        return true;
+    }
+
     // 重连时仅更换预计的旧管线，避免关闭用户已经切换到的新歌曲
-    public synchronized GstMediaSession reopenSession(GstMediaSession expected) {
-        if (session != expected) return null;
-        disposeSession();
-        initSession();
-        return session;
+    public GstMediaSession reopenSession(GstMediaSession expected) {
+        return reopenSession(expected, false, false, false);
+    }
+
+    public GstMediaSession reopenSession(GstMediaSession expected, boolean preservePosition,
+                                         boolean forceAdaptive, boolean skipCache) {
+        return reopenSession(expected, preservePosition, forceAdaptive, skipCache, null);
+    }
+
+    public GstMediaSession reopenSession(GstMediaSession expected, boolean preservePosition,
+                                         boolean forceAdaptive, boolean skipCache, NetMusicInfo refreshed) {
+        AudioFile file;
+        NetMusicInfo info;
+        synchronized (this) {
+            if (session != expected) return null;
+            file = audioFile;
+            info = refreshed == null ? musicInfo : refreshed;
+        }
+        GstMediaSession replacement = createSession(file, info, f.getMusicOutputSettings(), forceAdaptive, skipCache);
+        synchronized (this) {
+            if (session != expected) {
+                replacement.close();
+                return null;
+            }
+            if (skipCache) expected.invalidateCachedMedia();
+            if (refreshed != null) {
+                musicInfo.setPlayUrl(refreshed.getPlayUrl());
+                musicInfo.setPlayFormat(refreshed.getPlayFormat());
+                musicInfo.setPlayQuality(refreshed.getPlayQuality());
+                metaMusicInfo.setFormat(refreshed.getPlayFormat());
+            }
+            session = replacement;
+            expected.close();
+            f.initPlayer();
+            if (preservePosition) replacement.restorePlayback(expected.getPositionSeconds(), isPlaying());
+            else replacement.prepare();
+            return replacement;
+        }
     }
 
     // 播放
-    public boolean play() {
+    public synchronized boolean play() {
         GstMediaSession current = session;
         if (current == null) return false;
         status = PlayerStatus.PLAYING;
-        current.play();
+        current.play(f.getPlaybackPreferences().smoothPause ? PLAY_FADE_IN_MILLIS : 0);
         return true;
     }
 
     // 暂停
-    public void pause() {
+    public synchronized void pause() {
         GstMediaSession current = session;
         if (current == null) return;
         status = PlayerStatus.PAUSED;
-        current.pause();
+        current.pause(f.getPlaybackPreferences().smoothPause ? PAUSE_FADE_OUT_MILLIS : 0);
     }
 
     // 停止
-    public void stop() {
+    public synchronized void stop() {
         GstMediaSession current = session;
         if (current == null) return;
         status = PlayerStatus.STOPPED;
-        current.pause();
+        current.pause(f.getPlaybackPreferences().fadeStop ? 250 : 0);
     }
 
     // 重新播放
-    public void replay() {
+    public synchronized void replay() {
         GstMediaSession current = session;
         if (current == null) return;
         status = PlayerStatus.PLAYING;
@@ -315,10 +422,10 @@ public class MusicPlayer {
         if (current != null) current.setMute(mute);
     }
 
-    // 设置均衡
-    public void setBalance(double b) {
+    // 将音效配置应用于当前媒体会话
+    public void setAudioEffects(AudioEffectSettings settings) {
         GstMediaSession current = session;
-        if (current != null) current.setBalance(b);
+        if (current != null) current.setAudioEffects(settings);
     }
 
     // 设置当前播放时间
@@ -330,21 +437,22 @@ public class MusicPlayer {
         if (isStopped()) pause();
     }
 
-    // 设置播放速率
-    public void setRate(double rate) {
+    // 设置播放速度
+    public void setSpeed(double speed) {
         GstMediaSession current = session;
-        if (current != null) current.setRate(rate);
+        if (current != null) current.setSpeed(speed);
     }
 
     //处理频谱数据
-    public void processMagnitudes(float[] magnitudes, double duration) {
-        int barNum = SpectrumConstants.barNum;
-        int maxBarHeight = ScaleUtil.scale(SpectrumConstants.maxBarHeight);
+    public void processMagnitudes(float[] magnitudes, double duration, int barNum, int sampleRate) {
+        int maxBarHeight = SpectrumConstants.VIEW_HEIGHT;
 
         if (barNum <= 0 || maxBarHeight <= 0) return;
 
-        if (processor == null || barNum != processor.getBarCount() || maxBarHeight != processor.getMaxHeight())
-            processor = new VisualSpectrumProcessor(barNum, maxBarHeight, 44100);
+        int rate = sampleRate > 0 ? sampleRate : 44100;
+        if (processor == null || barNum != processor.getBarCount() || maxBarHeight != processor.getMaxHeight()
+                || rate != processor.getSampleRate())
+            processor = new VisualSpectrumProcessor(barNum, maxBarHeight, rate);
         double[] heights = processor.process(magnitudes, duration);
 
         // 同步处理后的高度数组
@@ -353,12 +461,6 @@ public class MusicPlayer {
             barHeightsOrigin[i] = h;
             barHeightsGap[i] = Math.abs(h - barHeights[i]);
         }
-    }
-
-    // 调整均衡器增益
-    public void adjustEqualizerBands(double[] ds) {
-        GstMediaSession current = session;
-        if (current != null) current.setEqualizer(ds);
     }
 
     // 获取缓冲完成的时间

@@ -1,12 +1,8 @@
 package net.doge.ui.widget.lyric;
 
 import lombok.Data;
-import net.doge.constant.core.lyric.LyricPattern;
 import net.doge.constant.core.ui.Colors;
-import net.doge.constant.core.ui.Fonts;
 import net.doge.entity.core.lyric.Statement;
-import net.doge.util.core.RegexUtil;
-import net.doge.util.core.array.ArrayUtil;
 import net.doge.util.core.img.ImageUtil;
 import net.doge.util.core.math.MathUtil;
 import net.doge.util.ui.ColorUtil;
@@ -15,14 +11,18 @@ import net.doge.util.ui.ScaleUtil;
 
 import javax.swing.*;
 import java.awt.*;
+import java.awt.font.TextLayout;
 import java.awt.image.BufferedImage;
+import java.text.Bidi;
+import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.List;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 @Data
 public class HighlightLyric {
-    private static final Pattern WORD_TIMING_PATTERN = Pattern.compile(LyricPattern.PAIR_GROUP);
+    private static final Pattern WORD_TIMING_PATTERN = Pattern.compile("<(-?\\d+),(-?\\d+)>");
     private static final int[] EMPTY_INTS = new int[0];
     private static final long[] EMPTY_LONGS = new long[0];
     private static final float[] EMPTY_FLOATS = new float[0];
@@ -65,7 +65,8 @@ public class HighlightLyric {
     private BufferedImage imgR;
     private ImageIcon imgIcon;
 
-    private FontMetrics[] metricsArray;
+    private boolean rightToLeft;
+    private boolean mixedDirections;
 
     // 最小上浮动画时间
     private final long minDropDuration = 100;
@@ -108,60 +109,38 @@ public class HighlightLyric {
      * @param glowRequired   是否生成光辉效果文字(此项防止歌词文字字体动画导致的性能损耗)
      */
     public HighlightLyric(JLabel label, Statement stmt, Color c1, Color c2, double ratio, boolean isDesktopLyric, int widthThreshold, boolean glowRequired) {
-        if (stmt.isEmpty()) return;
-
         this.c1 = c1;
         this.c2 = c2;
         this.isDesktopLyric = isDesktopLyric;
-        this.widthThreshold = widthThreshold;
+        this.widthThreshold = Math.max(1, widthThreshold);
         this.shadowHOffset = ScaleUtil.scale(isDesktopLyric ? 3 : 0);
 
         this.time = stmt.getTime();
         this.lyric = stmt.getLyric();
         this.plainLyric = stmt.getPlainLyric();
-
-        // 是否为逐字歌词
-        isByWord = RegexUtil.contains(LyricPattern.PAIR_FIND, lyric);
-
-        // 获取字符串的宽（显示在屏幕上所占的像素 px）
         labelFont = label.getFont();
-        float fontSize = labelFont.getSize();
+        if (stmt.isEmpty()) return;
 
-        // 初始化 Metrics
-        Font[] fonts = (isDesktopLyric ? Fonts.TYPES_HUGE : Fonts.TYPES_BIG).toArray(new Font[0]);
-        metricsArray = new FontMetrics[fonts.length];
-        for (int i = 0, len = metricsArray.length; i < len; i++)
-            metricsArray[i] = label.getFontMetrics(fonts[i].deriveFont(fontSize));
+        // 整行只排版一次，组合音标、代理对和 Emoji 序列共用字形边界
+        String singleLine = plainLyric.replace('\r', ' ').replace('\n', ' ');
+        LyricTextLayout text = new LyricTextLayout(singleLine, labelFont);
+        TextLayout shaped = text.singleLine();
+        rightToLeft = !shaped.isLeftToRight();
+        mixedDirections = new Bidi(singleLine, Bidi.DIRECTION_DEFAULT_LEFT_TO_RIGHT).isMixed();
+        int[] caret = text.caretPositions(shaped);
+        int contentWidth = Math.max(1, Math.max((int) Math.ceil(shaped.getAdvance()), (int) Math.ceil(shaped.getBounds().getMaxX())));
+        caret[caret.length - 1] = contentWidth;
+        initWordPositions(text, caret);
 
-        // 非逐字歌词直接分割成单个字符
-        String[] parts = ArrayUtil.removeFirstEmpty(isByWord ? lyric.split(LyricPattern.PAIR_FIND, -1) : lyric.split(""));
-        // 初始化每段时间数据，非逐字歌词需要等待 EndTime 传入后再更新
-        if (isByWord) initWordTimings(parts.length);
-        initWordWidths(parts, fonts);
-
-        // 计算宽度
-        for (int i = 0, len = plainLyric.length(); i < len; i++) {
-            int codePoint = plainLyric.codePointAt(i);
-            char[] chars = Character.toChars(codePoint);
-            String str = new String(chars);
-
-            for (int j = 0, l = metricsArray.length; j < l; j++) {
-                if (!fonts[j].canDisplay(codePoint)) continue;
-                width += metricsArray[j].stringWidth(str);
-                i += chars.length - 1;
-                break;
-            }
-        }
-        // 桌面歌词阴影显示不完全解决
-        width += 2 * shadowHOffset;
+        width = contentWidth + 2 * shadowHOffset;
         FontMetrics labelMetrics = label.getFontMetrics(labelFont);
         height = getImageHeight(labelMetrics);
+        int dy = Math.max((int) Math.ceil(shaped.getAscent()),
+                height - labelFont.getSize() + (isDesktopLyric ? 0 : ScaleUtil.scale(5)));
+        height = Math.max(height, dy + (int) Math.ceil(shaped.getDescent()) + startDrop);
         iconHeight = height;
         // 渐隐宽度根据字体大小决定
         fadeWidth = height / 2;
-
-        // 部分字体显示不出来，留白
-        width = Math.max(1, width);
 
         // 构造一个具有指定尺寸及类型为预定义图像类型之一的 BufferedImage
         imgL = ImageUtil.createTransparentImage(width, height);
@@ -171,37 +150,16 @@ public class HighlightLyric {
         Graphics2D g1 = GraphicsUtil.setup(imgL.createGraphics());
         Graphics2D g2 = GraphicsUtil.setup(imgR.createGraphics());
 
-        int dy = height - (int) fontSize;
-        if (!isDesktopLyric) dy += ScaleUtil.scale(5);
-
         g1.setColor(c1);
         g2.setColor(ColorUtil.deriveAlpha(c2, 0.45f));
-
-        // 画文字
-        int widthDrawn = shadowHOffset;
-        for (int i = 0, len = plainLyric.length(); i < len; i++) {
-            int codePoint = plainLyric.codePointAt(i);
-            char[] chars = Character.toChars(codePoint);
-            String str = new String(chars);
-
-            for (int j = 0, l = metricsArray.length; j < l; j++) {
-                Font font = fonts[j];
-                if (!font.canDisplay(codePoint)) continue;
-                Font nf = font.deriveFont(fontSize);
-                g1.setFont(nf);
-                g2.setFont(nf);
-                g1.drawString(str, widthDrawn, dy);
-                g2.drawString(str, widthDrawn, dy);
-                int strWidth = metricsArray[j].stringWidth(str);
-                widthDrawn += strWidth;
-                i += chars.length - 1;
-                break;
-            }
-        }
+        drawShapedText(g1, shaped, dy);
+        drawShapedText(g2, shaped, dy);
+        g1.dispose();
+        g2.dispose();
         // 桌面歌词文字阴影
         if (isDesktopLyric) imgL = ImageUtil.shadow(imgL, c1);
         // 初始化光辉效果的文字
-        if (glowRequired) {
+        if (glowRequired && !mixedDirections) {
             imgGlow = ImageUtil.glowShadow(imgL, c1);
             wordGlowImages = new BufferedImage[wordWidths.length];
         }
@@ -212,9 +170,6 @@ public class HighlightLyric {
             paintedHeight = Math.max(paintedHeight, getPaintedHeight(imgGlow));
             iconHeight = Math.min(height, Math.max(dy + labelMetrics.getDescent(), paintedHeight + startDrop));
         }
-
-        g1.dispose();
-        g2.dispose();
 
         // 按照比例清除相关的像素点
         if (ratio <= 1 && ratio >= 0) setRatio(ratio);
@@ -235,23 +190,42 @@ public class HighlightLyric {
         return 0;
     }
 
-    // 初始化逐字时间轴数据
-    private void initWordTimings(int partCount) {
-        long[] starts = new long[partCount], durations = new long[partCount];
-        Matcher matcher = WORD_TIMING_PATTERN.matcher(lyric);
-        int count = 0;
-        while (matcher.find()) {
-            starts[count] = Long.parseLong(matcher.group(1));
-            durations[count] = Long.parseLong(matcher.group(2));
-            count++;
+    private void drawShapedText(Graphics2D g, TextLayout shaped, int y) {
+        if (rightToLeft) {
+            g.translate(width, 0);
+            g.scale(-1, 1);
         }
-        // 只有带有效时间标记的段才参与时间轴计算
-        wordDurations = count == partCount ? durations : Arrays.copyOf(durations, count);
-        wordStarts = count == partCount ? starts : Arrays.copyOf(starts, count);
+        shaped.draw(g, shadowHOffset, y);
     }
 
-    private void initWordWidths(String[] parts, Font[] fonts) {
-        int partCount = parts.length;
+    // 逐字标记映射到字素边界，宽度与绘制使用同一次排版的光标位置
+    private void initWordPositions(LyricTextLayout text, int[] caret) {
+        int clusters = text.clusterCount();
+        List<TimedSpan> timings = new ArrayList<>();
+        Matcher matcher = WORD_TIMING_PATTERN.matcher(lyric);
+        int offset = 0, previousEnd = 0;
+        while (matcher.find()) {
+            offset += matcher.start() - previousEnd;
+            previousEnd = matcher.end();
+            int index = text.clusterAtOrAfter(offset);
+            if (index >= clusters || !timings.isEmpty() && index <= timings.get(timings.size() - 1).cluster) continue;
+            try {
+                long start = Long.parseLong(matcher.group(1));
+                long duration = Math.max(0L, Long.parseLong(matcher.group(2)));
+                if (timings.isEmpty() && index > 0)
+                    timings.add(new TimedSpan(0, Math.min(0, start), Math.max(0, start)));
+                if (!timings.isEmpty()) start = Math.max(start, timings.get(timings.size() - 1).start);
+                timings.add(new TimedSpan(index, start, duration));
+            } catch (NumberFormatException ignored) {
+                // 超出时间范围的标记不参与染色
+            }
+        }
+        isByWord = !timings.isEmpty();
+        int partCount = isByWord ? timings.size() : clusters;
+        if (isByWord) {
+            wordStarts = new long[partCount];
+            wordDurations = new long[partCount];
+        }
         wordWidths = new int[partCount];
         wordWidthPrefixSums = new int[partCount];
         wordDrops = new int[partCount];
@@ -262,26 +236,28 @@ public class HighlightLyric {
         Arrays.fill(wordDrops, startDrop);
         Arrays.fill(wordDropOrigins, startDrop);
 
-        // 计算每段的宽度
-        int sum = 0;
         for (int part = 0; part < partCount; part++) {
-            String partStr = parts[part];
-            wordWidthPrefixSums[part] = sum;
-            int w = 0;
-            for (int i = 0, len = partStr.length(); i < len; i++) {
-                int codePoint = partStr.codePointAt(i);
-                char[] chars = Character.toChars(codePoint);
-                String str = new String(chars);
-
-                for (int j = 0, l = metricsArray.length; j < l; j++) {
-                    if (!fonts[j].canDisplay(codePoint)) continue;
-                    w += metricsArray[j].stringWidth(str);
-                    i += chars.length - 1;
-                    break;
-                }
+            int from = part, to = part + 1;
+            if (isByWord) {
+                TimedSpan span = timings.get(part);
+                from = span.cluster;
+                to = part + 1 < partCount ? timings.get(part + 1).cluster : clusters;
+                wordStarts[part] = span.start;
+                wordDurations[part] = span.duration;
             }
-            sum += w;
-            wordWidths[part] = w;
+            wordWidthPrefixSums[part] = caret[from];
+            wordWidths[part] = caret[to] - caret[from];
+        }
+    }
+
+    private static final class TimedSpan {
+        final int cluster;
+        final long start, duration;
+
+        TimedSpan(int cluster, long start, long duration) {
+            this.cluster = cluster;
+            this.start = start;
+            this.duration = duration;
         }
     }
 
@@ -300,7 +276,7 @@ public class HighlightLyric {
         if (wordStartIndex < 0) return 0;
         long wordStart = wordStarts[wordStartIndex];
         // 防止单字比率超出
-        double wordRatio = Math.min(1, (double) (lineCurrTimeMs - wordStart) / wordDurations[wordStartIndex]);
+        double wordRatio = Math.min(1, ((double) lineCurrTimeMs - wordStart) / wordDurations[wordStartIndex]);
         // 部分情况有 NAN 值
         if (Double.isNaN(wordRatio)) wordRatio = 1;
         double currWidth = wordWidthPrefixSums[wordStartIndex] + wordWidths[wordStartIndex] * wordRatio;
@@ -343,14 +319,14 @@ public class HighlightLyric {
 
     // 更新逐字歌词特效参数
     public void updateWordEffects(double currTime, double lineStartTime) {
-        int currTimeMs = (int) (currTime * 1000), lineStartTimeMs = (int) (lineStartTime * 1000);
-        int lineCurrTimeMs = currTimeMs - lineStartTimeMs;
+        long currTimeMs = (long) (currTime * 1000), lineStartTimeMs = (long) (lineStartTime * 1000);
+        long lineCurrTimeMs = currTimeMs - lineStartTimeMs;
         for (int i = 0, len = wordStarts.length; i < len; i++) {
             long wordStart = wordStarts[i];
             long wordDuration = wordDurations[i];
             // Drop 动画进度，控制在 0-1 之间
-            long wordElapsed = lineCurrTimeMs - wordStart;
-            double progress = MathUtil.clamp((double) wordElapsed / Math.max(minDropDuration, wordDuration), 0, 1);
+            double wordElapsed = (double) lineCurrTimeMs - wordStart;
+            double progress = MathUtil.clamp(wordElapsed / Math.max(minDropDuration, wordDuration), 0, 1);
             // 超出最大简单动画时间，使用曲线动画
             int wordDropOrigin = computeWordDrop(progress, wordDuration >= maxSimpleDropDuration);
             wordDropOrigins[i] = wordDropOrigin;
@@ -403,6 +379,11 @@ public class HighlightLyric {
     // 画 imgL 作为左侧
     private void paintImgL(Graphics2D g2d, int t) {
         int paintEnd = t + fadeWidth;
+        if (mixedDirections) {
+            int right = Math.min(width, paintEnd);
+            g2d.drawImage(imgL, 0, 0, right, height, 0, 0, right, height, null);
+            return;
+        }
         for (int i = 0, len = wordDrops.length; i < len; i++) {
             int wordDrop = wordDrops[i];
             int wordWidth = wordWidths[i];
@@ -474,6 +455,10 @@ public class HighlightLyric {
 
     // 画 ImgR 作为右侧
     private void paintImgR(Graphics2D g2d, int t) {
+        if (mixedDirections) {
+            g2d.drawImage(imgR, t, 0, width, height, t, 0, width, height, null);
+            return;
+        }
         for (int i = wordDrops.length - 1; i >= 0; i--) {
             int wordDrop = wordDrops[i];
             int wordWidth = wordWidths[i];
@@ -488,9 +473,16 @@ public class HighlightLyric {
     public void setRatio(double ratio) {
         if (width == 0 || height == 0) return;
         int pw = width - 2 * shadowHOffset, t = (int) Math.round(shadowHOffset + pw * ratio);
-        // 由于单例清除图像时会闪烁，因此需要不断创建新的图像，尽管存在性能开销
-        img = ImageUtil.createTransparentImage(width, height);
+        int viewWidth = Math.min(width, widthThreshold);
+        int viewStart = Math.max(0, Math.min((int) Math.round(width * ratio) - viewWidth / 2, width - viewWidth));
+        // 每帧只创建可见部分的图像，保留独立帧以避免清屏闪烁
+        img = ImageUtil.createTransparentImage(viewWidth, iconHeight);
         Graphics2D g2d = GraphicsUtil.setup(img.createGraphics());
+        if (rightToLeft) {
+            g2d.translate(viewWidth, 0);
+            g2d.scale(-1, 1);
+        }
+        g2d.translate(-viewStart, 0);
         if (ratio > 0) {
             // 绘制 imgL 左半部分
             paintImgL(g2d, t);
@@ -505,25 +497,9 @@ public class HighlightLyric {
         paintImgR(g2d, t);
         g2d.dispose();
 
-        cropImg(ratio);
-        makeIcon();
+        if (imgIcon == null) imgIcon = new ImageIcon(img);
+        else imgIcon.setImage(img);
 
         this.ratio = ratio;
-    }
-
-    // 裁剪图片使之宽度不超过阈值
-    private void cropImg(double ratio) {
-        if (width <= widthThreshold) return;
-        int pw = (int) Math.round(width * ratio);
-        if (pw <= widthThreshold / 2) img = ImageUtil.cut(img, 0, 0, widthThreshold, height);
-        else if (width - pw > widthThreshold / 2)
-            img = ImageUtil.cut(img, pw - widthThreshold / 2, 0, widthThreshold, height);
-        else img = ImageUtil.cut(img, width - widthThreshold, 0, widthThreshold, height);
-    }
-
-    private void makeIcon() {
-        BufferedImage icon = iconHeight < height ? ImageUtil.cut(img, 0, 0, img.getWidth(), iconHeight) : img;
-        if (imgIcon == null) imgIcon = new ImageIcon(icon);
-        else imgIcon.setImage(icon);
     }
 }

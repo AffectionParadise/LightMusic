@@ -1,6 +1,7 @@
 package net.doge.util.core.exception;
 
 import net.doge.constant.core.lang.I18n;
+import net.doge.entity.core.player.gstreamer.GstDiagnostics;
 import net.doge.exception.io.ConnectRuntimeException;
 import net.doge.exception.io.TimeoutRuntimeException;
 import net.doge.exception.media.GstMediaException;
@@ -73,6 +74,7 @@ public class ExceptionUtil {
      */
     public static void handlePlaybackException(Exception e, MainFrame f) {
         LogUtil.error("播放失败", e);
+        if (!(e instanceof GstMediaException)) GstDiagnostics.recordFailure("Playback setup", e);
         String msg;
         if (e instanceof GstMediaException) {
             GstMediaException.Kind kind = ((GstMediaException) e).getKind();

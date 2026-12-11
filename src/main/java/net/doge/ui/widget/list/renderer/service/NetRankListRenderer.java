@@ -3,18 +3,13 @@ package net.doge.ui.widget.list.renderer.service;
 import lombok.Data;
 import net.doge.constant.core.ui.Fonts;
 import net.doge.constant.core.ui.image.ImageConstants;
-import net.doge.constant.core.ui.list.RendererConstants;
 import net.doge.entity.service.NetRankInfo;
-import net.doge.ui.widget.box.CustomBox;
 import net.doge.ui.widget.label.CustomLabel;
-import net.doge.ui.widget.list.renderer.base.CustomListCellRenderer;
+import net.doge.ui.widget.list.renderer.base.CoverListCellRenderer;
 import net.doge.ui.widget.panel.CustomPanel;
-import net.doge.util.core.StringUtil;
 import net.doge.util.core.img.ImageUtil;
-import net.doge.util.core.text.HtmlUtil;
 import net.doge.util.core.text.LangUtil;
 import net.doge.util.lmdata.manager.LMIconManager;
-import net.doge.util.ui.ScaleUtil;
 
 import javax.swing.*;
 import java.awt.*;
@@ -25,7 +20,7 @@ import java.awt.*;
  * @date 2020/12/7
  */
 @Data
-public class NetRankListRenderer extends CustomListCellRenderer {
+public class NetRankListRenderer extends CoverListCellRenderer {
     private final Font tinyFont = Fonts.NORMAL_TINY;
     private Color foreColor;
     private Color selectedColor;
@@ -40,7 +35,6 @@ public class NetRankListRenderer extends CustomListCellRenderer {
     private CustomLabel updateFreLabel = new CustomLabel();
     private CustomLabel updateTimeLabel = new CustomLabel();
 
-    private ImageIcon coverIcon = new ImageIcon();
     private ImageIcon rankIcon = new ImageIcon(ImageUtil.width(LMIconManager.getImage("list.rankItem"), ImageConstants.MEDIUM_WIDTH));
 
     public NetRankListRenderer() {
@@ -53,8 +47,6 @@ public class NetRankListRenderer extends CustomListCellRenderer {
     }
 
     private void init() {
-        iconLabel.setIconTextGap(ScaleUtil.scale(0));
-
         playCountLabel.setFont(tinyFont);
         updateFreLabel.setFont(tinyFont);
         updateTimeLabel.setFont(tinyFont);
@@ -64,30 +56,14 @@ public class NetRankListRenderer extends CustomListCellRenderer {
         updateFreLabel.setOpacity(opacity);
         updateTimeLabel.setOpacity(opacity);
 
-        outerPanel.setLayout(new BoxLayout(outerPanel, BoxLayout.Y_AXIS));
-
-        int sh = ScaleUtil.scale(10);
-        outerPanel.add(CustomBox.createVerticalStrut(sh));
-        outerPanel.add(iconLabel);
-        outerPanel.add(CustomBox.createVerticalStrut(sh));
-        outerPanel.add(nameLabel);
-        outerPanel.add(CustomBox.createVerticalGlue());
-        outerPanel.add(playCountLabel);
-        outerPanel.add(CustomBox.createVerticalStrut(sh));
-        outerPanel.add(updateFreLabel);
-        outerPanel.add(CustomBox.createVerticalStrut(sh));
-        outerPanel.add(updateTimeLabel);
-        outerPanel.add(CustomBox.createVerticalStrut(sh));
+        layoutCard(outerPanel, iconLabel, nameLabel, playCountLabel, updateFreLabel, updateTimeLabel);
     }
 
     @Override
     public Component getListCellRendererComponent(JList<?> list, Object value, int index, boolean isSelected, boolean cellHasFocus) {
         NetRankInfo rankInfo = (NetRankInfo) value;
 
-        if (rankInfo.hasCoverImgThumb()) {
-            coverIcon.setImage(rankInfo.getCoverImgThumb());
-            iconLabel.setIcon(coverIcon);
-        } else iconLabel.setIcon(rankIcon);
+        setArtwork(rankInfo.getCoverImgThumb(), rankIcon);
 
         outerPanel.setForeground(isSelected ? selectedColor : foreColor);
         iconLabel.setForeground(textColor);
@@ -96,20 +72,15 @@ public class NetRankListRenderer extends CustomListCellRenderer {
         updateFreLabel.setForeground(textColor);
         updateTimeLabel.setForeground(textColor);
 
-        int pw = RendererConstants.CELL_WIDTH, tw = RendererConstants.TEXT_WIDTH;
-        String source = "<html></html>";
-        String name = rankInfo.hasName() ? HtmlUtil.renderFontFallback(HtmlUtil.wrapLineByWidth(StringUtil.shorten(rankInfo.getName(), RendererConstants.STRING_MAX_LENGTH), tw)) : "";
-        String playCount = rankInfo.hasPlayCount() ? HtmlUtil.renderFontFallback(LangUtil.formatNumber(rankInfo.getPlayCount()) + " 播放") : "";
-        String updateFre = rankInfo.hasUpdateFre() ? HtmlUtil.renderFontFallback(rankInfo.getUpdateFre()) : "";
-        String updateTime = rankInfo.hasUpdateTime() ? HtmlUtil.renderFontFallback(rankInfo.getUpdateTime() + " 更新") : "";
+        String name = rankInfo.hasName() ? rankInfo.getName() : "";
+        String playCount = rankInfo.hasPlayCount() ? LangUtil.formatNumber(rankInfo.getPlayCount()) + " 播放" : "";
+        String updateFre = rankInfo.hasUpdateFre() ? rankInfo.getUpdateFre() : "";
+        String updateTime = rankInfo.hasUpdateTime() ? rankInfo.getUpdateTime() + " 更新" : "";
 
-        iconLabel.setText(source);
-        nameLabel.setText(name);
-        playCountLabel.setText(playCount);
-        updateFreLabel.setText(updateFre);
-        updateTimeLabel.setText(updateTime);
-
-        list.setFixedCellWidth(pw);
+        setCardText(nameLabel, name);
+        setCardText(playCountLabel, playCount);
+        setCardText(updateFreLabel, updateFre);
+        setCardText(updateTimeLabel, updateTime);
 
         outerPanel.setDrawBg(isSelected || hoverIndex == index);
         // 解决部分 Cell 显示不全问题

@@ -26,8 +26,13 @@ public class AudioQuality {
     public static final String[] KEYS = {"standard", "high", "super", "lossless", "hires", "atmosphere", "master"};
 
     // 当前音质
-    public static int playQuality = SUPER;
+    public static volatile int playQuality = SUPER;
+    public static volatile boolean preferLossless;
     public static int downQuality = SUPER;
+
+    public static int preferredPlaybackQuality() {
+        return preferLossless ? Math.max(playQuality, LOSSLESS) : playQuality;
+    }
     public static final String[] NAMES = {
             I18n.getText("standard"),
             I18n.getText("high"),

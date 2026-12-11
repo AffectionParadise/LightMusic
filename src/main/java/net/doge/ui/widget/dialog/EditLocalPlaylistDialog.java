@@ -4,6 +4,7 @@ import net.doge.constant.core.lang.I18n;
 import net.doge.constant.core.ui.style.UIStyleStorage;
 import net.doge.entity.service.LocalPlaylist;
 import net.doge.ui.MainFrame;
+import net.doge.ui.widget.base.TextSelectionStyle;
 import net.doge.ui.widget.border.HDEmptyBorder;
 import net.doge.ui.widget.box.CustomBox;
 import net.doge.ui.widget.button.DialogButton;
@@ -11,7 +12,6 @@ import net.doge.ui.widget.dialog.base.AbstractTitledDialog;
 import net.doge.ui.widget.label.CustomLabel;
 import net.doge.ui.widget.panel.CustomPanel;
 import net.doge.ui.widget.textfield.CustomTextField;
-import net.doge.util.ui.ColorUtil;
 import net.doge.util.ui.ScaleUtil;
 
 import javax.swing.*;
@@ -69,15 +69,13 @@ public class EditLocalPlaylistDialog extends AbstractTitledDialog {
         CustomPanel panel = new CustomPanel();
 
         Color textColor = UIStyleStorage.currUIStyle.getTextColor();
-        Color darkerTextAlphaColor = ColorUtil.deriveAlpha(ColorUtil.darker(textColor), 0.5f);
 
         label.setForeground(textColor);
         panel.add(label);
 
         textField.setForeground(textColor);
         textField.setCaretColor(textColor);
-        textField.setSelectedTextColor(textColor);
-        textField.setSelectionColor(darkerTextAlphaColor);
+        TextSelectionStyle.apply(textField);
         textField.setText(playlist.getName());
         textField.addKeyListener(new KeyAdapter() {
             @Override

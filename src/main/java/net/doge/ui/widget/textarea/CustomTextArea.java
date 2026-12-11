@@ -5,6 +5,7 @@ import lombok.Getter;
 import net.doge.constant.core.ui.Colors;
 import net.doge.constant.core.ui.Fonts;
 import net.doge.ui.widget.base.ExtendedOpacitySupported;
+import net.doge.ui.widget.base.TextSelectionStyle;
 import net.doge.ui.widget.border.HDEmptyBorder;
 import net.doge.ui.widget.border.InputFocusOutline;
 import net.doge.ui.widget.button.ClearTextButton;
@@ -47,6 +48,7 @@ public class CustomTextArea extends JTextArea implements ExtendedOpacitySupporte
         setLineWrap(true);
         setWrapStyleWord(true);
         setFont(Fonts.NORMAL);
+        TextSelectionStyle.apply(this);
         setBorder(BORDER);
         add(clearButton);
 

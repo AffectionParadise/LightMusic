@@ -3,21 +3,15 @@ package net.doge.ui.widget.list.renderer.core;
 import lombok.Data;
 import net.doge.constant.core.lang.I18n;
 import net.doge.constant.core.ui.Fonts;
-import net.doge.constant.core.ui.list.RendererConstants;
 import net.doge.constant.core.ui.style.UIStyleStorage;
 import net.doge.entity.core.ui.UIStyle;
 import net.doge.ui.MainFrame;
-import net.doge.ui.widget.box.CustomBox;
 import net.doge.ui.widget.label.CustomLabel;
-import net.doge.ui.widget.list.renderer.base.CustomListCellRenderer;
+import net.doge.ui.widget.list.renderer.base.CoverListCellRenderer;
 import net.doge.ui.widget.panel.CustomPanel;
-import net.doge.util.core.StringUtil;
-import net.doge.util.core.text.HtmlUtil;
-import net.doge.util.ui.ScaleUtil;
 
 import javax.swing.*;
 import java.awt.*;
-import java.awt.image.BufferedImage;
 
 /**
  * @author Doge
@@ -25,7 +19,7 @@ import java.awt.image.BufferedImage;
  * @date 2020/12/7
  */
 @Data
-public class StyleListRenderer extends CustomListCellRenderer {
+public class StyleListRenderer extends CoverListCellRenderer {
     private final Font tinyFont = Fonts.NORMAL_TINY;
     private Color foreColor;
     private Color selectedColor;
@@ -45,39 +39,26 @@ public class StyleListRenderer extends CustomListCellRenderer {
     private MainFrame f;
 
     public StyleListRenderer(MainFrame f) {
+        super(WIDE_ARTWORK_WIDTH, WIDE_ARTWORK_HEIGHT, WIDE_ARTWORK_HEIGHT);
         this.f = f;
         init();
     }
 
     private void init() {
-        iconLabel.setIconTextGap(ScaleUtil.scale(0));
-
         float opacity = 0.5f;
         typeLabel.setOpacity(opacity);
 
         typeLabel.setFont(tinyFont);
         inUseLabel.setFont(tinyFont);
 
-        outerPanel.setLayout(new BoxLayout(outerPanel, BoxLayout.Y_AXIS));
-
-        int sh = ScaleUtil.scale(10);
-        outerPanel.add(CustomBox.createVerticalStrut(sh));
-        outerPanel.add(iconLabel);
-        outerPanel.add(CustomBox.createVerticalStrut(sh));
-        outerPanel.add(nameLabel);
-        outerPanel.add(CustomBox.createVerticalGlue());
-        outerPanel.add(typeLabel);
-        outerPanel.add(CustomBox.createVerticalStrut(sh));
-        outerPanel.add(inUseLabel);
-        outerPanel.add(CustomBox.createVerticalStrut(sh));
+        layoutCard(outerPanel, iconLabel, nameLabel, typeLabel, inUseLabel);
     }
 
     @Override
     public Component getListCellRendererComponent(JList<?> list, Object value, int index, boolean isSelected, boolean cellHasFocus) {
         UIStyle style = (UIStyle) value;
 
-        BufferedImage img = style.getImgThumb();
-        if (img != null) iconLabel.setIcon(new ImageIcon(img));
+        setArtwork(style.getImgThumb(), null);
 
         outerPanel.setForeground(isSelected ? selectedColor : foreColor);
         iconLabel.setForeground(textColor);
@@ -85,18 +66,9 @@ public class StyleListRenderer extends CustomListCellRenderer {
         typeLabel.setForeground(textColor);
         inUseLabel.setForeground(textColor);
 
-        int pw = RendererConstants.CELL_WIDTH, tw = RendererConstants.TEXT_WIDTH;
-        String source = "<html></html>";
-        String name = HtmlUtil.renderFontFallback(HtmlUtil.wrapLineByWidth(StringUtil.shorten(style.getName(), RendererConstants.STRING_MAX_LENGTH), tw));
-        String type = HtmlUtil.renderFontFallback(style.isCustom() ? CUSTOM : PRESET);
-        String inUse = HtmlUtil.renderFontFallback(UIStyleStorage.currUIStyle == style ? IN_USE : "");
-
-        iconLabel.setText(source);
-        nameLabel.setText(name);
-        typeLabel.setText(type);
-        inUseLabel.setText(inUse);
-
-        list.setFixedCellWidth(pw);
+        setCardText(nameLabel, style.getName());
+        setCardText(typeLabel, style.isCustom() ? CUSTOM : PRESET);
+        setCardText(inUseLabel, UIStyleStorage.currUIStyle == style ? IN_USE : "");
 
         outerPanel.setDrawBg(isSelected || hoverIndex == index);
 

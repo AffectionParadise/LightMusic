@@ -1,10 +1,9 @@
 package net.doge.ui.widget.panel;
 
-import net.doge.constant.core.ui.style.UIStyleStorage;
 import net.doge.ui.core.layout.KeywordFlowLayout;
 import net.doge.ui.widget.base.OpacityTransition;
 import net.doge.ui.widget.border.HDEmptyBorder;
-import net.doge.util.ui.ColorUtil;
+import net.doge.ui.widget.dialog.TipDialog;
 import net.doge.util.ui.GraphicsUtil;
 import net.doge.util.ui.ScaleUtil;
 
@@ -18,8 +17,8 @@ import java.awt.image.BufferedImage;
  */
 public final class PlaybackActionsPanel extends CustomPanel {
     private final FloatingPlaybackBar dock;
-    private final GlobalPanel background;
     private final KeywordFlowLayout toolsLayout;
+    private final FrostedSurface.ContentBackdrop backdrop;
     private final OpacityTransition reveal;
     private final AWTEventListener dismissalListener = this::dismissOnOutsideEvent;
     private AbstractButton trigger;
@@ -27,9 +26,10 @@ public final class PlaybackActionsPanel extends CustomPanel {
     private boolean open;
     private BufferedImage fadeBuffer;
 
-    public PlaybackActionsPanel(FloatingPlaybackBar dock, GlobalPanel background) {
+    public PlaybackActionsPanel(FloatingPlaybackBar dock) {
         this.dock = dock;
-        this.background = background;
+        this.backdrop = dock.getBackdrop();
+        backdrop.setTools(this);
         toolsLayout = new KeywordFlowLayout();
         toolsLayout.setHgap(ScaleUtil.scale(3));
         toolsLayout.setVgap(ScaleUtil.scale(2));
@@ -108,7 +108,9 @@ public final class PlaybackActionsPanel extends CustomPanel {
             Window owner = SwingUtilities.getWindowAncestor(dock);
             if (focus.getWindow() != owner) return;
             Window opposite = focus.getOppositeWindow();
-            if (opposite instanceof JWindow && opposite.getOwner() == owner) return;
+            if (opposite != null && opposite.getOwner() == owner
+                    && (opposite instanceof JWindow || opposite instanceof TipDialog && !opposite.getFocusableWindowState()))
+                return;
             closeTools();
         }
     }
@@ -139,8 +141,9 @@ public final class PlaybackActionsPanel extends CustomPanel {
             int anchorY = openSideways ? anchor.y + (anchor.height - height) / 2 : anchor.y - height - gap;
             y = Math.min(anchorY, bar.y - height - gap);
         } else {
-            y = bar.y - height - gap + offset;
-            if (y < gap) y = bar.y + bar.height + gap - offset;
+            int verticalOffset = Math.round((gap - ScaleUtil.scale(2)) * (1f - progress));
+            y = bar.y - height - gap + verticalOffset;
+            if (y < gap) y = bar.y + bar.height + gap - verticalOffset;
         }
         x = Math.max(gap, Math.min(x, getParent().getWidth() - width - gap));
         y = Math.max(gap, Math.min(y, getParent().getHeight() - height - gap));
@@ -163,17 +166,7 @@ public final class PlaybackActionsPanel extends CustomPanel {
 
     @Override
     public void paintComponent(Graphics g) {
-        Graphics2D canvas = GraphicsUtil.setup(g.create());
-        int width = getWidth(), height = getHeight();
-        int arc = ScaleUtil.scale(34);
-        Color textColor = UIStyleStorage.currUIStyle.getTextColor();
-        canvas.setColor(ColorUtil.deriveAlpha(background.getBgDominantColor(), 0.96f));
-        canvas.fillRoundRect(0, 0, width, height, arc, arc);
-        canvas.setColor(ColorUtil.deriveAlpha(textColor, 0.09f));
-        canvas.fillRoundRect(0, 0, width, height, arc, arc);
-        canvas.setColor(ColorUtil.deriveAlpha(textColor, 0.24f));
-        canvas.drawRoundRect(0, 0, width - 1, height - 1, arc, arc);
-        canvas.dispose();
+        backdrop.paint(g, this, ScaleUtil.scale(28), 1f);
     }
 
     @Override

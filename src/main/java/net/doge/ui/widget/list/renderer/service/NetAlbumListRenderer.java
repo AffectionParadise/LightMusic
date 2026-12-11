@@ -3,17 +3,12 @@ package net.doge.ui.widget.list.renderer.service;
 import lombok.Data;
 import net.doge.constant.core.ui.Fonts;
 import net.doge.constant.core.ui.image.ImageConstants;
-import net.doge.constant.core.ui.list.RendererConstants;
 import net.doge.entity.service.NetAlbumInfo;
-import net.doge.ui.widget.box.CustomBox;
 import net.doge.ui.widget.label.CustomLabel;
-import net.doge.ui.widget.list.renderer.base.CustomListCellRenderer;
+import net.doge.ui.widget.list.renderer.base.CoverListCellRenderer;
 import net.doge.ui.widget.panel.CustomPanel;
-import net.doge.util.core.StringUtil;
 import net.doge.util.core.img.ImageUtil;
-import net.doge.util.core.text.HtmlUtil;
 import net.doge.util.lmdata.manager.LMIconManager;
-import net.doge.util.ui.ScaleUtil;
 
 import javax.swing.*;
 import java.awt.*;
@@ -24,7 +19,7 @@ import java.awt.*;
  * @date 2020/12/7
  */
 @Data
-public class NetAlbumListRenderer extends CustomListCellRenderer {
+public class NetAlbumListRenderer extends CoverListCellRenderer {
     private final Font tinyFont = Fonts.NORMAL_TINY;
     private Color foreColor;
     private Color selectedColor;
@@ -39,7 +34,6 @@ public class NetAlbumListRenderer extends CustomListCellRenderer {
     private CustomLabel songNumLabel = new CustomLabel();
     private CustomLabel publishTimeLabel = new CustomLabel();
 
-    private ImageIcon coverIcon = new ImageIcon();
     private static ImageIcon albumIcon = new ImageIcon(ImageUtil.width(LMIconManager.getImage("list.albumItem"), ImageConstants.MEDIUM_WIDTH));
 
     public NetAlbumListRenderer() {
@@ -52,8 +46,6 @@ public class NetAlbumListRenderer extends CustomListCellRenderer {
     }
 
     private void init() {
-        iconLabel.setIconTextGap(ScaleUtil.scale(0));
-
         artistLabel.setFont(tinyFont);
         songNumLabel.setFont(tinyFont);
         publishTimeLabel.setFont(tinyFont);
@@ -63,30 +55,14 @@ public class NetAlbumListRenderer extends CustomListCellRenderer {
         songNumLabel.setOpacity(opacity);
         publishTimeLabel.setOpacity(opacity);
 
-        outerPanel.setLayout(new BoxLayout(outerPanel, BoxLayout.Y_AXIS));
-
-        int sh = ScaleUtil.scale(10);
-        outerPanel.add(CustomBox.createVerticalStrut(sh));
-        outerPanel.add(iconLabel);
-        outerPanel.add(CustomBox.createVerticalStrut(sh));
-        outerPanel.add(nameLabel);
-        outerPanel.add(CustomBox.createVerticalGlue());
-        outerPanel.add(artistLabel);
-        outerPanel.add(CustomBox.createVerticalStrut(sh));
-        outerPanel.add(songNumLabel);
-        outerPanel.add(CustomBox.createVerticalStrut(sh));
-        outerPanel.add(publishTimeLabel);
-        outerPanel.add(CustomBox.createVerticalStrut(sh));
+        layoutCard(outerPanel, iconLabel, nameLabel, artistLabel, songNumLabel, publishTimeLabel);
     }
 
     @Override
     public Component getListCellRendererComponent(JList<?> list, Object value, int index, boolean isSelected, boolean cellHasFocus) {
         NetAlbumInfo albumInfo = (NetAlbumInfo) value;
 
-        if (albumInfo.hasCoverImgThumb()) {
-            coverIcon.setImage(albumInfo.getCoverImgThumb());
-            iconLabel.setIcon(coverIcon);
-        } else iconLabel.setIcon(albumIcon);
+        setArtwork(albumInfo.getCoverImgThumb(), albumIcon);
 
         outerPanel.setForeground(isSelected ? selectedColor : foreColor);
         iconLabel.setForeground(textColor);
@@ -95,21 +71,15 @@ public class NetAlbumListRenderer extends CustomListCellRenderer {
         songNumLabel.setForeground(textColor);
         publishTimeLabel.setForeground(textColor);
 
-        int pw = RendererConstants.CELL_WIDTH, tw = RendererConstants.TEXT_WIDTH;
-        String source = "<html></html>";
-        String name = albumInfo.hasName() ? HtmlUtil.renderFontFallback(HtmlUtil.wrapLineByWidth(StringUtil.shorten(albumInfo.getName(), RendererConstants.STRING_MAX_LENGTH), tw)) : "";
-        String artist = albumInfo.hasArtist() ? HtmlUtil.renderFontFallback(HtmlUtil.wrapLineByWidth(
-                StringUtil.shorten(albumInfo.getArtist(), RendererConstants.STRING_MAX_LENGTH), tw, tinyFont.getSize())) : "";
-        String songNum = albumInfo.hasSongNum() ? HtmlUtil.renderFontFallback(albumInfo.isPhoto() ? albumInfo.getSongNum() + " 图片" : albumInfo.getSongNum() + " 歌曲") : "";
-        String publishTime = albumInfo.hasPublishTime() ? HtmlUtil.renderFontFallback(albumInfo.getPublishTime() + " 发行") : "";
+        String name = albumInfo.hasName() ? albumInfo.getName() : "";
+        String artist = albumInfo.hasArtist() ? albumInfo.getArtist() : "";
+        String songNum = albumInfo.hasSongNum() ? albumInfo.isPhoto() ? albumInfo.getSongNum() + " 图片" : albumInfo.getSongNum() + " 歌曲" : "";
+        String publishTime = albumInfo.hasPublishTime() ? albumInfo.getPublishTime() + " 发行" : "";
 
-        iconLabel.setText(source);
-        nameLabel.setText(name);
-        artistLabel.setText(artist);
-        songNumLabel.setText(songNum);
-        publishTimeLabel.setText(publishTime);
-
-        list.setFixedCellWidth(pw);
+        setCardText(nameLabel, name);
+        setCardText(artistLabel, artist);
+        setCardText(songNumLabel, songNum);
+        setCardText(publishTimeLabel, publishTime);
 
         outerPanel.setDrawBg(isSelected || hoverIndex == index);
         // 解决部分 Cell 显示不全问题

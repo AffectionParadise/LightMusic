@@ -232,6 +232,34 @@ public class HtmlUtil {
     }
 
     /**
+     * 按回退字体的实际宽度截断单行，并保留完整字符簇
+     *
+     * @param text
+     * @param width
+     * @param component
+     * @return
+     */
+    public static String shortenLineToWidth(String text, int width, JComponent component) {
+        if (width <= 0 || StringUtil.isEmpty(text)) return "";
+        Font normal = component.getFont();
+        String suffix = "...";
+        int suffixWidth = component.getFontMetrics(normal).stringWidth(suffix);
+        Map<Font, FontMetrics> metrics = new HashMap<>();
+        Font font = Fonts.NORMAL != null ? Fonts.NORMAL : LOGICAL_FONT;
+        BreakIterator clusters = BreakIterator.getCharacterInstance(Locale.ROOT);
+        clusters.setText(text);
+        int used = 0, cut = 0;
+        for (int start = clusters.first(), end = clusters.next(); end != BreakIterator.DONE; start = end, end = clusters.next()) {
+            font = findDisplayFont(text, start, end, font);
+            FontMetrics fm = metrics.computeIfAbsent(font, key -> component.getFontMetrics(key.deriveFont((float) normal.getSize())));
+            used += fm.stringWidth(text.substring(start, end));
+            if (used <= width - suffixWidth) cut = end;
+            if (used > width) return width < suffixWidth ? "" : text.substring(0, cut).trim() + suffix;
+        }
+        return text;
+    }
+
+    /**
      * 按默认字号测宽，在返回的纯文本中插入换行
      *
      * @param text

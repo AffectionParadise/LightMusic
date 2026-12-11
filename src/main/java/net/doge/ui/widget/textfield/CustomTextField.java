@@ -6,6 +6,7 @@ import net.doge.constant.core.ui.Fonts;
 import net.doge.constant.core.ui.style.UIStyleStorage;
 import net.doge.ui.core.dimension.HDDimension;
 import net.doge.ui.widget.base.ExtendedOpacitySupported;
+import net.doge.ui.widget.base.TextSelectionStyle;
 import net.doge.ui.widget.border.HDEmptyBorder;
 import net.doge.ui.widget.border.InputFocusOutline;
 import net.doge.ui.widget.button.ClearTextButton;
@@ -62,7 +63,9 @@ public class CustomTextField extends JTextField implements ExtendedOpacitySuppor
         setFocusable(false);
         setHorizontalAlignment(search ? LEADING : CENTER);
         setFont(Fonts.NORMAL);
-        if (search) setMaximumSize(new HDDimension(260, 30));
+        TextSelectionStyle.apply(this);
+        if (search)
+            setMaximumSize(new Dimension(ScaleUtil.scale(260), HDDimension.inputHeight(getFontMetrics(getFont()))));
         setBorder(BORDER);
         add(clearButton);
 //        setHighlighter(new CustomHighlighter());
@@ -82,6 +85,15 @@ public class CustomTextField extends JTextField implements ExtendedOpacitySuppor
                 repaint();
             }
         });
+    }
+
+    // 保留页面明确指定的尺寸，普通单行输入框与下拉框和微调器使用统一高度
+    @Override
+    public Dimension getPreferredSize() {
+        Dimension size = super.getPreferredSize();
+        if (!isPreferredSizeSet())
+            size.height = Math.max(size.height, HDDimension.inputHeight(getFontMetrics(getFont())));
+        return size;
     }
 
     // 普通输入框按列数限制宽度，工具栏搜索框使用统一的宽度上限
@@ -123,13 +135,17 @@ public class CustomTextField extends JTextField implements ExtendedOpacitySuppor
         super.requestFocus();
     }
 
-    // 设置占位文本，如果不为空，默认开启占位监听器
+    // 更换占位文本时保留已输入的内容，也不打断正在编辑的空输入框
     public void setHintText(String hintText) {
+        boolean showHint = hintHolding || !hasFocus() && isTextEmpty();
         removeFocusListener(hintListener);
         if (StringUtil.notEmpty(hintText)) {
             addFocusListener(hintListener = new TextFieldHintListener(this, hintText));
-            hintListener.toHintHoldingStatus();
-        } else hintListener = null;
+            if (showHint) hintListener.toHintHoldingStatus();
+        } else {
+            hintListener = null;
+            if (hintHolding) setText("");
+        }
     }
 
     public void setHintHolding(boolean hintHolding) {

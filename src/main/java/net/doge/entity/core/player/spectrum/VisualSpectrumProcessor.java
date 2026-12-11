@@ -29,6 +29,7 @@ public class VisualSpectrumProcessor {
     private final int barCount;
     @Getter
     private final double maxHeight;
+    @Getter
     private final double sampleRate;
     private final double[] smoothed;
     private final double[] longTerm;

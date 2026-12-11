@@ -1,12 +1,15 @@
 package net.doge.ui.widget.checkbox;
 
 import net.doge.constant.core.ui.Fonts;
+import net.doge.ui.core.dimension.HDDimension;
+import net.doge.ui.widget.border.HDEmptyBorder;
 import net.doge.util.ui.ScaleUtil;
 
 import javax.swing.*;
 import java.awt.*;
 
 public class CustomCheckBox extends JCheckBox {
+    private static final HDEmptyBorder PADDING = new HDEmptyBorder(1, 3, 1, 3);
     private final AnimatedCheckBoxIcon checkIcon;
 
     public CustomCheckBox() {
@@ -22,15 +25,28 @@ public class CustomCheckBox extends JCheckBox {
     private void init() {
         setOpaque(false);
         setFocusPainted(false);
+        setBorder(PADDING);
         setFont(Fonts.NORMAL);
-        setIconTextGap(ScaleUtil.scale(10));
+        setHorizontalTextPosition(SwingConstants.LEADING);
+        setIconTextGap(ScaleUtil.scale(6));
         setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
         setIcon(checkIcon);
         setSelectedIcon(checkIcon);
+        setDisabledIcon(checkIcon);
+        setDisabledSelectedIcon(checkIcon);
     }
 
     public void updateIconStyle() {
         checkIcon.updateStyle();
         repaint();
+    }
+
+    // 开关的交互区域与同一行的其他输入控件等高
+    @Override
+    public Dimension getPreferredSize() {
+        Dimension size = super.getPreferredSize();
+        if (!isPreferredSizeSet())
+            size.height = Math.max(size.height, HDDimension.inputHeight(getFontMetrics(getFont())));
+        return size;
     }
 }

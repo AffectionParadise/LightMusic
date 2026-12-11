@@ -11,6 +11,7 @@ import net.doge.util.ui.ScaleUtil;
 import javax.swing.*;
 import javax.swing.plaf.basic.BasicButtonUI;
 import java.awt.*;
+import java.awt.geom.RoundRectangle2D;
 import java.awt.image.BufferedImage;
 
 /**
@@ -24,10 +25,10 @@ public class ChangePaneButtonUI extends BasicButtonUI {
     private final Timer drawMaskTimer;
     private float maskAlpha;
     private final float destMaskAlpha = 0.3f;
-    private static BufferedImage frameImg = LMIconManager.getImage("control.frame");
+    private final BufferedImage frameImg;
 
     public ChangePaneButtonUI(ChangePaneButton button) {
-        frameImg = ImageUtil.dye(frameImg, UIStyleStorage.currUIStyle.getIconColor());
+        frameImg = ImageUtil.dye(LMIconManager.getImage("control.frame"), UIStyleStorage.currUIStyle.getIconColor());
 
         drawMaskTimer = new Timer(2, e -> {
             Timer timer = (Timer) e.getSource();
@@ -54,15 +55,21 @@ public class ChangePaneButtonUI extends BasicButtonUI {
         super.paintIcon(g, c, iconRect);
         // 画遮罩
         if (drawMask) {
-            Graphics2D g2d = GraphicsUtil.setup(g);
-            g2d.setColor(Colors.BLACK);
+            Graphics2D g2d = GraphicsUtil.setup(g.create());
+            int w = iconRect.width, h = iconRect.height;
+            int arc = (int) (w * ScaleUtil.scale(0.2));
+            Shape cover = new RoundRectangle2D.Float(iconRect.x, iconRect.y, w, h, arc, arc);
             GraphicsUtil.srcOver(g2d, maskAlpha);
-            int arc = ScaleUtil.scale(10);
-            g2d.fillRoundRect(iconRect.x, iconRect.y, iconRect.width, iconRect.height, arc, arc);
-            // 画框图
+            g2d.setColor(Colors.BLACK);
+            g2d.fill(cover);
+            g2d.clip(cover);
+            double scale = Math.min(w / (double) frameImg.getWidth(), h / (double) frameImg.getHeight());
+            int frameWidth = (int) Math.round(frameImg.getWidth() * scale);
+            int frameHeight = (int) Math.round(frameImg.getHeight() * scale);
             GraphicsUtil.srcOver(g2d, Math.min(1f, maskAlpha * 3));
-            g2d.drawImage(frameImg, iconRect.x, iconRect.y, null);
-            GraphicsUtil.srcOver(g2d);
+            g2d.drawImage(frameImg, iconRect.x + (w - frameWidth) / 2, iconRect.y + (h - frameHeight) / 2,
+                    frameWidth, frameHeight, null);
+            g2d.dispose();
         }
     }
 }

@@ -1,5 +1,6 @@
 package net.doge.ui.widget.list;
 
+import net.doge.constant.core.ui.list.RendererConstants;
 import net.doge.ui.widget.list.transferhandler.ListItemTransferHandler;
 
 import javax.swing.*;
@@ -28,6 +29,12 @@ public class CustomList<E> extends JList<E> {
         setDragEnabled(true);
         setDropMode(DropMode.INSERT);
         setTransferHandler(new ListItemTransferHandler<>());
+    }
+
+    // 横向卡片按列表可用宽度换行，每张卡片使用统一的列宽
+    public void setHorizontalCardLayout() {
+        setLayoutOrientation(HORIZONTAL_WRAP);
+        setFixedCellWidth(RendererConstants.CELL_WIDTH);
     }
 
     // 在最后一项后留出可滚过浮层的空间

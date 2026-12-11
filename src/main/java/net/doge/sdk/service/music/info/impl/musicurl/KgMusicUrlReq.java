@@ -21,9 +21,13 @@ public class KgMusicUrlReq {
      * 根据歌曲 id 获取歌曲地址
      */
     public String fetchMusicUrl(NetMusicInfo musicInfo, boolean forDownload) {
+        return fetchMusicUrl(musicInfo, forDownload ? AudioQuality.downQuality : AudioQuality.preferredPlaybackQuality());
+    }
+
+    public String fetchMusicUrl(NetMusicInfo musicInfo, int requestedQuality) {
         String hash = musicInfo.getHash();
         String quality;
-        switch (forDownload ? AudioQuality.downQuality : AudioQuality.playQuality) {
+        switch (requestedQuality) {
             case AudioQuality.MASTER:
                 quality = AudioQuality.KEYS[AudioQuality.MASTER];
                 break;

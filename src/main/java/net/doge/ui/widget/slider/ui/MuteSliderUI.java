@@ -6,7 +6,6 @@ import net.doge.util.ui.GraphicsUtil;
 import net.doge.util.ui.ScaleUtil;
 
 import javax.swing.*;
-import javax.swing.plaf.basic.BasicSliderUI;
 import java.awt.*;
 
 /**
@@ -14,7 +13,7 @@ import java.awt.*;
  * @description 静默的进度条自定义 UI
  * @date 2020/12/13
  */
-public class MuteSliderUI extends BasicSliderUI {
+public class MuteSliderUI extends FocuslessSliderUI {
     private final Color trackColor;
     private final Color trackBgColor;
 
