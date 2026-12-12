@@ -2,13 +2,13 @@ package net.doge.sdk.service.playlist.info.impl;
 
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
-import net.doge.constant.core.async.GlobalExecutors;
-import net.doge.constant.core.media.AudioQuality;
-import net.doge.constant.service.source.NetResourceSource;
-import net.doge.entity.service.NetMusicInfo;
-import net.doge.entity.service.NetPlaylistInfo;
+import net.doge.sdk.common.concurrent.SdkTasks;
+import net.doge.playback.AudioQuality;
+import net.doge.catalog.source.NetResourceSource;
+import net.doge.catalog.model.NetMusicInfo;
+import net.doge.catalog.model.NetPlaylistInfo;
 import net.doge.sdk.common.SdkCommon;
-import net.doge.sdk.common.entity.CommonResult;
+import net.doge.catalog.query.CommonResult;
 import net.doge.sdk.util.SdkUtil;
 import net.doge.util.core.json.JsonUtil;
 
@@ -59,7 +59,7 @@ public class QiPlaylistInfoReq {
             playlistInfo.setName(name);
             playlistInfo.setTrackCount(trackCount);
             playlistInfo.setCoverImgThumbUrl(coverImgThumbUrl);
-            GlobalExecutors.imageExecutor.execute(() -> {
+            SdkTasks.loadImage(() -> {
                 BufferedImage coverImgThumb = SdkUtil.extractCover(coverImgThumbUrl);
                 playlistInfo.setCoverImgThumb(coverImgThumb);
             });
@@ -88,7 +88,7 @@ public class QiPlaylistInfoReq {
         String description = playlistJson.getString("desc");
 
         if (!playlistInfo.hasCoverImgUrl()) playlistInfo.setCoverImgUrl(coverImgUrl);
-        GlobalExecutors.imageExecutor.execute(() -> playlistInfo.setCoverImg(SdkUtil.getImageFromUrl(coverImgUrl)));
+        SdkTasks.loadImage(() -> playlistInfo.setCoverImg(SdkUtil.getImageFromUrl(coverImgUrl)));
         playlistInfo.setDescription(description);
         if (!playlistInfo.hasTag()) playlistInfo.setTag(SdkUtil.parseTag(playlistJson));
         if (!playlistInfo.hasTrackCount()) playlistInfo.setTrackCount(playlistJson.getIntValue("trackCount"));

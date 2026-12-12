@@ -2,16 +2,17 @@ package net.doge.sdk.service.music.rcmd.impl.hotmusic;
 
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
-import net.doge.constant.core.media.AudioQuality;
-import net.doge.constant.service.source.NetResourceSource;
-import net.doge.constant.service.tag.TagModule;
-import net.doge.constant.service.tag.Tags;
-import net.doge.entity.service.NetMusicInfo;
+import net.doge.playback.AudioQuality;
+import net.doge.catalog.source.NetResourceSource;
+import net.doge.catalog.tag.TagModule;
+import net.doge.catalog.tag.Tags;
+import net.doge.catalog.tag.TagTable;
+import net.doge.catalog.model.NetMusicInfo;
 import net.doge.sdk.common.SdkCommon;
-import net.doge.sdk.common.builder.KgReqBuilder;
-import net.doge.sdk.common.entity.CommonResult;
-import net.doge.sdk.common.opt.kg.KgReqOptEnum;
-import net.doge.sdk.common.opt.kg.KgReqOptsBuilder;
+import net.doge.sdk.provider.kg.KgReqBuilder;
+import net.doge.catalog.query.CommonResult;
+import net.doge.sdk.provider.kg.KgReqOptEnum;
+import net.doge.sdk.provider.kg.KgReqOptsBuilder;
 import net.doge.sdk.service.rank.info.RankInfoReq;
 import net.doge.sdk.util.SdkUtil;
 import net.doge.util.core.StringUtil;
@@ -51,9 +52,9 @@ public class KgHotMusicRecommendReq {
     public CommonResult<NetMusicInfo> getCardSong(String tag, int page, int limit) {
         List<NetMusicInfo> r = new ArrayList<>();
         int t = 0;
-        String[] s = Tags.hotSongTags.get(tag);
+        TagTable.Entry entry = Tags.HOT_SONG.find(tag);
 
-        String param = s[TagModule.CARD_SONG_KG];
+        String param = entry.value(TagModule.CARD_SONG_KG);
         if (StringUtil.notEmpty(param)) {
             Map<KgReqOptEnum, Object> options = KgReqOptsBuilder.androidPost(CARD_SONG_KG_API);
             Map<String, Object> params = new TreeMap<>();
@@ -116,9 +117,9 @@ public class KgHotMusicRecommendReq {
     public CommonResult<NetMusicInfo> getThemeSong(String tag, int page, int limit) {
         List<NetMusicInfo> r = new ArrayList<>();
         int t = 0;
-        String[] s = Tags.hotSongTags.get(tag);
+        TagTable.Entry entry = Tags.HOT_SONG.find(tag);
 
-        String param = s[TagModule.THEME_SONG_KG];
+        String param = entry.value(TagModule.THEME_SONG_KG);
         if (StringUtil.notEmpty(param)) {
             Map<KgReqOptEnum, Object> options = KgReqOptsBuilder.androidPost(THEME_SONG_KG_API);
             long ct = System.currentTimeMillis() / 1000;
@@ -173,9 +174,9 @@ public class KgHotMusicRecommendReq {
     public CommonResult<NetMusicInfo> getFmSong(String tag, int page, int limit) {
         List<NetMusicInfo> r = new ArrayList<>();
         int t = 0;
-        String[] s = Tags.hotSongTags.get(tag);
+        TagTable.Entry entry = Tags.HOT_SONG.find(tag);
 
-        String param = s[TagModule.FM_SONG_KG];
+        String param = entry.value(TagModule.FM_SONG_KG);
         if (StringUtil.notEmpty(param)) {
             String[] sp = param.split(" ");
             Map<KgReqOptEnum, Object> options = KgReqOptsBuilder.androidPost(FM_SONG_KG_API);
@@ -234,9 +235,9 @@ public class KgHotMusicRecommendReq {
     public CommonResult<NetMusicInfo> getIpSong(String tag, int page, int limit) {
         List<NetMusicInfo> r = new ArrayList<>();
         int t = 0;
-        String[] s = Tags.hotSongTags.get(tag);
+        TagTable.Entry entry = Tags.HOT_SONG.find(tag);
 
-        String param = s[TagModule.IP_SONG_KG];
+        String param = entry.value(TagModule.IP_SONG_KG);
         if (StringUtil.notEmpty(param)) {
             Map<KgReqOptEnum, Object> options = KgReqOptsBuilder.androidPost(IP_SONG_KG_API);
             String dat = String.format("{\"is_publish\":1,\"ip_id\":\"%s\",\"sort\":3,\"page\":%s,\"pagesize\":%s,\"query\":1}", param, page, limit);

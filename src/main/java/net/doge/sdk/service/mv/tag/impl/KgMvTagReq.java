@@ -2,13 +2,13 @@ package net.doge.sdk.service.mv.tag.impl;
 
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
-import net.doge.constant.service.tag.TagModule;
-import net.doge.constant.service.tag.Tags;
+import net.doge.catalog.tag.TagModule;
+import net.doge.catalog.tag.TagTable;
 import net.doge.sdk.common.SdkCommon;
-import net.doge.sdk.common.opt.kg.KgReqOptEnum;
-import net.doge.sdk.common.opt.kg.KgReqOptsBuilder;
+import net.doge.sdk.provider.kg.KgReqOptEnum;
+import net.doge.sdk.provider.kg.KgReqOptsBuilder;
 import net.doge.util.core.RegexUtil;
-import net.doge.util.core.http.HttpRequest;
+import net.doge.infra.http.HttpRequest;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -34,8 +34,7 @@ public class KgMvTagReq {
      *
      * @return
      */
-    public void initMvTag() {
-        int c = Tags.mvIndices.length;
+    public void initMvTag(TagTable.Builder entries) {
         Map<String, Object> params = new HashMap<>();
         params.put("version", 9108);
         params.put("type", 2);
@@ -50,8 +49,7 @@ public class KgMvTagReq {
             String name = tagJson.getString("name");
             String id = tagJson.getString("channel_id");
 
-            if (!Tags.mvTags.containsKey(name)) Tags.mvTags.put(name, new String[c]);
-            Tags.mvTags.get(name)[TagModule.RECOMMEND_MV_KG] = id;
+            entries.put(name, TagModule.RECOMMEND_MV_KG, id);
         }
     }
 
@@ -60,8 +58,7 @@ public class KgMvTagReq {
      *
      * @return
      */
-    public void initIpTag() {
-        int c = Tags.mvIndices.length;
+    public void initIpTag(TagTable.Builder entries) {
         Map<KgReqOptEnum, Object> options = KgReqOptsBuilder.androidGet(IP_TAG_KG_API);
         String tagBody = SdkCommon.kgRequest(null, null, options)
                 .header("x-router", "yuekucategory.kugou.com")
@@ -73,8 +70,7 @@ public class KgMvTagReq {
             String id = RegexUtil.getGroup1("ip_id%3D(\\d+)", tag.getString("special_link"));
             String name = tag.getString("name");
 
-            if (!Tags.mvTags.containsKey(name)) Tags.mvTags.put(name, new String[c]);
-            Tags.mvTags.get(name)[TagModule.IP_MV_KG] = id;
+            entries.put(name, TagModule.IP_MV_KG, id);
         }
     }
 }

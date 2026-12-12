@@ -1,9 +1,9 @@
 package net.doge.sdk.service.radio.tag.impl;
 
-import net.doge.constant.service.tag.TagModule;
-import net.doge.constant.service.tag.Tags;
+import net.doge.catalog.tag.TagModule;
+import net.doge.catalog.tag.TagTable;
 import net.doge.util.core.RegexUtil;
-import net.doge.util.core.http.HttpRequest;
+import net.doge.infra.http.HttpRequest;
 import org.jsoup.Jsoup;
 import org.jsoup.nodes.Document;
 import org.jsoup.nodes.Element;
@@ -30,8 +30,7 @@ public class DbHotRadioTagReq {
      *
      * @return
      */
-    public void initRadioTag() {
-        int c = Tags.radioIndices.length;
+    public void initRadioTag(TagTable.Builder entries) {
         String radioTagBody = HttpRequest.get(RADIO_TAG_DB_API)
                 .executeAsStr();
         Document doc = Jsoup.parse(radioTagBody);
@@ -42,8 +41,7 @@ public class DbHotRadioTagReq {
             String name = tag.text();
             String id = RegexUtil.getGroup1("type=(\\d+)", tag.attr("href"));
 
-            if (!Tags.radioTags.containsKey(name)) Tags.radioTags.put(name, new String[c]);
-            Tags.radioTags.get(name)[TagModule.CAT_RADIO_DB] = id;
+            entries.put(name, TagModule.CAT_RADIO_DB, id);
         }
     }
 
@@ -52,8 +50,7 @@ public class DbHotRadioTagReq {
      *
      * @return
      */
-    public void initGameRadioTag() {
-        int c = Tags.radioIndices.length;
+    public void initGameRadioTag(TagTable.Builder entries) {
         String radioTagBody = HttpRequest.get(GAME_RADIO_TAG_DB_API)
                 .executeAsStr();
         Document doc = Jsoup.parse(radioTagBody);
@@ -65,8 +62,7 @@ public class DbHotRadioTagReq {
             String name = tag.text();
             String id = tag.getElementsByTag("input").attr("value");
 
-            if (!Tags.radioTags.containsKey(name)) Tags.radioTags.put(name, new String[c]);
-            Tags.radioTags.get(name)[TagModule.CAT_GAME_RADIO_DB] = id + " ";
+            entries.put(name, TagModule.CAT_GAME_RADIO_DB, id + " ");
         }
         tags = fieldset.last().select("label:not(.is-active)");
         for (int i = 0, len = tags.size(); i < len; i++) {
@@ -75,8 +71,7 @@ public class DbHotRadioTagReq {
             String name = tag.text();
             String id = tag.getElementsByTag("input").attr("value");
 
-            if (!Tags.radioTags.containsKey(name)) Tags.radioTags.put(name, new String[c]);
-            Tags.radioTags.get(name)[TagModule.CAT_GAME_RADIO_DB] = " " + id;
+            entries.put(name, TagModule.CAT_GAME_RADIO_DB, " " + id);
         }
     }
 }

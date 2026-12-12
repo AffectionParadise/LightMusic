@@ -3,7 +3,7 @@ package net.doge.ui.widget.scrollpane.scrollbar;
 import lombok.Getter;
 import net.doge.ui.widget.base.ExtendedOpacitySupported;
 import net.doge.ui.widget.scrollpane.scrollbar.ui.CustomScrollBarUI;
-import net.doge.util.ui.SwingUtil;
+import net.doge.ui.core.SwingUtil;
 
 import javax.swing.*;
 

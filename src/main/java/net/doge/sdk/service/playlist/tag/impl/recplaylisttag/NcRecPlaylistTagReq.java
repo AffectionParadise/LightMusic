@@ -2,12 +2,12 @@ package net.doge.sdk.service.playlist.tag.impl.recplaylisttag;
 
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
-import net.doge.constant.service.tag.TagModule;
-import net.doge.constant.service.tag.Tags;
+import net.doge.catalog.tag.TagModule;
+import net.doge.catalog.tag.TagTable;
 import net.doge.sdk.common.SdkCommon;
-import net.doge.sdk.common.opt.nc.NcReqOptEnum;
-import net.doge.sdk.common.opt.nc.NcReqOptsBuilder;
-import net.doge.util.core.http.constant.Method;
+import net.doge.sdk.provider.nc.NcReqOptEnum;
+import net.doge.sdk.provider.nc.NcReqOptsBuilder;
+import net.doge.infra.http.constant.Method;
 import net.doge.util.core.json.JsonUtil;
 
 import java.util.Map;
@@ -31,8 +31,7 @@ public class NcRecPlaylistTagReq {
      *
      * @return
      */
-    public void initRecPlaylistTag() {
-        int c = Tags.recPlaylistIndices.length;
+    public void initRecPlaylistTag(TagTable.Builder entries) {
         Map<NcReqOptEnum, String> options = NcReqOptsBuilder.weapi();
         String tagBody = SdkCommon.ncRequest(Method.POST, STYLE_NC_API, "{}", options)
                 .executeAsStr();
@@ -44,8 +43,7 @@ public class NcRecPlaylistTagReq {
             String name = tag.getString("tagName");
             String id = tag.getString("tagId");
 
-            if (!Tags.recPlaylistTags.containsKey(name)) Tags.recPlaylistTags.put(name, new String[c]);
-            Tags.recPlaylistTags.get(name)[TagModule.STYLE_PLAYLIST_NC] = id;
+            entries.put(name, TagModule.STYLE_PLAYLIST_NC, id);
             // 子标签
             JSONArray subTags = tag.getJSONArray("childrenTags");
             if (JsonUtil.isEmpty(subTags)) continue;
@@ -55,8 +53,7 @@ public class NcRecPlaylistTagReq {
                 String subName = subTag.getString("tagName");
                 String subId = subTag.getString("tagId");
 
-                if (!Tags.recPlaylistTags.containsKey(subName)) Tags.recPlaylistTags.put(subName, new String[c]);
-                Tags.recPlaylistTags.get(subName)[TagModule.STYLE_PLAYLIST_NC] = subId;
+                entries.put(subName, TagModule.STYLE_PLAYLIST_NC, subId);
                 // 孙子标签
                 JSONArray ssTags = subTag.getJSONArray("childrenTags");
                 if (JsonUtil.isEmpty(ssTags)) continue;
@@ -66,8 +63,7 @@ public class NcRecPlaylistTagReq {
                     String ssName = ssTag.getString("tagName");
                     String ssId = ssTag.getString("tagId");
 
-                    if (!Tags.recPlaylistTags.containsKey(ssName)) Tags.recPlaylistTags.put(ssName, new String[c]);
-                    Tags.recPlaylistTags.get(ssName)[TagModule.STYLE_PLAYLIST_NC] = ssId;
+                    entries.put(ssName, TagModule.STYLE_PLAYLIST_NC, ssId);
                 }
             }
         }

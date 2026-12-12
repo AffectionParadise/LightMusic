@@ -1,0 +1,79 @@
+{
+  "": {
+    "FAST_NEW_SONG_NC": "0",
+    "RECOMMEND_NEW_SONG_KG": "1",
+    "RECOMMEND_NEW_SONG_QQ": "5",
+    "RECOMMEND_NEW_SONG_FS": " "
+  },
+  "华语": {
+    "FAST_NEW_SONG_NC": "7",
+    "RECOMMEND_NEW_SONG_KG": "1",
+    "RECOMMEND_NEW_SONG_QQ": "5",
+    "RECOMMEND_NEW_SONG_HF": "forum-1",
+    "RECOMMEND_NEW_SONG_GG": "forum-1"
+  },
+  "内地": {
+    "RECOMMEND_NEW_SONG_QQ": "1"
+  },
+  "港台": {
+    "RECOMMEND_NEW_SONG_QQ": "6"
+  },
+  "欧美": {
+    "FAST_NEW_SONG_NC": "96",
+    "RECOMMEND_NEW_SONG_KG": "2",
+    "RECOMMEND_NEW_SONG_QQ": "2",
+    "RECOMMEND_NEW_SONG_HF": "forum-2",
+    "RECOMMEND_NEW_SONG_GG": "forum-3"
+  },
+  "韩国": {
+    "FAST_NEW_SONG_NC": "16",
+    "RECOMMEND_NEW_SONG_KG": "4",
+    "RECOMMEND_NEW_SONG_QQ": "4"
+  },
+  "日本": {
+    "FAST_NEW_SONG_NC": "8",
+    "RECOMMEND_NEW_SONG_KG": "5",
+    "RECOMMEND_NEW_SONG_QQ": "3"
+  },
+  "日韩": {
+    "RECOMMEND_NEW_SONG_KG": "3",
+    "RECOMMEND_NEW_SONG_HF": "forum-3",
+    "RECOMMEND_NEW_SONG_GG": "forum-7"
+  },
+  "Remix": {
+    "RECOMMEND_NEW_SONG_HF": "forum-4"
+  },
+  "纯音乐": {
+    "RECOMMEND_NEW_SONG_HF": "forum-5"
+  },
+  "音友": {
+    "RECOMMEND_NEW_SONG_HF": "forum-6"
+  },
+  "互助": {
+    "RECOMMEND_NEW_SONG_HF": "forum-7"
+  },
+  "站务": {
+    "RECOMMEND_NEW_SONG_HF": "forum-9"
+  },
+  "音乐分享区": {
+    "RECOMMEND_NEW_SONG_GG": "forum-12"
+  },
+  "伤感": {
+    "RECOMMEND_NEW_SONG_GG": "forum-8"
+  },
+  "粤语": {
+    "RECOMMEND_NEW_SONG_GG": "forum-2"
+  },
+  "青春": {
+    "RECOMMEND_NEW_SONG_GG": "forum-5"
+  },
+  "分享": {
+    "RECOMMEND_NEW_SONG_GG": "forum-11"
+  },
+  "温柔男友音": {
+    "RECOMMEND_NEW_SONG_GG": "forum-10"
+  },
+  "DJ": {
+    "RECOMMEND_NEW_SONG_GG": "forum-9"
+  }
+}

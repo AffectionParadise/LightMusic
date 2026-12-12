@@ -1,11 +1,11 @@
 package net.doge.sdk.service.music.search;
 
-import net.doge.constant.core.lang.I18n;
-import net.doge.constant.service.MusicSearchType;
-import net.doge.constant.service.source.NetResourceSource;
-import net.doge.entity.service.NetMusicInfo;
-import net.doge.sdk.common.entity.CommonResult;
-import net.doge.sdk.common.entity.executor.MultiCommonResultCallableExecutor;
+import net.doge.catalog.tag.TagTable;
+import net.doge.catalog.search.MusicSearchType;
+import net.doge.catalog.source.NetResourceSource;
+import net.doge.catalog.model.NetMusicInfo;
+import net.doge.catalog.query.CommonResult;
+import net.doge.sdk.common.concurrent.MultiCommonResultCallableExecutor;
 import net.doge.sdk.service.music.search.impl.musicsearch.*;
 
 public class MusicSearchReq {
@@ -24,7 +24,7 @@ public class MusicSearchReq {
      */
     public CommonResult<NetMusicInfo> searchMusic(int src, int type, String subType, String keyword, int page, int limit) {
         MultiCommonResultCallableExecutor<NetMusicInfo> executor = new MultiCommonResultCallableExecutor<>();
-        boolean dt = I18n.getText("defaultTag").equals(subType);
+        boolean defaultTag = TagTable.isDefault(subType);
         switch (type) {
             // 歌词
             case MusicSearchType.LYRIC:
@@ -39,7 +39,7 @@ public class MusicSearchReq {
                 break;
             // 节目
             case MusicSearchType.PROGRAM:
-                if (dt) {
+                if (defaultTag) {
                     if (src == NetResourceSource.NC || src == NetResourceSource.ALL)
                         executor.submit(() -> NcMusicSearchReq.getInstance().searchVoice(keyword, page, limit));
                     if (src == NetResourceSource.XM || src == NetResourceSource.ALL)

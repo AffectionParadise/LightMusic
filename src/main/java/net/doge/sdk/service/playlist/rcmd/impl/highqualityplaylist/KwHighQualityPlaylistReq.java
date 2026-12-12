@@ -2,16 +2,17 @@ package net.doge.sdk.service.playlist.rcmd.impl.highqualityplaylist;
 
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
-import net.doge.constant.core.async.GlobalExecutors;
-import net.doge.constant.service.source.NetResourceSource;
-import net.doge.constant.service.tag.TagModule;
-import net.doge.constant.service.tag.Tags;
-import net.doge.entity.service.NetPlaylistInfo;
-import net.doge.sdk.common.entity.CommonResult;
+import net.doge.sdk.common.concurrent.SdkTasks;
+import net.doge.catalog.source.NetResourceSource;
+import net.doge.catalog.tag.TagModule;
+import net.doge.catalog.tag.Tags;
+import net.doge.catalog.tag.TagTable;
+import net.doge.catalog.model.NetPlaylistInfo;
+import net.doge.catalog.query.CommonResult;
 import net.doge.sdk.util.SdkUtil;
 import net.doge.util.core.StringUtil;
-import net.doge.util.core.http.HttpRequest;
-import net.doge.util.core.http.HttpResponse;
+import net.doge.infra.http.HttpRequest;
+import net.doge.infra.http.HttpResponse;
 
 import java.awt.image.BufferedImage;
 import java.util.ArrayList;
@@ -78,7 +79,7 @@ public class KwHighQualityPlaylistReq {
                 playlistInfo.setCoverImgThumbUrl(coverImgThumbUrl);
                 playlistInfo.setPlayCount(playCount);
                 playlistInfo.setTrackCount(trackCount);
-                GlobalExecutors.imageExecutor.execute(() -> {
+                SdkTasks.loadImage(() -> {
                     BufferedImage coverImgThumb = SdkUtil.extractCover(coverImgThumbUrl);
                     playlistInfo.setCoverImgThumb(coverImgThumb);
                 });
@@ -127,7 +128,7 @@ public class KwHighQualityPlaylistReq {
                 playlistInfo.setCoverImgThumbUrl(coverImgThumbUrl);
                 playlistInfo.setPlayCount(playCount);
                 playlistInfo.setTrackCount(trackCount);
-                GlobalExecutors.imageExecutor.execute(() -> {
+                SdkTasks.loadImage(() -> {
                     BufferedImage coverImgThumb = SdkUtil.extractCover(coverImgThumbUrl);
                     playlistInfo.setCoverImgThumb(coverImgThumb);
                 });
@@ -144,9 +145,9 @@ public class KwHighQualityPlaylistReq {
     public CommonResult<NetPlaylistInfo> getCatPlaylists(String tag, int page, int limit) {
         List<NetPlaylistInfo> r = new ArrayList<>();
         int t = 0;
-        String[] s = Tags.hotPlaylistTags.get(tag);
+        TagTable.Entry entry = Tags.HOT_PLAYLIST.find(tag);
 
-        String param = s[TagModule.CAT_PLAYLIST_KW];
+        String param = entry.value(TagModule.CAT_PLAYLIST_KW);
         if (StringUtil.notEmpty(param)) {
             String[] sp = param.split(" ");
             // 根据 digest 信息请求不同的分类歌单接口
@@ -177,7 +178,7 @@ public class KwHighQualityPlaylistReq {
                                 playlistInfo.setId(playlistId);
                                 playlistInfo.setName(playlistName);
                                 playlistInfo.setCoverImgThumbUrl(coverImgThumbUrl);
-                                GlobalExecutors.imageExecutor.execute(() -> {
+                                SdkTasks.loadImage(() -> {
                                     BufferedImage coverImgThumb = SdkUtil.extractCover(coverImgThumbUrl);
                                     playlistInfo.setCoverImgThumb(coverImgThumb);
                                 });
@@ -222,7 +223,7 @@ public class KwHighQualityPlaylistReq {
                         playlistInfo.setCoverImgThumbUrl(coverImgThumbUrl);
                         playlistInfo.setPlayCount(playCount);
                         playlistInfo.setTrackCount(trackCount);
-                        GlobalExecutors.imageExecutor.execute(() -> {
+                        SdkTasks.loadImage(() -> {
                             BufferedImage coverImgThumb = SdkUtil.extractCover(coverImgThumbUrl);
                             playlistInfo.setCoverImgThumb(coverImgThumb);
                         });

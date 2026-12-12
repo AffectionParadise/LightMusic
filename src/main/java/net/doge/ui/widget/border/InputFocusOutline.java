@@ -1,9 +1,9 @@
 package net.doge.ui.widget.border;
 
-import net.doge.constant.core.ui.style.UIStyleStorage;
+import net.doge.ui.theme.ThemeManager;
 import net.doge.ui.widget.base.OpacityTransition;
-import net.doge.util.ui.GraphicsUtil;
-import net.doge.util.ui.ScaleUtil;
+import net.doge.infra.image.GraphicsUtil;
+import net.doge.infra.image.ScaleUtil;
 
 import javax.swing.*;
 import java.awt.*;
@@ -44,7 +44,7 @@ public final class InputFocusOutline {
         if (alpha <= 0f || width <= 2 * inset || height <= 2 * inset) return;
         Graphics2D canvas = GraphicsUtil.setup(g.create());
         GraphicsUtil.srcOver(canvas, alpha);
-        canvas.setColor(UIStyleStorage.currUIStyle.getTextColor());
+        canvas.setColor(ThemeManager.target().focus);
         canvas.setStroke(new BasicStroke(ScaleUtil.scale(2)));
         int arc = ScaleUtil.scale(10);
         canvas.drawRoundRect(inset, inset, width - 2 * inset - 1, height - 2 * inset - 1, arc, arc);

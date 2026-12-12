@@ -1,12 +1,12 @@
 package net.doge.sdk.service.radio.info.impl;
 
-import net.doge.constant.core.async.GlobalExecutors;
-import net.doge.entity.service.NetRadioInfo;
-import net.doge.sdk.common.entity.CommonResult;
+import net.doge.sdk.common.concurrent.SdkTasks;
+import net.doge.catalog.model.NetRadioInfo;
+import net.doge.catalog.query.CommonResult;
 import net.doge.sdk.util.SdkUtil;
 import net.doge.util.core.RegexUtil;
 import net.doge.util.core.StringUtil;
-import net.doge.util.core.http.HttpRequest;
+import net.doge.infra.http.HttpRequest;
 import net.doge.util.core.text.HtmlUtil;
 import org.jsoup.Jsoup;
 import org.jsoup.nodes.Document;
@@ -68,7 +68,7 @@ public class DbRadioInfoReq {
 
             radioInfo.setDescription(info + desc + "作者简介：\n" + authorIntro + "目录：\n" + catalog + "丛书信息：\n" + trace);
             if (!radioInfo.hasCoverImgUrl()) radioInfo.setCoverImgUrl(coverImgUrl);
-            GlobalExecutors.imageExecutor.execute(() -> radioInfo.setCoverImg(SdkUtil.getImageFromUrl(coverImgUrl)));
+            SdkTasks.loadImage(() -> radioInfo.setCoverImg(SdkUtil.getImageFromUrl(coverImgUrl)));
         } else if (isGame) {
             String radioInfoBody = HttpRequest.get(String.format(GAME_RADIO_DETAIL_DB_API, id))
                     .executeAsStr();
@@ -81,7 +81,7 @@ public class DbRadioInfoReq {
 
             radioInfo.setDescription(info + desc);
             if (!radioInfo.hasCoverImgUrl()) radioInfo.setCoverImgUrl(coverImgUrl);
-            GlobalExecutors.imageExecutor.execute(() -> radioInfo.setCoverImg(SdkUtil.getImageFromUrl(coverImgUrl)));
+            SdkTasks.loadImage(() -> radioInfo.setCoverImg(SdkUtil.getImageFromUrl(coverImgUrl)));
         } else {
             String radioInfoBody = HttpRequest.get(String.format(RADIO_DETAIL_DB_API, id))
                     .executeAsStr();
@@ -95,7 +95,7 @@ public class DbRadioInfoReq {
 
             radioInfo.setDescription(info + desc);
             if (!radioInfo.hasCoverImgUrl()) radioInfo.setCoverImgUrl(coverImgUrl);
-            GlobalExecutors.imageExecutor.execute(() -> radioInfo.setCoverImg(SdkUtil.getImageFromUrl(coverImgUrl)));
+            SdkTasks.loadImage(() -> radioInfo.setCoverImg(SdkUtil.getImageFromUrl(coverImgUrl)));
         }
     }
 

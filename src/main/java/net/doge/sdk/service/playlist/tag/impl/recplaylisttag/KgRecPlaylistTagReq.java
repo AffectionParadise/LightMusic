@@ -2,9 +2,9 @@ package net.doge.sdk.service.playlist.tag.impl.recplaylisttag;
 
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
-import net.doge.constant.service.tag.TagModule;
-import net.doge.constant.service.tag.Tags;
-import net.doge.util.core.http.HttpRequest;
+import net.doge.catalog.tag.TagModule;
+import net.doge.catalog.tag.TagTable;
+import net.doge.infra.http.HttpRequest;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -28,8 +28,7 @@ public class KgRecPlaylistTagReq {
      *
      * @return
      */
-    public void initRecPlaylistTag() {
-        int c = Tags.recPlaylistIndices.length;
+    public void initRecPlaylistTag(TagTable.Builder entries) {
         Map<String, Object> params = new HashMap<>();
         params.put("is_smarty", 1);
         String playlistTagBody = HttpRequest.get(PLAYLIST_TAG_KG_API)
@@ -46,8 +45,7 @@ public class KgRecPlaylistTagReq {
                 String name = tagJson.getString("name");
                 String id = tagJson.getString("id");
 
-                if (!Tags.recPlaylistTags.containsKey(name)) Tags.recPlaylistTags.put(name, new String[c]);
-                Tags.recPlaylistTags.get(name)[TagModule.RECOMMEND_CAT_PLAYLIST_KG] = id;
+                entries.put(name, TagModule.RECOMMEND_CAT_PLAYLIST_KG, id);
             }
         }
     }

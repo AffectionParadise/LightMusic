@@ -2,17 +2,17 @@ package net.doge.sdk.service.artist.info.impl;
 
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
-import net.doge.constant.core.async.GlobalExecutors;
-import net.doge.constant.core.media.AudioQuality;
-import net.doge.entity.service.NetArtistInfo;
-import net.doge.entity.service.NetMusicInfo;
+import net.doge.sdk.common.concurrent.SdkTasks;
+import net.doge.playback.AudioQuality;
+import net.doge.catalog.model.NetArtistInfo;
+import net.doge.catalog.model.NetMusicInfo;
 import net.doge.sdk.common.SdkCommon;
-import net.doge.sdk.common.entity.CommonResult;
-import net.doge.sdk.common.opt.nc.NcReqOptEnum;
-import net.doge.sdk.common.opt.nc.NcReqOptsBuilder;
+import net.doge.catalog.query.CommonResult;
+import net.doge.sdk.provider.nc.NcReqOptEnum;
+import net.doge.sdk.provider.nc.NcReqOptsBuilder;
 import net.doge.sdk.util.SdkUtil;
 import net.doge.util.core.StringUtil;
-import net.doge.util.core.http.constant.Method;
+import net.doge.infra.http.constant.Method;
 import net.doge.util.core.json.JsonUtil;
 
 import java.awt.image.BufferedImage;
@@ -63,7 +63,7 @@ public class NcArtistInfoReq {
         artistInfo.setSongNum(songNum);
         artistInfo.setAlbumNum(albumNum);
         artistInfo.setMvNum(mvNum);
-        GlobalExecutors.imageExecutor.execute(() -> {
+        SdkTasks.loadImage(() -> {
             BufferedImage coverImgThumb = SdkUtil.extractCover(coverImgThumbUrl);
             artistInfo.setCoverImgThumb(coverImgThumb);
         });
@@ -89,7 +89,7 @@ public class NcArtistInfoReq {
         String description = StringUtil.notEmpty(briefDesc) ? briefDesc : "";
 
         if (!artistInfo.hasCoverImgUrl()) artistInfo.setCoverImgUrl(coverImgUrl);
-        GlobalExecutors.imageExecutor.execute(() -> artistInfo.setCoverImg(SdkUtil.getImageFromUrl(coverImgUrl)));
+        SdkTasks.loadImage(() -> artistInfo.setCoverImg(SdkUtil.getImageFromUrl(coverImgUrl)));
         artistInfo.setDescription(description);
         if (!artistInfo.hasSongNum()) artistInfo.setSongNum(artistJson.getIntValue("musicSize"));
         if (!artistInfo.hasAlbumNum()) artistInfo.setSongNum(artistJson.getIntValue("albumSize"));

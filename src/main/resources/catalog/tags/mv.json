@@ -1,0 +1,515 @@
+{
+  "": {
+    "MV_RANK_NC": "全部",
+    "ALL_MV_NC": "全部",
+    "RECOMMEND_MV_KG": "0",
+    "RECOMMEND_MV_QQ": "15",
+    "RECOMMEND_MV_QQ_2": "7",
+    "NEW_MV_QQ": "all",
+    "RECOMMEND_MV_KW": "236682871",
+    "VIDEO_FA": " "
+  },
+  "精选": {
+    "NEW_MV_QQ": "all"
+  },
+  "内地": {
+    "MV_RANK_NC": "内地",
+    "ALL_MV_NC": "全部",
+    "RECOMMEND_MV_QQ": "16",
+    "RECOMMEND_MV_QQ_2": "7",
+    "NEW_MV_QQ": "neidi"
+  },
+  "港台": {
+    "MV_RANK_NC": "港台",
+    "ALL_MV_NC": "全部",
+    "RECOMMEND_MV_QQ": "17",
+    "RECOMMEND_MV_QQ_2": "7",
+    "NEW_MV_QQ": "gangtai"
+  },
+  "欧美": {
+    "MV_RANK_NC": "欧美",
+    "ALL_MV_NC": "全部",
+    "RECOMMEND_MV_QQ": "18",
+    "RECOMMEND_MV_QQ_2": "7",
+    "NEW_MV_QQ": "oumei",
+    "RECOMMEND_MV_KW": "236682735"
+  },
+  "韩国": {
+    "MV_RANK_NC": "韩国",
+    "ALL_MV_NC": "全部",
+    "RECOMMEND_MV_QQ": "19",
+    "RECOMMEND_MV_QQ_2": "7",
+    "NEW_MV_QQ": "korea"
+  },
+  "日本": {
+    "MV_RANK_NC": "日本",
+    "ALL_MV_NC": "全部",
+    "RECOMMEND_MV_QQ": "20",
+    "RECOMMEND_MV_QQ_2": "7",
+    "NEW_MV_QQ": "janpan"
+  },
+  "官方版": {
+    "ALL_MV_NC": "官方版"
+  },
+  "现场版": {
+    "ALL_MV_NC": "现场版"
+  },
+  "网易出品": {
+    "ALL_MV_NC": "网易出品"
+  },
+  "华语": {
+    "RECOMMEND_MV_KW": "236682731"
+  },
+  "日韩": {
+    "RECOMMEND_MV_KW": "236742444"
+  },
+  "网络": {
+    "RECOMMEND_MV_KW": "236682773"
+  },
+  "现场": {
+    "RECOMMEND_MV_KW": "236742576"
+  },
+  "热舞": {
+    "RECOMMEND_MV_KW": "236682777"
+  },
+  "伤感": {
+    "RECOMMEND_MV_KW": "236742508"
+  },
+  "剧情": {
+    "RECOMMEND_MV_KW": "236742578"
+  },
+  "影视": {
+    "RECOMMEND_VIDEO_HK": "yingshi_new",
+    "CAT_RANK_VIDEO_BI": "181"
+  },
+  "音乐": {
+    "RECOMMEND_VIDEO_HK": "yinyue_new",
+    "CAT_RANK_VIDEO_BI": "3"
+  },
+  "VLOG": {
+    "RECOMMEND_VIDEO_HK": "yunying_vlog"
+  },
+  "游戏": {
+    "RECOMMEND_VIDEO_HK": "youxi_new",
+    "CAT_RANK_VIDEO_BI": "4"
+  },
+  "搞笑": {
+    "RECOMMEND_VIDEO_HK": "gaoxiao_new",
+    "CAT_RANK_VIDEO_BI": "138"
+  },
+  "综艺": {
+    "RECOMMEND_VIDEO_HK": "zongyi_new",
+    "CAT_RANK_VIDEO_BI": "71"
+  },
+  "娱乐": {
+    "RECOMMEND_VIDEO_HK": "yule_new",
+    "CAT_RANK_VIDEO_BI": "5"
+  },
+  "动漫": {
+    "RECOMMEND_VIDEO_HK": "dongman_new"
+  },
+  "生活": {
+    "RECOMMEND_VIDEO_HK": "shenghuo_new",
+    "CAT_RANK_VIDEO_BI": "160"
+  },
+  "广场舞": {
+    "RECOMMEND_VIDEO_HK": "guangchuangwu_new"
+  },
+  "美食": {
+    "RECOMMEND_VIDEO_HK": "meishi_new",
+    "CAT_RANK_VIDEO_BI": "211"
+  },
+  "宠物": {
+    "RECOMMEND_VIDEO_HK": "chongwu_new"
+  },
+  "三农": {
+    "RECOMMEND_VIDEO_HK": "sannong_new",
+    "CAT_RANK_VIDEO_BI": "251"
+  },
+  "军事": {
+    "RECOMMEND_VIDEO_HK": "junshi_new",
+    "CAT_RANK_VIDEO_BI": "179"
+  },
+  "社会": {
+    "RECOMMEND_VIDEO_HK": "shehui_new",
+    "CAT_RANK_VIDEO_BI": "205"
+  },
+  "体育": {
+    "RECOMMEND_VIDEO_HK": "tiyu_new"
+  },
+  "科技": {
+    "RECOMMEND_VIDEO_HK": "keji_new",
+    "CAT_RANK_VIDEO_BI": "188"
+  },
+  "时尚": {
+    "RECOMMEND_VIDEO_HK": "shishang_new",
+    "CAT_RANK_VIDEO_BI": "155"
+  },
+  "汽车": {
+    "RECOMMEND_VIDEO_HK": "qiche_new",
+    "CAT_RANK_VIDEO_BI": "223"
+  },
+  "亲子": {
+    "RECOMMEND_VIDEO_HK": "qinzi_new"
+  },
+  "文化": {
+    "RECOMMEND_VIDEO_HK": "wenhua_new"
+  },
+  "旅游": {
+    "RECOMMEND_VIDEO_HK": "lvyou_new"
+  },
+  "秒懂": {
+    "RECOMMEND_VIDEO_HK": "yunying_miaodong"
+  },
+  "动画": {
+    "CAT_RANK_VIDEO_BI": "1"
+  },
+  "MAD·AMV": {
+    "CAT_RANK_VIDEO_BI": "24"
+  },
+  "MMD·3D": {
+    "CAT_RANK_VIDEO_BI": "25"
+  },
+  "短片·手书·配音": {
+    "CAT_RANK_VIDEO_BI": "47"
+  },
+  "手办·模玩": {
+    "CAT_RANK_VIDEO_BI": "210"
+  },
+  "特摄": {
+    "CAT_RANK_VIDEO_BI": "86"
+  },
+  "综合": {
+    "CAT_RANK_VIDEO_BI": "206"
+  },
+  "番剧": {
+    "CAT_RANK_VIDEO_BI": "13"
+  },
+  "资讯": {
+    "CAT_RANK_VIDEO_BI": "202"
+  },
+  "官方延伸": {
+    "CAT_RANK_VIDEO_BI": "152"
+  },
+  "完结动画": {
+    "CAT_RANK_VIDEO_BI": "32"
+  },
+  "连载动画": {
+    "CAT_RANK_VIDEO_BI": "33"
+  },
+  "国创": {
+    "CAT_RANK_VIDEO_BI": "167"
+  },
+  "国产动画": {
+    "CAT_RANK_VIDEO_BI": "153"
+  },
+  "国产原创相关": {
+    "CAT_RANK_VIDEO_BI": "168"
+  },
+  "布袋戏": {
+    "CAT_RANK_VIDEO_BI": "169"
+  },
+  "动态漫·广播剧": {
+    "CAT_RANK_VIDEO_BI": "195"
+  },
+  "原创音乐": {
+    "CAT_RANK_VIDEO_BI": "28"
+  },
+  "翻唱": {
+    "CAT_RANK_VIDEO_BI": "31"
+  },
+  "VOCALOID·UTAU": {
+    "CAT_RANK_VIDEO_BI": "30"
+  },
+  "演奏": {
+    "CAT_RANK_VIDEO_BI": "59"
+  },
+  "MV": {
+    "CAT_RANK_VIDEO_BI": "193"
+  },
+  "音乐现场": {
+    "CAT_RANK_VIDEO_BI": "29"
+  },
+  "音乐综合": {
+    "CAT_RANK_VIDEO_BI": "130"
+  },
+  "乐评盘点": {
+    "CAT_RANK_VIDEO_BI": "243"
+  },
+  "音乐教学": {
+    "CAT_RANK_VIDEO_BI": "244"
+  },
+  "舞蹈": {
+    "CAT_RANK_VIDEO_BI": "129"
+  },
+  "宅舞": {
+    "CAT_RANK_VIDEO_BI": "20"
+  },
+  "舞蹈综合": {
+    "CAT_RANK_VIDEO_BI": "154"
+  },
+  "舞蹈教程": {
+    "CAT_RANK_VIDEO_BI": "156"
+  },
+  "街舞": {
+    "CAT_RANK_VIDEO_BI": "198"
+  },
+  "明星舞蹈": {
+    "CAT_RANK_VIDEO_BI": "199"
+  },
+  "中国舞": {
+    "CAT_RANK_VIDEO_BI": "200"
+  },
+  "单机游戏": {
+    "CAT_RANK_VIDEO_BI": "17"
+  },
+  "电子竞技": {
+    "CAT_RANK_VIDEO_BI": "171"
+  },
+  "手机游戏": {
+    "CAT_RANK_VIDEO_BI": "172"
+  },
+  "网络游戏": {
+    "CAT_RANK_VIDEO_BI": "65"
+  },
+  "桌游棋牌": {
+    "CAT_RANK_VIDEO_BI": "173"
+  },
+  "GMV": {
+    "CAT_RANK_VIDEO_BI": "121"
+  },
+  "音游": {
+    "CAT_RANK_VIDEO_BI": "136"
+  },
+  "Mugen": {
+    "CAT_RANK_VIDEO_BI": "19"
+  },
+  "知识": {
+    "CAT_RANK_VIDEO_BI": "36"
+  },
+  "科学科普": {
+    "CAT_RANK_VIDEO_BI": "201"
+  },
+  "社科·法律·心理": {
+    "CAT_RANK_VIDEO_BI": "124"
+  },
+  "人文历史": {
+    "CAT_RANK_VIDEO_BI": "228"
+  },
+  "财经商业": {
+    "CAT_RANK_VIDEO_BI": "207"
+  },
+  "校园学习": {
+    "CAT_RANK_VIDEO_BI": "208"
+  },
+  "职业职场": {
+    "CAT_RANK_VIDEO_BI": "209"
+  },
+  "设计·创意": {
+    "CAT_RANK_VIDEO_BI": "229"
+  },
+  "野生技术协会": {
+    "CAT_RANK_VIDEO_BI": "122"
+  },
+  "数码": {
+    "CAT_RANK_VIDEO_BI": "95"
+  },
+  "软件应用": {
+    "CAT_RANK_VIDEO_BI": "230"
+  },
+  "计算机技术": {
+    "CAT_RANK_VIDEO_BI": "231"
+  },
+  "工业·工程·机械": {
+    "CAT_RANK_VIDEO_BI": "232"
+  },
+  "极客DIY": {
+    "CAT_RANK_VIDEO_BI": "233"
+  },
+  "运动": {
+    "CAT_RANK_VIDEO_BI": "234"
+  },
+  "篮球": {
+    "CAT_RANK_VIDEO_BI": "235"
+  },
+  "足球": {
+    "CAT_RANK_VIDEO_BI": "249"
+  },
+  "健身": {
+    "CAT_RANK_VIDEO_BI": "164"
+  },
+  "竞技体育": {
+    "CAT_RANK_VIDEO_BI": "236"
+  },
+  "运动文化": {
+    "CAT_RANK_VIDEO_BI": "237"
+  },
+  "运动综合": {
+    "CAT_RANK_VIDEO_BI": "238"
+  },
+  "赛车": {
+    "CAT_RANK_VIDEO_BI": "245"
+  },
+  "改装玩车": {
+    "CAT_RANK_VIDEO_BI": "246"
+  },
+  "新能源车": {
+    "CAT_RANK_VIDEO_BI": "247"
+  },
+  "房车": {
+    "CAT_RANK_VIDEO_BI": "248"
+  },
+  "摩托车": {
+    "CAT_RANK_VIDEO_BI": "240"
+  },
+  "购车攻略": {
+    "CAT_RANK_VIDEO_BI": "227"
+  },
+  "汽车生活": {
+    "CAT_RANK_VIDEO_BI": "176"
+  },
+  "出行": {
+    "CAT_RANK_VIDEO_BI": "250"
+  },
+  "家居房产": {
+    "CAT_RANK_VIDEO_BI": "239"
+  },
+  "手工": {
+    "CAT_RANK_VIDEO_BI": "161"
+  },
+  "绘画": {
+    "CAT_RANK_VIDEO_BI": "162"
+  },
+  "日常": {
+    "CAT_RANK_VIDEO_BI": "21"
+  },
+  "美食制作": {
+    "CAT_RANK_VIDEO_BI": "76"
+  },
+  "美食侦探": {
+    "CAT_RANK_VIDEO_BI": "212"
+  },
+  "美食测评": {
+    "CAT_RANK_VIDEO_BI": "213"
+  },
+  "田园美食": {
+    "CAT_RANK_VIDEO_BI": "214"
+  },
+  "美食记录": {
+    "CAT_RANK_VIDEO_BI": "215"
+  },
+  "动物圈": {
+    "CAT_RANK_VIDEO_BI": "217"
+  },
+  "喵星人": {
+    "CAT_RANK_VIDEO_BI": "218"
+  },
+  "汪星人": {
+    "CAT_RANK_VIDEO_BI": "219"
+  },
+  "野生动物": {
+    "CAT_RANK_VIDEO_BI": "221"
+  },
+  "爬宠": {
+    "CAT_RANK_VIDEO_BI": "222"
+  },
+  "大熊猫": {
+    "CAT_RANK_VIDEO_BI": "220"
+  },
+  "动物综合": {
+    "CAT_RANK_VIDEO_BI": "75"
+  },
+  "鬼畜": {
+    "CAT_RANK_VIDEO_BI": "119"
+  },
+  "鬼畜调教": {
+    "CAT_RANK_VIDEO_BI": "22"
+  },
+  "音MAD": {
+    "CAT_RANK_VIDEO_BI": "26"
+  },
+  "人力VOCALOID": {
+    "CAT_RANK_VIDEO_BI": "126"
+  },
+  "鬼畜剧场": {
+    "CAT_RANK_VIDEO_BI": "216"
+  },
+  "教程演示": {
+    "CAT_RANK_VIDEO_BI": "127"
+  },
+  "美妆护肤": {
+    "CAT_RANK_VIDEO_BI": "157"
+  },
+  "仿妆cos": {
+    "CAT_RANK_VIDEO_BI": "252"
+  },
+  "穿搭": {
+    "CAT_RANK_VIDEO_BI": "158"
+  },
+  "时尚潮流": {
+    "CAT_RANK_VIDEO_BI": "159"
+  },
+  "热点": {
+    "CAT_RANK_VIDEO_BI": "203"
+  },
+  "环球": {
+    "CAT_RANK_VIDEO_BI": "204"
+  },
+  "娱乐杂谈": {
+    "CAT_RANK_VIDEO_BI": "241"
+  },
+  "粉丝创作": {
+    "CAT_RANK_VIDEO_BI": "242"
+  },
+  "明星综合": {
+    "CAT_RANK_VIDEO_BI": "137"
+  },
+  "影视杂谈": {
+    "CAT_RANK_VIDEO_BI": "182"
+  },
+  "影视剪辑": {
+    "CAT_RANK_VIDEO_BI": "183"
+  },
+  "小剧场": {
+    "CAT_RANK_VIDEO_BI": "85"
+  },
+  "预告·资讯": {
+    "CAT_RANK_VIDEO_BI": "184"
+  },
+  "纪录片": {
+    "CAT_RANK_VIDEO_BI": "177"
+  },
+  "人文·历史": {
+    "CAT_RANK_VIDEO_BI": "37"
+  },
+  "科学·探索·自然": {
+    "CAT_RANK_VIDEO_BI": "178"
+  },
+  "社会·美食·旅行": {
+    "CAT_RANK_VIDEO_BI": "180"
+  },
+  "电影": {
+    "CAT_RANK_VIDEO_BI": "23"
+  },
+  "华语电影": {
+    "CAT_RANK_VIDEO_BI": "147"
+  },
+  "欧美电影": {
+    "CAT_RANK_VIDEO_BI": "145"
+  },
+  "日本电影": {
+    "CAT_RANK_VIDEO_BI": "146"
+  },
+  "其他国家": {
+    "CAT_RANK_VIDEO_BI": "83"
+  },
+  "电视剧": {
+    "CAT_RANK_VIDEO_BI": "11"
+  },
+  "国产剧": {
+    "CAT_RANK_VIDEO_BI": "185"
+  },
+  "海外剧": {
+    "CAT_RANK_VIDEO_BI": "187"
+  }
+}

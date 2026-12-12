@@ -2,15 +2,15 @@ package net.doge.sdk.service.radio.menu.impl;
 
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
-import net.doge.constant.core.async.GlobalExecutors;
-import net.doge.entity.service.NetRadioInfo;
-import net.doge.entity.service.NetUserInfo;
+import net.doge.sdk.common.concurrent.SdkTasks;
+import net.doge.catalog.model.NetRadioInfo;
+import net.doge.catalog.model.NetUserInfo;
 import net.doge.sdk.common.SdkCommon;
-import net.doge.sdk.common.entity.CommonResult;
-import net.doge.sdk.common.opt.nc.NcReqOptEnum;
-import net.doge.sdk.common.opt.nc.NcReqOptsBuilder;
+import net.doge.catalog.query.CommonResult;
+import net.doge.sdk.provider.nc.NcReqOptEnum;
+import net.doge.sdk.provider.nc.NcReqOptsBuilder;
 import net.doge.sdk.util.SdkUtil;
-import net.doge.util.core.http.constant.Method;
+import net.doge.infra.http.constant.Method;
 
 import java.awt.image.BufferedImage;
 import java.util.ArrayList;
@@ -70,7 +70,7 @@ public class NcRadioMenuReq {
 //                userInfo.setFollow(follow);
 //                userInfo.setFan(fan);
 //                userInfo.setPlaylistCount(playlistCount);
-            GlobalExecutors.imageExecutor.execute(() -> {
+            SdkTasks.loadImage(() -> {
                 BufferedImage avatarThumb = SdkUtil.extractCover(avatarThumbUrl);
                 userInfo.setAvatarThumb(avatarThumb);
             });

@@ -2,9 +2,9 @@ package net.doge.sdk.service.playlist.tag.impl.recplaylisttag;
 
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
-import net.doge.constant.service.tag.TagModule;
-import net.doge.constant.service.tag.Tags;
-import net.doge.util.core.http.HttpRequest;
+import net.doge.catalog.tag.TagModule;
+import net.doge.catalog.tag.TagTable;
+import net.doge.infra.http.HttpRequest;
 
 public class MeRecPlaylistTagReq {
     private static MeRecPlaylistTagReq instance;
@@ -25,8 +25,7 @@ public class MeRecPlaylistTagReq {
      *
      * @return
      */
-    public void initRecPlaylistTag() {
-        int c = Tags.recPlaylistIndices.length;
+    public void initRecPlaylistTag(TagTable.Builder entries) {
         String playlistTagBody = HttpRequest.get(PLAYLIST_TAG_ME_API)
                 .executeAsStr();
         JSONObject playlistTagJson = JSONObject.parseObject(playlistTagBody);
@@ -40,8 +39,7 @@ public class MeRecPlaylistTagReq {
                 String name = tagJsonArray.getString(1);
                 String id = tagJsonArray.getString(0);
 
-                if (!Tags.recPlaylistTags.containsKey(name)) Tags.recPlaylistTags.put(name, new String[c]);
-                Tags.recPlaylistTags.get(name)[TagModule.NEW_PLAYLIST_ME] = id;
+                entries.put(name, TagModule.NEW_PLAYLIST_ME, id);
             }
         }
     }

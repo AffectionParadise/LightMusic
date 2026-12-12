@@ -1,7 +1,7 @@
 package net.doge.sdk.service.music.info;
 
-import net.doge.constant.service.source.NetResourceSource;
-import net.doge.entity.service.NetMusicInfo;
+import net.doge.catalog.source.NetResourceSource;
+import net.doge.catalog.model.NetMusicInfo;
 import net.doge.sdk.service.music.info.impl.musicinfo.*;
 
 public class MusicInfoReq {

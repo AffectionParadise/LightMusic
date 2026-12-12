@@ -2,18 +2,18 @@ package net.doge.ui.widget.textarea;
 
 import lombok.Data;
 import lombok.Getter;
-import net.doge.constant.core.ui.Colors;
-import net.doge.constant.core.ui.Fonts;
+import net.doge.ui.theme.Colors;
+import net.doge.ui.typography.Fonts;
 import net.doge.ui.widget.base.ExtendedOpacitySupported;
-import net.doge.ui.widget.base.TextSelectionStyle;
+import net.doge.ui.widget.base.TextSelectionTheme;
 import net.doge.ui.widget.border.HDEmptyBorder;
 import net.doge.ui.widget.border.InputFocusOutline;
 import net.doge.ui.widget.button.ClearTextButton;
 import net.doge.ui.widget.scrollpane.viewport.CustomViewport;
 import net.doge.util.core.StringUtil;
-import net.doge.util.ui.GraphicsUtil;
-import net.doge.util.ui.ScaleUtil;
-import net.doge.util.ui.SwingUtil;
+import net.doge.infra.image.GraphicsUtil;
+import net.doge.infra.image.ScaleUtil;
+import net.doge.ui.core.SwingUtil;
 
 import javax.swing.*;
 import javax.swing.event.ChangeListener;
@@ -48,7 +48,7 @@ public class CustomTextArea extends JTextArea implements ExtendedOpacitySupporte
         setLineWrap(true);
         setWrapStyleWord(true);
         setFont(Fonts.NORMAL);
-        TextSelectionStyle.apply(this);
+        TextSelectionTheme.apply(this);
         setBorder(BORDER);
         add(clearButton);
 

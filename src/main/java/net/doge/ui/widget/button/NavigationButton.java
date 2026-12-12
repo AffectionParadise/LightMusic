@@ -1,17 +1,17 @@
 package net.doge.ui.widget.button;
 
+import net.doge.ui.theme.ThemeIcon;
+
 import lombok.Getter;
-import net.doge.constant.core.ui.Fonts;
-import net.doge.constant.core.ui.style.UIStyleStorage;
-import net.doge.entity.core.ui.UIStyle;
+import net.doge.ui.typography.Fonts;
+import net.doge.ui.theme.ThemeManager;
+import net.doge.ui.theme.Theme;
 import net.doge.ui.widget.base.ExtendedOpacitySupported;
 import net.doge.ui.widget.base.OpacityTransition;
 import net.doge.ui.widget.border.HDEmptyBorder;
 import net.doge.ui.widget.button.base.BaseButton;
-import net.doge.util.core.img.ImageUtil;
-import net.doge.util.ui.ColorUtil;
-import net.doge.util.ui.GraphicsUtil;
-import net.doge.util.ui.ScaleUtil;
+import net.doge.infra.image.GraphicsUtil;
+import net.doge.infra.image.ScaleUtil;
 
 import javax.swing.*;
 import java.awt.*;
@@ -41,7 +41,7 @@ public final class NavigationButton extends BaseButton implements ExtendedOpacit
         int verticalPadding = underline ? 7 : 9;
         setBorder(new HDEmptyBorder(verticalPadding, 9, verticalPadding, 9));
         setAlignmentX(Component.LEFT_ALIGNMENT);
-        updateStyle(UIStyleStorage.currUIStyle);
+        updateTheme(ThemeManager.displayed());
 
         addItemListener(e -> selection.transitionTo(isSelected()));
         addChangeListener(e -> updateHover());
@@ -65,13 +65,13 @@ public final class NavigationButton extends BaseButton implements ExtendedOpacit
     }
 
     // 使用主题颜色绘制文字、图标和选中标记
-    public void updateStyle(UIStyle style) {
-        setForeground(style.getTextColor());
-        setBackground(ColorUtil.deriveAlpha(style.getSelectedColor(), 0.32f));
-        Color color = style.getIconColor();
+    public void updateTheme(Theme theme) {
+        setForeground(theme.getTextColor());
+        setBackground(theme.palette().selection);
+        Color color = theme.getIconColor();
         if (sourceIcon != null && !color.equals(iconColor)) {
             iconColor = color;
-            setIcon(ImageUtil.dye(sourceIcon, color));
+            setIcon(ThemeIcon.dye(sourceIcon, color));
         }
     }
 

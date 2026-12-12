@@ -2,13 +2,13 @@ package net.doge.sdk.service.radio.info.impl;
 
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
-import net.doge.constant.core.async.GlobalExecutors;
-import net.doge.constant.service.source.NetResourceSource;
-import net.doge.entity.service.NetMusicInfo;
-import net.doge.entity.service.NetRadioInfo;
-import net.doge.sdk.common.entity.CommonResult;
+import net.doge.sdk.common.concurrent.SdkTasks;
+import net.doge.catalog.source.NetResourceSource;
+import net.doge.catalog.model.NetMusicInfo;
+import net.doge.catalog.model.NetRadioInfo;
+import net.doge.catalog.query.CommonResult;
 import net.doge.sdk.util.SdkUtil;
-import net.doge.util.core.http.HttpRequest;
+import net.doge.infra.http.HttpRequest;
 import net.doge.util.core.text.HtmlUtil;
 
 import java.awt.image.BufferedImage;
@@ -71,7 +71,7 @@ public class MeRadioInfoReq {
         radioInfo.setTrackCount(trackCount);
         radioInfo.setCategory(category);
 
-        GlobalExecutors.imageExecutor.execute(() -> {
+        SdkTasks.loadImage(() -> {
             BufferedImage coverImgThumb = SdkUtil.extractCover(coverImgThumbUrl);
             radioInfo.setCoverImgThumb(coverImgThumb);
         });
@@ -97,7 +97,7 @@ public class MeRadioInfoReq {
         String description = drama.getString("abstract");
 
         if (!radioInfo.hasCoverImgUrl()) radioInfo.setCoverImgUrl(coverImgUrl);
-        GlobalExecutors.imageExecutor.execute(() -> radioInfo.setCoverImg(SdkUtil.getImageFromUrl(coverImgUrl)));
+        SdkTasks.loadImage(() -> radioInfo.setCoverImg(SdkUtil.getImageFromUrl(coverImgUrl)));
         if (!radioInfo.hasTag()) radioInfo.setTag(SdkUtil.parseTag(drama));
         if (!radioInfo.hasDescription()) radioInfo.setDescription(HtmlUtil.strip(description));
         if (!radioInfo.hasDj()) radioInfo.setDj(drama.getString("author"));

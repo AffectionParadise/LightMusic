@@ -1,6 +1,6 @@
 package net.doge.sdk.service.music.search;
 
-import net.doge.sdk.common.entity.executor.MultiListCallableExecutor;
+import net.doge.sdk.common.concurrent.MultiListCallableExecutor;
 import net.doge.sdk.service.music.search.impl.hotsearch.*;
 
 import java.util.Set;

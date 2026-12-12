@@ -1,96 +1,73 @@
 package net.doge.ui.widget.slider.ui;
 
 import net.doge.ui.core.dimension.HDDimension;
-import net.doge.ui.widget.dialog.ColorChooserDialog;
-import net.doge.util.ui.GraphicsUtil;
-import net.doge.util.ui.ScaleUtil;
+import net.doge.ui.theme.color.ColorContrast;
 
 import javax.swing.*;
 import java.awt.*;
 import java.awt.event.MouseEvent;
+import java.util.function.IntFunction;
 
-/**
- * @author Doge
- * @description 颜色滑动条自定义 UI
- * @date 2020/12/13
- */
-public class ColorSliderUI extends FocuslessSliderUI {
-    private final ColorChooserDialog d;
+import static net.doge.infra.image.ScaleUtil.scale;
 
-    private final float[] ratios = {0, 0.125f, 0.25f, 0.375f, 0.5f, 0.625f, 0.75f, 0.875f, 1};
-    private final Color[] colors = {Color.RED, Color.ORANGE, Color.YELLOW, Color.GREEN, Color.CYAN, Color.BLUE, Color.MAGENTA, Color.PINK, Color.RED};
+// 取色轨道只依赖采样函数，可复用于色相条和 RGB、HSV、HSL 各通道。
+public final class ColorSliderUI extends FocuslessSliderUI {
+    private final IntFunction<Color> sample;
 
-    public ColorSliderUI(JSlider slider, ColorChooserDialog d) {
+    public ColorSliderUI(JSlider slider, IntFunction<Color> sample) {
         super(slider);
-        this.d = d;
+        this.sample = sample;
     }
 
     @Override
     protected Dimension getThumbSize() {
-        return new HDDimension(12, 20);
+        return new HDDimension(16, 22);
     }
 
-    /**
-     * 自定义把手
-     *
-     * @param g
-     */
     @Override
     public void paintThumb(Graphics g) {
-        Graphics2D g2d = GraphicsUtil.setup(g);
-        GraphicsUtil.srcOver(g2d);
-        g2d.setColor(d.makeColorFromRgb(d.r, d.g, d.b));
-        g2d.fillOval(thumbRect.x, thumbRect.y + (thumbRect.height - thumbRect.width) / 2, thumbRect.width, thumbRect.width);
+        Color color = sample.apply(slider.getValue());
+        paintThumbIcon(g, 16, 0, color, ColorContrast.readable(color), 1);
     }
 
-    /**
-     * 自定义滑道
-     *
-     * @param g
-     */
     @Override
-    public void paintTrack(Graphics g) {
-        Graphics2D g2d = GraphicsUtil.setup(g);
-
-        Color c1, c2;
-        if (d.isRGB()) {
-            c1 = slider == d.rSlider ? d.makeColorFromRgb(0, d.g, d.b) : slider == d.gSlider ? d.makeColorFromRgb(d.r, 0, d.b) : d.makeColorFromRgb(d.r, d.g, 0);
-            c2 = slider == d.rSlider ? d.makeColorFromRgb(d.max1, d.g, d.b) : slider == d.gSlider ? d.makeColorFromRgb(d.r, d.max2, d.b) : d.makeColorFromRgb(d.r, d.g, d.max3);
-        } else if (d.isHSV()) {
-            c1 = slider == d.rSlider ? d.makeColorFromHsv(0, d.s, d.v) : slider == d.gSlider ? d.makeColorFromHsv(d.h, 0, d.v) : d.makeColorFromHsv(d.h, d.s, 0);
-            c2 = slider == d.rSlider ? d.makeColorFromHsv(d.max1, d.s, d.v) : slider == d.gSlider ? d.makeColorFromHsv(d.h, d.max2, d.v) : d.makeColorFromHsv(d.h, d.s, d.max3);
-        } else {
-            c1 = slider == d.rSlider ? d.makeColorFromHsl(0, d.ns, d.nl) : slider == d.gSlider ? d.makeColorFromHsl(d.nh, 0, d.nl) : d.makeColorFromHsl(d.nh, d.ns, 0);
-            c2 = slider == d.rSlider ? d.makeColorFromHsl(d.max1, d.ns, d.nl) : slider == d.gSlider ? d.makeColorFromHsl(d.nh, d.max2, d.nl) : d.makeColorFromHsl(d.nh, d.ns, d.max3);
+    public void paintTrack(Graphics graphics) {
+        int w = trackRect.width, h = scale(9);
+        if (w < 2) return;
+        Graphics2D g = (Graphics2D) graphics.create();
+        try {
+            float[] stops = new float[7];
+            Color[] colors = new Color[7];
+            for (int i = 0; i < stops.length; i++) {
+                stops[i] = i / 6f;
+                colors[i] = sample.apply(Math.round(stops[i] * slider.getMaximum()));
+            }
+            g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+            g.setPaint(new LinearGradientPaint(trackRect.x, 0, trackRect.x + w, 0, stops, colors));
+            g.fillRoundRect(trackRect.x, (int) trackRect.getCenterY() - h / 2, w, h, h, h);
+        } finally {
+            g.dispose();
         }
-        if (!d.isRGB() && slider == d.rSlider) {
-            LinearGradientPaint lgp = new LinearGradientPaint(trackRect.x, trackRect.y, trackRect.x + trackRect.width, trackRect.y, ratios, colors);
-            g2d.setPaint(lgp);
-        } else {
-            GradientPaint paint = new GradientPaint(trackRect.x, trackRect.y, c1, trackRect.x + trackRect.width, trackRect.y, c2);
-            g2d.setPaint(paint);
-        }
-        int arc = ScaleUtil.scale(4);
-        g2d.fillRoundRect(trackRect.x, trackRect.y + ScaleUtil.scale(8),
-                trackRect.width, trackRect.height - ScaleUtil.scale(16), arc, arc);
     }
 
     @Override
     protected TrackListener createTrackListener(JSlider s) {
         return new TrackListener() {
-            private void update(MouseEvent e) {
-                slider.setValue((int) ((double) (e.getX() - trackRect.x) / trackRect.width * slider.getMaximum()));
-            }
-
             @Override
             public void mousePressed(MouseEvent e) {
-                update(e);
+                if (!s.isEnabled() || !SwingUtilities.isLeftMouseButton(e)) return;
+                s.setValueIsAdjusting(true);
+                s.setValue(valueForXPosition(e.getX()));
             }
 
-            // 拖动时重绘，避免滑块重叠绘制！
             @Override
             public void mouseDragged(MouseEvent e) {
-                update(e);
+                if (s.getValueIsAdjusting()) s.setValue(valueForXPosition(e.getX()));
+            }
+
+            @Override
+            public void mouseReleased(MouseEvent e) {
+                s.setValueIsAdjusting(false);
             }
         };
     }

@@ -1,105 +1,134 @@
 package net.doge.ui.widget.list.renderer.base;
 
-import net.doge.constant.core.ui.list.RendererConstants;
-import net.doge.ui.widget.box.CustomBox;
-import net.doge.ui.widget.label.CustomLabel;
-import net.doge.ui.widget.panel.CustomPanel;
-import net.doge.util.core.StringUtil;
-import net.doge.util.core.text.HtmlUtil;
-import net.doge.util.ui.ScaleUtil;
+import net.doge.catalog.model.NetAlbumInfo;
+import net.doge.catalog.model.NetArtistInfo;
+import net.doge.catalog.model.NetMvInfo;
+import net.doge.catalog.model.NetRankInfo;
+import net.doge.catalog.model.NetSheetInfo;
+import net.doge.catalog.model.NetUserInfo;
+import net.doge.ui.typography.Fonts;
+import net.doge.catalog.model.base.NetResource;
+import net.doge.ui.widget.list.*;
 
-import javax.swing.*;
 import java.awt.*;
-import java.util.StringJoiner;
+import java.awt.image.BufferedImage;
+import java.util.function.Predicate;
 
-/**
- * 为横向网格列表提供定宽文字和等比例封面区域。
- */
-public abstract class CoverListCellRenderer extends CustomListCellRenderer {
-    protected static final int SQUARE_ARTWORK_SIZE = ScaleUtil.scale(112);
-    protected static final int WIDE_ARTWORK_WIDTH = ScaleUtil.scale(136);
-    protected static final int WIDE_ARTWORK_HEIGHT = ScaleUtil.scale(86);
-    private final ArtworkIcon artwork;
+import static net.doge.infra.image.ScaleUtil.scale;
 
-    protected CoverListCellRenderer() {
-        this(SQUARE_ARTWORK_SIZE, SQUARE_ARTWORK_SIZE, SQUARE_ARTWORK_SIZE);
+// 推荐、收藏和搜索共用的封面模板，子类只负责提供已有元数据
+public abstract class CoverListCellRenderer extends ListCellView {
+    private Predicate<NetResource> favorite = value -> false;
+
+    public void setFavorite(Predicate<NetResource> test) {
+        favorite = test;
     }
 
-    protected CoverListCellRenderer(int artworkWidth, int artworkHeight, int slotHeight) {
-        artwork = new ArtworkIcon(artworkWidth, artworkHeight, slotHeight);
-    }
+    public static final class Card {
+        final BufferedImage image;
+        final String placeholder, title, subtitle, detail, extra;
 
-    // 统一封面、标题和可选信息的间距，空的副文案不占高度
-    protected final void layoutCard(CustomPanel panel, CustomLabel cover, CustomLabel title, CustomLabel... details) {
-        panel.setLayout(new BoxLayout(panel, BoxLayout.Y_AXIS));
-        int padding = ScaleUtil.scale(9);
-        panel.setBorder(BorderFactory.createEmptyBorder(padding, 0, padding, 0));
-        cover.setIcon(artwork);
-        cover.setAlignmentX(Component.CENTER_ALIGNMENT);
-        title.setAlignmentX(Component.CENTER_ALIGNMENT);
-        panel.add(cover);
-        panel.add(CustomBox.createVerticalStrut(ScaleUtil.scale(7)));
-        panel.add(title);
-        for (CustomLabel detail : details) {
-            detail.setAlignmentX(Component.CENTER_ALIGNMENT);
-            detail.setBorder(BorderFactory.createEmptyBorder(ScaleUtil.scale(3), 0, 0, 0));
-            panel.add(detail);
+        public Card(BufferedImage image, String placeholder, String title, String subtitle, String detail, String extra) {
+            this.image = image;
+            this.placeholder = placeholder;
+            this.title = title;
+            this.subtitle = subtitle;
+            this.detail = detail;
+            this.extra = extra;
         }
     }
 
-    // 按当前字重和回退字体测量文字，将换行统一为空格后按卡片实际宽度截断
-    protected final void setCardText(CustomLabel label, String text) {
-        String line = StringUtil.shortenBlank(text);
-        String fitted = HtmlUtil.shortenLineToWidth(line == null ? "" : line.trim(), RendererConstants.TEXT_WIDTH, label);
-        label.setText(HtmlUtil.renderFontFallback(fitted, true, true));
-        label.setVisible(!fitted.isEmpty());
+    protected abstract Card describe(Object value);
+
+    // 部分音源只提供很小的缩略图，原图就绪后优先采用足够清晰的版本。
+    protected BufferedImage bestArtwork(BufferedImage thumb, BufferedImage original) {
+        if (thumb == null) return original;
+        int size = Math.min(thumb.getWidth(), thumb.getHeight());
+        if (size >= scale(184) || original == null) return thumb;
+        return Math.min(original.getWidth(), original.getHeight()) > size ? original : thumb;
     }
 
-    // 将同类的简短信息排在同一行，缺失的字段不显示分隔符
-    protected final void setCardDetails(CustomLabel label, String... details) {
-        StringJoiner line = new StringJoiner(" · ");
-        for (String detail : details) if (!detail.isEmpty()) line.add(detail);
-        setCardText(label, line.toString());
+    @Override
+    public ListLayoutMetrics metrics(CustomList<?> list) {
+        Object first = list.getModel().getSize() == 0 ? null : list.getModel().getElementAt(0);
+        if (first instanceof NetMvInfo) return ListLayoutMetrics.VIDEO;
+        if (first instanceof NetRankInfo) return ListLayoutMetrics.RANK;
+        if (first instanceof NetSheetInfo) return ListLayoutMetrics.SHEET;
+        return ListLayoutMetrics.COVER;
     }
 
-    // 加载封面和占位图共用同一个固定区域
-    protected final void setArtwork(Image image, ImageIcon placeholder) {
-        artwork.image = image != null || placeholder == null ? image : placeholder.getImage();
+    private Rectangle artBounds(int width, ListLayoutMetrics type) {
+        if (type == ListLayoutMetrics.SHEET || type == ListLayoutMetrics.RANK)
+            return new Rectangle(scale(12), scale(12), scale(type == ListLayoutMetrics.SHEET ? 72 : 96), scale(96));
+        boolean wide = type == ListLayoutMetrics.VIDEO || type == ListLayoutMetrics.THEME;
+        int art = Math.max(1, Math.min(width - scale(16), scale(wide ? 256 : 184)));
+        return new Rectangle((width - art) / 2, scale(8), art, wide ? art * 9 / 16 : art);
     }
 
-    private static final class ArtworkIcon implements Icon {
-        private final int width, height, slotHeight;
-        private Image image;
+    // 圆形头像的按钮沿对角线内收，点击、悬停和绘制共用同一组坐标。
+    private Rectangle control(Rectangle art, Object value, boolean open) {
+        boolean round = value instanceof NetArtistInfo || value instanceof NetUserInfo;
+        int size = Math.min(scale(32), Math.min(art.width, art.height / 2));
+        int inset = round ? (int) Math.ceil((art.width - size) * .15) + scale(3) : scale(6);
+        inset = Math.max(0, Math.min(inset, Math.min(art.width - size, art.height / 2 - size)));
+        return new Rectangle(art.x + art.width - inset - size, open ? art.y + art.height - inset - size : art.y + inset, size, size);
+    }
 
-        private ArtworkIcon(int width, int height, int slotHeight) {
-            this.width = width;
-            this.height = height;
-            this.slotHeight = slotHeight;
-        }
+    private ListAction primary(CustomList<?> list, Object value) {
+        if (value instanceof NetAlbumInfo && ((NetAlbumInfo) value).isPhoto()) return ListAction.PLAY;
+        return list.supports(ListAction.PLAY_ALL) && !(value instanceof NetMvInfo) ? ListAction.PLAY_ALL : ListAction.PLAY;
+    }
 
-        @Override
-        public int getIconWidth() {
-            return width;
-        }
+    @Override
+    public ListAction actionAt(CustomList<?> list, int index, Object value, Point p) {
+        Rectangle art = artBounds(list.getFixedCellWidth(), metrics(list));
+        if (list.supports(ListAction.PLAY) && control(art, value, true).contains(p)) return primary(list, value);
+        if (list.supports(ListAction.FAVORITE) && control(art, value, false).contains(p)) return ListAction.FAVORITE;
+        return null;
+    }
 
-        @Override
-        public int getIconHeight() {
-            return slotHeight;
+    @Override
+    protected void paintContent(Graphics2D g) {
+        Card data = describe(item);
+        if (data == null) return;
+        ListLayoutMetrics type = metrics(owner);
+        boolean horizontal = type == ListLayoutMetrics.RANK || type == ListLayoutMetrics.SHEET;
+        boolean round = item instanceof NetArtistInfo || item instanceof NetUserInfo;
+        Rectangle art = artBounds(getWidth(), type);
+        artwork(g, art, data.image, data.placeholder, round, CustomList.isReduceMotion() ? 1 : 1 + .035f * hover);
+        // 遮罩覆盖整个可见封面，圆形头像与圆角封面使用各自的轮廓。
+        if (hover > 0 && (owner.supports(ListAction.PLAY) || owner.supports(ListAction.FAVORITE))) {
+            int arc = round ? art.width : Math.min(scale(20), art.height / 3);
+            ink(g, Color.BLACK, .16f * hover);
+            g.fillRoundRect(art.x, art.y, art.width, art.height, arc, arc);
         }
+        int x = horizontal ? art.x + art.width + scale(14) : art.x;
+        int w = horizontal ? getWidth() - x - scale(12) : art.width;
+        int y = horizontal ? scale(27) : art.y + art.height + scale(18);
+        int align = round ? CENTER : LEFT;
+        line(g, data.title, x, y, w, Fonts.NAVIGATION, textColor, 1, align);
+        line(g, data.subtitle, x, y + scale(22), w, Fonts.NORMAL_TINY, textColor, .78f, align);
+        line(g, data.detail, x, y + scale(42), w, Fonts.NORMAL_TINY, textColor, .62f, align);
+        if (horizontal) text(g, data.extra, x, y + scale(63), w, Fonts.NORMAL_TINY, .68f);
+        if (hover > 0) {
+            if (owner.supports(ListAction.PLAY))
+                overlay(g, control(art, item, true), item instanceof NetMvInfo || primary(owner, item) == ListAction.PLAY_ALL ? "player.play" : "action.open");
+            if (owner.supports(ListAction.FAVORITE) && item instanceof NetResource)
+                overlay(g, control(art, item, false), favorite.test((NetResource) item) ? "action.favorited" : "action.favorite");
+        }
+        decorate(g, art);
+    }
 
-        // 在固定区域内居中绘制封面，保持原比例并避免为每次列表重绘创建位图
-        @Override
-        public void paintIcon(Component component, Graphics graphics, int x, int y) {
-            if (image == null) return;
-            int sourceWidth = image.getWidth(component), sourceHeight = image.getHeight(component);
-            if (sourceWidth <= 0 || sourceHeight <= 0) return;
-            double scale = Math.min((double) width / sourceWidth, (double) height / sourceHeight);
-            int drawWidth = Math.max(1, (int) Math.round(sourceWidth * scale));
-            int drawHeight = Math.max(1, (int) Math.round(sourceHeight * scale));
-            Graphics2D canvas = (Graphics2D) graphics.create();
-            canvas.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BILINEAR);
-            canvas.drawImage(image, x + (width - drawWidth) / 2, y + (slotHeight - drawHeight) / 2, drawWidth, drawHeight, component);
-            canvas.dispose();
-        }
+    protected void decorate(Graphics2D g, Rectangle art) {
+    }
+
+    private void overlay(Graphics2D g, Rectangle bounds, String key) {
+        boolean hot = pointer != null && bounds.contains(pointer);
+        Color tint = iconColor == null ? textColor : iconColor;
+        Color base = tint.getRed() + tint.getGreen() + tint.getBlue() > 382 ? Color.BLACK : Color.WHITE;
+        // 整个圆形按钮统一高亮，避免方形悬停层与圆形底色互相截切。
+        ink(g, base, (hot ? .94f : .68f) * hover);
+        g.fillOval(bounds.x, bounds.y, bounds.width, bounds.height);
+        icon(g, key, hot ? 19 : 17, (int) bounds.getCenterX(), (int) bounds.getCenterY(), (hot ? 1f : .85f) * hover);
     }
 }

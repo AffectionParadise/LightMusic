@@ -1,14 +1,14 @@
 package net.doge.ui.widget.tabbedpane;
 
 import lombok.Getter;
-import net.doge.constant.core.ui.style.UIStyleStorage;
+import net.doge.ui.theme.ThemeManager;
 import net.doge.ui.widget.base.ExtendedOpacitySupported;
 import net.doge.ui.widget.base.SlidingUnderline;
 import net.doge.ui.widget.button.NavigationButton;
 import net.doge.ui.widget.label.CustomLabel;
 import net.doge.ui.widget.panel.CustomPanel;
-import net.doge.util.ui.GraphicsUtil;
-import net.doge.util.ui.SwingUtil;
+import net.doge.infra.image.GraphicsUtil;
+import net.doge.ui.core.SwingUtil;
 
 import javax.swing.*;
 import java.awt.*;
@@ -47,7 +47,7 @@ public class CustomTabbedPane extends JTabbedPane implements ExtendedOpacitySupp
         CustomPanel panel = (CustomPanel) component;
         // 第一个 Tab 默认选中样式
         if (index == 0) {
-            panel.setForeground(UIStyleStorage.currUIStyle.getSelectedColor());
+            panel.setForeground(ThemeManager.target().accent);
             panel.setDrawBg(true);
             CustomLabel label = (CustomLabel) panel.getComponent(0);
             label.setOpacity(0.5f);
@@ -56,7 +56,7 @@ public class CustomTabbedPane extends JTabbedPane implements ExtendedOpacitySupp
             @Override
             public void mouseEntered(MouseEvent e) {
                 if (getSelectedIndex() == index) return;
-                panel.setForeground(UIStyleStorage.currUIStyle.getForeColor());
+                panel.setForeground(ThemeManager.target().text);
                 panel.transitionDrawBg(true);
             }
 

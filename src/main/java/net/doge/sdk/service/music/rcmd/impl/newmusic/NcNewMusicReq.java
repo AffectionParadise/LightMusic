@@ -2,17 +2,18 @@ package net.doge.sdk.service.music.rcmd.impl.newmusic;
 
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
-import net.doge.constant.core.media.AudioQuality;
-import net.doge.constant.service.tag.TagModule;
-import net.doge.constant.service.tag.Tags;
-import net.doge.entity.service.NetMusicInfo;
+import net.doge.playback.AudioQuality;
+import net.doge.catalog.tag.TagModule;
+import net.doge.catalog.tag.Tags;
+import net.doge.catalog.tag.TagTable;
+import net.doge.catalog.model.NetMusicInfo;
 import net.doge.sdk.common.SdkCommon;
-import net.doge.sdk.common.entity.CommonResult;
-import net.doge.sdk.common.opt.nc.NcReqOptEnum;
-import net.doge.sdk.common.opt.nc.NcReqOptsBuilder;
+import net.doge.catalog.query.CommonResult;
+import net.doge.sdk.provider.nc.NcReqOptEnum;
+import net.doge.sdk.provider.nc.NcReqOptsBuilder;
 import net.doge.sdk.util.SdkUtil;
 import net.doge.util.core.StringUtil;
-import net.doge.util.core.http.constant.Method;
+import net.doge.infra.http.constant.Method;
 import net.doge.util.core.json.JsonUtil;
 
 import java.util.ArrayList;
@@ -94,9 +95,9 @@ public class NcNewMusicReq {
     public CommonResult<NetMusicInfo> getFastNewSong(String tag, int page, int limit) {
         List<NetMusicInfo> r = new ArrayList<>();
         int t = 0;
-        String[] s = Tags.newSongTags.get(tag);
+        TagTable.Entry entry = Tags.NEW_SONG.find(tag);
 
-        String param = s[TagModule.FAST_NEW_SONG_NC];
+        String param = entry.value(TagModule.FAST_NEW_SONG_NC);
         if (StringUtil.notEmpty(param)) {
             Map<NcReqOptEnum, String> options = NcReqOptsBuilder.weapi();
             String musicInfoBody = SdkCommon.ncRequest(Method.POST, FAST_NEW_SONG_NC_API, String.format("{\"areaId\":\"%s\",\"total\":true}", param), options)
@@ -149,9 +150,9 @@ public class NcNewMusicReq {
     public CommonResult<NetMusicInfo> getStyleNewSong(String tag, int page, int limit) {
         List<NetMusicInfo> r = new ArrayList<>();
         int t = 0;
-        String[] s = Tags.newSongTags.get(tag);
+        TagTable.Entry entry = Tags.NEW_SONG.find(tag);
 
-        String param = s[TagModule.STYLE_NEW_SONG_NC];
+        String param = entry.value(TagModule.STYLE_NEW_SONG_NC);
         if (StringUtil.notEmpty(param)) {
             Map<NcReqOptEnum, String> options = NcReqOptsBuilder.weapi();
             String musicInfoBody = SdkCommon.ncRequest(Method.POST, STYLE_NEW_SONG_NC_API,

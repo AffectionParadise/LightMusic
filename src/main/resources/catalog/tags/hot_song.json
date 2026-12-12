@@ -1,0 +1,87 @@
+{
+  "": {
+    "CARD_SONG_KG": "1",
+    "HOT_MUSIC_HF": "index",
+    "HOT_MUSIC_GG": "index"
+  },
+  "精选好歌随心听": {
+    "CARD_SONG_KG": "1"
+  },
+  "经典怀旧金曲": {
+    "CARD_SONG_KG": "2"
+  },
+  "热门好歌精选": {
+    "CARD_SONG_KG": "3"
+  },
+  "小众宝藏佳作": {
+    "CARD_SONG_KG": "4"
+  },
+  "未知": {
+    "CARD_SONG_KG": "5"
+  },
+  "Vip 专属推荐": {
+    "CARD_SONG_KG": "6"
+  },
+  "热门": {
+    "HOT_MUSIC_HF": "index-0-2",
+    "HOT_MUSIC_GG": "index-0-hot"
+  },
+  "月榜": {
+    "HOT_MUSIC_HF": "index-0-3"
+  },
+  "周榜": {
+    "HOT_MUSIC_HF": "index-0-4"
+  },
+  "日榜": {
+    "HOT_MUSIC_HF": "index-0-5"
+  },
+  "华语": {
+    "HOT_MUSIC_HF": "forum-1",
+    "HOT_MUSIC_GG": "forum-1"
+  },
+  "日韩": {
+    "HOT_MUSIC_HF": "forum-2",
+    "HOT_MUSIC_GG": "forum-7"
+  },
+  "欧美": {
+    "HOT_MUSIC_HF": "forum-3",
+    "HOT_MUSIC_GG": "forum-3"
+  },
+  "Remix": {
+    "HOT_MUSIC_HF": "forum-4"
+  },
+  "纯音乐": {
+    "HOT_MUSIC_HF": "forum-5",
+    "HOT_MUSIC_GG": "forum-6"
+  },
+  "音友": {
+    "HOT_MUSIC_HF": "forum-6"
+  },
+  "互助": {
+    "HOT_MUSIC_HF": "forum-7"
+  },
+  "站务": {
+    "HOT_MUSIC_HF": "forum-9"
+  },
+  "音乐分享区": {
+    "HOT_MUSIC_GG": "forum-12"
+  },
+  "伤感": {
+    "HOT_MUSIC_GG": "forum-8"
+  },
+  "粤语": {
+    "HOT_MUSIC_GG": "forum-2"
+  },
+  "青春": {
+    "HOT_MUSIC_GG": "forum-5"
+  },
+  "分享": {
+    "HOT_MUSIC_GG": "forum-11"
+  },
+  "温柔男友音": {
+    "HOT_MUSIC_GG": "forum-10"
+  },
+  "DJ": {
+    "HOT_MUSIC_GG": "forum-9"
+  }
+}

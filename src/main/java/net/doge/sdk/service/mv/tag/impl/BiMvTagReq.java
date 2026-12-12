@@ -2,9 +2,9 @@ package net.doge.sdk.service.mv.tag.impl;
 
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
-import net.doge.constant.service.tag.TagModule;
-import net.doge.constant.service.tag.Tags;
-import net.doge.util.core.http.HttpRequest;
+import net.doge.catalog.tag.TagModule;
+import net.doge.catalog.tag.TagTable;
+import net.doge.infra.http.HttpRequest;
 
 public class BiMvTagReq {
     private static BiMvTagReq instance;
@@ -25,8 +25,7 @@ public class BiMvTagReq {
      *
      * @return
      */
-    public void initPopSeriesVideoTag() {
-        int c = Tags.mvIndices.length;
+    public void initPopSeriesVideoTag(TagTable.Builder entries) {
         String mvTagBody = HttpRequest.get(POP_SERIES_TAG_BI_API)
                 .executeAsStr();
         JSONObject mvTagJson = JSONObject.parseObject(mvTagBody);
@@ -38,8 +37,7 @@ public class BiMvTagReq {
             String name = tagJson.getString("subject");
             String id = tagJson.getString("number");
 
-            if (!Tags.mvTags.containsKey(name)) Tags.mvTags.put(name, new String[c]);
-            Tags.mvTags.get(name)[TagModule.POP_SERIES_VIDEO_BI] = id;
+            entries.put(name, TagModule.POP_SERIES_VIDEO_BI, id);
         }
     }
 }

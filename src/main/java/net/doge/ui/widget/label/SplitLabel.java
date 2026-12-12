@@ -1,14 +1,14 @@
 package net.doge.ui.widget.label;
 
-import net.doge.util.lmdata.manager.LMIconManager;
-import net.doge.util.ui.ScaleUtil;
+import net.doge.ui.theme.ThemeIcon;
+import net.doge.infra.image.ScaleUtil;
 
 import javax.swing.*;
 import java.awt.*;
 
 public class SplitLabel extends CustomLabel {
     // 分割线图标
-    private final ImageIcon splitIcon = LMIconManager.getIcon("title.split");
+    private final ImageIcon splitIcon = ThemeIcon.load("window.separator");
 
     public SplitLabel() {
         init();

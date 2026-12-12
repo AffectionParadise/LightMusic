@@ -1,10 +1,10 @@
 package net.doge.sdk.service.artist.info.impl;
 
-import net.doge.constant.core.async.GlobalExecutors;
-import net.doge.entity.service.NetArtistInfo;
-import net.doge.sdk.common.entity.CommonResult;
+import net.doge.sdk.common.concurrent.SdkTasks;
+import net.doge.catalog.model.NetArtistInfo;
+import net.doge.catalog.query.CommonResult;
 import net.doge.sdk.util.SdkUtil;
-import net.doge.util.core.http.HttpRequest;
+import net.doge.infra.http.HttpRequest;
 import net.doge.util.core.text.HtmlUtil;
 import org.jsoup.Jsoup;
 import org.jsoup.nodes.Document;
@@ -50,7 +50,7 @@ public class DbArtistInfoReq {
 //                artistInfo.setId(id);
 //                artistInfo.setName(name);
 //                artistInfo.setCoverImgThumbUrl(coverImgThumbUrl);
-//                GlobalExecutors.imageExecutor.execute(() -> {
+//                SdkTasks.loadImage(() -> {
 //                    BufferedImage coverImgThumb = SdkUtil.SdkUtil.extractCover(coverImgThumbUrl);
 //                    artistInfo.setCoverImgThumb(coverImgThumb);
 //                });
@@ -76,6 +76,6 @@ public class DbArtistInfoReq {
 
         artistInfo.setDescription(info + desc);
         if (!artistInfo.hasCoverImgUrl()) artistInfo.setCoverImgUrl(coverImgUrl);
-        GlobalExecutors.imageExecutor.execute(() -> artistInfo.setCoverImg(SdkUtil.getImageFromUrl(coverImgUrl)));
+        SdkTasks.loadImage(() -> artistInfo.setCoverImg(SdkUtil.getImageFromUrl(coverImgUrl)));
     }
 }

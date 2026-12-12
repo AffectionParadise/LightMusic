@@ -2,18 +2,18 @@ package net.doge.sdk.service.artist.menu.impl;
 
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
-import net.doge.constant.core.async.GlobalExecutors;
-import net.doge.constant.service.source.NetResourceSource;
-import net.doge.entity.service.NetAlbumInfo;
-import net.doge.entity.service.NetArtistInfo;
-import net.doge.entity.service.NetMvInfo;
+import net.doge.sdk.common.concurrent.SdkTasks;
+import net.doge.catalog.source.NetResourceSource;
+import net.doge.catalog.model.NetAlbumInfo;
+import net.doge.catalog.model.NetArtistInfo;
+import net.doge.catalog.model.NetMvInfo;
 import net.doge.sdk.common.SdkCommon;
-import net.doge.sdk.common.builder.KgReqBuilder;
-import net.doge.sdk.common.entity.CommonResult;
-import net.doge.sdk.common.opt.kg.KgReqOptEnum;
-import net.doge.sdk.common.opt.kg.KgReqOptsBuilder;
+import net.doge.sdk.provider.kg.KgReqBuilder;
+import net.doge.catalog.query.CommonResult;
+import net.doge.sdk.provider.kg.KgReqOptEnum;
+import net.doge.sdk.provider.kg.KgReqOptsBuilder;
 import net.doge.sdk.util.SdkUtil;
-import net.doge.util.core.http.HttpRequest;
+import net.doge.infra.http.HttpRequest;
 
 import java.awt.image.BufferedImage;
 import java.util.*;
@@ -77,7 +77,7 @@ public class KgArtistMenuReq {
             albumInfo.setCoverImgThumbUrl(coverImgThumbUrl);
             albumInfo.setPublishTime(publishTime);
             albumInfo.setSongNum(songNum);
-            GlobalExecutors.imageExecutor.execute(() -> {
+            SdkTasks.loadImage(() -> {
                 BufferedImage coverImgThumb = SdkUtil.extractCover(coverImgThumbUrl);
                 albumInfo.setCoverImgThumb(coverImgThumb);
             });
@@ -116,7 +116,7 @@ public class KgArtistMenuReq {
 //                albumInfo.setCoverImgThumbUrl(coverImgThumbUrl);
 //                albumInfo.setPublishTime(publishTime);
 ////                albumInfo.setSongNum(songNum);
-//                GlobalExecutors.imageExecutor.execute(() -> {
+//                SdkTasks.loadImage(() -> {
 //                    BufferedImage coverImgThumb = SdkUtil.extractCover(coverImgThumbUrl);
 //                    albumInfo.setCoverImgThumb(coverImgThumb);
 //                });
@@ -156,7 +156,7 @@ public class KgArtistMenuReq {
 //                mvInfo.setName(mvName);
 //                mvInfo.setArtist(artistName);
 //                mvInfo.setCoverImgUrl(coverImgUrl);
-//                GlobalExecutors.imageExecutor.execute(() -> {
+//                SdkTasks.loadImage(() -> {
 //                    BufferedImage coverImgThumb = SdkUtil.extractMvCover(coverImgUrl);
 //                    mvInfo.setCoverImgThumb(coverImgThumb);
 //                });
@@ -195,7 +195,7 @@ public class KgArtistMenuReq {
             mvInfo.setDuration(Duration);
             mvInfo.setPlayCount(playCount);
             mvInfo.setCoverImgUrl(coverImgUrl);
-            GlobalExecutors.imageExecutor.execute(() -> {
+            SdkTasks.loadImage(() -> {
                 BufferedImage coverImgThumb = SdkUtil.extractMvCover(coverImgUrl);
                 mvInfo.setCoverImgThumb(coverImgThumb);
             });
@@ -238,7 +238,7 @@ public class KgArtistMenuReq {
             artistInfo.setId(artistId);
             artistInfo.setName(artistName);
             artistInfo.setCoverImgThumbUrl(coverImgThumbUrl);
-            GlobalExecutors.imageExecutor.execute(() -> {
+            SdkTasks.loadImage(() -> {
                 BufferedImage coverImgThumb = SdkUtil.extractCover(coverImgThumbUrl);
                 artistInfo.setCoverImgThumb(coverImgThumb);
             });

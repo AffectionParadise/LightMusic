@@ -1,8 +1,8 @@
 package net.doge.sdk.service.music.info.impl.musicurl;
 
 import com.alibaba.fastjson2.JSONObject;
-import net.doge.entity.service.NetMusicInfo;
-import net.doge.util.core.http.HttpRequest;
+import net.doge.catalog.model.NetMusicInfo;
+import net.doge.infra.http.HttpRequest;
 
 import java.util.HashMap;
 import java.util.Map;

@@ -2,17 +2,18 @@ package net.doge.sdk.service.artist.rcmd.impl;
 
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
-import net.doge.constant.core.async.GlobalExecutors;
-import net.doge.constant.service.tag.TagModule;
-import net.doge.constant.service.tag.Tags;
-import net.doge.entity.service.NetArtistInfo;
+import net.doge.sdk.common.concurrent.SdkTasks;
+import net.doge.catalog.tag.TagModule;
+import net.doge.catalog.tag.Tags;
+import net.doge.catalog.tag.TagTable;
+import net.doge.catalog.model.NetArtistInfo;
 import net.doge.sdk.common.SdkCommon;
-import net.doge.sdk.common.entity.CommonResult;
-import net.doge.sdk.common.opt.nc.NcReqOptEnum;
-import net.doge.sdk.common.opt.nc.NcReqOptsBuilder;
+import net.doge.catalog.query.CommonResult;
+import net.doge.sdk.provider.nc.NcReqOptEnum;
+import net.doge.sdk.provider.nc.NcReqOptsBuilder;
 import net.doge.sdk.util.SdkUtil;
 import net.doge.util.core.StringUtil;
-import net.doge.util.core.http.constant.Method;
+import net.doge.infra.http.constant.Method;
 
 import java.awt.image.BufferedImage;
 import java.util.ArrayList;
@@ -45,9 +46,9 @@ public class NcArtistListReq {
     public CommonResult<NetArtistInfo> getArtistRank(String tag, int page, int limit) {
         List<NetArtistInfo> r = new ArrayList<>();
         int t = 0;
-        String[] s = Tags.artistTags.get(tag);
+        TagTable.Entry entry = Tags.ARTIST.find(tag);
 
-        String param = s[TagModule.ARTIST_RANK_LIST_NC];
+        String param = entry.value(TagModule.ARTIST_RANK_LIST_NC);
         if (StringUtil.notEmpty(param)) {
             Map<NcReqOptEnum, String> options = NcReqOptsBuilder.weapi();
             String artistInfoBody = SdkCommon.ncRequest(Method.POST, ARTIST_RANK_LIST_NC_API,
@@ -71,7 +72,7 @@ public class NcArtistListReq {
                 artistInfo.setCoverImgThumbUrl(coverImgThumbUrl);
                 artistInfo.setSongNum(songNum);
                 artistInfo.setAlbumNum(albumNum);
-                GlobalExecutors.imageExecutor.execute(() -> {
+                SdkTasks.loadImage(() -> {
                     BufferedImage coverImgThumb = SdkUtil.extractCover(coverImgThumbUrl);
                     artistInfo.setCoverImgThumb(coverImgThumb);
                 });
@@ -111,7 +112,7 @@ public class NcArtistListReq {
             artistInfo.setCoverImgThumbUrl(coverImgThumbUrl);
             artistInfo.setSongNum(songNum);
             artistInfo.setAlbumNum(albumNum);
-            GlobalExecutors.imageExecutor.execute(() -> {
+            SdkTasks.loadImage(() -> {
                 BufferedImage coverImgThumb = SdkUtil.extractCover(coverImgThumbUrl);
                 artistInfo.setCoverImgThumb(coverImgThumb);
             });
@@ -127,9 +128,9 @@ public class NcArtistListReq {
     public CommonResult<NetArtistInfo> getCatArtist(String tag, int page, int limit) {
         List<NetArtistInfo> r = new ArrayList<>();
         int t = 0;
-        String[] s = Tags.artistTags.get(tag);
+        TagTable.Entry entry = Tags.ARTIST.find(tag);
 
-        String param = s[TagModule.CAT_ARTIST_NC];
+        String param = entry.value(TagModule.CAT_ARTIST_NC);
         if (StringUtil.notEmpty(param)) {
             String[] sp = param.split(" ");
             Map<NcReqOptEnum, String> options = NcReqOptsBuilder.weapi();
@@ -155,7 +156,7 @@ public class NcArtistListReq {
                 artistInfo.setCoverImgThumbUrl(coverImgThumbUrl);
                 artistInfo.setSongNum(songNum);
                 artistInfo.setAlbumNum(albumNum);
-                GlobalExecutors.imageExecutor.execute(() -> {
+                SdkTasks.loadImage(() -> {
                     BufferedImage coverImgThumb = SdkUtil.extractCover(coverImgThumbUrl);
                     artistInfo.setCoverImgThumb(coverImgThumb);
                 });
@@ -172,9 +173,9 @@ public class NcArtistListReq {
     public CommonResult<NetArtistInfo> getStyleArtist(String tag, int page, int limit) {
         List<NetArtistInfo> r = new ArrayList<>();
         int t = 0;
-        String[] s = Tags.artistTags.get(tag);
+        TagTable.Entry entry = Tags.ARTIST.find(tag);
 
-        String param = s[TagModule.STYLE_ARTIST_NC];
+        String param = entry.value(TagModule.STYLE_ARTIST_NC);
         if (StringUtil.notEmpty(param)) {
             Map<NcReqOptEnum, String> options = NcReqOptsBuilder.weapi();
             String artistInfoBody = SdkCommon.ncRequest(Method.POST, STYLE_ARTIST_NC_API,
@@ -199,7 +200,7 @@ public class NcArtistListReq {
                 artistInfo.setCoverImgThumbUrl(coverImgThumbUrl);
                 artistInfo.setSongNum(songNum);
                 artistInfo.setAlbumNum(albumNum);
-                GlobalExecutors.imageExecutor.execute(() -> {
+                SdkTasks.loadImage(() -> {
                     BufferedImage coverImgThumb = SdkUtil.extractCover(coverImgThumbUrl);
                     artistInfo.setCoverImgThumb(coverImgThumb);
                 });

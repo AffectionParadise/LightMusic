@@ -1,9 +1,11 @@
 package net.doge.ui.widget.dialog.base;
 
-import net.doge.constant.core.ui.Fonts;
-import net.doge.constant.core.ui.style.UIStyleStorage;
-import net.doge.entity.core.ui.UIStyle;
-import net.doge.ui.MainFrame;
+import net.doge.ui.typography.SwingText;
+import net.doge.ui.typography.Fonts;
+import net.doge.ui.theme.ThemeManager;
+import net.doge.ui.theme.Theme;
+
+import java.awt.Window;
 import net.doge.ui.core.dimension.HDDimension;
 import net.doge.ui.core.layout.HDFlowLayout;
 import net.doge.ui.widget.border.HDEmptyBorder;
@@ -13,7 +15,7 @@ import net.doge.ui.widget.label.CustomLabel;
 import net.doge.ui.widget.panel.CustomPanel;
 import net.doge.util.core.StringUtil;
 import net.doge.util.core.text.HtmlUtil;
-import net.doge.util.ui.ScaleUtil;
+import net.doge.infra.image.ScaleUtil;
 
 import javax.swing.*;
 import java.awt.*;
@@ -26,7 +28,7 @@ import java.awt.event.MouseMotionAdapter;
  * @description 抽象含标题对话框
  * @date 2021/1/5
  */
-public abstract class AbstractTitledDialog extends AbstractShadowDialog {
+public abstract class AbstractTitledDialog<W extends Window> extends AbstractShadowDialog<W> {
     protected final CustomPanel topPanel = new CustomPanel();
     protected final CustomLabel titleLabel = new CustomLabel();
     private final CustomPanel windowCtrlPanel = new CustomPanel();
@@ -34,7 +36,7 @@ public abstract class AbstractTitledDialog extends AbstractShadowDialog {
     private final String title;
     private static final int TITLE_MAX_LENGTH = 60;
 
-    public AbstractTitledDialog(MainFrame f, String title) {
+    public AbstractTitledDialog(W f, String title) {
         super(f, true);
         this.title = title;
     }
@@ -66,13 +68,13 @@ public abstract class AbstractTitledDialog extends AbstractShadowDialog {
                 : ScaleUtil.scale(560);
         String plainTitle = title != null && title.startsWith("<html>") ? HtmlUtil.strip(title) : title;
         String shortened = StringUtil.shorten(plainTitle, TITLE_MAX_LENGTH);
-        titleLabel.setText(HtmlUtil.renderFontFallback(HtmlUtil.wrapLineByWidth(shortened, textWidth, titleLabel.getFont().getSize())));
+        titleLabel.setText(SwingText.renderFontFallback(SwingText.wrapLineByWidth(shortened, textWidth, titleLabel.getFont().getSize())));
         if (plainTitle != null && !plainTitle.equals(shortened))
-            titleLabel.setToolTipText(HtmlUtil.renderFontFallback(plainTitle));
+            titleLabel.setToolTipText(SwingText.renderFontFallback(plainTitle));
         setTitle(HtmlUtil.strip(title));
 
-        UIStyle style = UIStyleStorage.currUIStyle;
-        Color textColor = style.getTextColor();
+        Theme theme = ThemeManager.displayed();
+        Color textColor = theme.getTextColor();
 
         titleLabel.setForeground(textColor);
         titleLabel.setHorizontalAlignment(SwingConstants.LEFT);

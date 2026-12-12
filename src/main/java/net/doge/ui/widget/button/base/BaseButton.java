@@ -1,11 +1,12 @@
 package net.doge.ui.widget.button.base;
 
-import net.doge.constant.core.ui.Fonts;
-import net.doge.constant.core.ui.style.UIStyleStorage;
+import net.doge.ui.theme.ThemeIcon;
+import net.doge.ui.UiAppearance;
+import net.doge.ui.typography.Fonts;
+import net.doge.ui.theme.ThemeManager;
 import net.doge.ui.widget.border.HDEmptyBorder;
 import net.doge.ui.widget.tooltip.CustomToolTip;
-import net.doge.util.core.img.ImageUtil;
-import net.doge.util.ui.ScaleUtil;
+import net.doge.infra.image.ScaleUtil;
 
 import javax.swing.*;
 import java.awt.*;
@@ -33,6 +34,7 @@ public class BaseButton extends JButton {
     }
 
     private void init() {
+        UiAppearance.track(this);
         setOpaque(false);
         setBorder(BORDER);
         setContentAreaFilled(false);
@@ -43,22 +45,22 @@ public class BaseButton extends JButton {
     }
 
     // 根据主题色更新图标
-    public void updateIconStyle() {
+    public void updateIconTheme() {
         Icon icon = getIcon();
         if (icon == null) return;
-        setIcon(ImageUtil.dye((ImageIcon) icon, UIStyleStorage.currUIStyle.getIconColor()));
+        setIcon(ThemeIcon.dye((ImageIcon) icon, ThemeManager.target().icon));
     }
 
     // 根据指定颜色更新图标
     public void updateIconColor(Color color) {
         Icon icon = getIcon();
         if (icon == null) return;
-        setIcon(ImageUtil.dye((ImageIcon) icon, color));
+        setIcon(ThemeIcon.dye((ImageIcon) icon, color));
     }
 
     // 应用主题色的图标
-    public void setStyledIcon(ImageIcon icon) {
-        setIcon(ImageUtil.dye(icon, UIStyleStorage.currUIStyle.getIconColor()));
+    public void setThemedIcon(ImageIcon icon) {
+        setIcon(ThemeIcon.dye(icon, ThemeManager.target().icon));
     }
 
     @Override
@@ -80,7 +82,7 @@ public class BaseButton extends JButton {
         tip.setTipText(text);
         Dimension size = tip.getPreferredSize();
         Rectangle button = SwingUtilities.convertRectangle(this, getVisibleRect(), rootPane);
-        Rectangle available = getToolTipBounds(rootPane, button);
+        Rectangle available = CustomToolTip.availableBounds(this, rootPane, button);
         button = button.intersection(available);
         if (button.isEmpty()) return null;
 
@@ -89,34 +91,6 @@ public class BaseButton extends JButton {
         // ToolTipManager 会在从右到左的布局中将提示框左移一个提示框宽度
         if (!getComponentOrientation().isLeftToRight()) location.x += size.width;
         return SwingUtilities.convertPoint(rootPane, location, this);
-    }
-
-    private Rectangle getToolTipBounds(JRootPane rootPane, Rectangle button) {
-        Rectangle available = rootPane.getVisibleRect();
-        if (!rootPane.isShowing()) return available;
-
-        Point origin = rootPane.getLocationOnScreen();
-        Point buttonCenter = new Point(origin.x + button.x + button.width / 2,
-                origin.y + button.y + button.height / 2);
-        GraphicsConfiguration screen = rootPane.getGraphicsConfiguration();
-        if (screen == null || !screen.getBounds().contains(buttonCenter)) {
-            for (GraphicsDevice device : GraphicsEnvironment.getLocalGraphicsEnvironment().getScreenDevices()) {
-                GraphicsConfiguration candidate = device.getDefaultConfiguration();
-                if (candidate.getBounds().contains(buttonCenter)) {
-                    screen = candidate;
-                    break;
-                }
-            }
-        }
-        if (screen == null) return available;
-
-        Rectangle workArea = screen.getBounds();
-        Insets insets = Toolkit.getDefaultToolkit().getScreenInsets(screen);
-        workArea.setBounds(workArea.x + insets.left - origin.x, workArea.y + insets.top - origin.y,
-                workArea.width - insets.left - insets.right, workArea.height - insets.top - insets.bottom);
-        // 从右到左布局用提示框右端定位，定位点也需要留在当前屏幕内
-        if (!getComponentOrientation().isLeftToRight() && insets.right == 0) workArea.width--;
-        return available.intersection(workArea);
     }
 
     private Point placeToolTip(Rectangle button, Rectangle available, Dimension size) {

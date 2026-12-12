@@ -3,7 +3,7 @@ package net.doge.ui.widget.toolbar;
 import net.doge.ui.core.layout.KeywordFlowLayout;
 import net.doge.ui.widget.base.SlidingUnderline;
 import net.doge.ui.widget.button.NavigationButton;
-import net.doge.util.ui.ScaleUtil;
+import net.doge.infra.image.ScaleUtil;
 
 import java.awt.*;
 

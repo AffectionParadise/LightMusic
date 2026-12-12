@@ -1,7 +1,7 @@
 package net.doge.sdk.service.mv.info.impl.mvurl;
 
 import com.alibaba.fastjson2.JSONObject;
-import net.doge.entity.service.NetMvInfo;
+import net.doge.catalog.model.NetMvInfo;
 import net.doge.sdk.common.SdkCommon;
 import net.doge.util.core.json.JsonUtil;
 

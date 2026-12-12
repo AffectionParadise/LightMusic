@@ -1,9 +1,10 @@
 package net.doge.ui.widget.panel;
 
-import net.doge.constant.core.ui.style.UIStyleStorage;
-import net.doge.util.ui.ColorUtil;
-import net.doge.util.ui.GraphicsUtil;
-import net.doge.util.ui.ScaleUtil;
+import net.doge.ui.playback.FloatingPlaybackBar;
+import net.doge.ui.theme.ThemeManager;
+import net.doge.infra.image.ColorUtil;
+import net.doge.infra.image.GraphicsUtil;
+import net.doge.infra.image.ScaleUtil;
 
 import javax.swing.*;
 import java.awt.*;
@@ -19,14 +20,12 @@ public final class FrostedSurface {
     private static final int SAMPLE_SIZE = 144;
     private static final int RADIUS = 7;
     private static final float[] GAUSSIAN = gaussianWeights();
-    private static final Color DARK_TINT = new Color(34, 42, 56);
-    private static final Color LIGHT_TINT = new Color(233, 240, 248);
 
     private FrostedSurface() {
     }
 
     // 底栏和工具弹层在同一坐标系读取同一帧低分辨率背景
-    static final class ContentBackdrop {
+    public static final class ContentBackdrop {
         private static final long REFRESH_INTERVAL_NANOS = 70_000_000L;
         private final GlobalPanel content;
         private final FloatingPlaybackBar dock;
@@ -36,16 +35,16 @@ public final class FrostedSurface {
         private Rectangle contentBounds;
         private long updatedAt;
 
-        ContentBackdrop(GlobalPanel content, FloatingPlaybackBar dock) {
+        public ContentBackdrop(GlobalPanel content, FloatingPlaybackBar dock) {
             this.content = content;
             this.dock = dock;
         }
 
-        void setTools(JComponent tools) {
+        public void setTools(JComponent tools) {
             this.tools = tools;
         }
 
-        void paint(Graphics g, JComponent surface, int arc, float opacity) {
+        public void paint(Graphics g, JComponent surface, int arc, float opacity) {
             int width = surface.getWidth(), height = surface.getHeight();
             if (width <= 1 || height <= 1 || opacity <= 0) return;
             if (!content.isShowing() || !surface.isShowing() || SwingUtilities.isDescendingFrom(surface, content)) {
@@ -124,8 +123,7 @@ public final class FrostedSurface {
         if (width <= 1 || height <= 1 || opacity <= 0) return;
         Graphics2D canvas = GraphicsUtil.setup(g.create());
         Shape shape = new RoundRectangle2D.Float(0.5f, 0.5f, width - 1, height - 1, arc, arc);
-        Color text = UIStyleStorage.currUIStyle.getTextColor();
-        boolean lightText = ColorUtil.luminance(text) >= 0.46;
+        Color text = ThemeManager.target().text;
 
         if (image != null) {
             canvas.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BILINEAR);
@@ -134,8 +132,8 @@ public final class FrostedSurface {
             canvas.setPaint(new TexturePaint(image, texture));
             canvas.fill(shape);
         } else {
-            GraphicsUtil.srcOver(canvas, opacity * 0.76f);
-            canvas.setColor(mix(lightText ? DARK_TINT : LIGHT_TINT, tint, 0.20f));
+            GraphicsUtil.srcOver(canvas, opacity * strength(false));
+            canvas.setColor(mix(ThemeManager.target().overlay, tint, 0.15f));
             canvas.fill(shape);
         }
         GraphicsUtil.srcOver(canvas, opacity);
@@ -194,11 +192,9 @@ public final class FrostedSurface {
                 .filter(sample, null);
         BufferedImage blurred = new ConvolveOp(new Kernel(1, GAUSSIAN.length, GAUSSIAN), ConvolveOp.EDGE_NO_OP, null)
                 .filter(horizontal, null).getSubimage(RADIUS, RADIUS, width, height);
-        Color text = UIStyleStorage.currUIStyle.getTextColor();
-        boolean lightText = ColorUtil.luminance(text) >= 0.46;
         canvas = blurred.createGraphics();
-        GraphicsUtil.srcOver(canvas, lightText ? (capturesContent ? 0.34f : 0.54f) : (capturesContent ? 0.46f : 0.68f));
-        canvas.setColor(mix(lightText ? DARK_TINT : LIGHT_TINT, tint, 0.20f));
+        GraphicsUtil.srcOver(canvas, strength(capturesContent));
+        canvas.setColor(mix(ThemeManager.target().overlay, tint, 0.15f));
         canvas.fillRect(0, 0, width, height);
         canvas.dispose();
         return blurred;
@@ -214,6 +210,14 @@ public final class FrostedSurface {
         }
         for (int i = 0; i < weights.length; i++) weights[i] /= sum;
         return weights;
+    }
+
+    // 背景取样和浮层取样共用主题遮罩，确保工具栏与底栏色调一致
+    private static float strength(boolean content) {
+        double value = ThemeManager.displayed().opacity + (ThemeManager.glass - 1) * .18;
+        if (!content) value += .18;
+        if (ThemeManager.target().light) value += .08;
+        return (float) Math.max(.08, Math.min(.96, value));
     }
 
     private static Color mix(Color base, Color tint, float amount) {

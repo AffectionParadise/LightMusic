@@ -1,10 +1,10 @@
 package net.doge.sdk.service.radio.menu;
 
-import net.doge.constant.service.source.NetResourceSource;
-import net.doge.entity.service.NetArtistInfo;
-import net.doge.entity.service.NetRadioInfo;
-import net.doge.entity.service.NetUserInfo;
-import net.doge.sdk.common.entity.CommonResult;
+import net.doge.catalog.source.NetResourceSource;
+import net.doge.catalog.model.NetArtistInfo;
+import net.doge.catalog.model.NetRadioInfo;
+import net.doge.catalog.model.NetUserInfo;
+import net.doge.catalog.query.CommonResult;
 import net.doge.sdk.service.radio.menu.impl.DbRadioMenuReq;
 import net.doge.sdk.service.radio.menu.impl.MeRadioMenuReq;
 import net.doge.sdk.service.radio.menu.impl.NcRadioMenuReq;

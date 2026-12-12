@@ -1,29 +1,28 @@
 package net.doge.ui.widget.dialog;
 
-import net.doge.constant.core.async.GlobalExecutors;
-import net.doge.constant.core.lang.I18n;
-import net.doge.constant.core.os.Format;
-import net.doge.constant.core.ui.style.UIStyleStorage;
-import net.doge.entity.core.ui.UIStyle;
-import net.doge.sdk.common.entity.CommonResult;
-import net.doge.ui.MainFrame;
+import net.doge.ui.theme.ThemeIcon;
+import net.doge.app.GlobalExecutors;
+import net.doge.i18n.I18n;
+import net.doge.platform.Format;
+import net.doge.ui.theme.ThemeManager;
+import net.doge.ui.theme.Theme;
+import net.doge.catalog.query.CommonResult;
 import net.doge.ui.core.layout.HDFlowLayout;
-import net.doge.ui.widget.base.TextSelectionStyle;
+import net.doge.ui.widget.base.TextSelectionTheme;
 import net.doge.ui.widget.border.HDEmptyBorder;
 import net.doge.ui.widget.box.CustomBox;
 import net.doge.ui.widget.button.CustomButton;
 import net.doge.ui.widget.dialog.base.AbstractTitledDialog;
 import net.doge.ui.widget.label.CustomLabel;
 import net.doge.ui.widget.panel.CustomPanel;
-import net.doge.ui.widget.pathchooser.PathChooser;
+import net.doge.platform.chooser.PathChooser;
 import net.doge.ui.widget.textfield.CustomTextField;
 import net.doge.ui.widget.textfield.filter.LimitedDocumentFilter;
 import net.doge.util.core.PageUtil;
 import net.doge.util.core.StringUtil;
 import net.doge.util.core.collection.ListUtil;
 import net.doge.util.core.img.ImageUtil;
-import net.doge.util.lmdata.manager.LMIconManager;
-import net.doge.util.ui.ScaleUtil;
+import net.doge.infra.image.ScaleUtil;
 
 import javax.swing.*;
 import java.awt.*;
@@ -39,54 +38,38 @@ import java.util.List;
  * @description 图片浏览的对话框
  * @date 2020/12/15
  */
-public abstract class ImageViewDialog extends AbstractTitledDialog {
+public abstract class ImageViewDialog extends AbstractTitledDialog<Window> {
     private final int WIDTH = ScaleUtil.scale(1000);
     private final int HEIGHT = ScaleUtil.scale(850);
     private final int IMG_MAX_WIDTH = WIDTH - ScaleUtil.scale(100);
     private final int IMG_MAX_HEIGHT = HEIGHT - ScaleUtil.scale(150);
     // 加载图片提示
-    private final String LOADING_IMG_MSG = I18n.getText("saveImg");
     // 已经是第一张提示
-    private final String FIRST_PAGE_MSG = I18n.getText("imgFirstPage");
     // 已经是最后一张提示
-    private final String LAST_PAGE_MSG = I18n.getText("imgLastPage");
     // 非法页码提示
-    private final String ILLEGAL_PAGE_MSG = I18n.getText("imgIllegalPage");
-
-    private final String ADAPT = I18n.getText("adapt");
-    private final String ZOOM_IN = I18n.getText("zoomIn");
-    private final String ZOOM_OUT = I18n.getText("zoomOut");
-    private final String LEFT_ROTATE = I18n.getText("leftRotate");
-    private final String RIGHT_ROTATE = I18n.getText("rightRotate");
-    private final String LAST_IMG = I18n.getText("lastImg");
-    private final String NEXT_IMG = I18n.getText("nextImg");
-    private final String FIRST_IMG = I18n.getText("firstImg");
-    private final String LST_IMG = I18n.getText("lstImg");
-    private final String SAVE_IMG = I18n.getText("saveImg");
-    private final String GO_TIP = I18n.getText("goTip");
 
     // 适应图标
-    private final ImageIcon adaptIcon = LMIconManager.getIcon("dialog.adapt");
+    private final ImageIcon adaptIcon = ThemeIcon.load("view.fit");
     // 放大图标
-    private final ImageIcon zoomInIcon = LMIconManager.getIcon("dialog.zoomIn");
+    private final ImageIcon zoomInIcon = ThemeIcon.load("view.zoomIn");
     // 缩小图标
-    private final ImageIcon zoomOutIcon = LMIconManager.getIcon("dialog.zoomOut");
+    private final ImageIcon zoomOutIcon = ThemeIcon.load("view.zoomOut");
     // 逆时针旋转图标
-    private final ImageIcon leftRotateIcon = LMIconManager.getIcon("dialog.leftRotate");
+    private final ImageIcon leftRotateIcon = ThemeIcon.load("view.rotateLeft");
     // 顺时针旋转图标
-    private final ImageIcon rightRotateIcon = LMIconManager.getIcon("dialog.rightRotate");
+    private final ImageIcon rightRotateIcon = ThemeIcon.load("view.rotateRight");
     // 上一张图标
-    private final ImageIcon lastImgIcon = LMIconManager.getIcon("toolbar.lastPage");
+    private final ImageIcon lastImgIcon = ThemeIcon.load("page.previous");
     // 下一张图标
-    private final ImageIcon nextImgIcon = LMIconManager.getIcon("toolbar.nextPage");
+    private final ImageIcon nextImgIcon = ThemeIcon.load("page.next");
     // 第一张图标
-    private final ImageIcon firstImgIcon = LMIconManager.getIcon("toolbar.startPage");
+    private final ImageIcon firstImgIcon = ThemeIcon.load("page.first");
     // 最后一张图标
-    private final ImageIcon lstImgIcon = LMIconManager.getIcon("toolbar.endPage");
+    private final ImageIcon lstImgIcon = ThemeIcon.load("page.last");
     // 保存图片图标
-    private final ImageIcon saveImgIcon = LMIconManager.getIcon("dialog.saveImg");
+    private final ImageIcon saveImgIcon = ThemeIcon.load("view.save");
     // 跳页图标
-    private final ImageIcon goIcon = LMIconManager.getIcon("toolbar.go");
+    private final ImageIcon goIcon = ThemeIcon.load("page.jump");
 
     private final CustomPanel centerPanel = new CustomPanel();
     private final CustomPanel bottomPanel = new CustomPanel();
@@ -123,7 +106,7 @@ public abstract class ImageViewDialog extends AbstractTitledDialog {
     // 大小比例
     private float scale;
 
-    public ImageViewDialog(MainFrame f, int limit) {
+    public ImageViewDialog(Window f, int limit) {
         super(f, I18n.getText("imageViewTitle"));
         this.limit = limit;
     }
@@ -132,7 +115,7 @@ public abstract class ImageViewDialog extends AbstractTitledDialog {
         setSize(WIDTH, HEIGHT);
 
         initTitleBar();
-        TipDialog dialog = new TipDialog(f, LOADING_IMG_MSG, 0);
+        TipDialog dialog = new TipDialog(f, I18n.getText("saveImg"), 0);
         dialog.showDialog();
         // 组装界面
         initView();
@@ -141,7 +124,7 @@ public abstract class ImageViewDialog extends AbstractTitledDialog {
         setLocationRelativeTo(null);
         updateBgImg();
 
-        f.currDialogs.add(this);
+        trackVisibility(true);
         setVisible(true);
     }
 
@@ -152,9 +135,9 @@ public abstract class ImageViewDialog extends AbstractTitledDialog {
         globalPanel.add(centerPanel, BorderLayout.CENTER);
         globalPanel.add(bottomBox, BorderLayout.SOUTH);
 
-        UIStyle style = UIStyleStorage.currUIStyle;
-        Color textColor = style.getTextColor();
-        Color iconColor = style.getIconColor();
+        Theme theme = ThemeManager.displayed();
+        Color textColor = theme.getTextColor();
+        Color iconColor = theme.getIconColor();
 
         // 标签
         imgLabel.setForeground(textColor);
@@ -162,59 +145,59 @@ public abstract class ImageViewDialog extends AbstractTitledDialog {
         pageLabel.setForeground(textColor);
 
         // 适应
-        adaptButton.setToolTipText(ADAPT);
-        adaptButton.updateIconStyle();
+        adaptButton.setToolTipText(I18n.getText("adapt"));
+        adaptButton.updateIconTheme();
         adaptButton.addActionListener(e -> showImg(img));
         // 放大/缩小
-        zoomInButton.setToolTipText(ZOOM_IN);
-        zoomInButton.updateIconStyle();
+        zoomInButton.setToolTipText(I18n.getText("zoomIn"));
+        zoomInButton.updateIconTheme();
         zoomInButton.addActionListener(e -> showScaledImg(scale = Math.min(20f, scale + 0.1f)));
-        zoomOutButton.setToolTipText(ZOOM_OUT);
-        zoomOutButton.updateIconStyle();
+        zoomOutButton.setToolTipText(I18n.getText("zoomOut"));
+        zoomOutButton.updateIconTheme();
         zoomOutButton.addActionListener(e -> showScaledImg(scale = Math.max(0.1f, scale - 0.1f)));
         // 逆时针/顺时针旋转
-        leftRotateButton.setToolTipText(LEFT_ROTATE);
-        leftRotateButton.updateIconStyle();
+        leftRotateButton.setToolTipText(I18n.getText("leftRotate"));
+        leftRotateButton.updateIconTheme();
         leftRotateButton.addActionListener(e -> showRotatedImg(-90));
-        rightRotateButton.setToolTipText(RIGHT_ROTATE);
-        rightRotateButton.updateIconStyle();
+        rightRotateButton.setToolTipText(I18n.getText("rightRotate"));
+        rightRotateButton.updateIconTheme();
         rightRotateButton.addActionListener(e -> showRotatedImg(90));
         // 上/下一张按钮
-        lastImgButton.setToolTipText(LAST_IMG);
-        lastImgButton.updateIconStyle();
+        lastImgButton.setToolTipText(I18n.getText("lastImg"));
+        lastImgButton.updateIconTheme();
         lastImgButton.addActionListener(e -> {
             if (p == 1) {
-                new TipDialog(f, FIRST_PAGE_MSG, true).showDialog();
+                new TipDialog(f, I18n.getText("imgFirstPage"), true).showDialog();
                 return;
             }
             showImg(--p);
         });
-        nextImgButton.setToolTipText(NEXT_IMG);
-        nextImgButton.updateIconStyle();
+        nextImgButton.setToolTipText(I18n.getText("nextImg"));
+        nextImgButton.updateIconTheme();
         nextImgButton.addActionListener(e -> {
             if (results == null) return;
             if (p >= results.total) {
-                new TipDialog(f, LAST_PAGE_MSG, true).showDialog();
+                new TipDialog(f, I18n.getText("imgLastPage"), true).showDialog();
                 return;
             }
             showImg(++p);
         });
         // 第一张/最后一张按钮
-        firstImgButton.setToolTipText(FIRST_IMG);
-        firstImgButton.updateIconStyle();
+        firstImgButton.setToolTipText(I18n.getText("firstImg"));
+        firstImgButton.updateIconTheme();
         firstImgButton.addActionListener(e -> {
             if (p == 1) {
-                new TipDialog(f, FIRST_PAGE_MSG, true).showDialog();
+                new TipDialog(f, I18n.getText("imgFirstPage"), true).showDialog();
                 return;
             }
             showImg(p = 1);
         });
-        lstImgButton.setToolTipText(LST_IMG);
-        lstImgButton.updateIconStyle();
+        lstImgButton.setToolTipText(I18n.getText("lstImg"));
+        lstImgButton.updateIconTheme();
         lstImgButton.addActionListener(e -> {
             if (results == null) return;
             if (p >= results.total) {
-                new TipDialog(f, LAST_PAGE_MSG, true).showDialog();
+                new TipDialog(f, I18n.getText("imgLastPage"), true).showDialog();
                 return;
             }
             showImg(p = results.total);
@@ -230,10 +213,10 @@ public abstract class ImageViewDialog extends AbstractTitledDialog {
         });
         pageTextField.setForeground(textColor);
         pageTextField.setCaretColor(textColor);
-        TextSelectionStyle.apply(pageTextField);
+        TextSelectionTheme.apply(pageTextField);
         // 跳页按钮
-        goButton.setToolTipText(GO_TIP);
-        goButton.updateIconStyle();
+        goButton.setToolTipText(I18n.getText("goTip"));
+        goButton.updateIconTheme();
         goButton.addActionListener(e -> {
             if (results == null) return;
             String text = pageTextField.getText();
@@ -241,15 +224,15 @@ public abstract class ImageViewDialog extends AbstractTitledDialog {
             if (StringUtil.isEmpty(text)) return;
             int destPage = Integer.parseInt(text);
             if (destPage < 1 || destPage > results.total) {
-                new TipDialog(f, ILLEGAL_PAGE_MSG, true).showDialog();
+                new TipDialog(f, I18n.getText("imgIllegalPage"), true).showDialog();
                 return;
             }
             showImg(p = destPage);
         });
 
         // 保存图片
-        saveImgButton.setToolTipText(SAVE_IMG);
-        saveImgButton.updateIconStyle();
+        saveImgButton.setToolTipText(I18n.getText("saveImg"));
+        saveImgButton.updateIconTheme();
         saveImgButton.addActionListener(e -> saveImg());
 
         centerPanel.add(imgLabel, BorderLayout.CENTER);

@@ -1,7 +1,7 @@
 package net.doge.sdk.service.mv.info;
 
-import net.doge.constant.service.source.NetResourceSource;
-import net.doge.entity.service.NetMvInfo;
+import net.doge.catalog.source.NetResourceSource;
+import net.doge.catalog.model.NetMvInfo;
 import net.doge.sdk.service.mv.info.impl.mvurl.*;
 
 public class MvUrlReq {

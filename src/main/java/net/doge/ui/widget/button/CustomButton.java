@@ -1,14 +1,16 @@
 package net.doge.ui.widget.button;
 
+import net.doge.ui.theme.ThemeManager;
+
 import lombok.Getter;
 import net.doge.ui.widget.base.ExtendedOpacitySupported;
 import net.doge.ui.widget.button.base.BaseButton;
 import net.doge.ui.widget.button.listener.CustomButtonMouseAdapter;
 import net.doge.util.core.img.ImageUtil;
-import net.doge.util.lmdata.manager.LMIconManager;
-import net.doge.util.ui.GraphicsUtil;
-import net.doge.util.ui.ScaleUtil;
-import net.doge.util.ui.SwingUtil;
+import net.doge.infra.resources.manager.LMIconManager;
+import net.doge.infra.image.GraphicsUtil;
+import net.doge.infra.image.ScaleUtil;
+import net.doge.ui.core.SwingUtil;
 
 import javax.swing.*;
 import java.awt.*;
@@ -23,10 +25,8 @@ public class CustomButton extends BaseButton implements ExtendedOpacitySupported
     @Getter
     private float extendedOpacity = 1f;
 
-    private static Color maskColor;
-    private static BufferedImage maskImg = LMIconManager.getImage("mask");
-    // 缓存遮罩图像
-    private static BufferedImage cachedMaskImg;
+    private Color maskColor;
+    private BufferedImage cachedMaskImg;
 
     public CustomButton() {
         this(null, null);
@@ -74,19 +74,6 @@ public class CustomButton extends BaseButton implements ExtendedOpacitySupported
     }
 
     @Override
-    public void setForeground(Color fg) {
-        super.setForeground(fg);
-        updateMaskImgStyle(fg);
-    }
-
-    private void updateMaskImgStyle(Color fg) {
-        // 更新遮罩颜色
-        if (maskColor != null && maskColor.equals(fg)) return;
-        maskImg = ImageUtil.dye(maskImg, fg);
-        maskColor = fg;
-    }
-
-    @Override
     public void setExtendedOpacity(float extendedOpacity) {
         this.extendedOpacity = extendedOpacity;
         repaint();
@@ -104,13 +91,17 @@ public class CustomButton extends BaseButton implements ExtendedOpacitySupported
             Graphics2D g2d = GraphicsUtil.setup(g);
             int w = getWidth(), h = getHeight();
             GraphicsUtil.srcOver(g2d, extendedOpacity * bgAlpha);
+            Color hoverColor = getModel().isPressed() ? ThemeManager.colors().pressedAccent : ThemeManager.colors().hoverAccent;
             if (w - h >= ScaleUtil.scale(10)) {
-                g2d.setColor(getForeground());
+                g2d.setColor(hoverColor);
                 int arc = ScaleUtil.scale(10);
                 g2d.fillRoundRect(0, 0, w, h, arc, arc);
             } else {
-                // 此处使用缓存图像，避免每次绘制重新生成
-                if (cachedMaskImg == null || cachedMaskImg.getWidth() != w) cachedMaskImg = ImageUtil.width(maskImg, w);
+                // 各按钮独立缓存悬停遮罩，切换主题或尺寸时重新着色
+                if (cachedMaskImg == null || cachedMaskImg.getWidth() != w || !hoverColor.equals(maskColor)) {
+                    maskColor = hoverColor;
+                    cachedMaskImg = ImageUtil.dye(ImageUtil.width(LMIconManager.getImage("form.circle"), w), maskColor);
+                }
                 g2d.drawImage(cachedMaskImg, 0, 0, w, h, null);
             }
         }

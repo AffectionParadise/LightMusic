@@ -1,12 +1,12 @@
 package net.doge.sdk.service.music.info.impl.musicinfo;
 
 import com.alibaba.fastjson2.JSONObject;
-import net.doge.constant.core.async.GlobalExecutors;
-import net.doge.entity.service.NetMusicInfo;
+import net.doge.sdk.common.concurrent.SdkTasks;
+import net.doge.catalog.model.NetMusicInfo;
 import net.doge.sdk.common.SdkCommon;
 import net.doge.sdk.service.music.info.impl.musicinfo.lyric.kw.KwLyricReq;
 import net.doge.sdk.util.SdkUtil;
-import net.doge.util.core.http.HttpResponse;
+import net.doge.infra.http.HttpResponse;
 
 import java.awt.image.BufferedImage;
 import java.util.HashMap;
@@ -47,7 +47,7 @@ public class KwMusicInfoReq {
         if (!musicInfo.hasAlbumName()) musicInfo.setAlbumName(data.getString("album"));
         if (!musicInfo.hasAlbumId()) musicInfo.setAlbumId(data.getString("albumid"));
         if (!musicInfo.hasAlbumImage()) {
-            GlobalExecutors.imageExecutor.execute(() -> {
+            SdkTasks.loadImage(() -> {
                 BufferedImage albumImage = SdkUtil.getImageFromUrl(data.getString("pic"));
                 musicInfo.cacheAlbumImage(albumImage);
                 musicInfo.callback();

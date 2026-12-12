@@ -2,14 +2,14 @@ package net.doge.sdk.service.rank.fetch.impl;
 
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
-import net.doge.constant.core.async.GlobalExecutors;
-import net.doge.constant.service.source.NetResourceSource;
-import net.doge.entity.service.NetRankInfo;
+import net.doge.sdk.common.concurrent.SdkTasks;
+import net.doge.catalog.source.NetResourceSource;
+import net.doge.catalog.model.NetRankInfo;
 import net.doge.sdk.common.SdkCommon;
-import net.doge.sdk.common.entity.CommonResult;
+import net.doge.catalog.query.CommonResult;
 import net.doge.sdk.util.SdkUtil;
-import net.doge.util.core.http.HttpRequest;
-import net.doge.util.core.http.HttpResponse;
+import net.doge.infra.http.HttpRequest;
+import net.doge.infra.http.HttpResponse;
 
 import java.awt.image.BufferedImage;
 import java.util.ArrayList;
@@ -68,7 +68,7 @@ public class KwRankFetchReq {
                     rankInfo.setCoverImgUrl(coverImgUrl);
                     rankInfo.setUpdateFre(updateFre);
                     rankInfo.setDescription(description);
-                    GlobalExecutors.imageExecutor.execute(() -> {
+                    SdkTasks.loadImage(() -> {
                         BufferedImage coverImgThumb = SdkUtil.extractCover(coverImgUrl);
                         rankInfo.setCoverImgThumb(coverImgThumb);
                     });
@@ -117,7 +117,7 @@ public class KwRankFetchReq {
                 rankInfo.setCoverImgUrl(coverImgUrl);
                 rankInfo.setUpdateTime(updateTime);
                 rankInfo.setDescription("");
-                GlobalExecutors.imageExecutor.execute(() -> {
+                SdkTasks.loadImage(() -> {
                     BufferedImage coverImgThumb = SdkUtil.extractCover(coverImgUrl);
                     rankInfo.setCoverImgThumb(coverImgThumb);
                 });
@@ -158,7 +158,7 @@ public class KwRankFetchReq {
 //                    rankInfo.setCoverImgUrl(coverImgUrl);
 //                    rankInfo.setUpdateTime(updateTime);
 //                    rankInfo.setDescription(desc);
-//                    GlobalExecutors.imageExecutor.execute(() -> {
+//                    SdkTasks.loadImage(() -> {
 //                        BufferedImage coverImgThumb = SdkUtil.extractCover(coverImgUrl);
 //                        rankInfo.setCoverImgThumb(coverImgThumb);
 //                    });

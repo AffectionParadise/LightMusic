@@ -1,6 +1,6 @@
 package net.doge.ui.widget.combobox.ui;
 
-import net.doge.ui.MainFrame;
+import net.doge.ui.widget.base.PopupHost;
 import net.doge.ui.widget.combobox.CustomComboBox;
 import net.doge.ui.widget.combobox.renderer.StringComboBoxRenderer;
 import net.doge.ui.widget.combobox.ui.base.CustomComboBoxUI;
@@ -11,20 +11,20 @@ import net.doge.ui.widget.combobox.ui.base.CustomComboBoxUI;
  * @date 2020/12/13
  */
 public class StringComboBoxUI extends CustomComboBoxUI {
-    public StringComboBoxUI(CustomComboBox<String> comboBox, MainFrame f) {
-        this(comboBox, f, null);
+    public StringComboBoxUI(CustomComboBox<String> comboBox, PopupHost host) {
+        this(comboBox, host, null);
     }
 
-    public StringComboBoxUI(CustomComboBox<String> comboBox, MainFrame f, int width) {
-        this(comboBox, f, width, null);
+    public StringComboBoxUI(CustomComboBox<String> comboBox, PopupHost host, int width) {
+        this(comboBox, host, width, null);
     }
 
-    public StringComboBoxUI(CustomComboBox<String> comboBox, MainFrame f, int[] indicesSupported) {
-        this(comboBox, f, 170, indicesSupported);
+    public StringComboBoxUI(CustomComboBox<String> comboBox, PopupHost host, int[] indicesSupported) {
+        this(comboBox, host, 170, indicesSupported);
     }
 
-    public StringComboBoxUI(CustomComboBox<String> comboBox, MainFrame f, int width, int[] indicesSupported) {
-        super(comboBox, f, width);
+    public StringComboBoxUI(CustomComboBox<String> comboBox, PopupHost host, int width, int[] indicesSupported) {
+        super(comboBox, host, width);
         // 下拉列表渲染
         comboBox.setRenderer(new StringComboBoxRenderer(comboBox, indicesSupported));
     }

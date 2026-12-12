@@ -1,10 +1,12 @@
 package net.doge.ui.widget.menu;
 
+import net.doge.ui.theme.ThemeManager;
+
 import lombok.Getter;
 import net.doge.ui.widget.base.ExtendedOpacitySupported;
-import net.doge.util.ui.GraphicsUtil;
-import net.doge.util.ui.ScaleUtil;
-import net.doge.util.ui.SwingUtil;
+import net.doge.infra.image.GraphicsUtil;
+import net.doge.infra.image.ScaleUtil;
+import net.doge.ui.core.SwingUtil;
 
 import javax.swing.*;
 import java.awt.*;
@@ -33,8 +35,8 @@ public class CustomSeparator extends JSeparator implements ExtendedOpacitySuppor
     @Override
     protected void paintComponent(Graphics g) {
         Graphics2D g2d = GraphicsUtil.setup(g);
-        GraphicsUtil.srcOver(g2d, extendedOpacity * 0.1f);
-        g2d.setColor(getForeground());
+        GraphicsUtil.srcOver(g2d, extendedOpacity);
+        g2d.setColor(ThemeManager.colors().divider);
         g2d.fillRect(HORIZONTAL_INSET, 0, getWidth() - 2 * HORIZONTAL_INSET, getHeight());
     }
 }

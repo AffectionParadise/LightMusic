@@ -2,14 +2,14 @@ package net.doge.sdk.service.playlist.info.impl;
 
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
-import net.doge.constant.core.async.GlobalExecutors;
-import net.doge.constant.core.media.AudioQuality;
-import net.doge.constant.service.source.NetResourceSource;
-import net.doge.entity.service.NetMusicInfo;
-import net.doge.entity.service.NetPlaylistInfo;
-import net.doge.sdk.common.entity.CommonResult;
+import net.doge.sdk.common.concurrent.SdkTasks;
+import net.doge.playback.AudioQuality;
+import net.doge.catalog.source.NetResourceSource;
+import net.doge.catalog.model.NetMusicInfo;
+import net.doge.catalog.model.NetPlaylistInfo;
+import net.doge.catalog.query.CommonResult;
 import net.doge.sdk.util.SdkUtil;
-import net.doge.util.core.http.HttpRequest;
+import net.doge.infra.http.HttpRequest;
 import net.doge.util.core.json.JsonUtil;
 
 import java.awt.image.BufferedImage;
@@ -61,7 +61,7 @@ public class QqPlaylistInfoReq {
             playlistInfo.setTrackCount(trackCount);
             playlistInfo.setPlayCount(playCount);
             playlistInfo.setCoverImgThumbUrl(coverImgThumbUrl);
-            GlobalExecutors.imageExecutor.execute(() -> {
+            SdkTasks.loadImage(() -> {
                 BufferedImage coverImgThumb = SdkUtil.extractCover(coverImgThumbUrl);
                 playlistInfo.setCoverImgThumb(coverImgThumb);
             });
@@ -89,7 +89,7 @@ public class QqPlaylistInfoReq {
         String description = data.getString("desc").replace("<br>", "\n");
 
         if (!playlistInfo.hasCoverImgUrl()) playlistInfo.setCoverImgUrl(coverImgUrl);
-        GlobalExecutors.imageExecutor.execute(() -> playlistInfo.setCoverImg(SdkUtil.getImageFromUrl(coverImgUrl)));
+        SdkTasks.loadImage(() -> playlistInfo.setCoverImg(SdkUtil.getImageFromUrl(coverImgUrl)));
         playlistInfo.setDescription(description);
         if (!playlistInfo.hasTag()) playlistInfo.setTag(SdkUtil.parseTag(data));
         if (!playlistInfo.hasTrackCount()) playlistInfo.setTrackCount(data.getIntValue("songnum"));

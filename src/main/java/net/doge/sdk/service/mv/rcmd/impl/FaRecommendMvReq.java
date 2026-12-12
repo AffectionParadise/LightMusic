@@ -1,15 +1,16 @@
 package net.doge.sdk.service.mv.rcmd.impl;
 
-import net.doge.constant.core.async.GlobalExecutors;
-import net.doge.constant.service.source.NetResourceSource;
-import net.doge.constant.service.tag.TagModule;
-import net.doge.constant.service.tag.Tags;
-import net.doge.entity.service.NetMvInfo;
-import net.doge.sdk.common.entity.CommonResult;
+import net.doge.sdk.common.concurrent.SdkTasks;
+import net.doge.catalog.source.NetResourceSource;
+import net.doge.catalog.tag.TagModule;
+import net.doge.catalog.tag.Tags;
+import net.doge.catalog.tag.TagTable;
+import net.doge.catalog.model.NetMvInfo;
+import net.doge.catalog.query.CommonResult;
 import net.doge.sdk.util.SdkUtil;
 import net.doge.util.core.RegexUtil;
 import net.doge.util.core.StringUtil;
-import net.doge.util.core.http.HttpRequest;
+import net.doge.infra.http.HttpRequest;
 import net.doge.util.core.text.LangUtil;
 import org.jsoup.Jsoup;
 import org.jsoup.nodes.Document;
@@ -42,9 +43,9 @@ public class FaRecommendMvReq {
     public CommonResult<NetMvInfo> getVideo(String tag, int page, int limit) {
         List<NetMvInfo> r = new ArrayList<>();
         int t = 0;
-        String[] s = Tags.mvTags.get(tag);
+        TagTable.Entry entry = Tags.MV.find(tag);
 
-        String param = s[TagModule.VIDEO_FA];
+        String param = entry.value(TagModule.VIDEO_FA);
         String[] sp = param.split(" ", -1);
         if (StringUtil.notEmpty(sp[0]) || StringUtil.isEmpty(sp[1])) {
             String mvInfoBody = HttpRequest.get(String.format(VIDEO_FA_API, sp[0], page))
@@ -84,7 +85,7 @@ public class FaRecommendMvReq {
                 mvInfo.setCoverImgUrl(coverImgUrl);
                 mvInfo.setPlayCount(playCount);
                 mvInfo.setPubTime(pubTime);
-                GlobalExecutors.imageExecutor.execute(() -> {
+                SdkTasks.loadImage(() -> {
                     BufferedImage coverImgThumb = SdkUtil.extractMvCover(coverImgUrl);
                     mvInfo.setCoverImgThumb(coverImgThumb);
                 });
@@ -101,9 +102,9 @@ public class FaRecommendMvReq {
     public CommonResult<NetMvInfo> getLive(String tag, int page, int limit) {
         List<NetMvInfo> r = new ArrayList<>();
         int t = 0;
-        String[] s = Tags.mvTags.get(tag);
+        TagTable.Entry entry = Tags.MV.find(tag);
 
-        String param = s[TagModule.VIDEO_FA];
+        String param = entry.value(TagModule.VIDEO_FA);
         String[] sp = param.split(" ", -1);
         if (StringUtil.notEmpty(sp[1]) || StringUtil.isEmpty(sp[0])) {
             String mvInfoBody = HttpRequest.get(String.format(LIVE_FA_API, sp[1], page))
@@ -143,7 +144,7 @@ public class FaRecommendMvReq {
                 mvInfo.setCoverImgUrl(coverImgUrl);
                 mvInfo.setPlayCount(playCount);
                 mvInfo.setPubTime(pubTime);
-                GlobalExecutors.imageExecutor.execute(() -> {
+                SdkTasks.loadImage(() -> {
                     BufferedImage coverImgThumb = SdkUtil.extractMvCover(coverImgUrl);
                     mvInfo.setCoverImgThumb(coverImgThumb);
                 });

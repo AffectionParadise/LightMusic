@@ -1,13 +1,13 @@
 package net.doge.sdk.service.user.info.impl;
 
-import net.doge.constant.core.async.GlobalExecutors;
-import net.doge.constant.service.source.NetResourceSource;
-import net.doge.entity.service.NetUserInfo;
-import net.doge.sdk.common.entity.CommonResult;
+import net.doge.sdk.common.concurrent.SdkTasks;
+import net.doge.catalog.source.NetResourceSource;
+import net.doge.catalog.model.NetUserInfo;
+import net.doge.catalog.query.CommonResult;
 import net.doge.sdk.util.SdkUtil;
 import net.doge.util.core.RegexUtil;
 import net.doge.util.core.StringUtil;
-import net.doge.util.core.http.HttpRequest;
+import net.doge.infra.http.HttpRequest;
 import net.doge.util.core.text.HtmlUtil;
 import net.doge.util.core.time.TimeUtil;
 import org.jsoup.Jsoup;
@@ -57,8 +57,8 @@ public class DbUserInfoReq {
 
         String avatarUrl = doc.select(".basic-info img").attr("src");
         if (!userInfo.hasAvatarUrl()) userInfo.setAvatarUrl(avatarUrl);
-        GlobalExecutors.imageExecutor.execute(() -> userInfo.setAvatar(SdkUtil.getImageFromUrl(avatarUrl)));
-        GlobalExecutors.imageExecutor.execute(() -> userInfo.setBgImg(SdkUtil.getImageFromUrl("")));
+        SdkTasks.loadImage(() -> userInfo.setAvatar(SdkUtil.getImageFromUrl(avatarUrl)));
+        SdkTasks.loadImage(() -> userInfo.setBgImg(SdkUtil.getImageFromUrl("")));
     }
 
     /**
@@ -89,7 +89,7 @@ public class DbUserInfoReq {
                 userInfo.setName(userName);
                 userInfo.setGender(gender);
                 userInfo.setAvatarThumbUrl(avatarThumbUrl);
-                GlobalExecutors.imageExecutor.execute(() -> {
+                SdkTasks.loadImage(() -> {
                     BufferedImage coverImgThumb = SdkUtil.extractCover(avatarThumbUrl);
                     userInfo.setAvatarThumb(coverImgThumb);
                 });

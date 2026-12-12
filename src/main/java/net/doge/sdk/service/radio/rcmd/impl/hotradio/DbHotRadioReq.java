@@ -2,17 +2,18 @@ package net.doge.sdk.service.radio.rcmd.impl.hotradio;
 
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
-import net.doge.constant.core.async.GlobalExecutors;
-import net.doge.constant.service.RadioType;
-import net.doge.constant.service.source.NetResourceSource;
-import net.doge.constant.service.tag.TagModule;
-import net.doge.constant.service.tag.Tags;
-import net.doge.entity.service.NetRadioInfo;
-import net.doge.sdk.common.entity.CommonResult;
+import net.doge.sdk.common.concurrent.SdkTasks;
+import net.doge.catalog.model.RadioType;
+import net.doge.catalog.source.NetResourceSource;
+import net.doge.catalog.tag.TagModule;
+import net.doge.catalog.tag.Tags;
+import net.doge.catalog.tag.TagTable;
+import net.doge.catalog.model.NetRadioInfo;
+import net.doge.catalog.query.CommonResult;
 import net.doge.sdk.util.SdkUtil;
 import net.doge.util.core.RegexUtil;
 import net.doge.util.core.StringUtil;
-import net.doge.util.core.http.HttpRequest;
+import net.doge.infra.http.HttpRequest;
 import net.doge.util.core.json.JsonUtil;
 import org.jsoup.Jsoup;
 import org.jsoup.nodes.Document;
@@ -83,7 +84,7 @@ public class DbHotRadioReq {
             radioInfo.setDj(dj);
             radioInfo.setCategory(category);
             radioInfo.setCoverImgThumbUrl(coverImgThumbUrl);
-            GlobalExecutors.imageExecutor.execute(() -> {
+            SdkTasks.loadImage(() -> {
                 BufferedImage coverImgThumb = SdkUtil.extractCover(coverImgThumbUrl);
                 radioInfo.setCoverImgThumb(coverImgThumb);
             });
@@ -99,9 +100,9 @@ public class DbHotRadioReq {
     public CommonResult<NetRadioInfo> getCatRadios(String tag, int page, int limit) {
         List<NetRadioInfo> r = new ArrayList<>();
         int t = 0;
-        String[] s = Tags.radioTags.get(tag);
+        TagTable.Entry entry = Tags.RADIO.find(tag);
 
-        String param = s[TagModule.CAT_RADIO_DB];
+        String param = entry.value(TagModule.CAT_RADIO_DB);
         if (StringUtil.notEmpty(param)) {
             Map<String, Object> params = new HashMap<>();
             params.put("type", param);
@@ -135,7 +136,7 @@ public class DbHotRadioReq {
                 radioInfo.setDj(dj);
                 radioInfo.setCategory(category);
                 radioInfo.setCoverImgThumbUrl(coverImgThumbUrl);
-                GlobalExecutors.imageExecutor.execute(() -> {
+                SdkTasks.loadImage(() -> {
                     BufferedImage coverImgThumb = SdkUtil.extractCover(coverImgThumbUrl);
                     radioInfo.setCoverImgThumb(coverImgThumb);
                 });
@@ -152,9 +153,9 @@ public class DbHotRadioReq {
     public CommonResult<NetRadioInfo> getCatGameRadios(String tag, int page) {
         List<NetRadioInfo> r = new ArrayList<>();
         int t = 0;
-        String[] s = Tags.radioTags.get(tag);
+        TagTable.Entry entry = Tags.RADIO.find(tag);
 
-        String param = s[TagModule.CAT_GAME_RADIO_DB];
+        String param = entry.value(TagModule.CAT_GAME_RADIO_DB);
         if (StringUtil.notEmpty(param)) {
             String[] sp = param.split(" ", -1);
             Map<String, Object> params = new HashMap<>();
@@ -185,7 +186,7 @@ public class DbHotRadioReq {
                 radioInfo.setDj(dj);
                 radioInfo.setCategory(category);
                 radioInfo.setCoverImgThumbUrl(coverImgThumbUrl);
-                GlobalExecutors.imageExecutor.execute(() -> {
+                SdkTasks.loadImage(() -> {
                     BufferedImage coverImgThumb = SdkUtil.extractCover(coverImgThumbUrl);
                     radioInfo.setCoverImgThumb(coverImgThumb);
                 });

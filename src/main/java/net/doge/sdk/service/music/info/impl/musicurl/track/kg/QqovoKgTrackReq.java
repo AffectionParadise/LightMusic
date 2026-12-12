@@ -1,15 +1,15 @@
 package net.doge.sdk.service.music.info.impl.musicurl.track.kg;
 
 import com.alibaba.fastjson2.JSONObject;
-import net.doge.constant.core.media.AudioQuality;
+import net.doge.playback.AudioQuality;
 import net.doge.util.core.RandomUtil;
 import net.doge.util.core.StringUtil;
 import net.doge.util.core.crypto.CryptoUtil;
-import net.doge.util.core.http.HttpRequest;
-import net.doge.util.core.http.HttpSession;
-import net.doge.util.core.http.constant.Header;
-import net.doge.util.core.http.constant.Method;
-import net.doge.util.core.log.LogUtil;
+import net.doge.infra.http.HttpRequest;
+import net.doge.infra.http.HttpSession;
+import net.doge.infra.http.constant.Header;
+import net.doge.infra.http.constant.Method;
+import net.doge.infra.log.LogUtil;
 import net.doge.util.core.net.UrlUtil;
 import okhttp3.HttpUrl;
 

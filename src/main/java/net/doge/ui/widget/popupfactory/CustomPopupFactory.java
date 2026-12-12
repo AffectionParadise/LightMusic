@@ -1,7 +1,7 @@
 package net.doge.ui.widget.popupfactory;
 
 import net.doge.ui.widget.tooltip.CustomToolTip;
-import net.doge.util.ui.SwingUtil;
+import net.doge.ui.core.SwingUtil;
 
 import javax.swing.*;
 import java.awt.*;

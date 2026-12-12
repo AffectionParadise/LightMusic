@@ -1,10 +1,10 @@
 package net.doge.sdk.service.playlist.info;
 
-import net.doge.constant.core.async.GlobalExecutors;
-import net.doge.constant.service.source.NetResourceSource;
-import net.doge.entity.service.NetMusicInfo;
-import net.doge.entity.service.NetPlaylistInfo;
-import net.doge.sdk.common.entity.CommonResult;
+import net.doge.sdk.common.concurrent.SdkTasks;
+import net.doge.catalog.source.NetResourceSource;
+import net.doge.catalog.model.NetMusicInfo;
+import net.doge.catalog.model.NetPlaylistInfo;
+import net.doge.catalog.query.CommonResult;
 import net.doge.sdk.service.playlist.info.impl.*;
 import net.doge.sdk.util.SdkUtil;
 
@@ -25,7 +25,7 @@ public class PlaylistInfoReq {
     public void preloadPlaylistInfo(NetPlaylistInfo playlistInfo) {
         // 信息完整直接跳过
         if (playlistInfo.isIntegrated()) return;
-        GlobalExecutors.imageExecutor.execute(() -> playlistInfo.setCoverImgThumb(SdkUtil.extractCover(playlistInfo.getCoverImgThumbUrl())));
+        SdkTasks.loadImage(() -> playlistInfo.setCoverImgThumb(SdkUtil.extractCover(playlistInfo.getCoverImgThumbUrl())));
     }
 
     /**

@@ -1,16 +1,16 @@
 package net.doge.sdk.service.comment.impl;
 
-import net.doge.constant.core.async.GlobalExecutors;
-import net.doge.constant.core.lang.I18n;
-import net.doge.constant.service.source.NetResourceSource;
-import net.doge.entity.service.NetCommentInfo;
-import net.doge.entity.service.NetRadioInfo;
-import net.doge.entity.service.base.NetResource;
-import net.doge.sdk.common.entity.CommonResult;
+import net.doge.sdk.common.concurrent.SdkTasks;
+import net.doge.i18n.I18n;
+import net.doge.catalog.source.NetResourceSource;
+import net.doge.catalog.model.NetCommentInfo;
+import net.doge.catalog.model.NetRadioInfo;
+import net.doge.catalog.model.base.NetResource;
+import net.doge.catalog.query.CommonResult;
 import net.doge.sdk.util.SdkUtil;
 import net.doge.util.core.RegexUtil;
 import net.doge.util.core.StringUtil;
-import net.doge.util.core.http.HttpRequest;
+import net.doge.infra.http.HttpRequest;
 import net.doge.util.core.time.TimeUtil;
 import org.jsoup.Jsoup;
 import org.jsoup.nodes.Document;
@@ -96,7 +96,7 @@ public class DbCommentReq {
                 commentInfo.setTime(time);
                 commentInfo.setLikedCount(likedCount);
                 commentInfo.setScore(score);
-                GlobalExecutors.imageExecutor.execute(() -> {
+                SdkTasks.loadImage(() -> {
                     BufferedImage profile = SdkUtil.extractProfile(profileUrl);
                     commentInfo.setProfile(profile);
                 });
@@ -150,7 +150,7 @@ public class DbCommentReq {
                 commentInfo.setLikedCount(likedCount);
                 commentInfo.setScore(score);
 
-                GlobalExecutors.imageExecutor.execute(() -> {
+                SdkTasks.loadImage(() -> {
                     BufferedImage profile = SdkUtil.extractProfile(profileUrl);
                     commentInfo.setProfile(profile);
                 });

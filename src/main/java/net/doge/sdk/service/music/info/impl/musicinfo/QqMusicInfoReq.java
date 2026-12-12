@@ -1,13 +1,13 @@
 package net.doge.sdk.service.music.info.impl.musicinfo;
 
 import com.alibaba.fastjson2.JSONObject;
-import net.doge.constant.core.async.GlobalExecutors;
-import net.doge.constant.core.ui.image.ImageConstants;
-import net.doge.entity.service.NetMusicInfo;
+import net.doge.sdk.common.concurrent.SdkTasks;
+import net.doge.infra.image.ImageConstants;
+import net.doge.catalog.model.NetMusicInfo;
 import net.doge.sdk.common.SdkCommon;
 import net.doge.sdk.service.music.info.impl.musicinfo.lyric.qq.QqLyricReq;
 import net.doge.sdk.util.SdkUtil;
-import net.doge.util.core.http.HttpRequest;
+import net.doge.infra.http.HttpRequest;
 
 import java.awt.image.BufferedImage;
 
@@ -40,7 +40,7 @@ public class QqMusicInfoReq {
         if (!musicInfo.hasAlbumName()) musicInfo.setAlbumName(album.getString("name"));
         if (!musicInfo.hasAlbumId()) musicInfo.setAlbumId(album.getString("mid"));
         if (!musicInfo.hasAlbumImage()) {
-            GlobalExecutors.imageExecutor.execute(() -> {
+            SdkTasks.loadImage(() -> {
                 // QQ 的歌曲专辑图片需要额外请求接口获得！
                 BufferedImage albumImage = SdkUtil.getImageFromUrl(String.format(SdkCommon.SONG_IMG_QQ_API, album.getString("mid")));
                 // 有的歌曲没有专辑，先找备份专辑图片，如果还没有就将歌手的图片作为封面

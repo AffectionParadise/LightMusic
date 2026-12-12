@@ -1,13 +1,13 @@
 package net.doge.sdk.service.music.info.impl.musicinfo.lyric.mg;
 
 import com.alibaba.fastjson2.JSONObject;
-import net.doge.constant.core.lyric.LyricPattern;
-import net.doge.entity.service.NetMusicInfo;
+import net.doge.lyrics.LyricPattern;
+import net.doge.catalog.model.NetMusicInfo;
 import net.doge.sdk.service.music.info.impl.musicinfo.lyric.mg.decoder.MrcDecoder;
 import net.doge.util.core.RegexUtil;
 import net.doge.util.core.StringUtil;
 import net.doge.util.core.array.ArrayUtil;
-import net.doge.util.core.http.HttpRequest;
+import net.doge.infra.http.HttpRequest;
 import net.doge.util.media.DurationUtil;
 
 import java.util.HashMap;

@@ -1,6 +1,6 @@
 package net.doge;
 
-import net.doge.ui.MainFrame;
+import net.doge.app.Bootstrap;
 
 /**
  * @author Doge
@@ -9,6 +9,6 @@ import net.doge.ui.MainFrame;
  */
 public class App {
     public static void main(String[] args) {
-        MainFrame.launch();
+        Bootstrap.launch();
     }
 }

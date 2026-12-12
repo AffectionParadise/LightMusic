@@ -1,0 +1,156 @@
+package net.doge.ui;
+
+import net.doge.ui.widget.list.CustomList;
+import net.doge.ui.widget.list.ListLayoutMetrics;
+import net.doge.ui.widget.list.renderer.base.ListCellView;
+import net.doge.ui.widget.menu.CustomMenuItem;
+import net.doge.ui.widget.menu.ui.CustomMenuItemUI;
+
+import javax.swing.*;
+import java.awt.*;
+import java.awt.event.MouseEvent;
+import java.awt.image.BufferedImage;
+import java.util.Arrays;
+
+// 使用真实 Swing 选区事件和离屏绘制验证动画，测试期间无需打开窗口。
+public final class SelectionMotionChecks {
+    private static final class Rows extends CustomList<String> {
+        boolean visible;
+
+        @Override
+        public boolean isShowing() {
+            return visible;
+        }
+
+        @Override
+        public boolean hasFocus() {
+            return visible;
+        }
+
+        float opacity(int i) {
+            return selection(i, isSelectedIndex(i));
+        }
+
+        void mouse(int id, int index) {
+            Rectangle r = getCellBounds(index, index);
+            int x = r.width / 2, y = r.y + r.height / 2;
+            boolean released = id == MouseEvent.MOUSE_RELEASED;
+            dispatchEvent(new MouseEvent(this, id, System.currentTimeMillis(),
+                    released ? 0 : MouseEvent.BUTTON1_DOWN_MASK, x, y, x, y, 1, false,
+                    id == MouseEvent.MOUSE_DRAGGED ? MouseEvent.NOBUTTON : MouseEvent.BUTTON1));
+        }
+    }
+
+    private static final class Item extends CustomMenuItem {
+        @Override
+        public boolean isShowing() {
+            return true;
+        }
+
+        // 关闭文字抗锯齿，明确区分文字像素与半透明悬停背景。
+        int[] pixels() {
+            BufferedImage image = new BufferedImage(getWidth(), getHeight(), BufferedImage.TYPE_INT_ARGB);
+            Graphics2D g = image.createGraphics();
+            g.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_OFF);
+            paint(g);
+            g.dispose();
+            return image.getRGB(0, 0, getWidth(), getHeight(), null, 0, getWidth());
+        }
+    }
+
+    private static void require(boolean condition, String detail) {
+        if (!condition) throw new AssertionError(detail);
+    }
+
+    public static void main(String[] args) throws Exception {
+        UIPreProcessor.process();
+        new SelectionMotionChecks().run();
+    }
+
+    private Rows list;
+    private Item item;
+    private int[] normal;
+
+    private void run() throws Exception {
+        SwingUtilities.invokeAndWait(() -> {
+            list = new Rows();
+            list.setListData(new String[]{"A", "B", "C", "D"});
+            list.setSize(400, 500);
+            list.setCellRenderer(new ListCellView() {
+                @Override
+                public ListLayoutMetrics metrics(CustomList<?> list) {
+                    return ListLayoutMetrics.MUSIC;
+                }
+
+                @Override
+                protected void paintContent(Graphics2D g) {
+                }
+            });
+            list.setSelectedIndex(0);
+            list.visible = true;
+            list.mouse(MouseEvent.MOUSE_PRESSED, 1);
+            require(list.getValueIsAdjusting() && list.isSelectedIndex(1), "mouse press");
+            require(list.opacity(0) > .5f && list.opacity(1) < .5f, "selection jumped on press");
+            require(list.focus(0, false) > .5f && list.focus(1, true) < .5f, "focus jumped on press");
+
+            item = new Item();
+            item.setText("背景效果   Playback settings 123");
+            item.setSize(480, 48);
+            item.setForeground(Color.WHITE);
+            require(item.getUI() instanceof CustomMenuItemUI, "menu UI");
+            normal = item.pixels();
+            item.setArmed(true);
+            require(Arrays.equals(normal, item.pixels()), "text changed at hover start");
+        });
+
+        Thread.sleep(300);
+        SwingUtilities.invokeAndWait(() -> {
+            require(list.opacity(1) == 1, "held selection did not settle");
+            list.mouse(MouseEvent.MOUSE_RELEASED, 1);
+            require(!list.getValueIsAdjusting() && list.opacity(1) == 1 && list.opacity(0) == 0, "release restarted selection");
+            list.mouse(MouseEvent.MOUSE_PRESSED, 2);
+            list.mouse(MouseEvent.MOUSE_DRAGGED, 3);
+            require(list.isSelectedIndex(3) && list.opacity(3) < .5f, "drag jumped");
+            list.mouse(MouseEvent.MOUSE_RELEASED, 3);
+            list.setSelectedIndex(1);
+            require(list.opacity(1) > .5f && list.opacity(3) < .5f, "rapid reversal jumped");
+
+            int[] active = item.pixels();
+            int letters = 0, background = 0;
+            for (int i = 0; i < active.length; i++) {
+                boolean glyph = (normal[i] >>> 24) == 255;
+                if (glyph) letters++;
+                if (active[i] != normal[i]) background++;
+                require(glyph == ((active[i] >>> 24) == 255), "glyph moved at " + i);
+            }
+            require(letters > 0 && background > 0, "missing text or hover");
+            item.setArmed(false);
+            require(Arrays.equals(active, item.pixels()), "hover snapped on exit");
+        });
+
+        Thread.sleep(300);
+        SwingUtilities.invokeAndWait(() -> {
+            require(Arrays.equals(normal, item.pixels()), "menu did not return to idle");
+            item.setEnabled(false);
+            int[] disabled = item.pixels();
+            item.setArmed(true);
+            require(Arrays.equals(disabled, item.pixels()), "disabled hover");
+            require(list.opacity(1) == 1 && list.opacity(3) == 0, "selection did not settle");
+            list.setValueIsAdjusting(true);
+            list.addSelectionInterval(2, 3);
+            list.removeSelectionInterval(2, 2);
+            list.setValueIsAdjusting(false);
+            require(Arrays.equals(list.getSelectedIndices(), new int[]{1, 3}), "multi-selection");
+            list.setListData(new String[]{"new A", "new B"});
+            require(list.opacity(1) == 0 && list.isSelectionEmpty(), "stale selection after setModel");
+            CustomList.setReduceMotion(true);
+            try {
+                list.setSelectedIndex(1);
+                require(list.opacity(1) == 1, "reduced motion");
+            } finally {
+                CustomList.setReduceMotion(false);
+            }
+        });
+        System.out.println("Selection and menu animation checks passed");
+    }
+}

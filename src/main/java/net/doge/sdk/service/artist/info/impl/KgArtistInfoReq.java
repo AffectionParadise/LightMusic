@@ -2,16 +2,16 @@ package net.doge.sdk.service.artist.info.impl;
 
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
-import net.doge.constant.core.async.GlobalExecutors;
-import net.doge.constant.core.media.AudioQuality;
-import net.doge.constant.service.source.NetResourceSource;
-import net.doge.entity.service.NetArtistInfo;
-import net.doge.entity.service.NetMusicInfo;
+import net.doge.sdk.common.concurrent.SdkTasks;
+import net.doge.playback.AudioQuality;
+import net.doge.catalog.source.NetResourceSource;
+import net.doge.catalog.model.NetArtistInfo;
+import net.doge.catalog.model.NetMusicInfo;
 import net.doge.sdk.common.SdkCommon;
-import net.doge.sdk.common.builder.KgReqBuilder;
-import net.doge.sdk.common.entity.CommonResult;
-import net.doge.sdk.common.opt.kg.KgReqOptEnum;
-import net.doge.sdk.common.opt.kg.KgReqOptsBuilder;
+import net.doge.sdk.provider.kg.KgReqBuilder;
+import net.doge.catalog.query.CommonResult;
+import net.doge.sdk.provider.kg.KgReqOptEnum;
+import net.doge.sdk.provider.kg.KgReqOptsBuilder;
 import net.doge.sdk.util.SdkUtil;
 
 import java.awt.image.BufferedImage;
@@ -65,7 +65,7 @@ public class KgArtistInfoReq {
 //                artistInfo.setSongNum(songNum);
 //                artistInfo.setAlbumNum(albumNum);
 //                artistInfo.setMvNum(mvNum);
-//                GlobalExecutors.imageExecutor.execute(() -> {
+//                SdkTasks.loadImage(() -> {
 //                    BufferedImage coverImgThumb = SdkUtil.extractCover(coverImgThumbUrl);
 //                    artistInfo.setCoverImgThumb(coverImgThumb);
 //                });
@@ -94,7 +94,7 @@ public class KgArtistInfoReq {
         artistInfo.setSongNum(songNum);
         artistInfo.setAlbumNum(albumNum);
         artistInfo.setMvNum(mvNum);
-        GlobalExecutors.imageExecutor.execute(() -> {
+        SdkTasks.loadImage(() -> {
             BufferedImage coverImgThumb = SdkUtil.extractCover(coverImgThumbUrl);
             artistInfo.setCoverImgThumb(coverImgThumb);
         });
@@ -119,7 +119,7 @@ public class KgArtistInfoReq {
 //            String coverImgUrl = data.getString("imgurl").replace("{size}", "240");
 //
 //            if (!artistInfo.hasCoverImgUrl()) artistInfo.setCoverImgUrl(coverImgUrl);
-//            GlobalExecutors.imageExecutor.execute(() -> artistInfo.setCoverImg(SdkUtil.getImageFromUrl(coverImgUrl)));
+//            SdkTasks.loadImage(() -> artistInfo.setCoverImg(SdkUtil.getImageFromUrl(coverImgUrl)));
 //            artistInfo.setDescription(description);
 //            if (!artistInfo.hasSongNum()) artistInfo.setSongNum(data.getIntValue("songcount"));
 //            if (!artistInfo.hasAlbumNum()) artistInfo.setAlbumNum(data.getIntValue("albumcount"));
@@ -138,7 +138,7 @@ public class KgArtistInfoReq {
         String coverImgUrl = data.getString("sizable_avatar").replace("{size}", "240");
 
         if (!artistInfo.hasCoverImgUrl()) artistInfo.setCoverImgUrl(coverImgUrl);
-        GlobalExecutors.imageExecutor.execute(() -> artistInfo.setCoverImg(SdkUtil.getImageFromUrl(coverImgUrl)));
+        SdkTasks.loadImage(() -> artistInfo.setCoverImg(SdkUtil.getImageFromUrl(coverImgUrl)));
         artistInfo.setDescription(description);
         if (!artistInfo.hasSongNum()) artistInfo.setSongNum(data.getIntValue("song_count"));
         if (!artistInfo.hasAlbumNum()) artistInfo.setAlbumNum(data.getIntValue("album_count"));

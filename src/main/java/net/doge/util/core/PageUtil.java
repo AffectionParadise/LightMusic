@@ -29,4 +29,9 @@ public class PageUtil {
     public static int totalPageAtLeastOne(int total, int limit) {
         return Math.max(totalPage(total, limit), 1);
     }
+
+    // 平台未提供总数时仍允许显示已返回的第一页。
+    public static int totalPageAtLeastOne(Integer total, int limit) {
+        return total == null ? 1 : totalPageAtLeastOne(total.intValue(), limit);
+    }
 }

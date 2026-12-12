@@ -1,6 +1,6 @@
 package net.doge.ui.core.layout;
 
-import net.doge.util.ui.ScaleUtil;
+import net.doge.infra.image.ScaleUtil;
 
 import java.awt.*;
 

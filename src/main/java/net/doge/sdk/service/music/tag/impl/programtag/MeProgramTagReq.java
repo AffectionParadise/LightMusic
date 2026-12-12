@@ -1,8 +1,8 @@
 package net.doge.sdk.service.music.tag.impl.programtag;
 
-import net.doge.constant.service.tag.TagModule;
-import net.doge.constant.service.tag.Tags;
-import net.doge.util.core.http.HttpRequest;
+import net.doge.catalog.tag.TagModule;
+import net.doge.catalog.tag.TagTable;
+import net.doge.infra.http.HttpRequest;
 import org.jsoup.Jsoup;
 import org.jsoup.nodes.Document;
 import org.jsoup.nodes.Element;
@@ -29,8 +29,7 @@ public class MeProgramTagReq {
      *
      * @return
      */
-    public void initExpProgramTag() {
-        int c = Tags.programIndices.length;
+    public void initExpProgramTag(TagTable.Builder entries) {
         String playlistTagBody = HttpRequest.get(EXP_PROGRAM_TAG_ME_API)
                 .executeAsStr();
         Document doc = Jsoup.parse(playlistTagBody);
@@ -42,8 +41,7 @@ public class MeProgramTagReq {
             String id = t.attr("data-tagid");
             String name = t.getElementsByTag("a").text().trim();
 
-            if (!Tags.programTags.containsKey(name)) Tags.programTags.put(name, new String[c]);
-            Tags.programTags.get(name)[TagModule.EXP_PROGRAM_ME] = id;
+            entries.put(name, TagModule.EXP_PROGRAM_ME, id);
         }
     }
 
@@ -52,8 +50,7 @@ public class MeProgramTagReq {
      *
      * @return
      */
-    public void initProgramIndexTag() {
-        int c = Tags.programIndices.length;
+    public void initProgramIndexTag(TagTable.Builder entries) {
         String radioTagBody = HttpRequest.get(PROGRAM_SUB_TAG_ME_API)
                 .executeAsStr();
         Document doc = Jsoup.parse(radioTagBody);
@@ -70,8 +67,7 @@ public class MeProgramTagReq {
             if (href.contains("drama")) continue;
             String id = href.replaceFirst("/sound/m/", "");
 
-            if (!Tags.programTags.containsKey(name)) Tags.programTags.put(name, new String[c]);
-            Tags.programTags.get(name)[TagModule.INDEX_CAT_PROGRAM_ME] = id;
+            entries.put(name, TagModule.INDEX_CAT_PROGRAM_ME, id);
 
             // 子标签
             Elements subTags = tag.select(".vw-topcatalog-subitem-container.fc-topcatalog-subitem-container a");
@@ -81,8 +77,7 @@ public class MeProgramTagReq {
                 String subName = String.format("%s - %s", name, subTag.attr("title"));
                 String subId = subTag.attr("href").replaceFirst("/sound/m/", "");
 
-                if (!Tags.programTags.containsKey(subName)) Tags.programTags.put(subName, new String[c]);
-                Tags.programTags.get(subName)[TagModule.INDEX_CAT_PROGRAM_ME] = subId;
+                entries.put(subName, TagModule.INDEX_CAT_PROGRAM_ME, subId);
             }
         }
     }

@@ -1,14 +1,17 @@
 package net.doge.sdk.service.music.info;
 
-import net.doge.constant.core.lang.I18n;
-import net.doge.constant.core.media.AudioQuality;
-import net.doge.constant.core.os.Format;
-import net.doge.constant.service.MusicSearchType;
-import net.doge.constant.service.source.NetResourceSource;
-import net.doge.entity.service.NetMusicInfo;
-import net.doge.sdk.common.entity.CommonResult;
-import net.doge.sdk.service.music.info.entity.MusicCandidate;
-import net.doge.sdk.service.music.info.entity.MusicSourceMatcher;
+import java.util.ArrayList;
+import java.util.List;
+
+import net.doge.i18n.I18n;
+import net.doge.playback.AudioQuality;
+import net.doge.platform.Format;
+import net.doge.catalog.search.MusicSearchType;
+import net.doge.catalog.source.NetResourceSource;
+import net.doge.catalog.model.NetMusicInfo;
+import net.doge.catalog.query.CommonResult;
+import net.doge.catalog.match.MusicCandidate;
+import net.doge.catalog.match.MusicSourceMatcher;
 import net.doge.sdk.service.music.info.impl.musicurl.*;
 import net.doge.sdk.service.music.search.MusicSearchReq;
 import net.doge.util.core.StringUtil;
@@ -133,7 +136,7 @@ public class MusicUrlReq {
                                              String keywords, Set<String> attemptedTracks) {
         CommonResult<NetMusicInfo> result = MusicSearchReq.getInstance().searchMusic(NetResourceSource.ALL, MusicSearchType.NORMAL,
                 I18n.getText("defaultTag"), keywords, 1, 20);
-        for (MusicCandidate candidate : matcher.findCandidates(result.data, this::tryLoadCandidateDuration)) {
+        for (MusicCandidate candidate : rankCandidates(matcher, result.data, musicInfo.hasDuration())) {
             NetMusicInfo info = candidate.musicInfo;
             if (!attemptedTracks.add(info.getSource() + ":" + info.getId())) continue;
             String url = fetchMusicUrl(info, forDownload);
@@ -147,6 +150,19 @@ public class MusicUrlReq {
             return true;
         }
         return false;
+    }
+
+    // 仅补查通过初筛且缺时长的高分候选，保留初筛次序作为同分时的顺序。
+    private List<MusicCandidate> rankCandidates(MusicSourceMatcher matcher, List<NetMusicInfo> tracks, boolean hasDuration) {
+        if (!hasDuration) return matcher.findCandidates(tracks, false);
+        List<NetMusicInfo> shortlist = new ArrayList<>();
+        int remaining = 3;
+        for (MusicCandidate candidate : matcher.findCandidates(tracks, true)) {
+            NetMusicInfo track = candidate.musicInfo;
+            if (remaining > 0 && !track.hasDuration() && tryLoadCandidateDuration(track)) remaining--;
+            shortlist.add(track);
+        }
+        return matcher.findCandidates(shortlist, false);
     }
 
     private boolean tryLoadCandidateDuration(NetMusicInfo musicInfo) {

@@ -2,13 +2,14 @@ package net.doge.sdk.service.music.search.impl.musicsearch;
 
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
-import net.doge.constant.service.source.NetResourceSource;
-import net.doge.constant.service.tag.TagModule;
-import net.doge.constant.service.tag.Tags;
-import net.doge.entity.service.NetMusicInfo;
-import net.doge.sdk.common.entity.CommonResult;
+import net.doge.catalog.source.NetResourceSource;
+import net.doge.catalog.tag.TagModule;
+import net.doge.catalog.tag.Tags;
+import net.doge.catalog.tag.TagTable;
+import net.doge.catalog.model.NetMusicInfo;
+import net.doge.catalog.query.CommonResult;
 import net.doge.util.core.StringUtil;
-import net.doge.util.core.http.HttpRequest;
+import net.doge.infra.http.HttpRequest;
 import net.doge.util.core.text.HtmlUtil;
 
 import java.util.ArrayList;
@@ -36,9 +37,9 @@ public class MeMusicSearchReq {
     public CommonResult<NetMusicInfo> searchProgram(String subType, String keyword, int page, int limit) {
         List<NetMusicInfo> r = new ArrayList<>();
         int t = 0;
-        String[] s = Tags.programSearchTags.get(subType);
+        TagTable.Entry entry = Tags.PROGRAM_SEARCH.find(subType);
 
-        String param = s[TagModule.PROGRAM_SEARCH_ME];
+        String param = entry.value(TagModule.PROGRAM_SEARCH_ME);
         if (StringUtil.notEmpty(param)) {
             Map<String, Object> params = new HashMap<>();
             params.put("cid", param.trim());

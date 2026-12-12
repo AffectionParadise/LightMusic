@@ -2,12 +2,12 @@ package net.doge.sdk.service.music.tag.impl.newsongtag;
 
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
-import net.doge.constant.service.tag.TagModule;
-import net.doge.constant.service.tag.Tags;
+import net.doge.catalog.tag.TagModule;
+import net.doge.catalog.tag.TagTable;
 import net.doge.sdk.common.SdkCommon;
-import net.doge.sdk.common.opt.nc.NcReqOptEnum;
-import net.doge.sdk.common.opt.nc.NcReqOptsBuilder;
-import net.doge.util.core.http.constant.Method;
+import net.doge.sdk.provider.nc.NcReqOptEnum;
+import net.doge.sdk.provider.nc.NcReqOptsBuilder;
+import net.doge.infra.http.constant.Method;
 import net.doge.util.core.json.JsonUtil;
 
 import java.util.Map;
@@ -31,8 +31,7 @@ public class NcNewSongTagReq {
      *
      * @return
      */
-    public void initNewSongTag() {
-        int c = Tags.newSongIndices.length;
+    public void initNewSongTag(TagTable.Builder entries) {
         Map<NcReqOptEnum, String> options = NcReqOptsBuilder.weapi();
         String tagBody = SdkCommon.ncRequest(Method.POST, STYLE_NC_API, "{}", options)
                 .executeAsStr();
@@ -44,8 +43,7 @@ public class NcNewSongTagReq {
             String name = tag.getString("tagName");
             String id = tag.getString("tagId");
 
-            if (!Tags.newSongTags.containsKey(name)) Tags.newSongTags.put(name, new String[c]);
-            Tags.newSongTags.get(name)[TagModule.STYLE_NEW_SONG_NC] = id;
+            entries.put(name, TagModule.STYLE_NEW_SONG_NC, id);
             // 子标签
             JSONArray subTags = tag.getJSONArray("childrenTags");
             if (JsonUtil.isEmpty(subTags)) continue;
@@ -55,8 +53,7 @@ public class NcNewSongTagReq {
                 String subName = subTag.getString("tagName");
                 String subId = subTag.getString("tagId");
 
-                if (!Tags.newSongTags.containsKey(subName)) Tags.newSongTags.put(subName, new String[c]);
-                Tags.newSongTags.get(subName)[TagModule.STYLE_NEW_SONG_NC] = subId;
+                entries.put(subName, TagModule.STYLE_NEW_SONG_NC, subId);
                 // 孙子标签
                 JSONArray ssTags = subTag.getJSONArray("childrenTags");
                 if (JsonUtil.isEmpty(ssTags)) continue;
@@ -66,8 +63,7 @@ public class NcNewSongTagReq {
                     String ssName = ssTag.getString("tagName");
                     String ssId = ssTag.getString("tagId");
 
-                    if (!Tags.newSongTags.containsKey(ssName)) Tags.newSongTags.put(ssName, new String[c]);
-                    Tags.newSongTags.get(ssName)[TagModule.STYLE_NEW_SONG_NC] = ssId;
+                    entries.put(ssName, TagModule.STYLE_NEW_SONG_NC, ssId);
                 }
             }
         }

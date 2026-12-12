@@ -1,9 +1,9 @@
 package net.doge.ui.widget.button.listener;
 
-import net.doge.constant.core.ui.style.UIStyleStorage;
-import net.doge.entity.core.ui.UIStyle;
+import net.doge.ui.theme.ThemeManager;
+import net.doge.ui.theme.Theme;
 import net.doge.ui.widget.button.TabButton;
-import net.doge.util.ui.ColorUtil;
+import net.doge.infra.image.ColorUtil;
 
 import javax.swing.*;
 import java.awt.*;
@@ -25,9 +25,9 @@ public class TabButtonMouseAdapter extends MouseAdapter {
     @Override
     public void mouseEntered(MouseEvent e) {
         if (!b.isEnabled()) return;
-        UIStyle style = UIStyleStorage.currUIStyle;
-        Color iconColor = style.getIconColor();
-        Color textColor = style.getTextColor();
+        Theme theme = ThemeManager.displayed();
+        Color iconColor = theme.getIconColor();
+        Color textColor = theme.getTextColor();
         Color btc = ColorUtil.brighter(textColor);
         Color bic = ColorUtil.brighter(iconColor);
         b.updateIconColor(bic);
@@ -38,19 +38,19 @@ public class TabButtonMouseAdapter extends MouseAdapter {
     @Override
     public void mouseExited(MouseEvent e) {
         if (!b.isEnabled()) return;
-        UIStyle style = UIStyleStorage.currUIStyle;
-        Color textColor = style.getTextColor();
-        b.updateIconStyle();
+        Theme theme = ThemeManager.displayed();
+        Color textColor = theme.getTextColor();
+        b.updateIconTheme();
         b.setForeground(textColor);
         b.transitionDrawBg(b.isActive());
     }
 
     @Override
     public void mousePressed(MouseEvent e) {
-        if (!SwingUtilities.isLeftMouseButton(e)) return;
-        UIStyle style = UIStyleStorage.currUIStyle;
-        Color iconColor = style.getIconColor();
-        Color textColor = style.getTextColor();
+        if (!b.isEnabled() || !SwingUtilities.isLeftMouseButton(e)) return;
+        Theme theme = ThemeManager.displayed();
+        Color iconColor = theme.getIconColor();
+        Color textColor = theme.getTextColor();
         Color dtc = ColorUtil.darker(textColor);
         Color dic = ColorUtil.darker(iconColor);
         b.updateIconColor(dic);
@@ -59,9 +59,10 @@ public class TabButtonMouseAdapter extends MouseAdapter {
 
     @Override
     public void mouseReleased(MouseEvent e) {
-        UIStyle style = UIStyleStorage.currUIStyle;
-        Color iconColor = style.getIconColor();
-        Color textColor = style.getTextColor();
+        if (!b.isEnabled() || !SwingUtilities.isLeftMouseButton(e)) return;
+        Theme theme = ThemeManager.displayed();
+        Color iconColor = theme.getIconColor();
+        Color textColor = theme.getTextColor();
         Color btc = ColorUtil.brighter(textColor);
         Color bic = ColorUtil.brighter(iconColor);
         boolean c = b.getVisibleRect().contains(e.getPoint());

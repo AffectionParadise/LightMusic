@@ -2,10 +2,10 @@ package net.doge.sdk.util;
 
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
-import net.doge.constant.core.ui.image.ImageConstants;
+import net.doge.infra.image.ImageConstants;
 import net.doge.util.core.img.ImageUtil;
 import net.doge.util.core.json.JsonUtil;
-import net.doge.util.ui.ScaleUtil;
+import net.doge.infra.image.ScaleUtil;
 
 import java.awt.image.BufferedImage;
 import java.util.StringJoiner;
@@ -106,34 +106,37 @@ public class SdkUtil {
         return ImageUtil.radius(img, ARC);
     }
 
-    /**
-     * 提取封面
-     *
-     * @param imgUrl
-     * @return
-     */
-    public static BufferedImage extractCover(String imgUrl) {
-        BufferedImage img = ImageUtil.width(ImageUtil.readFromUrl(imgUrl), ImageConstants.MEDIUM_WIDTH);
-        if (img == null) img = ImageUtil.width(ImageConstants.DEFAULT_IMG, ImageConstants.MEDIUM_WIDTH);
-        // 控制封面高度不超过阈值
-        if (img.getHeight() > ImageConstants.MV_COVER_MAX_HEIGHT)
-            img = ImageUtil.height(img, ImageConstants.MV_COVER_MAX_HEIGHT);
-        return ImageUtil.radius(img, ARC);
+    // QQ 歌单有两种封面结构，优先使用大图，缺少大图地址时沿用小图。
+    public static String qqPlaylistCover(JSONObject playlist) {
+        JSONObject cover = playlist.get("cover") instanceof JSONObject ? playlist.getJSONObject("cover") : null;
+        String large = playlist.getString("cover_url_big");
+        if (large == null || large.trim().isEmpty()) large = cover == null ? null : cover.getString("big_url");
+        if (large != null && !large.trim().isEmpty()) return large;
+        String small = playlist.getString("cover_url_small");
+        return small != null || cover == null ? small : cover.getString("small_url");
     }
 
-    /**
-     * 提取 MV 封面
-     *
-     * @param imgUrl
-     * @return
-     */
+    // 方形封面与宽屏封面分别按实际显示比例取样，圆角由最终视图统一绘制。
+    public static BufferedImage extractCover(String imgUrl) {
+        return listCover(ImageUtil.readFromUrl(imgUrl), false);
+    }
+
     public static BufferedImage extractMvCover(String imgUrl) {
-        BufferedImage img = ImageUtil.width(ImageUtil.readFromUrl(imgUrl), ImageConstants.MV_COVER_WIDTH);
-        if (img == null) img = ImageUtil.width(ImageConstants.DEFAULT_IMG, ImageConstants.MV_COVER_WIDTH);
-        // 控制 MV 封面高度不超过阈值
-        if (img.getHeight() > ImageConstants.MV_COVER_MAX_HEIGHT)
-            img = ImageUtil.height(img, ImageConstants.MV_COVER_MAX_HEIGHT);
-        return ImageUtil.radius(img, ARC);
+        return listCover(ImageUtil.readFromUrl(imgUrl), true);
+    }
+
+    // 先在原图取居中区域再缩小，避免极宽图片中间结果过大或纵向采样不足。
+    public static BufferedImage listCover(BufferedImage source, boolean wide) {
+        if (source == null) source = ImageConstants.DEFAULT_IMG;
+        int width = source.getWidth(), height = source.getHeight();
+        int cropWidth = Math.min(width, wide ? Math.max(1, height * 16 / 9) : height);
+        int cropHeight = Math.min(height, wide ? Math.max(1, width * 9 / 16) : width);
+        int target = wide ? ImageConstants.MV_COVER_WIDTH : ImageConstants.COVER_WIDTH;
+        if (width == cropWidth && height == cropHeight && width <= target) return source;
+        BufferedImage crop = source.getSubimage((width - cropWidth) / 2, (height - cropHeight) / 2, cropWidth, cropHeight);
+        if (cropWidth > target) return ImageUtil.width(crop, target);
+        // 小图不插值放大，也不让子图一直持有整张原图。
+        return ImageUtil.coverCenter(source, cropWidth, cropHeight);
     }
 
     /**

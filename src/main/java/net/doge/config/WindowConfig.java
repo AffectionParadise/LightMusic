@@ -1,0 +1,74 @@
+package net.doge.config;
+
+import com.alibaba.fastjson2.JSONObject;
+import net.doge.platform.KeyUtil;
+
+import java.awt.event.KeyEvent;
+import java.util.List;
+
+import static net.doge.config.keys.AppearanceKeys.*;
+import static net.doge.config.keys.NavigationKeys.*;
+import static net.doge.config.keys.PlaybackKeys.*;
+import static net.doge.config.keys.ShortcutKeys.*;
+import static net.doge.config.keys.WindowKeys.*;
+
+// 窗口、显示偏好和快捷键的文件格式。由界面传入尺寸及关闭选项的有效范围。
+public final class WindowConfig {
+    public int windowSize, currCloseWindowOption, miniX, miniY;
+    public boolean autoUpdate, keyEnabled, showTotal, videoTimeElapsedMode, videoOnly;
+    public boolean showTabText, showSheetButton, showFobButton, compactLists, reduceListMotion;
+    public boolean albumCoverJellyEnabled, albumCoverTiltEnabled;
+    public List<Integer> playOrPauseKeys, playLastKeys, playNextKeys, backwardKeys, forwardKeys, videoFullScreenKeys;
+
+    public static WindowConfig read(JSONObject config, int defaultSize, int sizes, int defaultClose, int closeOptions) {
+        WindowConfig values = new WindowConfig();
+        values.autoUpdate = ConfigValues.flag(config, AUTO_UPDATE, true);
+        values.keyEnabled = ConfigValues.flag(config, KEY_ENABLED, true);
+        values.playOrPauseKeys = ConfigValues.keys(config, PLAY_OR_PAUSE_KEYS, KeyEvent.VK_CONTROL, KeyEvent.VK_F5);
+        values.playLastKeys = ConfigValues.keys(config, PLAY_LAST_KEYS, KeyEvent.VK_CONTROL, KeyEvent.VK_LEFT);
+        values.playNextKeys = ConfigValues.keys(config, PLAY_NEXT_KEYS, KeyEvent.VK_CONTROL, KeyEvent.VK_RIGHT);
+        values.backwardKeys = ConfigValues.keys(config, BACKWARD_KEYS, KeyEvent.VK_CONTROL, KeyEvent.VK_ALT, KeyEvent.VK_LEFT);
+        values.forwardKeys = ConfigValues.keys(config, FORWARD_KEYS, KeyEvent.VK_CONTROL, KeyEvent.VK_ALT, KeyEvent.VK_RIGHT);
+        values.videoFullScreenKeys = ConfigValues.keys(config, VIDEO_FULL_SCREEN_KEYS, KeyEvent.VK_F11);
+        values.currCloseWindowOption = ConfigValues.index(config, CLOSE_WINDOW_OPTION, defaultClose, closeOptions);
+        values.windowSize = ConfigValues.index(config, WINDOW_SIZE, defaultSize, sizes);
+        values.videoTimeElapsedMode = ConfigValues.flag(config, VIDEO_TIME_ELAPSED_MODE, true);
+        values.videoOnly = ConfigValues.flag(config, VIDEO_ONLY, true);
+        values.showTabText = ConfigValues.flag(config, SHOW_TAB_TEXT, true);
+        values.showSheetButton = ConfigValues.flag(config, SHOW_SHEET_BUTTON, false);
+        values.showFobButton = ConfigValues.flag(config, SHOW_FOB_BUTTON, false);
+        values.albumCoverJellyEnabled = ConfigValues.flag(config, ALBUM_COVER_JELLY_ENABLED, true);
+        values.albumCoverTiltEnabled = ConfigValues.flag(config, ALBUM_COVER_TILT_ENABLED, true);
+        values.compactLists = ConfigValues.flag(config, COMPACT_LISTS, false);
+        values.miniX = ConfigValues.integer(config, MINIX, -0x3f3f3f3f);
+        values.miniY = ConfigValues.integer(config, MINIY, -0x3f3f3f3f);
+        values.showTotal = ConfigValues.flag(config, TIME_ELAPSED_MODE, true);
+        values.reduceListMotion = ConfigValues.flag(config, REDUCE_LIST_MOTION, false);
+        return values;
+    }
+
+    public void write(JSONObject config) {
+        config.put(AUTO_UPDATE, autoUpdate);
+        config.put(KEY_ENABLED, keyEnabled);
+        config.put(PLAY_OR_PAUSE_KEYS, KeyUtil.keysToJsonArray(playOrPauseKeys));
+        config.put(PLAY_LAST_KEYS, KeyUtil.keysToJsonArray(playLastKeys));
+        config.put(PLAY_NEXT_KEYS, KeyUtil.keysToJsonArray(playNextKeys));
+        config.put(BACKWARD_KEYS, KeyUtil.keysToJsonArray(backwardKeys));
+        config.put(FORWARD_KEYS, KeyUtil.keysToJsonArray(forwardKeys));
+        config.put(VIDEO_FULL_SCREEN_KEYS, KeyUtil.keysToJsonArray(videoFullScreenKeys));
+        config.put(CLOSE_WINDOW_OPTION, currCloseWindowOption);
+        config.put(WINDOW_SIZE, windowSize);
+        config.put(VIDEO_TIME_ELAPSED_MODE, videoTimeElapsedMode);
+        config.put(VIDEO_ONLY, videoOnly);
+        config.put(SHOW_TAB_TEXT, showTabText);
+        config.put(SHOW_SHEET_BUTTON, showSheetButton);
+        config.put(SHOW_FOB_BUTTON, showFobButton);
+        config.put(ALBUM_COVER_JELLY_ENABLED, albumCoverJellyEnabled);
+        config.put(ALBUM_COVER_TILT_ENABLED, albumCoverTiltEnabled);
+        config.put(COMPACT_LISTS, compactLists);
+        config.put(MINIX, miniX);
+        config.put(MINIY, miniY);
+        config.put(TIME_ELAPSED_MODE, showTotal);
+        config.put(REDUCE_LIST_MOTION, reduceListMotion);
+    }
+}

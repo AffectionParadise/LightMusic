@@ -2,15 +2,15 @@ package net.doge.sdk.service.user.info.impl;
 
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
-import net.doge.constant.core.async.GlobalExecutors;
-import net.doge.constant.service.source.NetResourceSource;
-import net.doge.entity.service.NetMusicInfo;
-import net.doge.entity.service.NetUserInfo;
-import net.doge.sdk.common.entity.CommonResult;
-import net.doge.sdk.common.entity.executor.MultiRunnableExecutor;
+import net.doge.sdk.common.concurrent.SdkTasks;
+import net.doge.catalog.source.NetResourceSource;
+import net.doge.catalog.model.NetMusicInfo;
+import net.doge.catalog.model.NetUserInfo;
+import net.doge.catalog.query.CommonResult;
+import net.doge.sdk.common.concurrent.MultiRunnableExecutor;
 import net.doge.sdk.util.SdkUtil;
 import net.doge.util.core.RegexUtil;
-import net.doge.util.core.http.HttpRequest;
+import net.doge.infra.http.HttpRequest;
 import org.jsoup.Jsoup;
 import org.jsoup.nodes.Document;
 import org.jsoup.nodes.Element;
@@ -46,7 +46,7 @@ public class MeUserInfoReq {
         Runnable getProgramCount = () -> {
             // 用户节目数
             if (!userInfo.hasProgramCount()) {
-                GlobalExecutors.requestExecutor.execute(() -> {
+                SdkTasks.request(() -> {
                     String programCountBody = buildUserProgramsRequest(0, id, 1, 1)
                             .executeAsStr();
                     Integer programCount = JSONObject.parseObject(programCountBody).getJSONObject("info").getJSONObject("pagination").getIntValue("count");
@@ -72,12 +72,12 @@ public class MeUserInfoReq {
 
             String avatarUrl = "https:" + doc.select("#topusermainicon img").attr("src");
             if (!userInfo.hasAvatarUrl()) userInfo.setAvatarUrl(avatarUrl);
-            GlobalExecutors.imageExecutor.execute(() -> userInfo.setAvatar(SdkUtil.getImageFromUrl(avatarUrl)));
+            SdkTasks.loadImage(() -> userInfo.setAvatar(SdkUtil.getImageFromUrl(avatarUrl)));
 
             String bgUrl = RegexUtil.getGroup1("background-image: url\\([\"'](.*?)[\"']\\)", userInfoBody);
             String bgImgUrl = bgUrl.startsWith("http") ? bgUrl : "https:" + bgUrl;
             if (!userInfo.hasBgImgUrl()) userInfo.setBgImgUrl(bgImgUrl);
-            GlobalExecutors.imageExecutor.execute(() -> userInfo.setBgImg(SdkUtil.getImageFromUrl(bgImgUrl)));
+            SdkTasks.loadImage(() -> userInfo.setBgImg(SdkUtil.getImageFromUrl(bgImgUrl)));
         };
 
         MultiRunnableExecutor executor = new MultiRunnableExecutor();
@@ -134,7 +134,7 @@ public class MeUserInfoReq {
         NetUserInfo userInfo = new NetUserInfo();
         Runnable getProgramCount = () -> {
             // 用户节目数
-            GlobalExecutors.requestExecutor.execute(() -> {
+            SdkTasks.request(() -> {
                 String programCountBody = buildUserProgramsRequest(0, id, 1, 1)
                         .executeAsStr();
                 Integer programCount = JSONObject.parseObject(programCountBody).getJSONObject("info").getJSONObject("pagination").getIntValue("count");
@@ -158,7 +158,7 @@ public class MeUserInfoReq {
                 userInfo.setFollow(Integer.parseInt(doc.select(".home-follow span").text()));
                 userInfo.setFan(Integer.parseInt(doc.select(".home-fans span").text()));
 
-                GlobalExecutors.imageExecutor.execute(() -> {
+                SdkTasks.loadImage(() -> {
                     BufferedImage avatarThumb = SdkUtil.extractCover(avaUrl);
                     userInfo.setAvatarThumb(avatarThumb);
                 });

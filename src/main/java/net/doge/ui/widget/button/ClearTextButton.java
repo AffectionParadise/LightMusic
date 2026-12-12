@@ -1,12 +1,14 @@
 package net.doge.ui.widget.button;
 
-import net.doge.constant.core.lang.I18n;
-import net.doge.constant.core.ui.style.UIStyleStorage;
+import net.doge.ui.theme.ThemeIcon;
+import net.doge.i18n.I18n;
+import net.doge.ui.theme.ThemeManager;
 import net.doge.ui.core.dimension.HDDimension;
 import net.doge.ui.widget.textfield.CustomTextField;
-import net.doge.util.ui.GraphicsUtil;
-import net.doge.util.ui.ScaleUtil;
+import net.doge.infra.image.GraphicsUtil;
+import net.doge.infra.image.ScaleUtil;
 
+import javax.swing.ImageIcon;
 import javax.swing.event.DocumentEvent;
 import javax.swing.event.DocumentListener;
 import javax.swing.text.Document;
@@ -19,6 +21,8 @@ import java.awt.*;
 public final class ClearTextButton extends CustomButton {
     private final JTextComponent field;
     private Runnable afterClear;
+    private ImageIcon clearIcon;
+    private Color iconColor;
     private final DocumentListener edits = new DocumentListener() {
         @Override
         public void insertUpdate(DocumentEvent e) {
@@ -94,11 +98,13 @@ public final class ClearTextButton extends CustomButton {
         super.paintComponent(g);
         Graphics2D canvas = GraphicsUtil.setup(g.create());
         GraphicsUtil.srcOver(canvas, getExtendedOpacity() * (getModel().isRollover() ? 1f : 0.7f));
-        canvas.setColor(UIStyleStorage.currUIStyle.getTextColor());
-        canvas.setStroke(new BasicStroke(ScaleUtil.scale(1), BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
-        int size = ScaleUtil.scale(4), x = getWidth() / 2, y = getHeight() / 2;
-        canvas.drawLine(x - size, y - size, x + size, y + size);
-        canvas.drawLine(x + size, y - size, x - size, y + size);
+        Color text = ThemeManager.target().text;
+        if (!text.equals(iconColor)) {
+            iconColor = text;
+            clearIcon = ThemeIcon.dye(ThemeIcon.load("window.close", 14), text);
+        }
+        clearIcon.paintIcon(this, canvas, (getWidth() - clearIcon.getIconWidth()) / 2,
+                (getHeight() - clearIcon.getIconHeight()) / 2);
         canvas.dispose();
     }
 }

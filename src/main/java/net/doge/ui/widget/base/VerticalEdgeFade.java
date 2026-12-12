@@ -1,6 +1,6 @@
 package net.doge.ui.widget.base;
 
-import net.doge.constant.core.ui.Colors;
+import net.doge.ui.theme.Colors;
 
 import java.awt.*;
 import java.awt.image.BufferedImage;

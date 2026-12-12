@@ -1,7 +1,7 @@
 package net.doge.sdk.service.music.info.impl.musicurl;
 
 import com.alibaba.fastjson2.JSONObject;
-import net.doge.entity.service.NetMusicInfo;
+import net.doge.catalog.model.NetMusicInfo;
 import net.doge.sdk.common.SdkCommon;
 import net.doge.util.core.StringUtil;
 

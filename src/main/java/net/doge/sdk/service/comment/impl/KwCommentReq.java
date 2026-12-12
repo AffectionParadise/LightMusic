@@ -1,16 +1,21 @@
 package net.doge.sdk.service.comment.impl;
 
+import net.doge.catalog.model.NetCommentInfo;
+import net.doge.catalog.model.NetMusicInfo;
+import net.doge.catalog.model.NetMvInfo;
+import net.doge.catalog.model.NetPlaylistInfo;
+import net.doge.catalog.model.NetRankInfo;
+
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
-import net.doge.constant.core.async.GlobalExecutors;
-import net.doge.constant.core.lang.I18n;
-import net.doge.constant.service.source.NetResourceSource;
-import net.doge.entity.service.*;
-import net.doge.entity.service.base.NetResource;
-import net.doge.sdk.common.entity.CommonResult;
+import net.doge.sdk.common.concurrent.SdkTasks;
+import net.doge.i18n.I18n;
+import net.doge.catalog.source.NetResourceSource;
+import net.doge.catalog.model.base.NetResource;
+import net.doge.catalog.query.CommonResult;
 import net.doge.sdk.util.SdkUtil;
 import net.doge.util.core.StringUtil;
-import net.doge.util.core.http.HttpRequest;
+import net.doge.infra.http.HttpRequest;
 import net.doge.util.core.json.JsonUtil;
 import net.doge.util.core.net.UrlUtil;
 import net.doge.util.core.time.TimeUtil;
@@ -104,7 +109,7 @@ public class KwCommentReq {
                     commentInfo.setTime(time);
                     commentInfo.setLikedCount(likedCount);
                     String finalProfileUrl = profileUrl;
-                    GlobalExecutors.imageExecutor.execute(() -> {
+                    SdkTasks.loadImage(() -> {
                         BufferedImage profile = SdkUtil.extractProfile(finalProfileUrl);
                         commentInfo.setProfile(profile);
                     });
@@ -129,7 +134,7 @@ public class KwCommentReq {
                     rCommentInfo.setTime(time);
                     rCommentInfo.setLikedCount(likedCount);
                     String finalProfileUrl1 = profileUrl;
-                    GlobalExecutors.imageExecutor.execute(() -> {
+                    SdkTasks.loadImage(() -> {
                         BufferedImage profile = SdkUtil.extractProfile(finalProfileUrl1);
                         rCommentInfo.setProfile(profile);
                     });

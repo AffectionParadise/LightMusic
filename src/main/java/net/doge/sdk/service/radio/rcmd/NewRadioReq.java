@@ -1,9 +1,9 @@
 package net.doge.sdk.service.radio.rcmd;
 
-import net.doge.constant.service.source.NetResourceSource;
-import net.doge.entity.service.NetRadioInfo;
-import net.doge.sdk.common.entity.CommonResult;
-import net.doge.sdk.common.entity.executor.MultiCommonResultCallableExecutor;
+import net.doge.catalog.source.NetResourceSource;
+import net.doge.catalog.model.NetRadioInfo;
+import net.doge.catalog.query.CommonResult;
+import net.doge.sdk.common.concurrent.MultiCommonResultCallableExecutor;
 import net.doge.sdk.service.radio.rcmd.impl.newradio.MeNewRadioReq;
 import net.doge.sdk.service.radio.rcmd.impl.newradio.MgNewRadioReq;
 import net.doge.sdk.service.radio.rcmd.impl.newradio.NcNewRadioReq;

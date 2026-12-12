@@ -2,12 +2,12 @@ package net.doge.sdk.service.music.tag.impl.newsongtag;
 
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
-import net.doge.constant.service.tag.TagModule;
-import net.doge.constant.service.tag.Tags;
+import net.doge.catalog.tag.TagModule;
+import net.doge.catalog.tag.TagTable;
 import net.doge.sdk.common.SdkCommon;
-import net.doge.sdk.common.builder.KgReqBuilder;
-import net.doge.sdk.common.opt.kg.KgReqOptEnum;
-import net.doge.sdk.common.opt.kg.KgReqOptsBuilder;
+import net.doge.sdk.provider.kg.KgReqBuilder;
+import net.doge.sdk.provider.kg.KgReqOptEnum;
+import net.doge.sdk.provider.kg.KgReqOptsBuilder;
 
 import java.util.Map;
 import java.util.TreeMap;
@@ -33,8 +33,7 @@ public class KgNewSongTagReq {
      *
      * @return
      */
-    public void initNewSongTag() {
-        int c = Tags.newSongIndices.length;
+    public void initNewSongTag(TagTable.Builder entries) {
         Map<KgReqOptEnum, Object> options = KgReqOptsBuilder.androidPost(STYLE_KG_API);
         Map<String, Object> params = new TreeMap<>();
         params.put("tagids", "");
@@ -50,8 +49,7 @@ public class KgNewSongTagReq {
                 String name = tag.getString("name");
                 String id = tag.getString("id");
 
-                if (!Tags.newSongTags.containsKey(name)) Tags.newSongTags.put(name, new String[c]);
-                Tags.newSongTags.get(name)[TagModule.STYLE_SONG_KG] = id;
+                entries.put(name, TagModule.STYLE_SONG_KG, id);
             }
         }
     }
@@ -61,8 +59,7 @@ public class KgNewSongTagReq {
      *
      * @return
      */
-    public void initThemePlaylistTag() {
-        int c = Tags.newSongIndices.length;
+    public void initThemePlaylistTag(TagTable.Builder entries) {
         Map<KgReqOptEnum, Object> options = KgReqOptsBuilder.androidPost(THEME_LIST_TAG_KG_API);
         String ct = String.valueOf(System.currentTimeMillis() / 1000);
         String dat = String.format("{\"platform\":\"android\",\"clientver\":%s,\"clienttime\":%s,\"area_code\":1,\"module_id\":1,\"userid\":%s}",
@@ -78,8 +75,7 @@ public class KgNewSongTagReq {
             String name = tag.getString("title");
             String id = tag.getString("id");
 
-            if (!Tags.newSongTags.containsKey(name)) Tags.newSongTags.put(name, new String[c]);
-            Tags.newSongTags.get(name)[TagModule.THEME_PLAYLIST_SONG_KG] = id;
+            entries.put(name, TagModule.THEME_PLAYLIST_SONG_KG, id);
         }
     }
 }

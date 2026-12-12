@@ -2,13 +2,13 @@ package net.doge.sdk.service.user.menu.impl;
 
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
-import net.doge.constant.core.async.GlobalExecutors;
-import net.doge.constant.service.source.NetResourceSource;
-import net.doge.entity.service.NetAlbumInfo;
-import net.doge.entity.service.NetUserInfo;
-import net.doge.sdk.common.entity.CommonResult;
+import net.doge.sdk.common.concurrent.SdkTasks;
+import net.doge.catalog.source.NetResourceSource;
+import net.doge.catalog.model.NetAlbumInfo;
+import net.doge.catalog.model.NetUserInfo;
+import net.doge.catalog.query.CommonResult;
 import net.doge.sdk.util.SdkUtil;
-import net.doge.util.core.http.HttpRequest;
+import net.doge.infra.http.HttpRequest;
 import net.doge.util.core.time.TimeUtil;
 
 import java.awt.image.BufferedImage;
@@ -78,7 +78,7 @@ public class DtUserMenuReq {
             albumInfo.setCoverImgThumbUrl(coverImgThumbUrl);
             albumInfo.setPublishTime(publishTime);
             albumInfo.setSongNum(songNum);
-            GlobalExecutors.imageExecutor.execute(() -> {
+            SdkTasks.loadImage(() -> {
                 BufferedImage coverImgThumb = SdkUtil.extractCover(coverImgThumbUrl);
                 albumInfo.setCoverImgThumb(coverImgThumb);
             });
@@ -128,7 +128,7 @@ public class DtUserMenuReq {
             userInfo.setFollow(follow);
             userInfo.setFan(fan);
 
-            GlobalExecutors.imageExecutor.execute(() -> {
+            SdkTasks.loadImage(() -> {
                 BufferedImage avatarThumb = SdkUtil.extractCover(avatarThumbUrl);
                 userInfo.setAvatarThumb(avatarThumb);
             });
@@ -179,7 +179,7 @@ public class DtUserMenuReq {
             userInfo.setFollow(follow);
             userInfo.setFan(fan);
 
-            GlobalExecutors.imageExecutor.execute(() -> {
+            SdkTasks.loadImage(() -> {
                 BufferedImage avatarThumb = SdkUtil.extractCover(avatarThumbUrl);
                 userInfo.setAvatarThumb(avatarThumb);
             });

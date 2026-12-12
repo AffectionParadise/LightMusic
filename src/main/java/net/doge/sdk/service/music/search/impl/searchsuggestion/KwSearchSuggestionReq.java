@@ -4,7 +4,7 @@ import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
 import net.doge.sdk.common.SdkCommon;
 import net.doge.util.core.RegexUtil;
-import net.doge.util.core.http.HttpResponse;
+import net.doge.infra.http.HttpResponse;
 
 import java.util.ArrayList;
 import java.util.HashMap;

@@ -1,12 +1,13 @@
 package net.doge.ui.widget.panel;
 
 import lombok.Getter;
+import net.doge.ui.UiAppearance;
 import net.doge.ui.core.layout.HDFlowLayout;
 import net.doge.ui.widget.base.ExtendedOpacitySupported;
 import net.doge.ui.widget.panel.base.BasePanel;
-import net.doge.util.ui.GraphicsUtil;
-import net.doge.util.ui.ScaleUtil;
-import net.doge.util.ui.SwingUtil;
+import net.doge.infra.image.GraphicsUtil;
+import net.doge.infra.image.ScaleUtil;
+import net.doge.ui.core.SwingUtil;
 
 import javax.swing.*;
 import java.awt.*;
@@ -27,6 +28,7 @@ public class CustomPanel extends BasePanel implements ExtendedOpacitySupported {
 
     public CustomPanel(LayoutManager layoutManager) {
         super(layoutManager);
+        UiAppearance.track(this);
         drawBgTimer = new Timer(2, e -> {
             Timer timer = (Timer) e.getSource();
             if (drawBgIncreasing) bgAlpha = Math.min(destBgAlpha, bgAlpha + 0.005f);

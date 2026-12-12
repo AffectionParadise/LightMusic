@@ -1,15 +1,16 @@
 package net.doge.sdk.service.mv.rcmd.impl;
 
-import net.doge.constant.core.async.GlobalExecutors;
-import net.doge.constant.service.source.NetResourceSource;
-import net.doge.constant.service.tag.TagModule;
-import net.doge.constant.service.tag.Tags;
-import net.doge.entity.service.NetMvInfo;
-import net.doge.sdk.common.entity.CommonResult;
+import net.doge.sdk.common.concurrent.SdkTasks;
+import net.doge.catalog.source.NetResourceSource;
+import net.doge.catalog.tag.TagModule;
+import net.doge.catalog.tag.Tags;
+import net.doge.catalog.tag.TagTable;
+import net.doge.catalog.model.NetMvInfo;
+import net.doge.catalog.query.CommonResult;
 import net.doge.sdk.util.SdkUtil;
 import net.doge.util.core.RegexUtil;
 import net.doge.util.core.StringUtil;
-import net.doge.util.core.http.HttpRequest;
+import net.doge.infra.http.HttpRequest;
 import org.jsoup.Jsoup;
 import org.jsoup.nodes.Document;
 import org.jsoup.nodes.Element;
@@ -39,9 +40,9 @@ public class LzRecommendMvReq {
     public CommonResult<NetMvInfo> getVideo(String tag, int page, int limit) {
         List<NetMvInfo> r = new ArrayList<>();
         int t;
-        String[] s = Tags.mvTags.get(tag);
+        TagTable.Entry entry = Tags.MV.find(tag);
 
-        String param = s[TagModule.VIDEO_LZ];
+        String param = entry.value(TagModule.VIDEO_LZ);
         boolean isAll = StringUtil.isEmpty(param);
         String mvInfoBody = HttpRequest.get(VIDEO_LZ_API)
                 .executeAsStr();
@@ -63,7 +64,7 @@ public class LzRecommendMvReq {
             mvInfo.setName(mvName);
             mvInfo.setArtist(artistName);
             mvInfo.setCoverImgUrl(coverImgUrl);
-            GlobalExecutors.imageExecutor.execute(() -> {
+            SdkTasks.loadImage(() -> {
                 BufferedImage coverImgThumb = SdkUtil.extractMvCover(coverImgUrl);
                 mvInfo.setCoverImgThumb(coverImgThumb);
             });

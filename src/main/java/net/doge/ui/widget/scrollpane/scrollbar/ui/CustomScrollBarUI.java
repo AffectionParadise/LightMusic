@@ -1,10 +1,10 @@
 package net.doge.ui.widget.scrollpane.scrollbar.ui;
 
-import net.doge.constant.core.ui.style.UIStyleStorage;
+import net.doge.ui.theme.ThemeManager;
 import net.doge.ui.core.dimension.HDDimension;
 import net.doge.ui.widget.scrollpane.scrollbar.CustomScrollBar;
-import net.doge.util.ui.GraphicsUtil;
-import net.doge.util.ui.ScaleUtil;
+import net.doge.infra.image.GraphicsUtil;
+import net.doge.infra.image.ScaleUtil;
 
 import javax.swing.*;
 import javax.swing.plaf.basic.BasicScrollBarUI;
@@ -64,7 +64,7 @@ public class CustomScrollBarUI extends BasicScrollBarUI {
         if (!active) return;
         CustomScrollBar sb = (CustomScrollBar) scrollbar;
         Graphics2D g2d = GraphicsUtil.setup(g);
-        g2d.setColor(UIStyleStorage.currUIStyle.getScrollBarColor());
+        g2d.setColor(ThemeManager.target().scroll);
         // 透明滚动条
         GraphicsUtil.srcOver(g2d, sb.getExtendedOpacity() * (highlighted ? 0.6f : 0.3f));
         int arc = ScaleUtil.scale(10);

@@ -1,10 +1,10 @@
 package net.doge.sdk.service.radio.rcmd;
 
-import net.doge.constant.core.lang.I18n;
-import net.doge.constant.service.source.NetResourceSource;
-import net.doge.entity.service.NetRadioInfo;
-import net.doge.sdk.common.entity.CommonResult;
-import net.doge.sdk.common.entity.executor.MultiCommonResultCallableExecutor;
+import net.doge.catalog.tag.TagTable;
+import net.doge.catalog.source.NetResourceSource;
+import net.doge.catalog.model.NetRadioInfo;
+import net.doge.catalog.query.CommonResult;
+import net.doge.sdk.common.concurrent.MultiCommonResultCallableExecutor;
 import net.doge.sdk.service.radio.rcmd.impl.hotradio.*;
 
 public class HotRadioReq {
@@ -22,10 +22,9 @@ public class HotRadioReq {
      * 获取个性电台 + 今日优选 + 热门电台 + 热门电台榜
      */
     public CommonResult<NetRadioInfo> getHotRadios(int src, String tag, int page, int limit) {
-        final String defaultTag = I18n.getText("defaultTag");
         MultiCommonResultCallableExecutor<NetRadioInfo> executor = new MultiCommonResultCallableExecutor<>();
-        boolean dt = defaultTag.equals(tag);
-        if (dt) {
+        boolean defaultTag = TagTable.isDefault(tag);
+        if (defaultTag) {
             if (src == NetResourceSource.NC || src == NetResourceSource.ALL) {
                 NcHotRadioReq ncHotRadioReq = NcHotRadioReq.getInstance();
                 executor.submit(() -> ncHotRadioReq.getDailyRadios(page, limit));

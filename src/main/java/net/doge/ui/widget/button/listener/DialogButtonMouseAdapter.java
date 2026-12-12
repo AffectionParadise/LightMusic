@@ -1,67 +1,36 @@
 package net.doge.ui.widget.button.listener;
 
 import net.doge.ui.widget.button.DialogButton;
-import net.doge.util.ui.ColorUtil;
 
 import javax.swing.*;
-import java.awt.*;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 
-/**
- * @author Doge
- * @description 改变按钮样式的监听器
- * @date 2021/1/10
- */
+// 监听器只控制悬停进度，主题切换后不再把之前的前景色写回按钮。
 public class DialogButtonMouseAdapter extends MouseAdapter {
-    private final DialogButton b;
-    private Color restingColor;
+    private final DialogButton button;
 
-    public DialogButtonMouseAdapter(DialogButton b) {
-        this.b = b;
-        b.addPropertyChangeListener("enabled", e -> {
-            if (!b.isEnabled()) restoreColor();
-        });
+    public DialogButtonMouseAdapter(DialogButton button) {
+        this.button = button;
     }
 
     @Override
     public void mouseEntered(MouseEvent e) {
-        if (!b.isEnabled()) return;
-        b.setForeground(ColorUtil.brighter(restingColor()));
-        b.transitionHighlightBg(true);
+        button.transitionHighlightBg(true);
     }
 
     @Override
     public void mouseExited(MouseEvent e) {
-        if (!b.isEnabled()) return;
-        restoreColor();
-        b.transitionHighlightBg(false);
+        button.transitionHighlightBg(false);
     }
 
     @Override
     public void mousePressed(MouseEvent e) {
-        if (!b.isEnabled() || !SwingUtilities.isLeftMouseButton(e)) return;
-        b.setHighlightBg(false);
-        b.setForeground(ColorUtil.darker(restingColor()));
+        if (SwingUtilities.isLeftMouseButton(e)) button.setHighlightBg(false);
     }
 
     @Override
     public void mouseReleased(MouseEvent e) {
-        if (!b.isEnabled() || !SwingUtilities.isLeftMouseButton(e)) return;
-        boolean inside = b.getVisibleRect().contains(e.getPoint());
-        b.setHighlightBg(inside);
-        if (inside) b.setForeground(ColorUtil.brighter(restingColor()));
-        else restoreColor();
-    }
-
-    private Color restingColor() {
-        if (restingColor == null) restingColor = b.getForeground();
-        return restingColor;
-    }
-
-    private void restoreColor() {
-        if (restingColor == null) return;
-        b.setForeground(restingColor);
-        restingColor = null;
+        if (SwingUtilities.isLeftMouseButton(e)) button.setHighlightBg(button.contains(e.getPoint()));
     }
 }

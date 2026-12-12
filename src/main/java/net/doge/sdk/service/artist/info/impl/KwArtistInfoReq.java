@@ -2,15 +2,15 @@ package net.doge.sdk.service.artist.info.impl;
 
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
-import net.doge.constant.core.async.GlobalExecutors;
-import net.doge.constant.core.media.AudioQuality;
-import net.doge.constant.service.source.NetResourceSource;
-import net.doge.entity.service.NetArtistInfo;
-import net.doge.entity.service.NetMusicInfo;
+import net.doge.sdk.common.concurrent.SdkTasks;
+import net.doge.playback.AudioQuality;
+import net.doge.catalog.source.NetResourceSource;
+import net.doge.catalog.model.NetArtistInfo;
+import net.doge.catalog.model.NetMusicInfo;
 import net.doge.sdk.common.SdkCommon;
-import net.doge.sdk.common.entity.CommonResult;
+import net.doge.catalog.query.CommonResult;
 import net.doge.sdk.util.SdkUtil;
-import net.doge.util.core.http.HttpRequest;
+import net.doge.infra.http.HttpRequest;
 import net.doge.util.core.net.UrlUtil;
 import net.doge.util.core.text.HtmlUtil;
 
@@ -40,7 +40,7 @@ public class KwArtistInfoReq {
      * 根据歌手 id 预加载歌手信息
      */
     public void preloadArtistInfo(NetArtistInfo artistInfo) {
-        GlobalExecutors.imageExecutor.execute(() -> {
+        SdkTasks.loadImage(() -> {
             BufferedImage coverImgThumb = SdkUtil.extractCover(artistInfo.getCoverImgThumbUrl());
             if (coverImgThumb == null)
                 coverImgThumb = SdkUtil.extractCover(artistInfo.getCoverImgUrl().replaceFirst("/300/", "/0/"));
@@ -75,7 +75,7 @@ public class KwArtistInfoReq {
         artistInfo.setAlbumNum(albumNum);
         artistInfo.setMvNum(mvNum);
         artistInfo.setCoverImgThumbUrl(coverImgThumbUrl);
-        GlobalExecutors.imageExecutor.execute(() -> {
+        SdkTasks.loadImage(() -> {
             BufferedImage coverImgThumb = SdkUtil.extractCover(coverImgThumbUrl);
             artistInfo.setCoverImgThumb(coverImgThumb);
         });
@@ -99,7 +99,7 @@ public class KwArtistInfoReq {
         String coverImgUrl = data.getString("pic300");
 
         if (!artistInfo.hasCoverImgUrl()) artistInfo.setCoverImgUrl(coverImgUrl);
-        GlobalExecutors.imageExecutor.execute(() -> artistInfo.setCoverImg(SdkUtil.getImageFromUrl(coverImgUrl)));
+        SdkTasks.loadImage(() -> artistInfo.setCoverImg(SdkUtil.getImageFromUrl(coverImgUrl)));
         artistInfo.setDescription(description);
         if (!artistInfo.hasSongNum()) artistInfo.setSongNum(data.getIntValue("musicNum"));
         if (!artistInfo.hasAlbumNum()) artistInfo.setAlbumNum(data.getIntValue("albumNum"));

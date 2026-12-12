@@ -2,16 +2,16 @@ package net.doge.sdk.service.playlist.menu.impl;
 
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
-import net.doge.constant.core.async.GlobalExecutors;
-import net.doge.entity.service.NetPlaylistInfo;
-import net.doge.entity.service.NetUserInfo;
+import net.doge.sdk.common.concurrent.SdkTasks;
+import net.doge.catalog.model.NetPlaylistInfo;
+import net.doge.catalog.model.NetUserInfo;
 import net.doge.sdk.common.SdkCommon;
-import net.doge.sdk.common.entity.CommonResult;
-import net.doge.sdk.common.opt.nc.NcReqOptEnum;
-import net.doge.sdk.common.opt.nc.NcReqOptsBuilder;
+import net.doge.catalog.query.CommonResult;
+import net.doge.sdk.provider.nc.NcReqOptEnum;
+import net.doge.sdk.provider.nc.NcReqOptsBuilder;
 import net.doge.sdk.util.SdkUtil;
 import net.doge.util.core.RegexUtil;
-import net.doge.util.core.http.constant.Method;
+import net.doge.infra.http.constant.Method;
 import org.jsoup.Jsoup;
 import org.jsoup.nodes.Document;
 import org.jsoup.nodes.Element;
@@ -76,7 +76,7 @@ public class NcPlaylistMenuReq {
             playlistInfo.setCreator(creator);
             playlistInfo.setCreatorId(creatorId);
             playlistInfo.setCoverImgThumbUrl(coverImgThumbUrl);
-            GlobalExecutors.imageExecutor.execute(() -> {
+            SdkTasks.loadImage(() -> {
                 BufferedImage coverImgThumb = SdkUtil.extractCover(coverImgThumbUrl);
                 playlistInfo.setCoverImgThumb(coverImgThumb);
             });
@@ -126,7 +126,7 @@ public class NcPlaylistMenuReq {
 //                userInfo.setFollow(follow);
 //                userInfo.setFan(fan);
 //                userInfo.setPlaylistCount(playlistCount);
-            GlobalExecutors.imageExecutor.execute(() -> {
+            SdkTasks.loadImage(() -> {
                 BufferedImage avatarThumb = SdkUtil.extractCover(avatarThumbUrl);
                 userInfo.setAvatarThumb(avatarThumb);
             });

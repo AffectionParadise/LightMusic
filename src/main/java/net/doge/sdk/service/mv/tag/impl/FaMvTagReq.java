@@ -1,10 +1,10 @@
 package net.doge.sdk.service.mv.tag.impl;
 
-import net.doge.constant.service.tag.TagModule;
-import net.doge.constant.service.tag.Tags;
+import net.doge.catalog.tag.TagModule;
+import net.doge.catalog.tag.TagTable;
 import net.doge.util.core.RegexUtil;
 import net.doge.util.core.StringUtil;
-import net.doge.util.core.http.HttpRequest;
+import net.doge.infra.http.HttpRequest;
 import org.jsoup.Jsoup;
 import org.jsoup.nodes.Document;
 import org.jsoup.nodes.Element;
@@ -31,8 +31,7 @@ public class FaMvTagReq {
      *
      * @return
      */
-    public void initVideoTag() {
-        int c = Tags.mvIndices.length;
+    public void initVideoTag(TagTable.Builder entries) {
         String mvTagBody = HttpRequest.get(VIDEO_TAG_FA_API)
                 .executeAsStr();
         Document doc = Jsoup.parse(mvTagBody);
@@ -44,8 +43,7 @@ public class FaMvTagReq {
             if (StringUtil.isEmpty(id)) continue;
             String name = a.text();
 
-            if (!Tags.mvTags.containsKey(name)) Tags.mvTags.put(name, new String[c]);
-            Tags.mvTags.get(name)[TagModule.VIDEO_FA] = id + " ";
+            entries.put(name, TagModule.VIDEO_FA, id + " ");
         }
     }
 
@@ -54,8 +52,7 @@ public class FaMvTagReq {
      *
      * @return
      */
-    public void initLiveTag() {
-        int c = Tags.mvIndices.length;
+    public void initLiveTag(TagTable.Builder entries) {
         String mvTagBody = HttpRequest.get(LIVE_TAG_FA_API)
                 .executeAsStr();
         Document doc = Jsoup.parse(mvTagBody);
@@ -67,8 +64,7 @@ public class FaMvTagReq {
             if (StringUtil.isEmpty(id)) continue;
             String name = a.text();
 
-            if (!Tags.mvTags.containsKey(name)) Tags.mvTags.put(name, new String[c]);
-            Tags.mvTags.get(name)[TagModule.VIDEO_FA] = " " + id;
+            entries.put(name, TagModule.VIDEO_FA, " " + id);
         }
     }
 }

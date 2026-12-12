@@ -1,5 +1,6 @@
 package net.doge.ui.widget.textfield.listener;
 
+import net.doge.i18n.I18n;
 import net.doge.ui.widget.textfield.CustomTextField;
 import net.doge.util.core.StringUtil;
 
@@ -36,6 +37,6 @@ public class TextFieldHintListener implements FocusListener {
 
     public void toHintHoldingStatus() {
         tf.setHintHolding(true);
-        tf.setText(hintText, false);
+        tf.setText(I18n.localize(hintText), false);
     }
 }

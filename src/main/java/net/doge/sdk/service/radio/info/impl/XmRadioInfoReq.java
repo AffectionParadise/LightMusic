@@ -2,13 +2,13 @@ package net.doge.sdk.service.radio.info.impl;
 
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
-import net.doge.constant.core.async.GlobalExecutors;
-import net.doge.constant.service.source.NetResourceSource;
-import net.doge.entity.service.NetMusicInfo;
-import net.doge.entity.service.NetRadioInfo;
-import net.doge.sdk.common.entity.CommonResult;
+import net.doge.sdk.common.concurrent.SdkTasks;
+import net.doge.catalog.source.NetResourceSource;
+import net.doge.catalog.model.NetMusicInfo;
+import net.doge.catalog.model.NetRadioInfo;
+import net.doge.catalog.query.CommonResult;
 import net.doge.sdk.util.SdkUtil;
-import net.doge.util.core.http.HttpRequest;
+import net.doge.infra.http.HttpRequest;
 
 import java.awt.image.BufferedImage;
 import java.util.ArrayList;
@@ -64,7 +64,7 @@ public class XmRadioInfoReq {
         radioInfo.setCoverImgThumbUrl(coverImgThumbUrl);
         radioInfo.setPlayCount(playCount);
 //                radioInfo.setTrackCount(trackCount);
-        GlobalExecutors.imageExecutor.execute(() -> {
+        SdkTasks.loadImage(() -> {
             BufferedImage coverImgThumb = SdkUtil.extractCover(coverImgThumbUrl);
             radioInfo.setCoverImgThumb(coverImgThumb);
         });
@@ -80,7 +80,7 @@ public class XmRadioInfoReq {
     public void fillRadioInfo(NetRadioInfo radioInfo) {
         String id = radioInfo.getId();
         if (!radioInfo.hasTrackCount()) {
-            GlobalExecutors.requestExecutor.execute(() -> {
+            SdkTasks.request(() -> {
                 Map<String, Object> params = new HashMap<>();
                 params.put("albumId", id);
                 String radioInfoBody = HttpRequest.get(BRIEF_RADIO_DETAIL_XM_API)
@@ -102,7 +102,7 @@ public class XmRadioInfoReq {
         String description = radioJson.getString("shortIntro");
 
         if (!radioInfo.hasCoverImgUrl()) radioInfo.setCoverImgUrl(coverImgUrl);
-        GlobalExecutors.imageExecutor.execute(() -> radioInfo.setCoverImg(SdkUtil.getImageFromUrl(coverImgUrl)));
+        SdkTasks.loadImage(() -> radioInfo.setCoverImg(SdkUtil.getImageFromUrl(coverImgUrl)));
         if (!radioInfo.hasTag()) radioInfo.setTag(tag);
         if (!radioInfo.hasDescription()) radioInfo.setDescription(description);
     }

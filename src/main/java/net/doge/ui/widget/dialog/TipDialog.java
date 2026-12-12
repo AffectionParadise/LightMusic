@@ -1,14 +1,15 @@
 package net.doge.ui.widget.dialog;
 
+import net.doge.ui.typography.SwingText;
+
 import lombok.Setter;
-import net.doge.constant.core.ui.Fonts;
-import net.doge.constant.core.ui.style.UIStyleStorage;
-import net.doge.ui.MainFrame;
+import net.doge.ui.typography.Fonts;
+import net.doge.ui.theme.ThemeManager;
 import net.doge.ui.widget.dialog.base.AbstractShadowDialog;
 import net.doge.ui.widget.label.CustomLabel;
 import net.doge.util.core.StringUtil;
 import net.doge.util.core.text.HtmlUtil;
-import net.doge.util.ui.ScaleUtil;
+import net.doge.infra.image.ScaleUtil;
 
 import javax.swing.*;
 import java.awt.*;
@@ -18,7 +19,7 @@ import java.awt.*;
  * @description 自定义淡入淡出 Toast 式对话框
  * @date 2021/1/5
  */
-public class TipDialog extends AbstractShadowDialog {
+public class TipDialog extends AbstractShadowDialog<Window> {
     private static final int TOP_MARGIN = ScaleUtil.scale(64);
     private static final int SLIDE_DISTANCE = ScaleUtil.scale(18);
     private static final long FADE_IN_DURATION_NANOS = 190_000_000L;
@@ -39,23 +40,23 @@ public class TipDialog extends AbstractShadowDialog {
     private final Timer animationTimer = new Timer(15, e -> updateAnimation());
     private final Timer closeTimer = new Timer(0, e -> transitionClose());
 
-    public TipDialog(MainFrame f, int ms) {
+    public TipDialog(Window f, int ms) {
         this(f, null, ms);
     }
 
-    public TipDialog(MainFrame f, String message) {
+    public TipDialog(Window f, String message) {
         this(f, message, false);
     }
 
-    public TipDialog(MainFrame f, String message, boolean onTop) {
+    public TipDialog(Window f, String message, boolean onTop) {
         this(f, message, 2000, onTop);
     }
 
-    public TipDialog(MainFrame f, String message, int ms) {
+    public TipDialog(Window f, String message, int ms) {
         this(f, message, ms, false);
     }
 
-    public TipDialog(MainFrame f, String message, int ms, boolean onTop) {
+    public TipDialog(Window f, String message, int ms, boolean onTop) {
         super(f);
         setMessage(message);
         this.ms = ms;
@@ -78,14 +79,14 @@ public class TipDialog extends AbstractShadowDialog {
         String text = message != null && message.startsWith("<html>") ? HtmlUtil.strip(message) : message;
         int available = f.getWidth() - ScaleUtil.scale(80) - 2 * pixels;
         int width = Math.min(ScaleUtil.scale(460), Math.max(ScaleUtil.scale(140), available));
-        messageLabel.setText(HtmlUtil.renderFontFallback(HtmlUtil.wrapLineByWidth(text, width, font.getSize())));
+        messageLabel.setText(SwingText.renderFontFallback(SwingText.wrapLineByWidth(text, width, font.getSize())));
         Dimension textSize = messageLabel.getPreferredSize();
         setSize(new Dimension(textSize.width + ScaleUtil.scale(60) + 2 * pixels,
                 textSize.height + ScaleUtil.scale(40) + 2 * pixels));
     }
 
     private void initView() {
-        Color textColor = UIStyleStorage.currUIStyle.getTextColor();
+        Color textColor = ThemeManager.target().text;
         messageLabel.setForeground(textColor);
         messageLabel.setFont(font);
         globalPanel.add(messageLabel, BorderLayout.CENTER);
@@ -146,7 +147,7 @@ public class TipDialog extends AbstractShadowDialog {
         useDefaultLocation = resetLocation;
         progress = 0f;
         applyAnimationFrame();
-        f.currDialogs.add(this);
+        trackVisibility(true);
         setVisible(true);
         startAnimation(false);
     }

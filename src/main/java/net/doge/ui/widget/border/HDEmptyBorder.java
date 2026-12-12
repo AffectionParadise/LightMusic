@@ -1,6 +1,6 @@
 package net.doge.ui.widget.border;
 
-import net.doge.util.ui.ScaleUtil;
+import net.doge.infra.image.ScaleUtil;
 
 import javax.swing.border.EmptyBorder;
 

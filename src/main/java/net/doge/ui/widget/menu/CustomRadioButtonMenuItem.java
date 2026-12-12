@@ -1,8 +1,7 @@
 package net.doge.ui.widget.menu;
 
-import net.doge.constant.core.ui.style.UIStyleStorage;
-import net.doge.util.core.img.ImageUtil;
-import net.doge.util.lmdata.manager.LMIconManager;
+import net.doge.ui.theme.ThemeIcon;
+import net.doge.ui.theme.ThemeManager;
 
 import javax.swing.*;
 import java.awt.*;
@@ -14,7 +13,7 @@ import java.awt.*;
  */
 public class CustomRadioButtonMenuItem extends CustomMenuItem {
     // 选定点图标
-    private static final ImageIcon dotIcon = LMIconManager.getIcon("menu.dot");
+    private static final ImageIcon dotIcon = ThemeIcon.load("form.dot");
     private static final Icon EMPTY_DOT = new Icon() {
         @Override
         public int getIconWidth() {
@@ -44,19 +43,19 @@ public class CustomRadioButtonMenuItem extends CustomMenuItem {
     public CustomRadioButtonMenuItem(String text, boolean reserveIconSpace) {
         super(text);
         this.reserveIconSpace = reserveIconSpace;
-        if (reserveIconSpace) updateIconStyle();
+        if (reserveIconSpace) updateIconTheme();
     }
 
     @Override
     public void setSelected(boolean b) {
         super.setSelected(b);
-        updateIconStyle();
+        updateIconTheme();
     }
 
-    public void updateIconStyle() {
+    public void updateIconTheme() {
         if (isSelected()) {
-            Color iconColor = UIStyleStorage.currUIStyle.getIconColor();
-            setIcon(ImageUtil.dye(dotIcon, iconColor));
+            Color iconColor = ThemeManager.target().icon;
+            setIcon(ThemeIcon.dye(dotIcon, iconColor));
         } else setIcon(reserveIconSpace ? EMPTY_DOT : null);
     }
 }

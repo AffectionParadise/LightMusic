@@ -1,10 +1,10 @@
 package net.doge.sdk.service.artist.info;
 
-import net.doge.constant.core.async.GlobalExecutors;
-import net.doge.constant.service.source.NetResourceSource;
-import net.doge.entity.service.NetArtistInfo;
-import net.doge.entity.service.NetMusicInfo;
-import net.doge.sdk.common.entity.CommonResult;
+import net.doge.sdk.common.concurrent.SdkTasks;
+import net.doge.catalog.source.NetResourceSource;
+import net.doge.catalog.model.NetArtistInfo;
+import net.doge.catalog.model.NetMusicInfo;
+import net.doge.catalog.query.CommonResult;
 import net.doge.sdk.service.artist.info.impl.*;
 import net.doge.sdk.util.SdkUtil;
 
@@ -31,7 +31,7 @@ public class ArtistInfoReq {
                 KwArtistInfoReq.getInstance().preloadArtistInfo(artistInfo);
                 break;
             default:
-                GlobalExecutors.imageExecutor.execute(() -> artistInfo.setCoverImgThumb(SdkUtil.extractCover(artistInfo.getCoverImgThumbUrl())));
+                SdkTasks.loadImage(() -> artistInfo.setCoverImgThumb(SdkUtil.extractCover(artistInfo.getCoverImgThumbUrl())));
                 break;
         }
     }

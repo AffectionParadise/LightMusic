@@ -1,98 +1,92 @@
 package net.doge.ui.widget.checkbox;
 
-import net.doge.constant.core.ui.style.UIStyleStorage;
-import net.doge.entity.core.ui.UIStyle;
+import net.doge.ui.theme.ThemeIcon;
+import net.doge.ui.theme.ThemeManager;
+import net.doge.ui.theme.Theme;
 import net.doge.ui.widget.base.OpacityTransition;
-import net.doge.util.ui.ColorUtil;
-import net.doge.util.ui.GraphicsUtil;
-import net.doge.util.ui.ScaleUtil;
+import net.doge.infra.image.GraphicsUtil;
 
 import javax.swing.*;
 import java.awt.*;
-import java.awt.geom.Ellipse2D;
-import java.awt.geom.RoundRectangle2D;
 
 /**
- * 为复选框和勾选菜单项绘制同样的胶囊轨道和滑动圆点。
+ * 复选框和菜单共用 SVG 轨道与滑块，按选中进度平移、交叉淡化。
  */
 public final class AnimatedCheckBoxIcon implements Icon {
-    private static final Shape TRACK = new RoundRectangle2D.Float(0.5f, 0.5f, 43f, 25f, 25f, 25f);
-    private static final Shape THUMB = new Ellipse2D.Float(0f, 0f, 18f, 18f);
-    private final int width, height;
+    private final ImageIcon track, thumb;
     private final OpacityTransition selection;
-    private Color trackColor;
-    private Color selectedTrack;
-    private Color thumb;
-    private Color selectedThumb;
+    private ImageIcon idleTrack, activeTrack, idleThumb, activeThumb;
+
+    // 列表渲染器直接传入进度，不为每个条目分配按钮或定时器
+    public AnimatedCheckBoxIcon() {
+        track = ThemeIcon.load("form.track", 44);
+        thumb = ThemeIcon.load("form.circle", 18);
+        selection = null;
+        updateTheme();
+    }
 
     public AnimatedCheckBoxIcon(AbstractButton button) {
         boolean compact = button instanceof JMenuItem;
-        width = ScaleUtil.scale(compact ? 34 : 44);
-        height = ScaleUtil.scale(compact ? 20 : 26);
+        track = ThemeIcon.load("form.track", compact ? 34 : 44);
+        thumb = ThemeIcon.load("form.circle", compact ? 14 : 18);
         selection = new OpacityTransition(button);
         selection.transitionTo(button.isSelected());
         button.addItemListener(e -> selection.transitionTo(button.isSelected()));
-        updateStyle();
+        updateTheme();
     }
 
-    // 主题切换时重新着色，保留当前动画进度
-    public void updateStyle() {
-        UIStyle style = UIStyleStorage.currUIStyle;
-        trackColor = style.getTextColor();
-        selectedTrack = style.getSelectedColor();
-        thumb = style.getIconColor();
-        double trackBrightness = ColorUtil.luminance(selectedTrack);
-        double thumbBrightness = ColorUtil.luminance(thumb);
-        selectedThumb = thumb;
-        if (Math.abs(trackBrightness - thumbBrightness) < .42)
-            selectedThumb = trackBrightness >= .5 ? ColorUtil.darker(thumb, .85f) : ColorUtil.brighter(thumb, .85f);
+    // 只在主题切换时着色，选中时保持滑块与轨道的对比度
+    public void updateTheme() {
+        Theme theme = ThemeManager.displayed();
+        Color selected = theme.getSelectedColor();
+        Color icon = theme.getIconColor();
+        idleTrack = ThemeIcon.dye(track, theme.getTextColor());
+        activeTrack = ThemeIcon.dye(track, selected);
+        idleThumb = ThemeIcon.dye(thumb, icon);
+        activeThumb = ThemeIcon.dye(thumb, theme.palette().onAccent);
     }
 
     @Override
     public void paintIcon(Component component, Graphics g, int x, int y) {
+        paintProgress(component, g, x, y, selection == null ? 0 : selection.getProgress());
+    }
+
+    public void paintProgress(Component component, Graphics g, int x, int y, float progress) {
         Graphics2D canvas = GraphicsUtil.setup(g.create());
         Composite composite = canvas.getComposite();
         float opacity = composite instanceof AlphaComposite ? ((AlphaComposite) composite).getAlpha() : 1f;
         if (!component.isEnabled()) opacity *= 0.5f;
-        canvas.translate(x, y);
-        canvas.scale(width / 44.0, height / 26.0);
-        float progress = selection.getProgress();
         GraphicsUtil.srcOver(canvas, opacity * .24f);
-        canvas.setColor(trackColor);
-        canvas.fill(TRACK);
-
+        idleTrack.paintIcon(component, canvas, x, y);
         if (progress > 0f) {
             GraphicsUtil.srcOver(canvas, opacity * .84f * progress);
-            canvas.setColor(selectedTrack);
-            canvas.fill(TRACK);
+            activeTrack.paintIcon(component, canvas, x, y);
         }
 
-        // 圆点位置和选中颜色共用同一进度，快速反向切换时平滑接续
+        // 左右布局共用同一个动画进度，端点处保持等距
         float offset = component.getComponentOrientation().isLeftToRight() ? progress : 1f - progress;
-        canvas.translate(4f + 18f * offset, 4f);
-        GraphicsUtil.srcOver(canvas, opacity * .94f);
-        canvas.setColor(thumbColor(progress));
-        canvas.fill(THUMB);
+        int gap = (getIconHeight() - thumb.getIconHeight()) / 2;
+        canvas.translate(x + gap + (getIconWidth() - getIconHeight()) * offset, y + gap);
+        canvas.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BILINEAR);
+        float mix = activeThumb == idleThumb ? 0 : progress;
+        if (mix < 1) {
+            GraphicsUtil.srcOver(canvas, opacity * .94f * (1 - mix));
+            idleThumb.paintIcon(component, canvas, 0, 0);
+        }
+        if (mix > 0) {
+            GraphicsUtil.srcOver(canvas, opacity * .94f * mix);
+            activeThumb.paintIcon(component, canvas, 0, 0);
+        }
         canvas.dispose();
     }
 
     @Override
     public int getIconWidth() {
-        return width;
+        return track.getIconWidth();
     }
 
     @Override
     public int getIconHeight() {
-        return height;
-    }
-
-    // 选中时让圆点与主题高亮保持对比
-    private Color thumbColor(float progress) {
-        if (progress <= 0f) return thumb;
-        if (progress >= 1f) return selectedThumb;
-        float rest = 1f - progress;
-        return new Color(Math.round(thumb.getRed() * rest + selectedThumb.getRed() * progress),
-                Math.round(thumb.getGreen() * rest + selectedThumb.getGreen() * progress),
-                Math.round(thumb.getBlue() * rest + selectedThumb.getBlue() * progress));
+        return track.getIconHeight();
     }
 }

@@ -1,10 +1,10 @@
 package net.doge.sdk.service.album.info.impl;
 
 import com.alibaba.fastjson2.JSONObject;
-import net.doge.constant.core.async.GlobalExecutors;
-import net.doge.entity.service.NetAlbumInfo;
+import net.doge.sdk.common.concurrent.SdkTasks;
+import net.doge.catalog.model.NetAlbumInfo;
 import net.doge.sdk.util.SdkUtil;
-import net.doge.util.core.http.HttpRequest;
+import net.doge.infra.http.HttpRequest;
 import net.doge.util.core.time.TimeUtil;
 
 import java.util.HashMap;
@@ -44,7 +44,7 @@ public class DtAlbumInfoReq {
             albumInfo.setPublishTime(TimeUtil.msToDate(albumJson.getLong("updated_at_ts") * 1000));
 
         if (!albumInfo.hasCoverImgUrl()) albumInfo.setCoverImgUrl(coverImgUrl);
-        GlobalExecutors.imageExecutor.execute(() -> albumInfo.setCoverImg(SdkUtil.getImageFromUrl(coverImgUrl)));
+        SdkTasks.loadImage(() -> albumInfo.setCoverImg(SdkUtil.getImageFromUrl(coverImgUrl)));
         albumInfo.setDescription(description);
     }
 }

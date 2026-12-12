@@ -1,9 +1,9 @@
 package net.doge.sdk.service.playlist.menu;
 
-import net.doge.constant.service.source.NetResourceSource;
-import net.doge.entity.service.NetPlaylistInfo;
-import net.doge.entity.service.NetUserInfo;
-import net.doge.sdk.common.entity.CommonResult;
+import net.doge.catalog.source.NetResourceSource;
+import net.doge.catalog.model.NetPlaylistInfo;
+import net.doge.catalog.model.NetUserInfo;
+import net.doge.catalog.query.CommonResult;
 import net.doge.sdk.service.playlist.menu.impl.NcPlaylistMenuReq;
 
 public class PlaylistMenuReq {

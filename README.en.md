@@ -97,6 +97,12 @@ list, the context menu lets you queue tracks, add them to favorites, or locate t
 
 ### Playback, lyrics, and downloads
 
+- In **Normal** mode, the cover, track details, and controls share the left column. Narrow layouts place lyrics between
+  the header and controls. Folia keeps the compact bar over the full background.
+- Scroll, drag, or use Page Up and Page Down to browse lyrics. Press Home to return, or wait about five seconds.
+  Double-click a line or click its timestamp to seek without changing the pause state.
+- Drag the progress bar to preview a position and release to seek. Click the time on the right to switch between total
+  and remaining time.
 - When you pause, the album cover shrinks toward its center and settles with a bounce. It springs back to full size
   when playback resumes. The width and height animate at different rates, giving the cover a jelly-like motion.
 - **Normal** follows the current line with smooth scrolling and a slight bounce. The current line grows as the previous
@@ -127,14 +133,58 @@ list, the context menu lets you queue tracks, add them to favorites, or locate t
 - Set audio and video quality preferences separately under **Playback & History** and **Download & Cache**. Downloads
   use the versions available from the selected source.
 
+### Themes and colors
+
+Open the theme library from the title bar or **Settings → Themes & colors → Themes**. Click a card to preview it.
+Double-click or choose **Apply theme** to keep it. Esc and the close button restore the previous theme. Favorites and
+recent themes also appear in the title bar menu.
+
+- Duplicate any of the 19 presets to edit its background, player tint and individual colors. The editor previews list
+  selection, lyrics and playback progress, and shows the contrast between text and the base color.
+- Choose a light or dark appearance, keep the theme default, sample image brightness with **Auto**, or use **System**.
+  When the desktop appearance is unavailable, LightMusic uses the system window color.
+- Choose theme colors, album artwork or a blend. Unusable artwork falls back to the theme. Folia, the spectrum and
+  desktop lyrics have separate color controls. Background contrast adjustment and theme transitions can be disabled
+  independently.
+- Share themes as `.lmt` files. Importing creates an independent copy with a new ID. Archiving removes the theme from
+  the library and moves its private folder to `resource/themes/archived-*`. Export a copy first for easy reimport.
+
+### Background effects
+
+Select **Background effects** in the playback toolbar or go to **Settings → Appearance → Background effects → Edit
+background**. Right-click the toolbar button to apply a preset directly. The editor keeps a live preview next to four
+tabs.
+
+| Tab      | Controls                                                                                                                                                       |
+|----------|----------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| Style    | Use the theme, album artwork, a local image, or a color. Choose Original, Dominant, Linear, Radial, Soft light, Fluid, Clouds, Fractal, Aurora, Mesh, or Vinyl |
+| Picture  | Adjust zoom, blur, vignette, grain, brightness, contrast, saturation, and warmth. Each slider has a reset button                                               |
+| Motion   | Choose Still, Rotate, Breathe, Drift, Flow, Audio reactive, or Parallax. Adjust speed, intensity, and transition duration                                      |
+| Advanced | Set adaptive contrast, dark overlay, and frame limit. Theme accessibility settings take priority                                                               |
+
+- **Scenes** inherit global settings by default. Editing a scene creates an override. Turn on **Use global** to restore
+  inheritance. The main window, Now playing, and Folia can move independently. Dialogs and the mini player use still
+  frames.
+- **Presets** include Original, Soft mist, Shimmer, Polar night, Daybreak, Rhythm, Nebula, and Pure. Built-in presets
+  keep the selected source. Custom presets also store the source. Choose **Save** to keep all changes. Cancel, close, or
+  press Esc to discard edits, including changes to custom presets.
+- **Audio reactive** uses the playback spectrum even when the visualizer is hidden. Motion is gentler in the main window
+  and Folia. Animation stops while hidden or minimized. Pausing playback eases motion to a stop, except for pointer
+  parallax.
+- **Local images** are referenced by path. Keep the image files when moving your settings. Missing artwork and
+  unreadable images fall back to the theme. Existing background settings migrate automatically.
+
 ### Settings reference
 
-To switch the app to English, open **设置 → 常规**, choose **English** under **界面语言**, and restart LightMusic.
+To switch to English, open **设置 → 常规**, choose **English** under **界面语言**, then click **应用** (Apply) or
+**保存** (Save). You can also change the font under **Settings → Appearance → UI font**. Both changes take effect
+immediately.
 
 | Settings tab       | Main options                                                                                                                                         |
 |--------------------|------------------------------------------------------------------------------------------------------------------------------------------------------|
 | General            | Check for updates on startup, change the interface language and window close behavior, and back up or restore playlists                              |
 | Appearance         | Font, window size, sidebar labels and tabs, playback buttons, desktop lyric lock, lyric list style, lyric alignment, and background effects          |
+| Themes & colors    | Library, appearance, album colors, tint, transitions, Folia, spectrum and desktop lyric colors                                                       |
 | Download & Cache   | Lyric downloads, preferred audio and video quality, track and music video download folders, cache location and size limit, and concurrent task count |
 | Playback & History | Preferred audio and video quality, main window behavior during video playback, seek interval, and playback and search history limits                 |
 | Hotkey             | Turn shortcuts on or off and change the keys for playback, track navigation, seeking, and video fullscreen                                           |
@@ -155,13 +205,14 @@ These shortcuts work within the app. You can change them in Settings.
 The main JAR bundles fonts, icons, default themes, Folia renderer assets, and Windows helper tools. LightMusic saves its
 local configuration and data in the working directory. For the Windows release, this is usually the executable folder.
 
-| File or folder                       | Purpose                                                                                        |
-|--------------------------------------|------------------------------------------------------------------------------------------------|
-| `config.lmd`                         | Interface and playback preferences, local music lists, favorites, history, and other app state |
-| `resource/customStyle/`              | User-imported custom theme images                                                              |
-| `resource/folia/`                    | Chromium downloaded on first use of Folia, along with its browser cache                        |
-| `cache/`                             | Default location for cached data such as images. You can change it in Settings                 |
-| `download/music/` and `download/mv/` | Default locations for track and music video downloads. You can change them independently       |
+| File or folder                       | Purpose                                                                                                   |
+|--------------------------------------|-----------------------------------------------------------------------------------------------------------|
+| `config.lmd`                         | Interface and playback preferences, local music lists, favorites, history, and other app state            |
+| `resource/themes/`                   | Theme definitions, private background images and archives                                                 |
+| Legacy theme image paths             | Existing paths remain readable. Editing and saving a theme copies its image into the new theme directory. |
+| `resource/folia/`                    | Chromium downloaded on first use of Folia, along with its browser cache                                   |
+| `cache/`                             | Default location for cached data such as images. You can change it in Settings                            |
+| `download/music/` and `download/mv/` | Default locations for track and music video downloads. You can change them independently                  |
 
 - To back up local music lists and favorites, export them as JSON under **Settings → General**. Move your media files
   separately when migrating to another computer and make sure the paths stored in your library are accessible.
@@ -273,6 +324,31 @@ cd LightMusic
 4. The updater is a separate Maven project with its own entry point also named `net.doge.App`. Select the entry point
    from the main project when running or debugging the player.
 
+### Maintain bundled themes
+
+Edit [theme/presets.json](theme/presets.json), then
+run [LMDataGenerator](src/test/java/net/doge/tools/LMDataGenerator.java) from the repository root with the argument
+`theme` to rebuild [themes.lmd](src/main/resources/lmdata/themes.lmd) before packaging. Keep IDs stable for saved
+selections and favorites. Change names in the language files. The same command reads the originals
+from [theme/images](theme/images) and builds [theme-images.lmd](src/main/resources/lmdata/theme-images.lmd). Commit the
+sources and both archives together. Run `net.doge.ui.ThemeChecks` to check assets, contrast, migration and theme archive
+round trips.
+
+### Maintain the UI icons
+
+The [icon/](icon) directory groups SVGs by function. Most icons use a 24 × 24 view box with round caps and joins.
+The SVG width and height set the default logical size. Reuse one SVG for the same action across controls.
+The two payment codes in `icon/payment/` retain their original PNG bytes for the startup integrity check.
+
+1. Edit or add a self-contained SVG without external images or system fonts. For example, `icon/player/output.svg` maps
+   to the key `player.output`.
+2. Run the `main` method in [LMDataGenerator](src/test/java/net/doge/tools/LMDataGenerator.java) from the repository
+   root. It checks for duplicate keys and invisible icons before
+   updating [icon.lmd](src/main/resources/lmdata/icon.lmd).
+3. Rebuild the main project and commit the updated bundle with the SVGs. Use `ThemeIcon.load("player.output", 20)` to
+   request a logical size. The application reads the bundle from the JAR, so releases can omit the source icon
+   directory.
+
 ### Create a Windows release
 
 1. In IDEA, use **Build → Build Artifacts** to build `LightMusic:jar`. The output is
@@ -311,36 +387,60 @@ downloaded on first use. [Renderer source and build](third-party/folia/README.md
 
 ## Project layout
 
+The [architecture review](docs/architecture-review.md) tracks package dependencies, completed changes and remaining work
+(in Chinese).
+
+The [structure roadmap](docs/structure-roadmap.md) and [video module review](docs/video-review.md) describe proposed
+changes and acceptance checks (in Chinese).
+
+See the [package guide](docs/package-architecture.md) and [playback design notes](docs/playback-design.md) for
+implementation details and checks (in Chinese).
+
 | Path                                                                         | Responsibility                                                                        |
 |------------------------------------------------------------------------------|---------------------------------------------------------------------------------------|
-| [`src/main/java/net/doge/ui/`](src/main/java/net/doge/ui)                    | Main window, settings, mini mode, desktop lyrics, and custom Swing components         |
-| [`src/main/java/net/doge/entity/`](src/main/java/net/doge/entity)            | Track and resource models, player state, lyric data, and task models                  |
-| [`src/main/java/net/doge/sdk/`](src/main/java/net/doge/sdk)                  | Online services and source adapters organized by resource type                        |
-| [`src/main/java/net/doge/constant/`](src/main/java/net/doge/constant)        | Playback and interface settings, paths, localized strings, sources, and categories    |
-| [`src/main/java/net/doge/util/`](src/main/java/net/doge/util)                | HTTP, media, image, text, file, logging, and application-data utilities               |
+| [`net.doge.app`](src/main/java/net/doge/app)                                 | Startup checks, executors, and shutdown                                               |
+| [`net.doge.ui.shell`](src/main/java/net/doge/ui/shell)                       | Main window and two-level navigation                                                  |
+| [`net.doge.ui.playback`](src/main/java/net/doge/ui/playback)                 | Playback layout, metadata, transport, seek bar, and effects                           |
+| [`net.doge.ui.lyrics`](src/main/java/net/doge/ui/lyrics)                     | Normal, desktop, and Folia lyric views                                                |
+| [`net.doge.ui.catalog`](src/main/java/net/doge/ui/catalog)                   | Search requests, resource details, and list renderers                                 |
+| [`net.doge.ui.settings`](src/main/java/net/doge/ui/settings)                 | Settings pages, cards, and anchors                                                    |
+| [`net.doge.ui.widget`](src/main/java/net/doge/ui/widget)                     | Shared Swing widgets and layouts                                                      |
+| [`net.doge.playback`](src/main/java/net/doge/playback)                       | Playback commands, queue order, audio processing, and GStreamer sessions              |
+| [`net.doge.lyrics`](src/main/java/net/doge/lyrics)                           | Lyric parsing, alignment, timing, and transliteration                                 |
+| [`net.doge.library`](src/main/java/net/doge/library)                         | Local tracks and ordered playlists                                                    |
+| [`net.doge.download`](src/main/java/net/doge/download)                       | Download jobs, state, and progress notifications                                      |
+| [`net.doge.catalog`](src/main/java/net/doge/catalog)                         | Resource models and cross-provider track matching                                     |
+| [`net.doge.sdk`](src/main/java/net/doge/sdk)                                 | Provider adapters, request aggregation, and platform-specific parameters              |
+| [`net.doge.config`](src/main/java/net/doge/config)                           | Configuration migration, validation, recovery, and codecs                             |
+| [`net.doge.infra`](src/main/java/net/doge/infra)                             | HTTP, files, cache, logging, and bundled data                                         |
+| [`net.doge.platform`](src/main/java/net/doge/platform)                       | Native file pickers, keyboard shortcuts, and timers                                   |
+| [`net.doge.i18n`](src/main/java/net/doge/i18n)                               | Language switching and localized strings                                              |
+| [`src/test/java/net/doge/tools/`](src/test/java/net/doge/tools)              | Resource generators and developer tools, excluded from the player JAR                 |
 | [`src/main/resources/`](src/main/resources)                                  | JAR manifest, default assets, Windows helper tools, and the Folia renderer            |
 | [`third-party/folia/`](third-party/folia)                                    | Folia snapshot, LIZI and IronTime sources, licenses, and renderer build scripts       |
 | [`lib/`](lib), [`plugin/curl-impersonate-env/`](plugin/curl-impersonate-env) | Local JARs referenced by Maven and scripts for building curl-impersonate              |
-| [`font/`](font), [`icon/`](icon), [`style/`](style)                          | Source assets used to generate the bundled fonts, icons, and themes                   |
+| [`font/`](font), [`icon/`](icon), [`theme/`](theme)                          | Source assets used to generate the bundled fonts, icons, and themes                   |
 | [`LightMusic-Updater/`](LightMusic-Updater)                                  | Standalone updater that verifies and extracts update packages and restarts the player |
 
 ### Code entry points
 
-- `App` calls `MainFrame.launch()`. The main window initializes the UI and coordinates playback, the library, search,
-  downloads, and
-  settings. [App.java](src/main/java/net/doge/App.java) · [MainFrame.java](src/main/java/net/doge/ui/MainFrame.java)
-- GStreamer handles audio and video decoding, channel balance, equalization, and spectrum analysis through a shared
-  playback session. [GstMediaSession.java](src/main/java/net/doge/entity/core/player/GstMediaSession.java)
+- [App](src/main/java/net/doge/App.java) delegates to [Bootstrap](src/main/java/net/doge/app/Bootstrap.java), which
+  prepares Swing and opens [MainFrame](src/main/java/net/doge/ui/shell/MainFrame.java) on the event dispatch thread.
+- [PlaybackController](src/main/java/net/doge/playback/PlaybackController.java) binds controls and lyrics to the active
+  session. [QueueOrder](src/main/java/net/doge/playback/queue/QueueOrder.java) shares the same next-track decision
+  across preloading and playback.
+- [GstMediaSession](src/main/java/net/doge/playback/engine/gstreamer/GstMediaSession.java) handles decoding, seeking,
+  audio processing, and spectrum analysis.
 - When switching sources, the request layer matches candidate tracks and tries to obtain a playable URL in match
-  order. [MusicUrlReq.java](src/main/java/net/doge/sdk/service/music/info/MusicUrlReq.java) · [MusicSourceMatcher.java](src/main/java/net/doge/sdk/service/music/info/entity/MusicSourceMatcher.java)
+  order. [MusicUrlReq.java](src/main/java/net/doge/sdk/service/music/info/MusicUrlReq.java) · [MusicSourceMatcher.java](src/main/java/net/doge/catalog/match/MusicSourceMatcher.java)
 - The lyric pipeline parses line-level and word-level timestamps and aligns secondary lyrics. The list follows the
   current line with spring animations, and the highlight renderer draws playback progress, text motion, and
-  glow. [LyricData.java](src/main/java/net/doge/entity/core/lyric/LyricData.java) · [LyricList.java](src/main/java/net/doge/ui/widget/list/LyricList.java) · [HighlightLyric.java](src/main/java/net/doge/ui/widget/lyric/HighlightLyric.java)
+  glow. [LyricData.java](src/main/java/net/doge/lyrics/LyricData.java) · [LyricList.java](src/main/java/net/doge/ui/lyrics/LyricList.java) · [HighlightLyric.java](src/main/java/net/doge/ui/lyrics/HighlightLyric.java)
 - For Folia styles, LightMusic sends lyrics, subtitles, the playback clock, and spectrum data to the embedded renderer.
   It saves style selections using stable
-  identifiers. [LyricListStyle.java](src/main/java/net/doge/constant/core/ui/lyric/LyricListStyle.java) · [FoliaTimeline.java](src/main/java/net/doge/ui/widget/lyric/folia/FoliaTimeline.java) · [FoliaLyricPanel.java](src/main/java/net/doge/ui/widget/lyric/folia/FoliaLyricPanel.java)
-- The main window saves and restores app state using the shared configuration
-  keys. [SettingDialog.java](src/main/java/net/doge/ui/widget/dialog/SettingDialog.java) · [ConfigConstants.java](src/main/java/net/doge/constant/core/config/ConfigConstants.java)
+  identifiers. [LyricListStyle.java](src/main/java/net/doge/ui/lyrics/LyricListStyle.java) · [FoliaTimeline.java](src/main/java/net/doge/ui/lyrics/folia/FoliaTimeline.java) · [FoliaLyricPanel.java](src/main/java/net/doge/ui/lyrics/folia/FoliaLyricPanel.java)
+- The main window saves and restores app state using configuration keys grouped by
+  feature. [SettingDialog.java](src/main/java/net/doge/ui/settings/SettingDialog.java) · [Configuration keys](src/main/java/net/doge/config/keys)
 
 ### Main dependencies
 
@@ -351,6 +451,7 @@ downloaded on first use. [Renderer source and build](third-party/folia/README.md
 | JCEF, Folia                                | Embedded Chromium and lyric animation rendering                                           |
 | OkHttp, Fastjson2, Jsoup                   | HTTP requests, JSON processing, and HTML parsing                                          |
 | jaudiotagger, FFmpeg                       | Audio metadata editing and media format conversion                                        |
+| JSVG                                       | Renders SVG icons at the display scale                                                    |
 | Thumbnailator, JH Labs, ImageIO extensions | Image resizing, filters, and WebP and JPEG decoding                                       |
 | Kuromoji, OpenCC4J, ICU4J                  | Japanese tokenization, Simplified and Traditional Chinese conversion, and text processing |
 | Lombok                                     | Compile-time generation of methods and constructors                                       |

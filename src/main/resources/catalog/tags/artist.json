@@ -1,0 +1,234 @@
+{
+  "": {
+    "ARTIST_RANK_LIST_NC": "1",
+    "HOT_ARTIST_LIST_KG": "0 0",
+    "ARTIST_RANK_QQ": "-100 -100 -100 -100",
+    "ARTIST_LIST_KW": "11",
+    "ALL_ARTIST_KW": "0 ",
+    "CAT_ARTIST_MG": "huayu-nan",
+    "CAT_ARTIST_QI": "  ",
+    "CAT_CV_ME": " "
+  },
+  "男": {
+    "CAT_ARTIST_NC": "1 -1 -1",
+    "HOT_ARTIST_LIST_KG": "1 0",
+    "ARTIST_RANK_QQ": "0 -100 -100 -100",
+    "CAT_ARTIST_QI": "  男"
+  },
+  "女": {
+    "CAT_ARTIST_NC": "2 -1 -1",
+    "HOT_ARTIST_LIST_KG": "2 0",
+    "ARTIST_RANK_QQ": "1 -100 -100 -100",
+    "CAT_ARTIST_QI": "  女"
+  },
+  "组合": {
+    "CAT_ARTIST_NC": "3 -1 -1",
+    "HOT_ARTIST_LIST_KG": "3 0",
+    "ARTIST_RANK_QQ": "2 -100 -100 -100",
+    "ARTIST_LIST_KW": "16",
+    "CAT_ARTIST_QI": "  组合"
+  },
+  "乐队": {
+    "CAT_ARTIST_QI": "  乐队"
+  },
+  "华语": {
+    "ARTIST_RANK_LIST_NC": "1",
+    "CAT_ARTIST_NC": "-1 7 -1",
+    "HOT_ARTIST_LIST_KG": "0 1",
+    "ARTIST_LIST_KW": "11"
+  },
+  "华语男": {
+    "CAT_ARTIST_NC": "1 7 -1",
+    "HOT_ARTIST_LIST_KG": "1 1",
+    "ALL_ARTIST_KW": "1 ",
+    "CAT_ARTIST_MG": "huayu-nan"
+  },
+  "华语女": {
+    "CAT_ARTIST_NC": "2 7 -1",
+    "HOT_ARTIST_LIST_KG": "2 1",
+    "ALL_ARTIST_KW": "2 ",
+    "CAT_ARTIST_MG": "huayu-nv"
+  },
+  "华语组合": {
+    "CAT_ARTIST_NC": "3 7 -1",
+    "HOT_ARTIST_LIST_KG": "3 1",
+    "ALL_ARTIST_KW": "3 ",
+    "CAT_ARTIST_MG": "huayu-group"
+  },
+  "内地": {
+    "ARTIST_RANK_QQ": "-100 -100 -100 200",
+    "CAT_ARTIST_QI": " 内地 "
+  },
+  "内地男": {
+    "ARTIST_RANK_QQ": "0 -100 -100 200",
+    "CAT_ARTIST_QI": " 内地 男"
+  },
+  "内地女": {
+    "ARTIST_RANK_QQ": "1 -100 -100 200",
+    "CAT_ARTIST_QI": " 内地 女"
+  },
+  "内地组合": {
+    "ARTIST_RANK_QQ": "2 -100 -100 200",
+    "CAT_ARTIST_QI": " 内地 组合"
+  },
+  "内地乐队": {
+    "CAT_ARTIST_QI": " 内地 乐队"
+  },
+  "港台": {
+    "ARTIST_RANK_QQ": "-100 -100 -100 2",
+    "CAT_ARTIST_QI": " 港台 "
+  },
+  "港台男": {
+    "ARTIST_RANK_QQ": "0 -100 -100 2",
+    "CAT_ARTIST_QI": " 港台 男"
+  },
+  "港台女": {
+    "ARTIST_RANK_QQ": "1 -100 -100 2",
+    "CAT_ARTIST_QI": " 港台 女"
+  },
+  "港台组合": {
+    "ARTIST_RANK_QQ": "2 -100 -100 2",
+    "CAT_ARTIST_QI": " 港台 组合"
+  },
+  "港台乐队": {
+    "CAT_ARTIST_QI": " 港台 乐队"
+  },
+  "欧美": {
+    "ARTIST_RANK_LIST_NC": "2",
+    "CAT_ARTIST_NC": "-1 96 -1",
+    "HOT_ARTIST_LIST_KG": "0 2",
+    "ARTIST_RANK_QQ": "-100 -100 -100 5",
+    "ARTIST_LIST_KW": "13",
+    "CAT_ARTIST_QI": " 欧美 "
+  },
+  "欧美男": {
+    "CAT_ARTIST_NC": "1 96 -1",
+    "HOT_ARTIST_LIST_KG": "1 2",
+    "ARTIST_RANK_QQ": "0 -100 -100 5",
+    "ALL_ARTIST_KW": "7 ",
+    "CAT_ARTIST_MG": "oumei-nan",
+    "CAT_ARTIST_QI": " 欧美 男"
+  },
+  "欧美女": {
+    "CAT_ARTIST_NC": "2 96 -1",
+    "HOT_ARTIST_LIST_KG": "2 2",
+    "ARTIST_RANK_QQ": "1 -100 -100 5",
+    "ALL_ARTIST_KW": "8 ",
+    "CAT_ARTIST_MG": "oumei-nv",
+    "CAT_ARTIST_QI": " 欧美 女"
+  },
+  "欧美组合": {
+    "CAT_ARTIST_NC": "3 96 -1",
+    "HOT_ARTIST_LIST_KG": "3 2",
+    "ARTIST_RANK_QQ": "2 -100 -100 5",
+    "ALL_ARTIST_KW": "9 ",
+    "CAT_ARTIST_MG": "oumei-group",
+    "CAT_ARTIST_QI": " 欧美 组合"
+  },
+  "欧美乐队": {
+    "CAT_ARTIST_QI": " 欧美 乐队"
+  },
+  "韩国": {
+    "ARTIST_RANK_LIST_NC": "3",
+    "CAT_ARTIST_NC": "-1 16 -1",
+    "HOT_ARTIST_LIST_KG": "0 6",
+    "ARTIST_RANK_QQ": "-100 -100 -100 3",
+    "CAT_ARTIST_QI": " 韩国 "
+  },
+  "韩国男": {
+    "CAT_ARTIST_NC": "1 16 -1",
+    "HOT_ARTIST_LIST_KG": "1 6",
+    "ARTIST_RANK_QQ": "0 -100 -100 3",
+    "CAT_ARTIST_QI": " 韩国 男"
+  },
+  "韩国女": {
+    "CAT_ARTIST_NC": "2 16 -1",
+    "HOT_ARTIST_LIST_KG": "2 6",
+    "ARTIST_RANK_QQ": "1 -100 -100 3",
+    "CAT_ARTIST_QI": " 韩国 女"
+  },
+  "韩国组合": {
+    "CAT_ARTIST_NC": "3 16 -1",
+    "HOT_ARTIST_LIST_KG": "3 6",
+    "ARTIST_RANK_QQ": "2 -100 -100 3",
+    "CAT_ARTIST_QI": " 韩国 组合"
+  },
+  "韩国乐队": {
+    "CAT_ARTIST_QI": " 韩国 乐队"
+  },
+  "日本": {
+    "ARTIST_RANK_LIST_NC": "4",
+    "CAT_ARTIST_NC": "-1 8 -1",
+    "HOT_ARTIST_LIST_KG": "0 5",
+    "ARTIST_RANK_QQ": "-100 -100 -100 4",
+    "CAT_ARTIST_QI": " 日本 "
+  },
+  "日本男": {
+    "CAT_ARTIST_NC": "1 8 -1",
+    "HOT_ARTIST_LIST_KG": "1 5",
+    "ARTIST_RANK_QQ": "0 -100 -100 4",
+    "CAT_ARTIST_QI": " 日本 男"
+  },
+  "日本女": {
+    "CAT_ARTIST_NC": "2 8 -1",
+    "HOT_ARTIST_LIST_KG": "2 5",
+    "ARTIST_RANK_QQ": "1 -100 -100 4",
+    "CAT_ARTIST_QI": " 日本 女"
+  },
+  "日本组合": {
+    "CAT_ARTIST_NC": "3 8 -1",
+    "HOT_ARTIST_LIST_KG": "3 5",
+    "ARTIST_RANK_QQ": "2 -100 -100 4",
+    "CAT_ARTIST_QI": " 日本 组合"
+  },
+  "日本乐队": {
+    "CAT_ARTIST_QI": " 日本 乐队"
+  },
+  "日韩": {
+    "HOT_ARTIST_LIST_KG": "0 3",
+    "ARTIST_LIST_KW": "12"
+  },
+  "日韩男": {
+    "HOT_ARTIST_LIST_KG": "1 3",
+    "ALL_ARTIST_KW": "4 ",
+    "CAT_ARTIST_MG": "rihan-nan"
+  },
+  "日韩女": {
+    "HOT_ARTIST_LIST_KG": "2 3",
+    "ALL_ARTIST_KW": "5 ",
+    "CAT_ARTIST_MG": "rihan-nv"
+  },
+  "日韩组合": {
+    "HOT_ARTIST_LIST_KG": "3 3",
+    "ALL_ARTIST_KW": "6 ",
+    "CAT_ARTIST_MG": "rihan-group"
+  },
+  "其他": {
+    "CAT_ARTIST_NC": "-1 0 -1",
+    "HOT_ARTIST_LIST_KG": "0 4",
+    "ARTIST_RANK_QQ": "-100 -100 -100 6",
+    "ALL_ARTIST_KW": "10 ",
+    "CAT_ARTIST_QI": " 其他 "
+  },
+  "其他男": {
+    "CAT_ARTIST_NC": "1 0 -1",
+    "HOT_ARTIST_LIST_KG": "1 4",
+    "ARTIST_RANK_QQ": "0 -100 -100 6",
+    "CAT_ARTIST_QI": " 其他 男"
+  },
+  "其他女": {
+    "CAT_ARTIST_NC": "2 0 -1",
+    "HOT_ARTIST_LIST_KG": "2 4",
+    "ARTIST_RANK_QQ": "1 -100 -100 6",
+    "CAT_ARTIST_QI": " 其他 女"
+  },
+  "其他组合": {
+    "CAT_ARTIST_NC": "3 0 -1",
+    "HOT_ARTIST_LIST_KG": "3 4",
+    "ARTIST_RANK_QQ": "2 -100 -100 6",
+    "CAT_ARTIST_QI": " 其他 组合"
+  },
+  "其他乐队": {
+    "CAT_ARTIST_QI": " 其他 乐队"
+  }
+}

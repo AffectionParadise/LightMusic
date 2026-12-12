@@ -1,147 +1,152 @@
 package net.doge.ui.widget.list.transferhandler;
 
-import net.doge.util.core.log.LogUtil;
-import net.doge.util.core.math.MathUtil;
-
 import javax.swing.*;
-import java.awt.datatransfer.DataFlavor;
-import java.awt.datatransfer.Transferable;
-import java.awt.datatransfer.UnsupportedFlavorException;
-import java.util.ArrayList;
-import java.util.List;
+import java.awt.datatransfer.*;
+import java.util.BitSet;
+import java.util.function.BooleanSupplier;
+import java.util.function.Consumer;
+import java.util.function.IntUnaryOperator;
 
-/**
- * 泛型 TransferHandler，支持任意类型 T 的 JList 内部拖拽排序。
- * <p>
- * 要求：JList 的 Model 必须是 DefaultListModel<T>，且 T 正确重写 equals() 和 hashCode()。
- *
- * @param <T> 列表元素的类型
- */
-public class ListItemTransferHandler<T> extends TransferHandler {
-    // 自定义 DataFlavor，利用 JVM 本地对象传递 ArrayList<T>
-    private final DataFlavor listFlavor;
-    // 暂存被拖拽的数据（用于 exportDone 清理）
-    private List<T> draggedItems;
+// 同一可编辑列表内按原始索引稳定重排，重复曲目也能追踪到准确位置
+public final class ListItemTransferHandler<T> extends TransferHandler {
+    private static final DataFlavor FLAVOR = new DataFlavor(
+            DataFlavor.javaJVMLocalObjectMimeType + ";class=" + ListItemTransferHandler.class.getName(), "LightMusic list");
+    private final JList<T> list;
+    private final BooleanSupplier allowed;
+    private final Consumer<IntUnaryOperator> remap;
+    private Transferable active;
+    private int[] indices, undoOrder, undoSelection;
+    private Object[] before, after;
 
-    public ListItemTransferHandler() {
-        // 关键：DataFlavor 的 class 参数指定为 ArrayList.class，
-        // 因为传递的是 ArrayList 实例（泛型擦除不影响运行时）
-        listFlavor = new DataFlavor(DataFlavor.javaJVMLocalObjectMimeType + ";class=java.util.ArrayList", "List of Items");
+    public ListItemTransferHandler(JList<T> list, BooleanSupplier allowed, Consumer<IntUnaryOperator> remap) {
+        this.list = list;
+        this.allowed = allowed;
+        this.remap = remap;
+    }
+
+    public boolean enabled() {
+        return allowed.getAsBoolean() && list.getModel() instanceof DefaultListModel;
     }
 
     @Override
-    protected Transferable createTransferable(JComponent c) {
-        @SuppressWarnings("unchecked")
-        JList<T> list = (JList<T>) c;
-        List<T> selectedValues = list.getSelectedValuesList();
-
-        if (selectedValues == null || selectedValues.isEmpty()) return null;
-
-        // 保存一份副本，用于后续删除
-        draggedItems = new ArrayList<>(selectedValues);
-
-        return new Transferable() {
-            @Override
+    protected Transferable createTransferable(JComponent component) {
+        if (!enabled() || list.isSelectionEmpty()) return null;
+        indices = list.getSelectedIndices();
+        before = ((DefaultListModel<?>) list.getModel()).toArray();
+        return active = new Transferable() {
             public DataFlavor[] getTransferDataFlavors() {
-                return new DataFlavor[]{listFlavor};
+                return new DataFlavor[]{FLAVOR};
             }
 
-            @Override
             public boolean isDataFlavorSupported(DataFlavor flavor) {
-                return listFlavor.equals(flavor);
+                return FLAVOR.equals(flavor);
             }
-
-            @Override
             public Object getTransferData(DataFlavor flavor) throws UnsupportedFlavorException {
-                if (isDataFlavorSupported(flavor)) return draggedItems;  // 直接返回 ArrayList<T>
-                throw new UnsupportedFlavorException(flavor);
+                if (!isDataFlavorSupported(flavor)) throw new UnsupportedFlavorException(flavor);
+                return ListItemTransferHandler.this;
             }
         };
     }
 
     @Override
     public boolean canImport(TransferSupport support) {
-        // 仅接受我们自定义的 flavor 并检查目标组件是否为 JList
-        if (!support.isDataFlavorSupported(listFlavor) || !(support.getComponent() instanceof JList)) return false;
-
-        // 检查目标 JList 的 Model 是否为 DefaultListModel（可变模型）
-        JList<?> list = (JList<?>) support.getComponent();
-        if (!(list.getModel() instanceof DefaultListModel)) return false;
-
-        // 不允许拖拽到空白区域（索引 -1）
-        JList.DropLocation dropLocation = (JList.DropLocation) support.getDropLocation();
-        return dropLocation.getIndex() != -1;
+        return support.isDrop() && support.getComponent() == list && active != null && enabled()
+                && support.isDataFlavorSupported(FLAVOR) && ((JList.DropLocation) support.getDropLocation()).getIndex() >= 0;
     }
 
     @Override
     public boolean importData(TransferSupport support) {
         if (!canImport(support)) return false;
-
-        // 获取目标 JList 及其模型
-        @SuppressWarnings("unchecked")
-        JList<T> targetList = (JList<T>) support.getComponent();
-        @SuppressWarnings("unchecked")
-        DefaultListModel<T> model = (DefaultListModel<T>) targetList.getModel();
-
-        JList.DropLocation dropLocation = (JList.DropLocation) support.getDropLocation();
-        int targetIndex = dropLocation.getIndex();
-
-        // 获取拖拽的数据（List<T>）
-        Transferable transferable = support.getTransferable();
-        List<T> sourceItems;
         try {
-            sourceItems = (List<T>) transferable.getTransferData(listFlavor);
-        } catch (Exception e) {
-            LogUtil.error(e);
+            if (support.getTransferable().getTransferData(FLAVOR) != this) return false;
+        } catch (UnsupportedFlavorException | java.io.IOException ex) {
             return false;
         }
+        return move(((JList.DropLocation) support.getDropLocation()).getIndex());
+    }
 
-        if (sourceItems.isEmpty()) return false;
+    // 播放队列的“下一首”也按原始位置移动，以免按相等性误删另一条记录
+    public boolean moveSelectionTo(int drop) {
+        if (createTransferable(list) == null) return false;
+        try {
+            return move(drop);
+        } finally {
+            exportDone(list, active, MOVE);
+        }
+    }
 
-        // ----- 核心：从模型中删除源数据，然后在目标位置插入 -----
-        // 1. 记录被删除元素的索引（用于修正目标位置）
-        List<Integer> removedIndices = new ArrayList<>();
-        for (T item : sourceItems) {
-            int index = model.indexOf(item);
-            if (index != -1) {
-                removedIndices.add(index);
-                model.remove(index);
+    // drop 是移动前的插入间隙，先生成新位置到旧位置的映射
+    boolean move(int drop) {
+        if (!matches(before) || drop < 0 || drop > before.length) return false;
+        BitSet moving = new BitSet();
+        for (int index : indices) moving.set(index);
+        int[] order = new int[before.length], selection = new int[indices.length];
+        int next = 0;
+        for (int i = 0; i <= order.length; i++) {
+            if (i == drop) {
+                for (int k = 0; k < indices.length; k++) {
+                    selection[k] = next;
+                    order[next++] = indices[k];
+                }
             }
+            if (i < order.length && !moving.get(i)) order[next++] = i;
         }
-
-        // 2. 修正目标插入索引
-        //    如果目标位置位于某个被删除元素之后，则目标索引需要减去前面已删除的数量
-        int adjustment = 0;
-        for (int removedIndex : removedIndices) {
-            if (targetIndex > removedIndex) adjustment++;
-        }
-        int finalInsertIndex = targetIndex - adjustment;
-
-        // 边界保护
-        finalInsertIndex = MathUtil.clamp(finalInsertIndex, 0, model.getSize());
-
-        // 3. 按原始顺序插入到新位置
-        int insertPos = finalInsertIndex;
-        for (T item : sourceItems) {
-            model.add(insertPos, item);
-            insertPos++;
-        }
-
-        // 4. 选中新插入的项目
-        int start = finalInsertIndex, end = finalInsertIndex + sourceItems.size() - 1;
-        targetList.setSelectionInterval(start, end);
-
+        if (java.util.Arrays.equals(selection, indices)) return false;
+        undoOrder = apply(before, order, selection);
+        undoSelection = indices;
+        after = ((DefaultListModel<?>) list.getModel()).toArray();
         return true;
+    }
+
+    // 校验对象身份，异步刷新、删除或切换模型后禁止用旧快照覆盖当前内容
+    private boolean matches(Object[] snapshot) {
+        if (snapshot == null || !enabled() || list.getModel().getSize() != snapshot.length) return false;
+        for (int i = 0; i < snapshot.length; i++)
+            if (list.getModel().getElementAt(i) != snapshot[i]) return false;
+        return true;
+    }
+
+    @SuppressWarnings("unchecked")
+    private int[] apply(Object[] snapshot, int[] order, int[] selection) {
+        DefaultListModel<T> model = (DefaultListModel<T>) list.getModel();
+        int[] inverse = new int[order.length];
+        list.setValueIsAdjusting(true);
+        try {
+            for (int i = 0; i < order.length; i++) {
+                inverse[order[i]] = i;
+                if (order[i] != i) model.set(i, (T) snapshot[order[i]]);
+            }
+            remap.accept(i -> i >= 0 && i < inverse.length ? inverse[i] : i);
+            list.setSelectedIndices(selection);
+            list.ensureIndexIsVisible(selection[0]);
+        } finally {
+            list.setValueIsAdjusting(false);
+        }
+        return inverse;
+    }
+
+    public boolean undo() {
+        if (!matches(after)) return false;
+        apply(after, undoOrder, undoSelection);
+        reset();
+        return true;
+    }
+
+    public void reset() {
+        before = after = null;
+        indices = undoOrder = undoSelection = null;
+        active = null;
     }
 
     @Override
     protected void exportDone(JComponent source, Transferable data, int action) {
-        // 清理引用，帮助 GC
-        draggedItems = null;
+        active = null;
+        before = null;
+        indices = null;
     }
 
     @Override
-    public int getSourceActions(JComponent c) {
-        return MOVE;  // 移动操作
+    public int getSourceActions(JComponent component) {
+        return enabled() ? MOVE : NONE;
     }
 }

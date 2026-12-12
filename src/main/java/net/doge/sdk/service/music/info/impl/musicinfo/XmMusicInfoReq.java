@@ -1,10 +1,10 @@
 package net.doge.sdk.service.music.info.impl.musicinfo;
 
 import com.alibaba.fastjson2.JSONObject;
-import net.doge.constant.core.async.GlobalExecutors;
-import net.doge.entity.service.NetMusicInfo;
+import net.doge.sdk.common.concurrent.SdkTasks;
+import net.doge.catalog.model.NetMusicInfo;
 import net.doge.sdk.util.SdkUtil;
-import net.doge.util.core.http.HttpRequest;
+import net.doge.infra.http.HttpRequest;
 
 import java.awt.image.BufferedImage;
 import java.util.HashMap;
@@ -43,7 +43,7 @@ public class XmMusicInfoReq {
         if (!musicInfo.hasAlbumId()) musicInfo.setAlbumId(albumInfo.getString("albumId"));
         if (!musicInfo.hasDuration()) musicInfo.setDuration(trackInfo.getDouble("duration"));
         if (!musicInfo.hasAlbumImage()) {
-            GlobalExecutors.imageExecutor.execute(() -> {
+            SdkTasks.loadImage(() -> {
                 BufferedImage albumImage = SdkUtil.getImageFromUrl("https:" + trackInfo.getString("coverPath"));
                 musicInfo.cacheAlbumImage(albumImage);
                 musicInfo.callback();

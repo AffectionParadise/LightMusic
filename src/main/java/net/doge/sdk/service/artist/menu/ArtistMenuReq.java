@@ -1,8 +1,12 @@
 package net.doge.sdk.service.artist.menu;
 
-import net.doge.constant.service.source.NetResourceSource;
-import net.doge.entity.service.*;
-import net.doge.sdk.common.entity.CommonResult;
+import net.doge.catalog.model.NetAlbumInfo;
+import net.doge.catalog.model.NetArtistInfo;
+import net.doge.catalog.model.NetMvInfo;
+import net.doge.catalog.model.NetRadioInfo;
+import net.doge.catalog.model.NetUserInfo;
+import net.doge.catalog.source.NetResourceSource;
+import net.doge.catalog.query.CommonResult;
 import net.doge.sdk.service.artist.menu.impl.*;
 
 public class ArtistMenuReq {

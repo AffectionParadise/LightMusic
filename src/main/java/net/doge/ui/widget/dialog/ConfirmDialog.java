@@ -1,10 +1,10 @@
 package net.doge.ui.widget.dialog;
 
+import net.doge.ui.typography.SwingText;
+
 import lombok.Getter;
-import net.doge.constant.core.ui.dialog.ConfirmDialogOptions;
-import net.doge.constant.core.ui.style.UIStyleStorage;
-import net.doge.entity.core.ui.UIStyle;
-import net.doge.ui.MainFrame;
+import net.doge.ui.theme.ThemeManager;
+import net.doge.ui.theme.Theme;
 import net.doge.ui.core.layout.HDFlowLayout;
 import net.doge.ui.widget.border.HDEmptyBorder;
 import net.doge.ui.widget.button.DialogButton;
@@ -14,8 +14,7 @@ import net.doge.ui.widget.label.CustomLabel;
 import net.doge.ui.widget.panel.CustomPanel;
 import net.doge.ui.widget.scrollpane.CustomScrollPane;
 import net.doge.util.core.StringUtil;
-import net.doge.util.core.text.HtmlUtil;
-import net.doge.util.ui.ScaleUtil;
+import net.doge.infra.image.ScaleUtil;
 
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
@@ -26,7 +25,7 @@ import java.awt.*;
  * @description 自定义用户交互对话框
  * @date 2021/1/5
  */
-public class ConfirmDialog extends AbstractShadowDialog {
+public class ConfirmDialog extends AbstractShadowDialog<Window> {
     private final int MAX_WIDTH = ScaleUtil.scale(900);
     private final int MAX_HEIGHT = ScaleUtil.scale(600);
 
@@ -46,31 +45,31 @@ public class ConfirmDialog extends AbstractShadowDialog {
     private final CustomCheckBox checkBox = new CustomCheckBox();
     private final CustomPanel buttonPanel = new CustomPanel();
 
-    public ConfirmDialog(MainFrame f, String message) {
+    public ConfirmDialog(Window f, String message) {
         this(f, message, null);
     }
 
-    public ConfirmDialog(MainFrame f, String message, String yesText) {
+    public ConfirmDialog(Window f, String message, String yesText) {
         this(f, message, yesText, null);
     }
 
-    public ConfirmDialog(MainFrame f, String message, String yesText, String noText) {
+    public ConfirmDialog(Window f, String message, String yesText, String noText) {
         this(f, message, yesText, noText, null);
     }
 
-    public ConfirmDialog(MainFrame f, String message, String yesText, String noText, String cancelText) {
+    public ConfirmDialog(Window f, String message, String yesText, String noText, String cancelText) {
         this(f, message, yesText, noText, cancelText, false, null);
     }
 
-    public ConfirmDialog(MainFrame f, String message, String yesText, String noText, boolean showCheck, String checkText) {
+    public ConfirmDialog(Window f, String message, String yesText, String noText, boolean showCheck, String checkText) {
         this(f, message, yesText, noText, null, showCheck, checkText);
     }
 
-    public ConfirmDialog(MainFrame f, String message, String yesText, String noText, String cancelText, boolean showCheck, String checkText) {
+    public ConfirmDialog(Window f, String message, String yesText, String noText, String cancelText, boolean showCheck, String checkText) {
         super(f, true);
         this.message = message;
 
-        Color textColor = UIStyleStorage.currUIStyle.getTextColor();
+        Color textColor = ThemeManager.target().text;
         yes = new DialogButton(yesText, textColor);
         no = new DialogButton(noText, textColor);
         cancel = new DialogButton(cancelText, textColor);
@@ -112,16 +111,16 @@ public class ConfirmDialog extends AbstractShadowDialog {
         updateBgImg();
         setLocationRelativeTo(null);
 
-        f.currDialogs.add(this);
+        trackVisibility(true);
         setVisible(true);
     }
 
     private void initView() {
-        UIStyle style = UIStyleStorage.currUIStyle;
-        Color textColor = style.getTextColor();
+        Theme theme = ThemeManager.displayed();
+        Color textColor = theme.getTextColor();
 
         checkBox.setForeground(textColor);
-        checkBox.updateIconStyle();
+        checkBox.updateIconTheme();
         checkPanel.add(checkBox);
         checkPanel.setVisible(showCheck);
         HDEmptyBorder eb = new HDEmptyBorder(0, 0, 20, 0);
@@ -133,7 +132,7 @@ public class ConfirmDialog extends AbstractShadowDialog {
         messagePanel.setMaximumSize(d);
         messagePanel.setLayout(new BoxLayout(messagePanel, BoxLayout.Y_AXIS));
 
-        messageLabel.setText(HtmlUtil.renderFontFallback(HtmlUtil.wrapLineByWidth(message, d.width, messageLabel.getFont().getSize())));
+        messageLabel.setText(SwingText.renderFontFallback(SwingText.wrapLineByWidth(message, d.width, messageLabel.getFont().getSize())));
         messageLabel.setForeground(textColor);
         messagePanel.add(messageLabel);
         messagePanel.setBorder(eb);

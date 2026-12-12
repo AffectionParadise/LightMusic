@@ -1,8 +1,7 @@
 package net.doge.sdk.service.music.tag;
 
-import net.doge.constant.core.lang.I18n;
-import net.doge.constant.service.tag.Tags;
-import net.doge.sdk.common.entity.executor.MultiRunnableExecutor;
+import net.doge.catalog.tag.Tags;
+import net.doge.sdk.service.tag.TagLoader;
 import net.doge.sdk.service.music.tag.impl.programtag.MeProgramTagReq;
 
 public class ProgramTagReq {
@@ -22,12 +21,8 @@ public class ProgramTagReq {
      * @return
      */
     public void initProgramTag() {
-        // 猫耳 猫耳
-        Tags.programTags.put(I18n.getText("defaultTag"), new String[]{"", ""});
-
-        MultiRunnableExecutor executor = new MultiRunnableExecutor();
-        executor.submit(() -> MeProgramTagReq.getInstance().initExpProgramTag());
-        executor.submit(() -> MeProgramTagReq.getInstance().initProgramIndexTag());
-        executor.await();
+        TagLoader.load(Tags.PROGRAM,
+                MeProgramTagReq.getInstance()::initExpProgramTag,
+                MeProgramTagReq.getInstance()::initProgramIndexTag);
     }
 }

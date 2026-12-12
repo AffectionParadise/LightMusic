@@ -1,9 +1,9 @@
 package net.doge.sdk.service.radio.search;
 
-import net.doge.constant.service.source.NetResourceSource;
-import net.doge.entity.service.NetRadioInfo;
-import net.doge.sdk.common.entity.CommonResult;
-import net.doge.sdk.common.entity.executor.MultiCommonResultCallableExecutor;
+import net.doge.catalog.source.NetResourceSource;
+import net.doge.catalog.model.NetRadioInfo;
+import net.doge.catalog.query.CommonResult;
+import net.doge.sdk.common.concurrent.MultiCommonResultCallableExecutor;
 import net.doge.sdk.service.radio.search.impl.DbRadioSearchReq;
 import net.doge.sdk.service.radio.search.impl.MeRadioSearchReq;
 import net.doge.sdk.service.radio.search.impl.NcRadioSearchReq;

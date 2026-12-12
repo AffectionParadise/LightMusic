@@ -1,9 +1,10 @@
 package net.doge.ui.widget.box;
 
 import lombok.Getter;
+import net.doge.ui.UiAppearance;
 import net.doge.ui.widget.base.ExtendedOpacitySupported;
-import net.doge.util.ui.GraphicsUtil;
-import net.doge.util.ui.SwingUtil;
+import net.doge.infra.image.GraphicsUtil;
+import net.doge.ui.core.SwingUtil;
 
 import javax.swing.*;
 import java.awt.*;
@@ -19,6 +20,7 @@ public class CustomBox extends Box implements ExtendedOpacitySupported {
 
     public CustomBox(int axis) {
         super(axis);
+        UiAppearance.track(this);
     }
 
     public static CustomBox createHorizontalBox() {

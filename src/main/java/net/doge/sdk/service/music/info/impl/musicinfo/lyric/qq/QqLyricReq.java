@@ -1,15 +1,15 @@
 package net.doge.sdk.service.music.info.impl.musicinfo.lyric.qq;
 
 import com.alibaba.fastjson2.JSONObject;
-import net.doge.constant.core.lyric.LyricPattern;
-import net.doge.entity.service.NetMusicInfo;
+import net.doge.lyrics.LyricPattern;
+import net.doge.catalog.model.NetMusicInfo;
 import net.doge.sdk.common.SdkCommon;
 import net.doge.sdk.service.music.info.impl.musicinfo.lyric.qq.decoder.QrcDecoder;
 import net.doge.util.core.RegexUtil;
 import net.doge.util.core.StringUtil;
 import net.doge.util.core.array.ArrayUtil;
 import net.doge.util.core.crypto.CryptoUtil;
-import net.doge.util.core.http.HttpRequest;
+import net.doge.infra.http.HttpRequest;
 import net.doge.util.core.text.HtmlUtil;
 import net.doge.util.media.DurationUtil;
 import org.jsoup.Jsoup;

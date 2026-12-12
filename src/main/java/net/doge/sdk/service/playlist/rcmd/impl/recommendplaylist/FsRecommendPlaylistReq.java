@@ -1,15 +1,16 @@
 package net.doge.sdk.service.playlist.rcmd.impl.recommendplaylist;
 
-import net.doge.constant.core.async.GlobalExecutors;
-import net.doge.constant.service.source.NetResourceSource;
-import net.doge.constant.service.tag.TagModule;
-import net.doge.constant.service.tag.Tags;
-import net.doge.entity.service.NetPlaylistInfo;
-import net.doge.sdk.common.entity.CommonResult;
+import net.doge.sdk.common.concurrent.SdkTasks;
+import net.doge.catalog.source.NetResourceSource;
+import net.doge.catalog.tag.TagModule;
+import net.doge.catalog.tag.Tags;
+import net.doge.catalog.tag.TagTable;
+import net.doge.catalog.model.NetPlaylistInfo;
+import net.doge.catalog.query.CommonResult;
 import net.doge.sdk.util.SdkUtil;
 import net.doge.util.core.RegexUtil;
 import net.doge.util.core.StringUtil;
-import net.doge.util.core.http.HttpRequest;
+import net.doge.infra.http.HttpRequest;
 import org.jsoup.Jsoup;
 import org.jsoup.nodes.Document;
 import org.jsoup.nodes.Element;
@@ -41,9 +42,9 @@ public class FsRecommendPlaylistReq {
     public CommonResult<NetPlaylistInfo> getNewPlaylists(String tag, int page, int limit) {
         List<NetPlaylistInfo> r = new ArrayList<>();
         int t = 0;
-        String[] s = Tags.recPlaylistTags.get(tag);
+        TagTable.Entry entry = Tags.REC_PLAYLIST.find(tag);
 
-        String param = s[TagModule.NEW_PLAYLIST_FS];
+        String param = entry.value(TagModule.NEW_PLAYLIST_FS);
         if (StringUtil.notEmpty(param)) {
             Map<String, Object> params = new HashMap<>();
             params.put("tagName", param.trim());
@@ -79,7 +80,7 @@ public class FsRecommendPlaylistReq {
                 playlistInfo.setCreatorId(creatorId);
                 playlistInfo.setPlayCount(playCount);
                 playlistInfo.setCoverImgThumbUrl(coverImgThumbUrl);
-                GlobalExecutors.imageExecutor.execute(() -> {
+                SdkTasks.loadImage(() -> {
                     BufferedImage coverImgThumb = SdkUtil.extractCover(coverImgThumbUrl);
                     playlistInfo.setCoverImgThumb(coverImgThumb);
                 });

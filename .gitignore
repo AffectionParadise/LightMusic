@@ -8,7 +8,12 @@ target/
 /cache/
 /download/
 /config.lmd
+/config.lmd.bak
+/config-damaged-*.lmd
+/lightmusic-*.tmp
 /resource/folia/
+/resource/themes/
+/resource/customStyle/
 
 ### IntelliJ IDEA ###
 .idea/modules.xml

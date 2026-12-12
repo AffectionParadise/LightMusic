@@ -1,12 +1,12 @@
 package net.doge.sdk.service.music.info.impl.musicinfo;
 
 import com.alibaba.fastjson2.JSONObject;
-import net.doge.constant.core.async.GlobalExecutors;
-import net.doge.entity.service.NetMusicInfo;
+import net.doge.sdk.common.concurrent.SdkTasks;
+import net.doge.catalog.model.NetMusicInfo;
 import net.doge.sdk.common.SdkCommon;
-import net.doge.sdk.common.builder.KgReqBuilder;
-import net.doge.sdk.common.opt.kg.KgReqOptEnum;
-import net.doge.sdk.common.opt.kg.KgReqOptsBuilder;
+import net.doge.sdk.provider.kg.KgReqBuilder;
+import net.doge.sdk.provider.kg.KgReqOptEnum;
+import net.doge.sdk.provider.kg.KgReqOptsBuilder;
 import net.doge.sdk.service.music.info.impl.musicinfo.lyric.kg.KgLyricReq;
 import net.doge.sdk.util.SdkUtil;
 
@@ -56,7 +56,7 @@ public class KgMusicInfoReq {
 //        if (!musicInfo.hasAlbumName()) musicInfo.setAlbumName(songData.getString("albumname"));
 //        if (!musicInfo.hasAlbumId()) musicInfo.setAlbumId(songData.getString("recommend_album_id"));
 //        if (!musicInfo.hasAlbumImage()) {
-//            GlobalExecutors.imageExecutor.execute(() -> {
+//            SdkTasks.loadImage(() -> {
 //                BufferedImage albumImage = SdkUtil.getImageFromUrl(info.getString("image").replace("/{size}", ""));
 //                FileUtil.mkDir(SimplePath.IMG_CACHE_PATH);
 //                ImageUtil.toFile(albumImage, SimplePath.IMG_CACHE_PATH + musicInfo.toAlbumImageFileName());
@@ -81,7 +81,7 @@ public class KgMusicInfoReq {
         if (!musicInfo.hasAlbumName()) musicInfo.setAlbumName(songData.getString("albumname"));
         if (!musicInfo.hasAlbumId()) musicInfo.setAlbumId(songData.getString("recommend_album_id"));
         if (!musicInfo.hasAlbumImage()) {
-            GlobalExecutors.imageExecutor.execute(() -> {
+            SdkTasks.loadImage(() -> {
                 BufferedImage albumImage = SdkUtil.getImageFromUrl(info.getString("image").replace("/{size}", ""));
                 musicInfo.cacheAlbumImage(albumImage);
                 musicInfo.callback();

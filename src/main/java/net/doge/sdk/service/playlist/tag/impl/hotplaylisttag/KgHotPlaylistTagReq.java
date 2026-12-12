@@ -2,13 +2,13 @@ package net.doge.sdk.service.playlist.tag.impl.hotplaylisttag;
 
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
-import net.doge.constant.service.tag.TagModule;
-import net.doge.constant.service.tag.Tags;
+import net.doge.catalog.tag.TagModule;
+import net.doge.catalog.tag.TagTable;
 import net.doge.sdk.common.SdkCommon;
-import net.doge.sdk.common.opt.kg.KgReqOptEnum;
-import net.doge.sdk.common.opt.kg.KgReqOptsBuilder;
+import net.doge.sdk.provider.kg.KgReqOptEnum;
+import net.doge.sdk.provider.kg.KgReqOptsBuilder;
 import net.doge.util.core.RegexUtil;
-import net.doge.util.core.http.HttpRequest;
+import net.doge.infra.http.HttpRequest;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -34,8 +34,7 @@ public class KgHotPlaylistTagReq {
      *
      * @return
      */
-    public void initHotPlaylistTag() {
-        int c = Tags.hotPlaylistIndices.length;
+    public void initHotPlaylistTag(TagTable.Builder entries) {
         Map<String, Object> params = new HashMap<>();
         params.put("is_smarty", 1);
         String playlistTagBody = HttpRequest.get(PLAYLIST_TAG_KG_API)
@@ -52,8 +51,7 @@ public class KgHotPlaylistTagReq {
                 String name = tagJson.getString("name");
                 String id = tagJson.getString("id");
 
-                if (!Tags.hotPlaylistTags.containsKey(name)) Tags.hotPlaylistTags.put(name, new String[c]);
-                Tags.hotPlaylistTags.get(name)[TagModule.TOP_PLAYLIST_KG] = id;
+                entries.put(name, TagModule.TOP_PLAYLIST_KG, id);
             }
         }
     }
@@ -63,8 +61,7 @@ public class KgHotPlaylistTagReq {
      *
      * @return
      */
-    public void initIpTag() {
-        int c = Tags.hotPlaylistIndices.length;
+    public void initIpTag(TagTable.Builder entries) {
         Map<KgReqOptEnum, Object> options = KgReqOptsBuilder.androidGet(IP_TAG_KG_API);
         String tagBody = SdkCommon.kgRequest(null, null, options)
                 .header("x-router", "yuekucategory.kugou.com")
@@ -76,8 +73,7 @@ public class KgHotPlaylistTagReq {
             String id = RegexUtil.getGroup1("ip_id%3D(\\d+)", tag.getString("special_link"));
             String name = tag.getString("name");
 
-            if (!Tags.hotPlaylistTags.containsKey(name)) Tags.hotPlaylistTags.put(name, new String[c]);
-            Tags.hotPlaylistTags.get(name)[TagModule.IP_PLAYLIST_KG] = id;
+            entries.put(name, TagModule.IP_PLAYLIST_KG, id);
         }
     }
 }

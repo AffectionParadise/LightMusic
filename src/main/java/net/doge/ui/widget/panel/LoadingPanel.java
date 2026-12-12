@@ -1,12 +1,12 @@
 package net.doge.ui.widget.panel;
 
-import net.doge.constant.core.ui.Fonts;
-import net.doge.ui.MainFrame;
+import net.doge.ui.theme.ThemeManager;
+import net.doge.ui.typography.Fonts;
 import net.doge.ui.widget.label.CustomLabel;
 import net.doge.ui.widget.panel.base.BasePanel;
 import net.doge.ui.widget.panel.listener.LoadingPanelMouseListener;
-import net.doge.util.ui.GraphicsUtil;
-import net.doge.util.ui.ScaleUtil;
+import net.doge.infra.image.GraphicsUtil;
+import net.doge.infra.image.ScaleUtil;
 
 import javax.swing.*;
 import java.awt.*;
@@ -19,19 +19,14 @@ import java.awt.*;
 public class LoadingPanel extends BasePanel {
     private final Font textFont = Fonts.NORMAL_MEDIUM;
 
-    //    private RotatableIcon icon;
     private final CustomLabel label = new CustomLabel();
 
     private boolean closing;
     private float bgAlpha;
     private final float destBgAlpha = 0.7f;
     private Timer showTimer;
-    //    private Timer rotationTimer;
 
-    private final MainFrame f;
-
-    public LoadingPanel(MainFrame f) {
-        this.f = f;
+    public LoadingPanel() {
         init();
     }
 
@@ -55,7 +50,6 @@ public class LoadingPanel extends BasePanel {
                 if (bgAlpha <= 0f) {
                     setVisible(false);
                     showTimer.stop();
-//                rotationTimer.stop();
                 }
             } else {
                 bgAlpha = Math.min(destBgAlpha, bgAlpha + 0.02f);
@@ -64,13 +58,6 @@ public class LoadingPanel extends BasePanel {
             }
             repaint();
         });
-//        // 图标旋转动画
-//        rotationTimer = new Timer(60, e -> {
-//            if (icon == null) return;
-//            double angle = icon.getAngle();
-//            icon.setAngle((angle + 1) % 360);
-//            label.repaint();
-//        });
     }
 
     public void start() {
@@ -82,7 +69,6 @@ public class LoadingPanel extends BasePanel {
         }
         closing = false;
         showTimer.start();
-//        rotationTimer.start();
     }
 
     public void stop() {
@@ -110,7 +96,7 @@ public class LoadingPanel extends BasePanel {
         Graphics2D g2d = GraphicsUtil.setup(g);
         int pw = getWidth(), ph = getHeight();
         // 画背景
-        g2d.setColor(f.globalPanel.getBgDominantColor());
+        g2d.setColor(ThemeManager.colors().overlay);
         GraphicsUtil.srcOver(g2d, bgAlpha);
         g2d.fillRect(0, 0, pw, ph);
     }

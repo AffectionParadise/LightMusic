@@ -1,6 +1,6 @@
 package net.doge.ui.widget.button;
 
-import net.doge.constant.core.ui.Fonts;
+import net.doge.ui.typography.Fonts;
 
 import javax.swing.*;
 import java.awt.*;

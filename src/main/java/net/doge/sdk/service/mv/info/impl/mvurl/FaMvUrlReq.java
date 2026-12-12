@@ -1,7 +1,7 @@
 package net.doge.sdk.service.mv.info.impl.mvurl;
 
-import net.doge.entity.service.NetMvInfo;
-import net.doge.util.core.http.HttpRequest;
+import net.doge.catalog.model.NetMvInfo;
+import net.doge.infra.http.HttpRequest;
 import net.doge.util.core.net.UrlUtil;
 import org.jsoup.Jsoup;
 import org.jsoup.nodes.Document;

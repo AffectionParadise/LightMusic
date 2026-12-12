@@ -1,15 +1,15 @@
 package net.doge.sdk.service.user.info.impl;
 
-import net.doge.constant.core.async.GlobalExecutors;
-import net.doge.constant.service.source.NetResourceSource;
-import net.doge.entity.service.NetMusicInfo;
-import net.doge.entity.service.NetUserInfo;
-import net.doge.sdk.common.entity.CommonResult;
-import net.doge.sdk.common.entity.executor.MultiCommonResultCallableExecutor;
+import net.doge.sdk.common.concurrent.SdkTasks;
+import net.doge.catalog.source.NetResourceSource;
+import net.doge.catalog.model.NetMusicInfo;
+import net.doge.catalog.model.NetUserInfo;
+import net.doge.catalog.query.CommonResult;
+import net.doge.sdk.common.concurrent.MultiCommonResultCallableExecutor;
 import net.doge.sdk.util.SdkUtil;
 import net.doge.util.core.RegexUtil;
 import net.doge.util.core.StringUtil;
-import net.doge.util.core.http.HttpRequest;
+import net.doge.infra.http.HttpRequest;
 import org.jsoup.Jsoup;
 import org.jsoup.nodes.Document;
 import org.jsoup.nodes.Element;
@@ -77,14 +77,14 @@ public class FsUserInfoReq {
         Integer fan = Integer.parseInt(fanElem.text());
 
         if (!userInfo.hasAvatarUrl()) userInfo.setAvatarUrl(avatarUrl);
-        GlobalExecutors.imageExecutor.execute(() -> userInfo.setAvatar(SdkUtil.getImageFromUrl(avatarUrl)));
+        SdkTasks.loadImage(() -> userInfo.setAvatar(SdkUtil.getImageFromUrl(avatarUrl)));
         userInfo.setSign(sign);
         if (!userInfo.hasFollow()) userInfo.setFollow(follow);
         if (!userInfo.hasFan()) userInfo.setFan(fan);
 
         String bgImgUrl = RegexUtil.getGroup1("background-image:url\\((.*?)\\)", bgImgElem.attr("style"));
         if (!userInfo.hasBgImgUrl()) userInfo.setBgImgUrl(bgImgUrl);
-        GlobalExecutors.imageExecutor.execute(() -> userInfo.setBgImg(SdkUtil.getImageFromUrl(bgImgUrl)));
+        SdkTasks.loadImage(() -> userInfo.setBgImg(SdkUtil.getImageFromUrl(bgImgUrl)));
     }
 
     /**
@@ -368,7 +368,7 @@ public class FsUserInfoReq {
         userInfo.setAvatarThumbUrl(avatarThumbUrl);
         userInfo.setFollow(follow);
         userInfo.setFan(fan);
-        GlobalExecutors.imageExecutor.execute(() -> {
+        SdkTasks.loadImage(() -> {
             BufferedImage coverImgThumb = SdkUtil.extractCover(avatarThumbUrl);
             userInfo.setAvatarThumb(coverImgThumb);
         });

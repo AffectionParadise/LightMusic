@@ -1,11 +1,11 @@
 package net.doge.sdk.service.music.info.impl.musicurl;
 
 import com.alibaba.fastjson2.JSONObject;
-import net.doge.constant.core.media.AudioQuality;
-import net.doge.entity.service.NetMusicInfo;
+import net.doge.playback.AudioQuality;
+import net.doge.catalog.model.NetMusicInfo;
 import net.doge.sdk.common.SdkCommon;
-import net.doge.sdk.common.opt.fs.FsReqOptEnum;
-import net.doge.sdk.common.opt.fs.FsReqOptsBuilder;
+import net.doge.sdk.provider.fs.FsReqOptEnum;
+import net.doge.sdk.provider.fs.FsReqOptsBuilder;
 import net.doge.util.core.StringUtil;
 
 import java.util.Map;

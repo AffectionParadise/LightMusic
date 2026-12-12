@@ -23,6 +23,7 @@
 
         <jaudiotagger.version>3.0.1</jaudiotagger.version>
         <thumbnailator.version>0.4.21</thumbnailator.version>
+        <jsvg.version>1.7.1</jsvg.version>
         <filters.version>2.0.235-1</filters.version>
         <webp-imageio.version>0.1.6</webp-imageio.version>
         <imageio-jpeg.version>3.15.3</imageio-jpeg.version>
@@ -53,6 +54,13 @@
             <groupId>net.coobird</groupId>
             <artifactId>thumbnailator</artifactId>
             <version>${thumbnailator.version}</version>
+        </dependency>
+
+        <!-- SVG 图标渲染 -->
+        <dependency>
+            <groupId>com.github.weisj</groupId>
+            <artifactId>jsvg</artifactId>
+            <version>${jsvg.version}</version>
         </dependency>
 
         <!-- jhlabs 图像处理 -->
@@ -213,5 +221,20 @@
             <version>${jcefmaven.version}</version>
         </dependency>
     </dependencies>
+
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-jar-plugin</artifactId>
+                <version>3.5.0</version>
+                <configuration>
+                    <archive>
+                        <manifestFile>src/main/resources/META-INF/MANIFEST.MF</manifestFile>
+                    </archive>
+                </configuration>
+            </plugin>
+        </plugins>
+    </build>
 
 </project>

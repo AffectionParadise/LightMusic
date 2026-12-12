@@ -1,22 +1,18 @@
 package net.doge.util.core.img;
 
+import net.doge.infra.image.PaletteHelper;
+
+
 import cn.hutool.core.img.ImgUtil;
-import com.jhlabs.image.ExposureFilter;
-import com.jhlabs.image.SaturationFilter;
 import com.jhlabs.image.ShadowFilter;
 import com.luciad.imageio.webp.WebPReadParam;
 import net.coobird.thumbnailator.Thumbnails;
-import net.doge.constant.core.os.Format;
-import net.doge.constant.core.ui.image.BackgroundEffectConstants;
-import net.doge.util.core.RandomUtil;
+import net.doge.platform.Format;
 import net.doge.util.core.StringUtil;
-import net.doge.util.core.http.HttpRequest;
-import net.doge.util.core.img.helper.*;
-import net.doge.util.core.log.LogUtil;
-import net.doge.util.core.math.MathUtil;
-import net.doge.util.ui.ColorUtil;
-import net.doge.util.ui.GraphicsUtil;
-import net.doge.util.ui.ScaleUtil;
+import net.doge.infra.http.HttpRequest;
+import net.doge.infra.log.LogUtil;
+import net.doge.infra.image.ColorUtil;
+import net.doge.infra.image.GraphicsUtil;
 
 import javax.imageio.ImageIO;
 import javax.imageio.ImageReader;
@@ -27,8 +23,6 @@ import java.awt.geom.AffineTransform;
 import java.awt.image.BufferedImage;
 import java.io.File;
 import java.io.InputStream;
-import java.util.ArrayList;
-import java.util.List;
 
 /**
  * @author Doge
@@ -36,10 +30,6 @@ import java.util.List;
  * @date 2020/12/9
  */
 public class ImageUtil {
-    // 曝光过滤器
-    private static final ExposureFilter exposureFilter = new ExposureFilter();
-    // 饱和度过滤器
-    private static final SaturationFilter saturationFilter = new SaturationFilter();
     // 阴影过滤器
     private static final ShadowFilter shadowFilter = new ShadowFilter();
     // 光辉阴影过滤器
@@ -300,18 +290,6 @@ public class ImageUtil {
     }
 
     /**
-     * 给图标着色，保留透明部分
-     *
-     * @param icon
-     * @param color
-     * @return
-     */
-    public static ImageIcon dye(ImageIcon icon, Color color) {
-        if (icon == null) return null;
-        return new ImageIcon(dye(icon.getImage(), color));
-    }
-
-    /**
      * 给图像着色，保留透明部分
      *
      * @param img
@@ -343,40 +321,6 @@ public class ImageUtil {
         Graphics2D g2d = GraphicsUtil.setup(img.createGraphics());
         g2d.setColor(color);
         g2d.fillRect(0, 0, w, h);
-        g2d.dispose();
-        return img;
-    }
-
-    /**
-     * 返回纯色指定宽高的圆角矩形图片
-     *
-     * @param w
-     * @param h
-     * @param color
-     * @return
-     */
-    public static BufferedImage dyeRoundRect(int w, int h, Color color) {
-        BufferedImage img = createTransparentImage(w, h);
-        Graphics2D g2d = GraphicsUtil.setup(img.createGraphics());
-        g2d.setColor(color);
-        int arc = ScaleUtil.scale(10);
-        g2d.fillRoundRect(0, 0, w, h, arc, arc);
-        g2d.dispose();
-        return img;
-    }
-
-    /**
-     * 返回纯色指定宽度的圆形图片
-     *
-     * @param w
-     * @param color
-     * @return
-     */
-    public static BufferedImage dyeCircle(int w, Color color) {
-        BufferedImage img = createTransparentImage(w, w);
-        Graphics2D g2d = GraphicsUtil.setup(img.createGraphics());
-        g2d.setColor(color);
-        g2d.fillOval(0, 0, w, w);
         g2d.dispose();
         return img;
     }
@@ -625,136 +569,6 @@ public class ImageUtil {
     }
 
     /**
-     * 根据指定面板尺寸生成流体图
-     *
-     * @param img
-     * @return
-     */
-    public static BufferedImage fluid(BufferedImage img, int canvasWidth, int canvasHeight) {
-        if (img == null) return null;
-        FluidHelper fluidHelper = FluidHelper.from(img);
-        double scale = Math.min(1.0, 256.0 / Math.max(canvasWidth, canvasHeight));
-        int rw = Math.max(1, (int) Math.round(canvasWidth * scale));
-        int rh = Math.max(1, (int) Math.round(canvasHeight * scale));
-        double ts = RandomUtil.randomDouble(120);
-        return fluidHelper.render(rw, rh, ts);
-    }
-
-    /**
-     * 对图像进行高斯模糊处理
-     *
-     * @param img
-     * @return
-     */
-    public static BufferedImage gaussianBlur(BufferedImage img) {
-        if (img == null) return null;
-        int radius = (int) (img.getWidth() * BackgroundEffectConstants.GAUSSIAN_FACTOR[BackgroundEffectConstants.gsFactorIndex]);
-        return GaussianBlurHelper.blur(img, Math.max(1, radius));
-    }
-
-    /**
-     * 获取图像平均亮度
-     *
-     * @param img
-     * @return
-     */
-    public static double computeAverageLuminance(BufferedImage img) {
-        if (img == null) return 0;
-        int w = img.getWidth(), h = img.getHeight();
-        List<Float> dots = new ArrayList<>();
-        double t = 0;
-        for (float i = 0; i < 1; i += 0.05f) dots.add(i);
-        for (float dw : dots) {
-            for (float dh : dots) {
-                int rgb = img.getRGB((int) (w * dw), (int) (h * dh));
-                t += ColorUtil.luminance(rgb);
-            }
-        }
-        int s = dots.size();
-        t /= s * s;
-        return t;
-    }
-
-    /**
-     * 对图像进行暗化处理
-     *
-     * @param img
-     * @return
-     */
-    public static BufferedImage darker(BufferedImage img) {
-        if (img == null) return null;
-        double l = computeAverageLuminance(img);
-        float exp = 0.3f, param = BackgroundEffectConstants.DARKER_FACTOR[BackgroundEffectConstants.darkerFactorIndex];
-        if (l > 0.8) exp += param - 0.05f;
-        else if (l > 0.5) exp += param;
-        else if (l > 0.4) exp += param + 0.1f;
-        else if (l > 0.3) exp += param + 0.15f;
-        else if (l > 0.2) exp += param + 0.2f;
-        else if (l > 0.1) exp += param + 0.25f;
-        else if (l > 0.05) exp += param + 0.3f;
-        else exp += param + 0.6f;
-        // 自适应曝光度
-        exposureFilter.setExposure(exp);
-        return exposureFilter.filter(img, null);
-    }
-
-    /**
-     * 计算图片平均饱和度
-     *
-     * @param img
-     * @return
-     */
-    public static float computeAverageSaturation(BufferedImage img) {
-        if (img == null) return 0f;
-        int w = img.getWidth();
-        int h = img.getHeight();
-        int[] pixels = new int[w * h];
-        img.getRGB(0, 0, w, h, pixels, 0, w);
-        float totalS = 0;
-        for (int pixel : pixels) {
-            int r = (pixel >> 16) & 0xFF, g = (pixel >> 8) & 0xFF, b = pixel & 0xFF;
-            // 转 HSV
-            float[] hsv = Color.RGBtoHSB(r, g, b, null);
-            totalS += hsv[1];  // Saturation
-        }
-        return totalS / (w * h);  // 范围 0~1
-    }
-
-    /**
-     * 根据平滑的函数计算 SaturationFilter 的 amount 值
-     *
-     * @param avgSaturation
-     * @return
-     */
-    private static float computeDynamicAmountSmooth(float avgSaturation) {
-        float minAmount = 1.0f;
-        float maxAmount = 2.5f;
-        // 归一化“灰度程度”：avgSaturation=0 时 ratio=1；=1 时 ratio=0
-        float ratio = 1.0f - avgSaturation;
-        // 使用 0.7 次幂：让低饱和度区域获得极大的增幅补偿
-        float factor = (float) Math.pow(ratio, 0.7);
-        // 计算最终 amount
-        float amount = minAmount + (maxAmount - minAmount) * factor;
-        // 严格限幅
-        amount = MathUtil.clamp(amount, minAmount, maxAmount);
-        return amount;
-    }
-
-    /**
-     * 提升图像色彩活力度
-     *
-     * @param img
-     * @return
-     */
-    public static BufferedImage vibrant(BufferedImage img) {
-        if (img == null) return null;
-        float avgSat = computeAverageSaturation(img);
-        float amount = computeDynamicAmountSmooth(avgSat);
-        saturationFilter.setAmount(amount);
-        return saturationFilter.filter(img, null);
-    }
-
-    /**
      * 获取图片主要颜色
      *
      * @param img
@@ -783,33 +597,5 @@ public class ImageUtil {
     public static Color getDominantColor(BufferedImage img, boolean luminanceSuitable) {
         Color color = PaletteHelper.extractPalette(img).get(0);
         return luminanceSuitable ? ColorUtil.luminanceSuitable(color) : color;
-    }
-
-    /**
-     * 指定面板尺寸生成分形布朗运动图像
-     *
-     * @return
-     */
-    public static BufferedImage fbm(BufferedImage img, int canvasWidth, int canvasHeight) {
-        if (img == null) return null;
-        FbmHelper fbmHelper = FbmHelper.from(img);
-        double scale = Math.min(1.0, 320.0 / Math.max(canvasWidth, canvasHeight));
-        int rw = Math.max(1, (int) Math.round(canvasWidth * scale));
-        int rh = Math.max(1, (int) Math.round(canvasHeight * scale));
-        double ts = RandomUtil.randomDouble(30);
-        return fbmHelper.render(rw, rh, ts);
-    }
-
-    /**
-     * 提取图像一对视觉美观的颜色，并根据指定面板尺寸生成线性渐变图像
-     *
-     * @return
-     */
-    public static BufferedImage gradient(BufferedImage img, int canvasWidth, int canvasHeight) {
-        if (img == null) return null;
-        double scale = Math.min(1.0, 256.0 / Math.max(canvasWidth, canvasHeight));
-        int rw = Math.max(1, (int) Math.round(canvasWidth * scale));
-        int rh = Math.max(1, (int) Math.round(canvasHeight * scale));
-        return GradientHelper.render(img, rw, rh);
     }
 }

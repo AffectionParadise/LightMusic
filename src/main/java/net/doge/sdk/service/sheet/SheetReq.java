@@ -1,9 +1,9 @@
 package net.doge.sdk.service.sheet;
 
-import net.doge.constant.service.source.NetResourceSource;
-import net.doge.entity.service.NetMusicInfo;
-import net.doge.entity.service.NetSheetInfo;
-import net.doge.sdk.common.entity.CommonResult;
+import net.doge.catalog.source.NetResourceSource;
+import net.doge.catalog.model.NetMusicInfo;
+import net.doge.catalog.model.NetSheetInfo;
+import net.doge.catalog.query.CommonResult;
 import net.doge.sdk.service.sheet.impl.NcSheetReq;
 
 public class SheetReq {

@@ -1,7 +1,7 @@
 package net.doge.sdk.service.user.info.impl;
 
-import net.doge.constant.core.async.GlobalExecutors;
-import net.doge.entity.service.NetUserInfo;
+import net.doge.sdk.common.concurrent.SdkTasks;
+import net.doge.catalog.model.NetUserInfo;
 import net.doge.sdk.util.SdkUtil;
 
 public class QqUserInfoReq {
@@ -20,7 +20,7 @@ public class QqUserInfoReq {
      */
     public void fillUserInfo(NetUserInfo userInfo) {
         userInfo.setSign("");
-        GlobalExecutors.imageExecutor.execute(() -> userInfo.setAvatar(SdkUtil.getImageFromUrl(userInfo.getAvatarUrl())));
-        GlobalExecutors.imageExecutor.execute(() -> userInfo.setBgImg(SdkUtil.getImageFromUrl("")));
+        SdkTasks.loadImage(() -> userInfo.setAvatar(SdkUtil.getImageFromUrl(userInfo.getAvatarUrl())));
+        SdkTasks.loadImage(() -> userInfo.setBgImg(SdkUtil.getImageFromUrl("")));
     }
 }

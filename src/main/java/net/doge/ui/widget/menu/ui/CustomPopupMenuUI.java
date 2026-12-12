@@ -1,6 +1,6 @@
 package net.doge.ui.widget.menu.ui;
 
-import net.doge.util.ui.SwingUtil;
+import net.doge.ui.core.SwingUtil;
 
 import javax.swing.*;
 import javax.swing.plaf.basic.BasicPopupMenuUI;

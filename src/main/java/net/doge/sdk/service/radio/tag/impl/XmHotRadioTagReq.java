@@ -2,9 +2,9 @@ package net.doge.sdk.service.radio.tag.impl;
 
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
-import net.doge.constant.service.tag.TagModule;
-import net.doge.constant.service.tag.Tags;
-import net.doge.util.core.http.HttpRequest;
+import net.doge.catalog.tag.TagModule;
+import net.doge.catalog.tag.TagTable;
+import net.doge.infra.http.HttpRequest;
 
 public class XmHotRadioTagReq {
     private static XmHotRadioTagReq instance;
@@ -27,8 +27,7 @@ public class XmHotRadioTagReq {
      *
      * @return
      */
-    public void initRadioTag() {
-        int c = Tags.radioIndices.length;
+    public void initRadioTag(TagTable.Builder entries) {
         String radioTagBody = HttpRequest.get(RADIO_TAG_XM_API)
                 .executeAsStr();
         JSONObject radioTagJson = JSONObject.parseObject(radioTagBody);
@@ -42,8 +41,7 @@ public class XmHotRadioTagReq {
                 String name = tagJson.getString("displayName");
                 String pinyin = tagJson.getString("pinyin");
 
-                if (!Tags.radioTags.containsKey(name)) Tags.radioTags.put(name, new String[c]);
-                Tags.radioTags.get(name)[TagModule.CHANNEL_RADIO_XM] = pinyin + " ";
+                entries.put(name, TagModule.CAT_RADIO_XM, pinyin + " ");
 
                 // 子标签
                 JSONArray ssTags = tagJson.getJSONArray("subcategories");
@@ -53,8 +51,7 @@ public class XmHotRadioTagReq {
                     String ssName = name + " - " + ssTagJson.getString("displayValue");
                     String ssId = String.format("%s %s", pinyin, ssTagJson.getString("code"));
 
-                    if (!Tags.radioTags.containsKey(ssName)) Tags.radioTags.put(ssName, new String[c]);
-                    Tags.radioTags.get(ssName)[TagModule.CHANNEL_RADIO_XM] = ssId;
+                    entries.put(ssName, TagModule.CAT_RADIO_XM, ssId);
                 }
             }
         }
@@ -65,8 +62,7 @@ public class XmHotRadioTagReq {
      *
      * @return
      */
-    public void initRankTag() {
-        int c = Tags.radioIndices.length;
+    public void initRankTag(TagTable.Builder entries) {
         String radioTagBody = HttpRequest.get(RADIO_RANK_TAG_XM_API)
                 .executeAsStr();
         JSONObject radioTagJson = JSONObject.parseObject(radioTagBody);
@@ -83,8 +79,7 @@ public class XmHotRadioTagReq {
                 String name = n + tagJson.getString("rankClusterTitle");
                 String id = t + tagJson.getString("rankClusterId");
 
-                if (!Tags.radioTags.containsKey(name)) Tags.radioTags.put(name, new String[c]);
-                Tags.radioTags.get(name)[TagModule.CAT_RADIO_XM] = id;
+                entries.put(name, TagModule.RANK_RADIO_XM, id);
             }
         }
     }

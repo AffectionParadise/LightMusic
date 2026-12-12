@@ -1,9 +1,9 @@
 package net.doge.sdk.service.comment;
 
-import net.doge.constant.service.source.NetResourceSource;
-import net.doge.entity.service.NetCommentInfo;
-import net.doge.entity.service.base.NetResource;
-import net.doge.sdk.common.entity.CommonResult;
+import net.doge.catalog.source.NetResourceSource;
+import net.doge.catalog.model.NetCommentInfo;
+import net.doge.catalog.model.base.NetResource;
+import net.doge.catalog.query.CommonResult;
 import net.doge.sdk.service.comment.impl.*;
 
 public class CommentReq {

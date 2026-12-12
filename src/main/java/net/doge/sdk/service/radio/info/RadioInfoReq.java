@@ -1,10 +1,10 @@
 package net.doge.sdk.service.radio.info;
 
-import net.doge.constant.core.async.GlobalExecutors;
-import net.doge.constant.service.source.NetResourceSource;
-import net.doge.entity.service.NetMusicInfo;
-import net.doge.entity.service.NetRadioInfo;
-import net.doge.sdk.common.entity.CommonResult;
+import net.doge.sdk.common.concurrent.SdkTasks;
+import net.doge.catalog.source.NetResourceSource;
+import net.doge.catalog.model.NetMusicInfo;
+import net.doge.catalog.model.NetRadioInfo;
+import net.doge.catalog.query.CommonResult;
 import net.doge.sdk.service.radio.info.impl.*;
 import net.doge.sdk.util.SdkUtil;
 
@@ -25,7 +25,7 @@ public class RadioInfoReq {
     public void preloadRadioInfo(NetRadioInfo radioInfo) {
         // 信息完整直接跳过
         if (radioInfo.isIntegrated()) return;
-        GlobalExecutors.imageExecutor.execute(() -> radioInfo.setCoverImgThumb(SdkUtil.extractCover(radioInfo.getCoverImgThumbUrl())));
+        SdkTasks.loadImage(() -> radioInfo.setCoverImgThumb(SdkUtil.extractCover(radioInfo.getCoverImgThumbUrl())));
     }
 
     /**

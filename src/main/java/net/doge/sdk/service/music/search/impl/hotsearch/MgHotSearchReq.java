@@ -2,8 +2,8 @@ package net.doge.sdk.service.music.search.impl.hotsearch;
 
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
-import net.doge.util.core.http.HttpRequest;
-import net.doge.util.core.http.HttpResponse;
+import net.doge.infra.http.HttpRequest;
+import net.doge.infra.http.HttpResponse;
 
 import java.util.ArrayList;
 import java.util.List;

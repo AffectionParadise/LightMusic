@@ -1,15 +1,16 @@
 package net.doge.sdk.service.album.rcmd.impl;
 
-import net.doge.constant.core.async.GlobalExecutors;
-import net.doge.constant.service.source.NetResourceSource;
-import net.doge.constant.service.tag.TagModule;
-import net.doge.constant.service.tag.Tags;
-import net.doge.entity.service.NetAlbumInfo;
-import net.doge.sdk.common.entity.CommonResult;
+import net.doge.sdk.common.concurrent.SdkTasks;
+import net.doge.catalog.source.NetResourceSource;
+import net.doge.catalog.tag.TagModule;
+import net.doge.catalog.tag.Tags;
+import net.doge.catalog.tag.TagTable;
+import net.doge.catalog.model.NetAlbumInfo;
+import net.doge.catalog.query.CommonResult;
 import net.doge.sdk.util.SdkUtil;
 import net.doge.util.core.RegexUtil;
 import net.doge.util.core.StringUtil;
-import net.doge.util.core.http.HttpRequest;
+import net.doge.infra.http.HttpRequest;
 import org.jsoup.Jsoup;
 import org.jsoup.nodes.Document;
 import org.jsoup.nodes.Element;
@@ -73,7 +74,7 @@ public class DbNewAlbumReq {
             albumInfo.setArtist(artist);
             albumInfo.setPublishTime(pubTime);
             albumInfo.setCoverImgThumbUrl(coverImgThumbUrl);
-            GlobalExecutors.imageExecutor.execute(() -> {
+            SdkTasks.loadImage(() -> {
                 BufferedImage coverImgThumb = SdkUtil.extractCover(coverImgThumbUrl);
                 albumInfo.setCoverImgThumb(coverImgThumb);
             });
@@ -89,9 +90,9 @@ public class DbNewAlbumReq {
     public CommonResult<NetAlbumInfo> getCatAlbums(String tag, int page, int limit) {
         List<NetAlbumInfo> r = new ArrayList<>();
         int t = 0;
-        String[] s = Tags.newAlbumTags.get(tag);
+        TagTable.Entry entry = Tags.NEW_ALBUM.find(tag);
 
-        String param = s[TagModule.CAT_ALBUM_DB];
+        String param = entry.value(TagModule.CAT_ALBUM_DB);
         if (StringUtil.notEmpty(param)) {
             Map<String, Object> params = new HashMap<>();
             params.put("start", (page - 1) * limit);
@@ -124,7 +125,7 @@ public class DbNewAlbumReq {
                 albumInfo.setArtist(artist);
                 albumInfo.setPublishTime(pubTime);
                 albumInfo.setCoverImgThumbUrl(coverImgThumbUrl);
-                GlobalExecutors.imageExecutor.execute(() -> {
+                SdkTasks.loadImage(() -> {
                     BufferedImage coverImgThumb = SdkUtil.extractCover(coverImgThumbUrl);
                     albumInfo.setCoverImgThumb(coverImgThumb);
                 });

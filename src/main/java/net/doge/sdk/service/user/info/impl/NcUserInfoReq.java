@@ -2,17 +2,17 @@ package net.doge.sdk.service.user.info.impl;
 
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
-import net.doge.constant.core.async.GlobalExecutors;
-import net.doge.constant.core.media.AudioQuality;
-import net.doge.entity.service.NetMusicInfo;
-import net.doge.entity.service.NetUserInfo;
+import net.doge.sdk.common.concurrent.SdkTasks;
+import net.doge.playback.AudioQuality;
+import net.doge.catalog.model.NetMusicInfo;
+import net.doge.catalog.model.NetUserInfo;
 import net.doge.sdk.common.SdkCommon;
-import net.doge.sdk.common.entity.CommonResult;
-import net.doge.sdk.common.opt.nc.NcReqOptEnum;
-import net.doge.sdk.common.opt.nc.NcReqOptsBuilder;
-import net.doge.sdk.util.AreaUtil;
+import net.doge.catalog.query.CommonResult;
+import net.doge.sdk.provider.nc.NcReqOptEnum;
+import net.doge.sdk.provider.nc.NcReqOptsBuilder;
+import net.doge.catalog.query.AreaUtil;
 import net.doge.sdk.util.SdkUtil;
-import net.doge.util.core.http.constant.Method;
+import net.doge.infra.http.constant.Method;
 import net.doge.util.core.json.JsonUtil;
 import net.doge.util.core.time.TimeUtil;
 
@@ -59,11 +59,11 @@ public class NcUserInfoReq {
 
         String avatarUrl = profileJson.getString("avatarUrl");
         if (!userInfo.hasAvatarUrl()) userInfo.setAvatarUrl(avatarUrl);
-        GlobalExecutors.imageExecutor.execute(() -> userInfo.setAvatar(SdkUtil.getImageFromUrl(avatarUrl)));
+        SdkTasks.loadImage(() -> userInfo.setAvatar(SdkUtil.getImageFromUrl(avatarUrl)));
 
         String bgImgUrl = profileJson.getString("backgroundUrl");
         if (!userInfo.hasBgImgUrl()) userInfo.setBgImgUrl(bgImgUrl);
-        GlobalExecutors.imageExecutor.execute(() -> userInfo.setBgImg(SdkUtil.getImageFromUrl(bgImgUrl)));
+        SdkTasks.loadImage(() -> userInfo.setBgImg(SdkUtil.getImageFromUrl(bgImgUrl)));
     }
 
     /**
@@ -153,7 +153,7 @@ public class NcUserInfoReq {
         userInfo.setFollow(follow);
         userInfo.setFan(fan);
         userInfo.setPlaylistCount(playlistCount);
-        GlobalExecutors.imageExecutor.execute(() -> {
+        SdkTasks.loadImage(() -> {
             BufferedImage avatarThumb = SdkUtil.extractCover(avatarThumbUrl);
             userInfo.setAvatarThumb(avatarThumb);
         });

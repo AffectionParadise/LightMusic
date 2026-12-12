@@ -2,9 +2,9 @@ package net.doge.sdk.service.playlist.tag.impl.hotplaylisttag;
 
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
-import net.doge.constant.service.tag.TagModule;
-import net.doge.constant.service.tag.Tags;
-import net.doge.util.core.http.HttpRequest;
+import net.doge.catalog.tag.TagModule;
+import net.doge.catalog.tag.TagTable;
+import net.doge.infra.http.HttpRequest;
 import org.jsoup.Jsoup;
 import org.jsoup.nodes.Document;
 import org.jsoup.nodes.Element;
@@ -31,8 +31,7 @@ public class MeHotPlaylistTagReq {
      *
      * @return
      */
-    public void initHotPlaylistTag() {
-        int c = Tags.hotPlaylistIndices.length;
+    public void initHotPlaylistTag(TagTable.Builder entries) {
         String playlistTagBody = HttpRequest.get(PLAYLIST_TAG_ME_API)
                 .executeAsStr();
         JSONObject playlistTagJson = JSONObject.parseObject(playlistTagBody);
@@ -46,8 +45,7 @@ public class MeHotPlaylistTagReq {
                 String name = tagJsonArray.getString(1);
                 String id = tagJsonArray.getString(0);
 
-                if (!Tags.hotPlaylistTags.containsKey(name)) Tags.hotPlaylistTags.put(name, new String[c]);
-                Tags.hotPlaylistTags.get(name)[TagModule.CAT_PLAYLIST_ME] = id;
+                entries.put(name, TagModule.CAT_PLAYLIST_ME, id);
             }
         }
     }
@@ -57,8 +55,7 @@ public class MeHotPlaylistTagReq {
      *
      * @return
      */
-    public void initExpPlaylistTag() {
-        int c = Tags.hotPlaylistIndices.length;
+    public void initExpPlaylistTag(TagTable.Builder entries) {
         String playlistTagBody = HttpRequest.get(EXP_PLAYLIST_TAG_ME_API)
                 .executeAsStr();
         Document doc = Jsoup.parse(playlistTagBody);
@@ -70,8 +67,7 @@ public class MeHotPlaylistTagReq {
             String id = t.attr("data-tagid");
             String name = t.getElementsByTag("a").text().trim();
 
-            if (!Tags.hotPlaylistTags.containsKey(name)) Tags.hotPlaylistTags.put(name, new String[c]);
-            Tags.hotPlaylistTags.get(name)[TagModule.EXP_PLAYLIST_ME] = id;
+            entries.put(name, TagModule.EXP_PLAYLIST_ME, id);
         }
     }
 }

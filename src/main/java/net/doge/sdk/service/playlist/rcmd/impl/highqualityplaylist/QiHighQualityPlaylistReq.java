@@ -2,13 +2,14 @@ package net.doge.sdk.service.playlist.rcmd.impl.highqualityplaylist;
 
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
-import net.doge.constant.core.async.GlobalExecutors;
-import net.doge.constant.service.source.NetResourceSource;
-import net.doge.constant.service.tag.TagModule;
-import net.doge.constant.service.tag.Tags;
-import net.doge.entity.service.NetPlaylistInfo;
+import net.doge.sdk.common.concurrent.SdkTasks;
+import net.doge.catalog.source.NetResourceSource;
+import net.doge.catalog.tag.TagModule;
+import net.doge.catalog.tag.Tags;
+import net.doge.catalog.tag.TagTable;
+import net.doge.catalog.model.NetPlaylistInfo;
 import net.doge.sdk.common.SdkCommon;
-import net.doge.sdk.common.entity.CommonResult;
+import net.doge.catalog.query.CommonResult;
 import net.doge.sdk.util.SdkUtil;
 import net.doge.util.core.StringUtil;
 
@@ -38,9 +39,9 @@ public class QiHighQualityPlaylistReq {
     public CommonResult<NetPlaylistInfo> getCatPlaylists(String tag, int page, int limit) {
         List<NetPlaylistInfo> r = new ArrayList<>();
         int t = 0;
-        String[] s = Tags.hotPlaylistTags.get(tag);
+        TagTable.Entry entry = Tags.HOT_PLAYLIST.find(tag);
 
-        String param = s[TagModule.CAT_PLAYLIST_QI];
+        String param = entry.value(TagModule.CAT_PLAYLIST_QI);
         if (StringUtil.notEmpty(param)) {
             Map<String, Object> params = new TreeMap<>();
             params.put("pageNo", page);
@@ -66,7 +67,7 @@ public class QiHighQualityPlaylistReq {
                 playlistInfo.setName(playlistName);
                 playlistInfo.setCoverImgThumbUrl(coverImgThumbUrl);
                 playlistInfo.setTrackCount(trackCount);
-                GlobalExecutors.imageExecutor.execute(() -> {
+                SdkTasks.loadImage(() -> {
                     BufferedImage coverImgThumb = SdkUtil.extractCover(coverImgThumbUrl);
                     playlistInfo.setCoverImgThumb(coverImgThumb);
                 });

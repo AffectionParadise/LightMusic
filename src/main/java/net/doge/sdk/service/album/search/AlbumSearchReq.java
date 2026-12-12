@@ -1,9 +1,9 @@
 package net.doge.sdk.service.album.search;
 
-import net.doge.constant.service.source.NetResourceSource;
-import net.doge.entity.service.NetAlbumInfo;
-import net.doge.sdk.common.entity.CommonResult;
-import net.doge.sdk.common.entity.executor.MultiCommonResultCallableExecutor;
+import net.doge.catalog.source.NetResourceSource;
+import net.doge.catalog.model.NetAlbumInfo;
+import net.doge.catalog.query.CommonResult;
+import net.doge.sdk.common.concurrent.MultiCommonResultCallableExecutor;
 import net.doge.sdk.service.album.search.impl.*;
 
 public class AlbumSearchReq {

@@ -1,17 +1,17 @@
 package net.doge.sdk.service.user.menu.impl;
 
-import net.doge.constant.core.async.GlobalExecutors;
-import net.doge.constant.service.RadioType;
-import net.doge.constant.service.source.NetResourceSource;
-import net.doge.entity.service.NetAlbumInfo;
-import net.doge.entity.service.NetRadioInfo;
-import net.doge.entity.service.NetUserInfo;
-import net.doge.sdk.common.entity.CommonResult;
-import net.doge.sdk.common.entity.executor.MultiCommonResultCallableExecutor;
+import net.doge.sdk.common.concurrent.SdkTasks;
+import net.doge.catalog.model.RadioType;
+import net.doge.catalog.source.NetResourceSource;
+import net.doge.catalog.model.NetAlbumInfo;
+import net.doge.catalog.model.NetRadioInfo;
+import net.doge.catalog.model.NetUserInfo;
+import net.doge.catalog.query.CommonResult;
+import net.doge.sdk.common.concurrent.MultiCommonResultCallableExecutor;
 import net.doge.sdk.util.SdkUtil;
 import net.doge.util.core.RegexUtil;
 import net.doge.util.core.StringUtil;
-import net.doge.util.core.http.HttpRequest;
+import net.doge.infra.http.HttpRequest;
 import org.jsoup.Jsoup;
 import org.jsoup.nodes.Document;
 import org.jsoup.nodes.Element;
@@ -87,7 +87,7 @@ public class DbUserMenuReq {
             albumInfo.setArtist(artist);
             albumInfo.setPublishTime(pubTime);
             albumInfo.setCoverImgThumbUrl(coverImgThumbUrl);
-            GlobalExecutors.imageExecutor.execute(() -> {
+            SdkTasks.loadImage(() -> {
                 BufferedImage coverImgThumb = SdkUtil.extractCover(coverImgThumbUrl);
                 albumInfo.setCoverImgThumb(coverImgThumb);
             });
@@ -142,7 +142,7 @@ public class DbUserMenuReq {
                 radioInfo.setDj(dj);
                 radioInfo.setCategory(category);
                 radioInfo.setCoverImgThumbUrl(coverImgThumbUrl);
-                GlobalExecutors.imageExecutor.execute(() -> {
+                SdkTasks.loadImage(() -> {
                     BufferedImage coverImgThumb = SdkUtil.extractCover(coverImgThumbUrl);
                     radioInfo.setCoverImgThumb(coverImgThumb);
                 });
@@ -190,7 +190,7 @@ public class DbUserMenuReq {
                 radioInfo.setDj(dj);
                 radioInfo.setCategory(category);
                 radioInfo.setCoverImgThumbUrl(coverImgThumbUrl);
-                GlobalExecutors.imageExecutor.execute(() -> {
+                SdkTasks.loadImage(() -> {
                     BufferedImage coverImgThumb = SdkUtil.extractCover(coverImgThumbUrl);
                     radioInfo.setCoverImgThumb(coverImgThumb);
                 });

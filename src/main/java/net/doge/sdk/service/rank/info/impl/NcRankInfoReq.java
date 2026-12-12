@@ -1,7 +1,7 @@
 package net.doge.sdk.service.rank.info.impl;
 
-import net.doge.entity.service.NetMusicInfo;
-import net.doge.sdk.common.entity.CommonResult;
+import net.doge.catalog.model.NetMusicInfo;
+import net.doge.catalog.query.CommonResult;
 import net.doge.sdk.service.playlist.info.PlaylistInfoReq;
 
 public class NcRankInfoReq {

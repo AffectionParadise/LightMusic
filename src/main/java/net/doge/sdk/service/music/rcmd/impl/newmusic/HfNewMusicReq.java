@@ -1,14 +1,15 @@
 package net.doge.sdk.service.music.rcmd.impl.newmusic;
 
-import net.doge.constant.service.source.NetResourceSource;
-import net.doge.constant.service.tag.TagModule;
-import net.doge.constant.service.tag.Tags;
-import net.doge.entity.service.NetMusicInfo;
+import net.doge.catalog.source.NetResourceSource;
+import net.doge.catalog.tag.TagModule;
+import net.doge.catalog.tag.Tags;
+import net.doge.catalog.tag.TagTable;
+import net.doge.catalog.model.NetMusicInfo;
 import net.doge.sdk.common.SdkCommon;
-import net.doge.sdk.common.entity.CommonResult;
+import net.doge.catalog.query.CommonResult;
 import net.doge.util.core.RegexUtil;
 import net.doge.util.core.StringUtil;
-import net.doge.util.core.http.HttpRequest;
+import net.doge.infra.http.HttpRequest;
 import org.jsoup.Jsoup;
 import org.jsoup.nodes.Document;
 import org.jsoup.nodes.Element;
@@ -39,9 +40,9 @@ public class HfNewMusicReq {
     public CommonResult<NetMusicInfo> getRecommendNewSong(String tag, int page, int limit) {
         List<NetMusicInfo> r = new ArrayList<>();
         int t = 0;
-        String[] s = Tags.newSongTags.get(tag);
+        TagTable.Entry entry = Tags.NEW_SONG.find(tag);
 
-        String param = s[TagModule.RECOMMEND_NEW_SONG_HF];
+        String param = entry.value(TagModule.RECOMMEND_NEW_SONG_HF);
         if (StringUtil.notEmpty(param)) {
             Map<String, Object> params = new HashMap<>();
             params.put("orderby", "tid");

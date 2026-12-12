@@ -1,10 +1,10 @@
 package net.doge.sdk.service.mv.rcmd;
 
-import net.doge.constant.core.lang.I18n;
-import net.doge.constant.service.source.NetResourceSource;
-import net.doge.entity.service.NetMvInfo;
-import net.doge.sdk.common.entity.CommonResult;
-import net.doge.sdk.common.entity.executor.MultiCommonResultCallableExecutor;
+import net.doge.catalog.tag.TagTable;
+import net.doge.catalog.source.NetResourceSource;
+import net.doge.catalog.model.NetMvInfo;
+import net.doge.catalog.query.CommonResult;
+import net.doge.sdk.common.concurrent.MultiCommonResultCallableExecutor;
 import net.doge.sdk.service.mv.rcmd.impl.*;
 
 public class RecommendMvReq {
@@ -22,16 +22,15 @@ public class RecommendMvReq {
      * 获取推荐 MV
      */
     public CommonResult<NetMvInfo> getRecommendMvs(int src, String tag, int page, int limit) {
-        final String defaultTag = I18n.getText("defaultTag");
         MultiCommonResultCallableExecutor<NetMvInfo> executor = new MultiCommonResultCallableExecutor<>();
-        boolean dt = defaultTag.equals(tag);
+        boolean defaultTag = TagTable.isDefault(tag);
         if (src == NetResourceSource.NC || src == NetResourceSource.ALL) {
             NcRecommendMvReq ncRecommendMvReq = NcRecommendMvReq.getInstance();
-            if (dt) executor.submit(() -> ncRecommendMvReq.getRecommendMv(page, limit));
+            if (defaultTag) executor.submit(() -> ncRecommendMvReq.getRecommendMv(page, limit));
             executor.submit(() -> ncRecommendMvReq.getMvRank(tag, page, limit));
             executor.submit(() -> ncRecommendMvReq.getNewMv(tag, page, limit));
             executor.submit(() -> ncRecommendMvReq.getAllMv(tag, page, limit));
-            if (dt) executor.submit(() -> ncRecommendMvReq.getExclusiveMv(page, limit));
+            if (defaultTag) executor.submit(() -> ncRecommendMvReq.getExclusiveMv(page, limit));
         }
         if (src == NetResourceSource.KG || src == NetResourceSource.ALL) {
             KgRecommendMvReq kgRecommendMvReq = KgRecommendMvReq.getInstance();
@@ -47,10 +46,10 @@ public class RecommendMvReq {
             executor.submit(() -> KwRecommendMvReq.getInstance().getRecommendMv(tag, page, limit));
         }
         if (src == NetResourceSource.QI || src == NetResourceSource.ALL) {
-            if (dt) executor.submit(() -> QiRecommendMvReq.getInstance().getRecommendMv(page, limit));
+            if (defaultTag) executor.submit(() -> QiRecommendMvReq.getInstance().getRecommendMv(page, limit));
         }
         if (src == NetResourceSource.FS || src == NetResourceSource.ALL) {
-            if (dt) {
+            if (defaultTag) {
                 FsRecommendMvReq fsRecommendMvReq = FsRecommendMvReq.getInstance();
                 executor.submit(() -> fsRecommendMvReq.getRecommendMv(page, limit));
                 executor.submit(() -> fsRecommendMvReq.getHotMv(page, limit));
@@ -59,13 +58,13 @@ public class RecommendMvReq {
         }
         if (src == NetResourceSource.HK || src == NetResourceSource.ALL) {
             HkRecommendMvReq hkRecommendMvReq = HkRecommendMvReq.getInstance();
-            if (dt) executor.submit(() -> hkRecommendMvReq.getGuessVideo(page, limit));
-            if (dt) executor.submit(() -> hkRecommendMvReq.getTopVideo(page, limit));
+            if (defaultTag) executor.submit(() -> hkRecommendMvReq.getGuessVideo(page, limit));
+            if (defaultTag) executor.submit(() -> hkRecommendMvReq.getTopVideo(page, limit));
             executor.submit(() -> hkRecommendMvReq.getRecommendVideo(tag, limit));
         }
         if (src == NetResourceSource.BI || src == NetResourceSource.ALL) {
             BiRecommendMvReq biRecommendMvReq = BiRecommendMvReq.getInstance();
-            if (dt) {
+            if (defaultTag) {
                 executor.submit(() -> biRecommendMvReq.getIndexRecVideo(page, limit));
                 executor.submit(() -> biRecommendMvReq.getHotVideo(page, limit));
                 executor.submit(() -> biRecommendMvReq.getPopPreciousVideo(page, limit));

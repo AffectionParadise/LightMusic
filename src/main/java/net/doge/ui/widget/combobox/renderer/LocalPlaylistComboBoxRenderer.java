@@ -1,6 +1,6 @@
 package net.doge.ui.widget.combobox.renderer;
 
-import net.doge.entity.service.LocalPlaylist;
+import net.doge.library.model.LocalPlaylist;
 import net.doge.ui.widget.combobox.CustomComboBox;
 import net.doge.ui.widget.combobox.renderer.base.CustomComboBoxRenderer;
 import net.doge.ui.widget.label.CustomLabel;

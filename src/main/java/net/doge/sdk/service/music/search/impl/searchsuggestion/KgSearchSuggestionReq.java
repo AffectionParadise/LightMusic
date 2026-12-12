@@ -3,9 +3,9 @@ package net.doge.sdk.service.music.search.impl.searchsuggestion;
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
 import net.doge.sdk.common.SdkCommon;
-import net.doge.sdk.common.opt.kg.KgReqOptEnum;
-import net.doge.sdk.common.opt.kg.KgReqOptsBuilder;
-import net.doge.util.core.http.HttpRequest;
+import net.doge.sdk.provider.kg.KgReqOptEnum;
+import net.doge.sdk.provider.kg.KgReqOptsBuilder;
+import net.doge.infra.http.HttpRequest;
 import net.doge.util.core.json.JsonUtil;
 
 import java.util.*;

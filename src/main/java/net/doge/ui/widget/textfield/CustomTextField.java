@@ -1,21 +1,20 @@
 package net.doge.ui.widget.textfield;
 
 import lombok.Getter;
-import net.doge.constant.core.ui.Colors;
-import net.doge.constant.core.ui.Fonts;
-import net.doge.constant.core.ui.style.UIStyleStorage;
+import net.doge.ui.theme.Colors;
+import net.doge.ui.typography.Fonts;
+import net.doge.ui.theme.ThemeManager;
 import net.doge.ui.core.dimension.HDDimension;
 import net.doge.ui.widget.base.ExtendedOpacitySupported;
-import net.doge.ui.widget.base.TextSelectionStyle;
+import net.doge.ui.widget.base.TextSelectionTheme;
 import net.doge.ui.widget.border.HDEmptyBorder;
 import net.doge.ui.widget.border.InputFocusOutline;
 import net.doge.ui.widget.button.ClearTextButton;
 import net.doge.ui.widget.textfield.listener.TextFieldHintListener;
 import net.doge.util.core.StringUtil;
-import net.doge.util.ui.ColorUtil;
-import net.doge.util.ui.GraphicsUtil;
-import net.doge.util.ui.ScaleUtil;
-import net.doge.util.ui.SwingUtil;
+import net.doge.infra.image.GraphicsUtil;
+import net.doge.infra.image.ScaleUtil;
+import net.doge.ui.core.SwingUtil;
 
 import javax.swing.*;
 import javax.swing.event.DocumentListener;
@@ -63,12 +62,11 @@ public class CustomTextField extends JTextField implements ExtendedOpacitySuppor
         setFocusable(false);
         setHorizontalAlignment(search ? LEADING : CENTER);
         setFont(Fonts.NORMAL);
-        TextSelectionStyle.apply(this);
+        TextSelectionTheme.apply(this);
         if (search)
             setMaximumSize(new Dimension(ScaleUtil.scale(260), HDDimension.inputHeight(getFontMetrics(getFont()))));
         setBorder(BORDER);
         add(clearButton);
-//        setHighlighter(new CustomHighlighter());
 
         addMouseListener(new MouseAdapter() {
             @Override
@@ -120,10 +118,10 @@ public class CustomTextField extends JTextField implements ExtendedOpacitySuppor
         clearButton.positionInside(new Rectangle(getSize()), true);
     }
 
-    public void updateStyle() {
-        Color textColor = UIStyleStorage.currUIStyle.getTextColor();
+    public void updateTheme() {
+        Color textColor = ThemeManager.target().text;
         if (hintHolding) {
-            Color darkerTextColor = ColorUtil.darker(textColor);
+            Color darkerTextColor = ThemeManager.target().tertiary;
             setForeground(darkerTextColor);
         } else setForeground(textColor);
     }
@@ -148,9 +146,14 @@ public class CustomTextField extends JTextField implements ExtendedOpacitySuppor
         }
     }
 
+    // 仅替换占位提示，保留用户已经输入的内容和光标
+    public void refreshHint() {
+        if (hintHolding && hintListener != null) hintListener.toHintHoldingStatus();
+    }
+
     public void setHintHolding(boolean hintHolding) {
         this.hintHolding = hintHolding;
-        updateStyle();
+        updateTheme();
         if (clearButton != null) clearButton.refresh();
     }
 

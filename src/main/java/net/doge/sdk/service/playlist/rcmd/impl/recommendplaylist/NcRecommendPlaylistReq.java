@@ -2,19 +2,20 @@ package net.doge.sdk.service.playlist.rcmd.impl.recommendplaylist;
 
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
-import net.doge.constant.core.async.GlobalExecutors;
-import net.doge.constant.service.tag.TagModule;
-import net.doge.constant.service.tag.Tags;
-import net.doge.entity.service.NetPlaylistInfo;
+import net.doge.sdk.common.concurrent.SdkTasks;
+import net.doge.catalog.tag.TagModule;
+import net.doge.catalog.tag.Tags;
+import net.doge.catalog.tag.TagTable;
+import net.doge.catalog.model.NetPlaylistInfo;
 import net.doge.sdk.common.SdkCommon;
-import net.doge.sdk.common.entity.CommonResult;
-import net.doge.sdk.common.opt.nc.NcReqOptEnum;
-import net.doge.sdk.common.opt.nc.NcReqOptsBuilder;
+import net.doge.catalog.query.CommonResult;
+import net.doge.sdk.provider.nc.NcReqOptEnum;
+import net.doge.sdk.provider.nc.NcReqOptsBuilder;
 import net.doge.sdk.util.SdkUtil;
 import net.doge.util.core.RegexUtil;
 import net.doge.util.core.StringUtil;
-import net.doge.util.core.http.HttpRequest;
-import net.doge.util.core.http.constant.Method;
+import net.doge.infra.http.HttpRequest;
+import net.doge.infra.http.constant.Method;
 import net.doge.util.core.text.LangUtil;
 import org.jsoup.Jsoup;
 import org.jsoup.nodes.Document;
@@ -85,7 +86,7 @@ public class NcRecommendPlaylistReq {
             playlistInfo.setCreatorId(creatorId);
             playlistInfo.setCoverImgThumbUrl(coverImgThumbUrl);
             playlistInfo.setPlayCount(playCount);
-            GlobalExecutors.imageExecutor.execute(() -> {
+            SdkTasks.loadImage(() -> {
                 BufferedImage coverImgThumb = SdkUtil.extractCover(coverImgThumbUrl);
                 playlistInfo.setCoverImgThumb(coverImgThumb);
             });
@@ -123,7 +124,7 @@ public class NcRecommendPlaylistReq {
             playlistInfo.setCoverImgThumbUrl(coverImgThumbUrl);
             playlistInfo.setPlayCount(playCount);
             playlistInfo.setTrackCount(trackCount);
-            GlobalExecutors.imageExecutor.execute(() -> {
+            SdkTasks.loadImage(() -> {
                 BufferedImage coverImgThumb = SdkUtil.extractCover(coverImgThumbUrl);
                 playlistInfo.setCoverImgThumb(coverImgThumb);
             });
@@ -139,9 +140,9 @@ public class NcRecommendPlaylistReq {
     public CommonResult<NetPlaylistInfo> getStylePlaylists(String tag, int page, int limit) {
         List<NetPlaylistInfo> r = new ArrayList<>();
         int t = 0;
-        String[] s = Tags.recPlaylistTags.get(tag);
+        TagTable.Entry entry = Tags.REC_PLAYLIST.find(tag);
 
-        String param = s[TagModule.STYLE_PLAYLIST_NC];
+        String param = entry.value(TagModule.STYLE_PLAYLIST_NC);
         if (StringUtil.notEmpty(param)) {
             Map<NcReqOptEnum, String> options = NcReqOptsBuilder.weapi();
             String playlistInfoBody = SdkCommon.ncRequest(Method.POST, STYLE_PLAYLIST_NC_API,
@@ -170,7 +171,7 @@ public class NcRecommendPlaylistReq {
                 playlistInfo.setCoverImgThumbUrl(coverImgThumbUrl);
                 playlistInfo.setPlayCount(playCount);
                 playlistInfo.setTrackCount(trackCount);
-                GlobalExecutors.imageExecutor.execute(() -> {
+                SdkTasks.loadImage(() -> {
                     BufferedImage coverImgThumb = SdkUtil.extractCover(coverImgThumbUrl);
                     playlistInfo.setCoverImgThumb(coverImgThumb);
                 });

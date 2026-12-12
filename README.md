@@ -89,6 +89,10 @@ Windows 7 及以上是项目主要支持的平台。macOS 和 Linux 仍在适配
 
 ### 播放、歌词与下载
 
+- **普通**样式把封面、歌曲信息和播放控件放在左栏，窄窗将歌词放在顶部信息与下方控件之间。Folia 保持全幅背景和紧凑底栏。
+- 滚轮、拖动或 Page Up、Page Down 可浏览歌词。按 Home 或点击返回按钮可立即回到当前行，停止操作约 5
+  秒后也会自动恢复。双击歌词或点击时间戳可定位，暂停时定位仍保持暂停。
+- 拖动时间条可预览时间和歌词，松开后才提交定位。点击右侧时间可切换总时长和剩余时间。
 - 暂停时，专辑封面向中心缩小并轻微回弹，恢复播放时弹回原尺寸。横向和纵向以不同节奏伸缩，呈现果冻般的形变。
 - **普通**样式随当前行平滑滚动，相邻歌词依次移动并轻微回弹。当前行放大，上一行恢复常规字号。高亮逐字或逐段推进，较长的片段会叠加两侧渐隐的光辉。
 - 在 **设置 → 外观 → 歌词列表样式** 中选择样式，也可以用播放页底部的 **切换歌词样式** 按钮打开三列快捷菜单。选择会随设置保存。
@@ -107,14 +111,45 @@ Windows 7 及以上是项目主要支持的平台。macOS 和 Linux 仍在适配
 - 在 **设置 → 下载与缓存** 中可打开随歌曲下载歌词的选项，并优先保存含逐字时间轴的 LML。歌词实际可用的时间轴精度取决于音源。
 - **播放与历史** 和 **下载与缓存** 分别控制播放与下载的优先音质和画质。下载质量以音源实际提供的版本为准。
 
+### 主题与配色
+
+从标题栏的换肤菜单或 **设置 → 主题与配色 → 管理主题** 打开主题库。单击卡片预览，双击或点 **应用主题** 确认。按 Esc
+或关闭主题库会还原预览前的主题。收藏和最近使用的主题也会出现在换肤菜单中。
+
+- 内置 19 套预设。复制预设后可以更换背景、调整底栏遮罩、按用途修改颜色。编辑器同步预览列表、歌词和进度条，显示正文与底色的对比度。
+- **跟随主题** 使用预设或自定义主题的明暗模式。**自动** 根据图片亮度调整，**跟随系统** 读取系统外观，无法读取时参考系统窗口颜色。也可以固定为浅色或深色。
+- 配色来源可选主题、封面或融合。封面缺失或没有合适的颜色时会回到主题配色。Folia、频谱及桌面歌词另有配色选项。可单独关闭主题过渡动画或背景可读性增强。
+- 用 `.lmt` 文件分享和导入主题。导入时生成新 ID，原图和已有主题保持独立。归档操作会从列表移除主题，已保存的主题目录会移到
+  `resource/themes/archived-*`。归档前可导出一份，方便以后重新导入。
+
+### 背景效果
+
+点击播放栏工具区的 **背景效果**，或打开 **设置 → 外观 → 背景效果 → 编辑背景**。右键点击播放栏的背景按钮可以直接应用预设。面板左侧显示当前画面，右侧按用途分为四页。
+
+| 页面     | 可调整的内容                                                                                                                   |
+|----------|--------------------------------------------------------------------------------------------------------------------------------|
+| 背景样式 | 从主题、专辑封面、本地图片或指定颜色取材。支持原图、主色、线性渐变、径向渐变、柔光、流体、云雾、迷幻纹理、极光、网格渐变与黑胶 |
+| 画面调整 | 缩放、模糊、暗角、颗粒、亮度、对比度、饱和度和色温。每一项都能单独重置                                                         |
+| 动态效果 | 静止、缓慢旋转、呼吸缩放、平缓漂移、流动、音乐律动与鼠标视差。可调整速度、强度及背景切换时长                                   |
+| 高级     | 自动调整对比度、暗色遮罩和动态帧率上限。主题设置中的可读性和减少动态选项优先                                                   |
+
+- **场景** 默认继承全局配置。选择主界面、普通播放页、Folia 播放页、对话框或迷你窗口后修改参数，会自动建立独立配置。打开
+  **继承全局** 可重新跟随全局。对话框与迷你窗口使用静态画面。
+- **预设** 包括原景、柔雾、浮光、极夜、晨曦、律动、星云、纯净。内置预设保留当前素材，自定义预设也会记录素材。点击 **保存**
+  确认全部修改，取消、关闭或按 Esc 会放弃本次编辑和预设更改。
+- **音乐律动** 直接使用播放频谱，隐藏频谱视图仍可使用。主界面与 Folia 会减弱动态，窗口隐藏或最小化时停止动画。暂停播放时动态逐渐停止，鼠标视差仍可响应移动。
+- **本地图片** 按路径引用，迁移应用时需要一并保留图片。没有专辑封面或本地图片不可读时回退到主题背景。首次使用新版会自动迁移旧版背景配置。
+
 ### 设置速查
 
-如需使用英文界面，在 **设置 → 常规 → 界面语言** 中选择 **English**，然后重启应用。
+在 **设置 → 常规 → 界面语言** 中切换简体中文和 English，在 **设置 → 外观 → 界面字体** 中选择字体。点击 **应用** 或
+**保存** 后立即生效，无需重启。
 
 | 设置页     | 主要选项                                                                                         |
 |------------|--------------------------------------------------------------------------------------------------|
 | 常规       | 启动时检查更新、界面语言、关闭窗口时的操作、播放列表备份与恢复                                   |
 | 外观       | 字体、窗口大小、侧边栏文字和标签页、部分播放按钮、桌面歌词锁定、歌词列表样式、歌词对齐和背景效果 |
+| 主题与配色 | 主题库、明暗模式、封面取色、背景遮罩、主题过渡、Folia、频谱及桌面歌词配色                        |
 | 下载与缓存 | 下载歌词、优先音质与画质、歌曲和 MV 下载路径、缓存目录与大小上限、并发任务数                     |
 | 播放与历史 | 优先音质与画质、播放视频时的界面行为、快进与快退间隔、播放与搜索历史上限                         |
 | 快捷键     | 启用快捷键并修改播放、切歌、快进与快退以及视频全屏的组合键                                       |
@@ -135,13 +170,14 @@ Windows 7 及以上是项目主要支持的平台。macOS 和 Linux 仍在适配
 字体、图标、默认主题、Folia 渲染资源和 Windows 辅助工具随主程序 JAR 分发。应用将本地配置和数据保存到工作目录，使用
 Windows 发布包时通常是解压后的程序目录。
 
-| 文件或目录                          | 用途                                                   |
-|-------------------------------------|--------------------------------------------------------|
-| `config.lmd`                        | 保存界面和播放偏好，以及本地曲库、收藏、历史等应用状态 |
-| `resource/customStyle/`             | 用户导入的自定义主题图片                               |
-| `resource/folia/`                   | 首次使用 Folia 时下载的 Chromium 及其浏览器缓存        |
-| `cache/`                            | 默认缓存目录，图片缓存等会写到这里，可在设置中更换目录 |
-| `download/music/` 和 `download/mv/` | 默认歌曲和 MV 下载目录，可在设置中分别更换             |
+| 文件或目录                          | 用途                                                           |
+|-------------------------------------|----------------------------------------------------------------|
+| `config.lmd`                        | 保存界面和播放偏好，以及本地曲库、收藏、历史等应用状态         |
+| `resource/themes/`                  | 自定义主题清单、独立背景图片与归档                             |
+| 旧版自定义主题的图片路径            | 兼容旧配置中记录的路径，首次编辑并保存时将图片复制到新主题目录 |
+| `resource/folia/`                   | 首次使用 Folia 时下载的 Chromium 及其浏览器缓存                |
+| `cache/`                            | 默认缓存目录，图片缓存等会写到这里，可在设置中更换目录         |
+| `download/music/` 和 `download/mv/` | 默认歌曲和 MV 下载目录，可在设置中分别更换                     |
 
 - 在 **设置 → 常规** 中备份本地音乐列表和收藏列表，应用会导出 JSON。换电脑时仍需迁移音视频文件，并保证本地曲库记录的路径可访问。
 - 迁移应用数据前，先退出应用，再备份 `config.lmd` 和自定义主题图片。需要保留的下载文件可一并复制。
@@ -235,6 +271,26 @@ cd LightMusic
    Maven 和 IDEA 从 `src/main/resources` 加载内置资源。
 4. 更新器是拥有独立 POM 的 Maven 项目，其入口同样叫 `net.doge.App`。开发和调试播放器时，请选择主项目的入口。
 
+### 维护内置主题
+
+编辑 [theme/presets.json](theme/presets.json) 后，在项目根目录用参数 `theme`
+运行 [LMDataGenerator](src/test/java/net/doge/tools/LMDataGenerator.java)
+，重新生成 [themes.lmd](src/main/resources/lmdata/themes.lmd) 后再打包。主题 ID
+用于保存选择和收藏，改名只需更新中英文语言文件。同一命令会从 [theme/images](theme/images)
+读取原图并生成 [theme-images.lmd](src/main/resources/lmdata/theme-images.lmd)。修改预设或背景后，请将源文件和两个资源包一起纳入版本管理。修改主题时可运行测试入口
+`net.doge.ui.ThemeChecks` 检查预设资源、对比度、配置迁移与主题包导入导出。
+
+### 维护界面图标
+
+图标源文件按用途放在 [icon/](icon) 下。常规图标采用 `24 × 24` 画布、圆形线帽和圆角连接，默认显示尺寸由 SVG 的
+`width` 和 `height` 指定。相同动作可在多个控件中复用同一份 SVG。两张收款码位于 `icon/payment/`，保留原始 PNG 供启动校验。
+
+1. 在对应分类中添加或修改 SVG。例如 `icon/player/output.svg` 对应资源键 `player.output`。图形应自包含，避免引用系统字体或外部图片。
+2. 在项目根目录运行 [LMDataGenerator](src/test/java/net/doge/tools/LMDataGenerator.java) 的 `main`
+   方法。生成器会检查重名及不可见图标，并更新 [icon.lmd](src/main/resources/lmdata/icon.lmd)。
+3. 重新构建主项目，连同 SVG 一起提交更新后的资源包。控件通过 `ThemeIcon.load("player.output", 20)` 加载图标，传入逻辑尺寸即可。主程序使用
+   JAR 内的资源包，发布时无需复制源图标目录。
+
 ### 生成 Windows 发布包
 
 1. 在 IDEA 的 **Build → Build Artifacts** 中构建 `LightMusic:jar`，输出为 `out/artifacts/LightMusic_jar/LightMusic.jar`。
@@ -267,33 +323,54 @@ MP3 和 FLAC、播放 MV，并正常打开歌词和设置界面。GStreamer
 
 ## 项目结构
 
+[第二轮架构审查与拆分建议](docs/architecture-review.md) 记录重构前后的依赖变化、已拆分的职责和后续工作。
+
+[项目结构后续建议](docs/structure-roadmap.md)
+覆盖包依赖、页面、类、成员与方法的拆分顺序。[视频模块专项建议](docs/video-review.md)列出打开、重连、全屏、字幕和性能的验收场景。
+
+[包结构与职责](docs/package-architecture.md)和[播放页设计](docs/playback-design.md)说明各模块的协作方式与回归检查。
+
 | 路径                                                                         | 职责                                                      |
 |------------------------------------------------------------------------------|-----------------------------------------------------------|
-| [`src/main/java/net/doge/ui/`](src/main/java/net/doge/ui)                    | 主窗口、设置、迷你模式、桌面歌词和自定义 Swing 组件       |
-| [`src/main/java/net/doge/entity/`](src/main/java/net/doge/entity)            | 曲目和其他资源模型、播放器状态、歌词数据和任务模型        |
-| [`src/main/java/net/doge/sdk/`](src/main/java/net/doge/sdk)                  | 按歌曲、专辑、歌手、歌单等资源组织的在线服务及音源适配    |
-| [`src/main/java/net/doge/constant/`](src/main/java/net/doge/constant)        | 播放与界面设置、文件路径、国际化文本、音源与分类定义      |
-| [`src/main/java/net/doge/util/`](src/main/java/net/doge/util)                | HTTP、媒体、图像、文本、文件、日志与应用数据读写          |
+| [`net.doge.app`](src/main/java/net/doge/app)                                 | 启动校验、线程池和退出清理                                |
+| [`net.doge.ui.shell`](src/main/java/net/doge/ui/shell)                       | 主窗口及主导航、音乐馆二级导航                            |
+| [`net.doge.ui.playback`](src/main/java/net/doge/ui/playback)                 | 播放页、歌曲信息、底栏、进度条和音效面板                  |
+| [`net.doge.ui.lyrics`](src/main/java/net/doge/ui/lyrics)                     | 普通、桌面和 Folia 歌词视图                               |
+| [`net.doge.ui.catalog`](src/main/java/net/doge/ui/catalog)                   | 在线检索、资源详情和列表渲染                              |
+| [`net.doge.ui.settings`](src/main/java/net/doge/ui/settings)                 | 设置导航、卡片和锚点                                      |
+| [`net.doge.ui.widget`](src/main/java/net/doge/ui/widget)                     | 共用的 Swing 控件和布局                                   |
+| [`net.doge.playback`](src/main/java/net/doge/playback)                       | 播放控制、队列决策、音频处理与 GStreamer 会话             |
+| [`net.doge.lyrics`](src/main/java/net/doge/lyrics)                           | 逐行解析、子歌词匹配、时间轴和转写                        |
+| [`net.doge.library`](src/main/java/net/doge/library)                         | 本地音频、歌单和有序曲目集合                              |
+| [`net.doge.download`](src/main/java/net/doge/download)                       | 下载任务、状态和进度通知                                  |
+| [`net.doge.catalog`](src/main/java/net/doge/catalog)                         | 在线资源模型、查询接口和跨平台换源匹配                    |
+| [`net.doge.sdk`](src/main/java/net/doge/sdk)                                 | 平台适配器、并发请求聚合与平台专属参数                    |
+| [`net.doge.config`](src/main/java/net/doge/config)                           | 配置迁移、校验、备份恢复及数据编解码                      |
+| [`net.doge.infra`](src/main/java/net/doge/infra)                             | HTTP、文件、缓存、日志和资源归档                          |
+| [`net.doge.platform`](src/main/java/net/doge/platform)                       | 系统文件选择器、快捷键和计时器                            |
+| [`net.doge.i18n`](src/main/java/net/doge/i18n)                               | 语言切换和本地化文本                                      |
+| [`src/test/java/net/doge/tools/`](src/test/java/net/doge/tools)              | 资源生成和开发工具，不随播放器 JAR 发布                   |
 | [`src/main/resources/`](src/main/resources)                                  | 启动清单、默认资源包、Windows 辅助工具和 Folia 渲染器     |
 | [`third-party/folia/`](third-party/folia)                                    | Folia 快照、LIZI 和 IronTime 源码、许可及渲染资源构建脚本 |
 | [`lib/`](lib)、[`plugin/curl-impersonate-env/`](plugin/curl-impersonate-env) | Maven 引用的本地 JAR、curl-impersonate 开发脚本           |
-| [`font/`](font)、[`icon/`](icon)、[`style/`](style)                          | 生成内置字体、图标和主题资源包使用的原始素材              |
+| [`font/`](font)、[`icon/`](icon)、[`theme/`](theme)                          | 生成内置字体、图标和主题资源包使用的原始素材              |
 | [`LightMusic-Updater/`](LightMusic-Updater)                                  | 独立更新器，校验、解压更新包并重新启动主程序              |
 
 ### 主要流程与代码入口
 
-- **启动时**，`App` 调用 `MainFrame.launch()`
-  。主窗口负责初始化界面，协调播放、本地曲库、搜索、下载与设置。[App.java](src/main/java/net/doge/App.java) · [MainFrame.java](src/main/java/net/doge/ui/MainFrame.java)
-- **播放媒体时**，GStreamer 管线负责解码、声道平衡、均衡器与频谱，音频和 MV
-  共享播放时钟接口。 [GstMediaSession.java](src/main/java/net/doge/entity/core/player/GstMediaSession.java)
+- [App](src/main/java/net/doge/App.java) 委托 [Bootstrap](src/main/java/net/doge/app/Bootstrap.java) 初始化
+  Swing，再由事件线程打开 [MainFrame](src/main/java/net/doge/ui/shell/MainFrame.java)。
+- [PlaybackController](src/main/java/net/doge/playback/PlaybackController.java)
+  将控制区和歌词绑定到当前会话。[QueueOrder](src/main/java/net/doge/playback/queue/QueueOrder.java) 为预加载和实际切歌提供统一的顺序决策。
+- [GstMediaSession](src/main/java/net/doge/playback/engine/gstreamer/GstMediaSession.java) 负责解码、媒体定位、音效处理和频谱采样。
 - **在线换源时**
-  ，请求层按曲目信息筛选其他音源的候选，再按匹配结果尝试获取可用地址。[MusicUrlReq.java](src/main/java/net/doge/sdk/service/music/info/MusicUrlReq.java) · [MusicSourceMatcher.java](src/main/java/net/doge/sdk/service/music/info/entity/MusicSourceMatcher.java)
+  ，请求层按曲目信息筛选其他音源的候选，再按匹配结果尝试获取可用地址。[MusicUrlReq.java](src/main/java/net/doge/sdk/service/music/info/MusicUrlReq.java) · [MusicSourceMatcher.java](src/main/java/net/doge/catalog/match/MusicSourceMatcher.java)
 - **显示歌词时**
-  ，先解析逐行和逐字时间轴并匹配子歌词，再由歌词列表控制视口跟随和逐行回弹，由高亮组件绘制进度、文字位移和光辉。[LyricData.java](src/main/java/net/doge/entity/core/lyric/LyricData.java) · [LyricList.java](src/main/java/net/doge/ui/widget/list/LyricList.java) · [HighlightLyric.java](src/main/java/net/doge/ui/widget/lyric/HighlightLyric.java)
+  ，先解析逐行和逐字时间轴并匹配子歌词，再由歌词列表控制视口跟随和逐行回弹，由高亮组件绘制进度、文字位移和光辉。[LyricData.java](src/main/java/net/doge/lyrics/LyricData.java) · [LyricList.java](src/main/java/net/doge/ui/lyrics/LyricList.java) · [HighlightLyric.java](src/main/java/net/doge/ui/lyrics/HighlightLyric.java)
 - **使用 Folia 样式时**，LightMusic
-  将歌词、子歌词、播放时钟和频谱送入内嵌渲染器，样式使用稳定的标识保存。[LyricListStyle.java](src/main/java/net/doge/constant/core/ui/lyric/LyricListStyle.java) · [FoliaTimeline.java](src/main/java/net/doge/ui/widget/lyric/folia/FoliaTimeline.java) · [FoliaLyricPanel.java](src/main/java/net/doge/ui/widget/lyric/folia/FoliaLyricPanel.java)
+  将歌词、子歌词、播放时钟和频谱送入内嵌渲染器，样式使用稳定的标识保存。[LyricListStyle.java](src/main/java/net/doge/ui/lyrics/LyricListStyle.java) · [FoliaTimeline.java](src/main/java/net/doge/ui/lyrics/folia/FoliaTimeline.java) · [FoliaLyricPanel.java](src/main/java/net/doge/ui/lyrics/folia/FoliaLyricPanel.java)
 - **保存设置时**
-  ，主窗口使用集中定义的配置字段保存状态，并在启动后恢复。[SettingDialog.java](src/main/java/net/doge/ui/widget/dialog/SettingDialog.java) · [ConfigConstants.java](src/main/java/net/doge/constant/core/config/ConfigConstants.java)
+  ，主窗口按模块保存设置和运行状态，并在启动后恢复。[SettingDialog.java](src/main/java/net/doge/ui/settings/SettingDialog.java) · [分组配置键](src/main/java/net/doge/config/keys)
 
 ### 主要依赖
 
@@ -304,6 +381,7 @@ MP3 和 FLAC、播放 MV，并正常打开歌词和设置界面。GStreamer
 | JCEF、Folia                          | 内嵌 Chromium 与歌词动效渲染           |
 | OkHttp、Fastjson2、Jsoup             | HTTP 请求、JSON 数据处理和 HTML 解析   |
 | jaudiotagger、FFmpeg                 | 读取和编辑音频元数据、转换媒体格式     |
+| JSVG                                 | 按界面缩放比例渲染 SVG 图标            |
 | Thumbnailator、JH Labs、ImageIO 扩展 | 图片缩放、滤镜、WebP 与 JPEG 解码      |
 | Kuromoji、OpenCC4J、ICU4J            | 日语分词、繁简转换及文本处理           |
 | Lombok                               | 源代码编译时生成方法与构造器           |

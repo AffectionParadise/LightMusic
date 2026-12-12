@@ -1,12 +1,12 @@
 package net.doge.ui.widget.slider.ui;
 
-import net.doge.constant.core.ui.style.UIStyleStorage;
-import net.doge.entity.core.ui.UIStyle;
+import net.doge.ui.theme.ThemeManager;
+import net.doge.ui.theme.Theme;
 import net.doge.ui.core.dimension.HDDimension;
 import net.doge.util.core.math.MathUtil;
-import net.doge.util.ui.ColorUtil;
-import net.doge.util.ui.GraphicsUtil;
-import net.doge.util.ui.ScaleUtil;
+import net.doge.infra.image.ColorUtil;
+import net.doge.infra.image.GraphicsUtil;
+import net.doge.infra.image.ScaleUtil;
 
 import javax.swing.*;
 import java.awt.*;
@@ -30,8 +30,8 @@ public final class TrackSliderUI extends FocuslessSliderUI {
         Graphics2D canvas = GraphicsUtil.setup(g.create());
         int thickness = ScaleUtil.scale(4);
         int y = trackRect.y + (trackRect.height - thickness) / 2;
-        Color color = UIStyleStorage.currUIStyle.getSliderColor();
-        canvas.setColor(ColorUtil.deriveAlpha(slider.getForeground(), 0.20f));
+        Color color = ThemeManager.target().slider;
+        canvas.setColor(ThemeManager.target().track);
         canvas.fillRoundRect(trackRect.x, y, trackRect.width, thickness, thickness, thickness);
         canvas.setColor(ColorUtil.deriveAlpha(color, slider.isEnabled() ? 1f : .32f));
         canvas.fillRoundRect(trackRect.x, y, thumbRect.x + thumbRect.width / 2 - trackRect.x + 1,
@@ -41,14 +41,8 @@ public final class TrackSliderUI extends FocuslessSliderUI {
 
     @Override
     public void paintThumb(Graphics g) {
-        Graphics2D canvas = GraphicsUtil.setup(g.create());
-        UIStyle theme = UIStyleStorage.currUIStyle;
-        float opacity = slider.isEnabled() ? 1f : .32f;
-        canvas.setColor(ColorUtil.deriveAlpha(theme.getTextColor(), opacity));
-        canvas.fillOval(thumbRect.x, thumbRect.y, thumbRect.width, thumbRect.height);
-        canvas.setColor(ColorUtil.deriveAlpha(theme.getSliderColor(), opacity));
-        canvas.drawOval(thumbRect.x, thumbRect.y, thumbRect.width - 1, thumbRect.height - 1);
-        canvas.dispose();
+        Theme theme = ThemeManager.displayed();
+        paintThumbIcon(g, 18, 0, theme.getTextColor(), theme.getSliderColor(), slider.isEnabled() ? 1f : .32f);
     }
 
     @Override

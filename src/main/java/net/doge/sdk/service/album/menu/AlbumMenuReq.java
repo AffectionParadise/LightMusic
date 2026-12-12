@@ -1,8 +1,8 @@
 package net.doge.sdk.service.album.menu;
 
-import net.doge.constant.service.source.NetResourceSource;
-import net.doge.entity.service.NetAlbumInfo;
-import net.doge.sdk.common.entity.CommonResult;
+import net.doge.catalog.source.NetResourceSource;
+import net.doge.catalog.model.NetAlbumInfo;
+import net.doge.catalog.query.CommonResult;
 import net.doge.sdk.service.album.menu.impl.DbAlbumMenuReq;
 import net.doge.sdk.service.album.menu.impl.DtAlbumMenuReq;
 

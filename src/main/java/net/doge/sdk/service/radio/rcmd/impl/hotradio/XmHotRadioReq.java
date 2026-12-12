@@ -2,15 +2,16 @@ package net.doge.sdk.service.radio.rcmd.impl.hotradio;
 
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
-import net.doge.constant.core.async.GlobalExecutors;
-import net.doge.constant.service.source.NetResourceSource;
-import net.doge.constant.service.tag.TagModule;
-import net.doge.constant.service.tag.Tags;
-import net.doge.entity.service.NetRadioInfo;
-import net.doge.sdk.common.entity.CommonResult;
+import net.doge.sdk.common.concurrent.SdkTasks;
+import net.doge.catalog.source.NetResourceSource;
+import net.doge.catalog.tag.TagModule;
+import net.doge.catalog.tag.Tags;
+import net.doge.catalog.tag.TagTable;
+import net.doge.catalog.model.NetRadioInfo;
+import net.doge.catalog.query.CommonResult;
 import net.doge.sdk.util.SdkUtil;
 import net.doge.util.core.StringUtil;
-import net.doge.util.core.http.HttpRequest;
+import net.doge.infra.http.HttpRequest;
 
 import java.awt.image.BufferedImage;
 import java.util.ArrayList;
@@ -43,9 +44,9 @@ public class XmHotRadioReq {
     public CommonResult<NetRadioInfo> getCatRadios(String tag, int page, int limit) {
         List<NetRadioInfo> r = new ArrayList<>();
         int t = 0;
-        String[] s = Tags.radioTags.get(tag);
+        TagTable.Entry entry = Tags.RADIO.find(tag);
 
-        String param = s[TagModule.CAT_RADIO_XM];
+        String param = entry.value(TagModule.CAT_RADIO_XM);
         if (StringUtil.notEmpty(param)) {
             String[] sp = param.split(" ", -1);
             Map<String, Object> params = new HashMap<>();
@@ -88,7 +89,7 @@ public class XmHotRadioReq {
                 radioInfo.setCategory(category);
 
                 final String finalCoverImgThumbUrl = coverImgThumbUrl;
-                GlobalExecutors.imageExecutor.execute(() -> {
+                SdkTasks.loadImage(() -> {
                     BufferedImage coverImgThumb = SdkUtil.extractCover(finalCoverImgThumbUrl);
                     radioInfo.setCoverImgThumb(coverImgThumb);
                 });
@@ -105,9 +106,9 @@ public class XmHotRadioReq {
     public CommonResult<NetRadioInfo> getChannelRadios(String tag, int page, int limit) {
         List<NetRadioInfo> r = new ArrayList<>();
         int t = 0;
-        String[] s = Tags.radioTags.get(tag);
+        TagTable.Entry entry = Tags.RADIO.find(tag);
 
-        String param = s[TagModule.CHANNEL_RADIO_XM];
+        String param = entry.value(TagModule.CHANNEL_RADIO_XM);
         if (StringUtil.notEmpty(param)) {
             Map<String, Object> params = new HashMap<>();
             params.put("groupId", param);
@@ -142,7 +143,7 @@ public class XmHotRadioReq {
                 radioInfo.setPlayCount(playCount);
                 radioInfo.setTrackCount(trackCount);
                 radioInfo.setCategory(category);
-                GlobalExecutors.imageExecutor.execute(() -> {
+                SdkTasks.loadImage(() -> {
                     BufferedImage coverImgThumb = SdkUtil.extractCover(coverImgThumbUrl);
                     radioInfo.setCoverImgThumb(coverImgThumb);
                 });
@@ -159,9 +160,9 @@ public class XmHotRadioReq {
     public CommonResult<NetRadioInfo> getCatRadioRank(String tag, int page, int limit) {
         List<NetRadioInfo> r = new ArrayList<>();
         int t = 0;
-        String[] s = Tags.radioTags.get(tag);
+        TagTable.Entry entry = Tags.RADIO.find(tag);
 
-        String param = s[TagModule.CAT_RADIO_XM];
+        String param = entry.value(TagModule.RANK_RADIO_XM);
         if (StringUtil.notEmpty(param)) {
             String[] sp = param.split(" ");
             Map<String, Object> params = new HashMap<>();
@@ -195,7 +196,7 @@ public class XmHotRadioReq {
                 radioInfo.setPlayCount(playCount);
                 radioInfo.setTrackCount(trackCount);
                 radioInfo.setCategory(category);
-                GlobalExecutors.imageExecutor.execute(() -> {
+                SdkTasks.loadImage(() -> {
                     BufferedImage coverImgThumb = SdkUtil.extractCover(coverImgThumbUrl);
                     radioInfo.setCoverImgThumb(coverImgThumb);
                 });

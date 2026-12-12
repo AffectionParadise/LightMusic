@@ -2,16 +2,17 @@ package net.doge.sdk.service.album.rcmd.impl;
 
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
-import net.doge.constant.core.async.GlobalExecutors;
-import net.doge.constant.service.source.NetResourceSource;
-import net.doge.constant.service.tag.TagModule;
-import net.doge.constant.service.tag.Tags;
-import net.doge.entity.service.NetAlbumInfo;
+import net.doge.sdk.common.concurrent.SdkTasks;
+import net.doge.catalog.source.NetResourceSource;
+import net.doge.catalog.tag.TagModule;
+import net.doge.catalog.tag.Tags;
+import net.doge.catalog.tag.TagTable;
+import net.doge.catalog.model.NetAlbumInfo;
 import net.doge.sdk.common.SdkCommon;
-import net.doge.sdk.common.entity.CommonResult;
+import net.doge.catalog.query.CommonResult;
 import net.doge.sdk.util.SdkUtil;
 import net.doge.util.core.StringUtil;
-import net.doge.util.core.http.HttpRequest;
+import net.doge.infra.http.HttpRequest;
 
 import java.awt.image.BufferedImage;
 import java.util.ArrayList;
@@ -34,9 +35,9 @@ public class QqNewAlbumReq {
     public CommonResult<NetAlbumInfo> getNewAlbums(String tag, int page, int limit) {
         List<NetAlbumInfo> r = new ArrayList<>();
         int t = 0;
-        String[] s = Tags.newAlbumTags.get(tag);
+        TagTable.Entry entry = Tags.NEW_ALBUM.find(tag);
 
-        String param = s[TagModule.NEW_ALBUM_QQ];
+        String param = entry.value(TagModule.NEW_ALBUM_QQ);
         if (StringUtil.notEmpty(param)) {
             String albumInfoBody = HttpRequest.post(SdkCommon.MAIN_QQ_API)
                     .jsonBody(String.format("{\"comm\":{\"ct\":24},\"new_album\":{\"module\":\"newalbum.NewAlbumServer\",\"method\":\"get_new_album_info\"," +
@@ -65,7 +66,7 @@ public class QqNewAlbumReq {
                 albumInfo.setCoverImgThumbUrl(coverImgThumbUrl);
                 albumInfo.setPublishTime(publishTime);
 //            albumInfo.setSongNum(songNum);
-                GlobalExecutors.imageExecutor.execute(() -> {
+                SdkTasks.loadImage(() -> {
                     BufferedImage coverImgThumb = SdkUtil.extractCover(coverImgThumbUrl);
                     albumInfo.setCoverImgThumb(coverImgThumb);
                 });

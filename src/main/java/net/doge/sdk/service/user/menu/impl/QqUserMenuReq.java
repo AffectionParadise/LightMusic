@@ -2,16 +2,16 @@ package net.doge.sdk.service.user.menu.impl;
 
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
-import net.doge.constant.core.async.GlobalExecutors;
-import net.doge.constant.service.source.NetResourceSource;
-import net.doge.entity.service.NetAlbumInfo;
-import net.doge.entity.service.NetPlaylistInfo;
-import net.doge.entity.service.NetUserInfo;
+import net.doge.sdk.common.concurrent.SdkTasks;
+import net.doge.catalog.source.NetResourceSource;
+import net.doge.catalog.model.NetAlbumInfo;
+import net.doge.catalog.model.NetPlaylistInfo;
+import net.doge.catalog.model.NetUserInfo;
 import net.doge.sdk.common.SdkCommon;
-import net.doge.sdk.common.entity.CommonResult;
-import net.doge.sdk.common.entity.executor.MultiCommonResultCallableExecutor;
+import net.doge.catalog.query.CommonResult;
+import net.doge.sdk.common.concurrent.MultiCommonResultCallableExecutor;
 import net.doge.sdk.util.SdkUtil;
-import net.doge.util.core.http.HttpRequest;
+import net.doge.infra.http.HttpRequest;
 import net.doge.util.core.json.JsonUtil;
 import net.doge.util.core.time.TimeUtil;
 
@@ -93,7 +93,7 @@ public class QqUserMenuReq {
                     playlistInfo.setCoverImgThumbUrl(coverImgThumbUrl);
                     playlistInfo.setPlayCount(playCount);
                     playlistInfo.setTrackCount(trackCount);
-                    GlobalExecutors.imageExecutor.execute(() -> {
+                    SdkTasks.loadImage(() -> {
                         BufferedImage coverImgThumb = SdkUtil.extractCover(coverImgThumbUrl);
                         playlistInfo.setCoverImgThumb(coverImgThumb);
                     });
@@ -143,7 +143,7 @@ public class QqUserMenuReq {
                     playlistInfo.setCoverImgThumbUrl(coverImgThumbUrl);
                     playlistInfo.setPlayCount(playCount);
                     playlistInfo.setTrackCount(trackCount);
-                    GlobalExecutors.imageExecutor.execute(() -> {
+                    SdkTasks.loadImage(() -> {
                         BufferedImage coverImgThumb = SdkUtil.extractCover(coverImgThumbUrl);
                         playlistInfo.setCoverImgThumb(coverImgThumb);
                     });
@@ -206,7 +206,7 @@ public class QqUserMenuReq {
                 albumInfo.setCoverImgThumbUrl(coverImgThumbUrl);
                 albumInfo.setPublishTime(publishTime);
                 albumInfo.setSongNum(songNum);
-                GlobalExecutors.imageExecutor.execute(() -> {
+                SdkTasks.loadImage(() -> {
                     BufferedImage coverImgThumb = SdkUtil.extractCover(coverImgThumbUrl);
                     albumInfo.setCoverImgThumb(coverImgThumb);
                 });

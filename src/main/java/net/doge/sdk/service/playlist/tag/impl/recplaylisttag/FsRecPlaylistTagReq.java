@@ -1,8 +1,8 @@
 package net.doge.sdk.service.playlist.tag.impl.recplaylisttag;
 
-import net.doge.constant.service.tag.TagModule;
-import net.doge.constant.service.tag.Tags;
-import net.doge.util.core.http.HttpRequest;
+import net.doge.catalog.tag.TagModule;
+import net.doge.catalog.tag.TagTable;
+import net.doge.infra.http.HttpRequest;
 import org.jsoup.Jsoup;
 import org.jsoup.nodes.Document;
 import org.jsoup.nodes.Element;
@@ -27,8 +27,7 @@ public class FsRecPlaylistTagReq {
      *
      * @return
      */
-    public void initRecPlaylistTag() {
-        int c = Tags.recPlaylistIndices.length;
+    public void initRecPlaylistTag(TagTable.Builder entries) {
         String playlistTagBody = HttpRequest.get(PLAYLIST_TAG_FS_API)
                 .executeAsStr();
         Document doc = Jsoup.parse(playlistTagBody);
@@ -39,8 +38,7 @@ public class FsRecPlaylistTagReq {
             String name = tag.text();
             String id = tag.text();
 
-            if (!Tags.recPlaylistTags.containsKey(name)) Tags.recPlaylistTags.put(name, new String[c]);
-            Tags.recPlaylistTags.get(name)[TagModule.NEW_PLAYLIST_FS] = id;
+            entries.put(name, TagModule.NEW_PLAYLIST_FS, id);
         }
     }
 }

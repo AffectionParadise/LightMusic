@@ -2,13 +2,13 @@ package net.doge.sdk.service.comment.impl;
 
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
-import net.doge.constant.core.async.GlobalExecutors;
-import net.doge.constant.core.lang.I18n;
-import net.doge.constant.service.source.NetResourceSource;
-import net.doge.entity.service.NetCommentInfo;
-import net.doge.entity.service.base.NetResource;
+import net.doge.sdk.common.concurrent.SdkTasks;
+import net.doge.i18n.I18n;
+import net.doge.catalog.source.NetResourceSource;
+import net.doge.catalog.model.NetCommentInfo;
+import net.doge.catalog.model.base.NetResource;
 import net.doge.sdk.common.SdkCommon;
-import net.doge.sdk.common.entity.CommonResult;
+import net.doge.catalog.query.CommonResult;
 import net.doge.sdk.util.SdkUtil;
 import net.doge.util.core.json.JsonUtil;
 import net.doge.util.core.time.TimeUtil;
@@ -78,7 +78,7 @@ public class QsCommentReq {
                 commentInfo.setTime(time);
                 commentInfo.setLocation(location);
                 commentInfo.setLikedCount(likedCount);
-                GlobalExecutors.imageExecutor.execute(() -> {
+                SdkTasks.loadImage(() -> {
                     BufferedImage profile = SdkUtil.extractProfile(profileUrl);
                     commentInfo.setProfile(profile);
                 });

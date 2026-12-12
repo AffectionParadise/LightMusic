@@ -2,9 +2,9 @@ package net.doge.sdk.service.album.menu.impl;
 
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
-import net.doge.entity.service.NetAlbumInfo;
-import net.doge.sdk.common.entity.CommonResult;
-import net.doge.util.core.http.HttpRequest;
+import net.doge.catalog.model.NetAlbumInfo;
+import net.doge.catalog.query.CommonResult;
+import net.doge.infra.http.HttpRequest;
 
 import java.util.ArrayList;
 import java.util.HashMap;

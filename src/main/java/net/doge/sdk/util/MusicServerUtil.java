@@ -1,790 +1,412 @@
 package net.doge.sdk.util;
 
-import net.doge.entity.service.*;
-import net.doge.entity.service.base.NetResource;
-import net.doge.sdk.common.entity.CommonResult;
-import net.doge.sdk.service.album.info.AlbumInfoReq;
-import net.doge.sdk.service.album.menu.AlbumMenuReq;
-import net.doge.sdk.service.album.rcmd.NewAlbumReq;
-import net.doge.sdk.service.album.search.AlbumSearchReq;
-import net.doge.sdk.service.album.tag.NewAlbumTagReq;
-import net.doge.sdk.service.artist.info.ArtistInfoReq;
-import net.doge.sdk.service.artist.menu.ArtistMenuReq;
-import net.doge.sdk.service.artist.rcmd.ArtistListReq;
-import net.doge.sdk.service.artist.search.ArtistSearchReq;
-import net.doge.sdk.service.artist.tag.ArtistTagReq;
-import net.doge.sdk.service.comment.CommentReq;
-import net.doge.sdk.service.motto.MottoReq;
-import net.doge.sdk.service.music.info.MusicInfoReq;
-import net.doge.sdk.service.music.info.MusicUrlReq;
-import net.doge.sdk.service.music.menu.MusicMenuReq;
-import net.doge.sdk.service.music.rcmd.HotMusicRecommendReq;
-import net.doge.sdk.service.music.rcmd.NewMusicReq;
-import net.doge.sdk.service.music.rcmd.RecommendProgramReq;
-import net.doge.sdk.service.music.search.HotSearchReq;
-import net.doge.sdk.service.music.search.MusicSearchReq;
-import net.doge.sdk.service.music.search.SearchSuggestionReq;
-import net.doge.sdk.service.music.tag.HotSongTagReq;
-import net.doge.sdk.service.music.tag.MusicSearchTagReq;
-import net.doge.sdk.service.music.tag.NewSongTagReq;
-import net.doge.sdk.service.music.tag.ProgramTagReq;
-import net.doge.sdk.service.mv.info.MvInfoReq;
-import net.doge.sdk.service.mv.menu.MvMenuReq;
-import net.doge.sdk.service.mv.rcmd.RecommendMvReq;
-import net.doge.sdk.service.mv.search.MvSearchReq;
-import net.doge.sdk.service.mv.tag.MvTagReq;
-import net.doge.sdk.service.playlist.info.PlaylistInfoReq;
-import net.doge.sdk.service.playlist.menu.PlaylistMenuReq;
-import net.doge.sdk.service.playlist.rcmd.HighQualityPlaylistReq;
-import net.doge.sdk.service.playlist.rcmd.RecommendPlaylistReq;
-import net.doge.sdk.service.playlist.search.PlaylistSearchReq;
-import net.doge.sdk.service.playlist.tag.HotPlaylistTagReq;
-import net.doge.sdk.service.playlist.tag.RecPlaylistTagReq;
-import net.doge.sdk.service.radio.info.RadioInfoReq;
-import net.doge.sdk.service.radio.menu.RadioMenuReq;
-import net.doge.sdk.service.radio.rcmd.HotRadioReq;
-import net.doge.sdk.service.radio.rcmd.NewRadioReq;
-import net.doge.sdk.service.radio.search.RadioSearchReq;
-import net.doge.sdk.service.radio.tag.HotRadioTagReq;
-import net.doge.sdk.service.rank.fetch.RankFetchReq;
-import net.doge.sdk.service.rank.info.RankInfoReq;
-import net.doge.sdk.service.sheet.SheetReq;
-import net.doge.sdk.service.user.info.UserInfoReq;
-import net.doge.sdk.service.user.menu.UserMenuReq;
-import net.doge.sdk.service.user.search.UserSearchReq;
-
 import java.util.Set;
 
-/**
- * @author Doge
- * @description
- * @date 2020/12/19
- */
-public class MusicServerUtil {
-    /**
-     * 加载节目搜索子标签
-     *
-     * @return
-     */
+import net.doge.catalog.detail.ResourceDetails;
+import net.doge.catalog.model.NetAlbumInfo;
+import net.doge.catalog.model.NetArtistInfo;
+import net.doge.catalog.model.NetCommentInfo;
+import net.doge.catalog.model.NetMusicInfo;
+import net.doge.catalog.model.NetMvInfo;
+import net.doge.catalog.model.NetPlaylistInfo;
+import net.doge.catalog.model.NetRadioInfo;
+import net.doge.catalog.model.NetRankInfo;
+import net.doge.catalog.model.NetSheetInfo;
+import net.doge.catalog.model.NetUserInfo;
+import net.doge.catalog.model.base.NetResource;
+import net.doge.catalog.query.CommonResult;
+import net.doge.catalog.recommend.Recommendations;
+import net.doge.catalog.search.SearchQueries;
+import net.doge.catalog.source.SourceResolver;
+import net.doge.sdk.service.SdkRecommendations;
+import net.doge.sdk.service.SdkResourceDetails;
+import net.doge.sdk.service.SdkSearchQueries;
+import net.doge.sdk.service.SdkSourceResolver;
+
+// 保留原有调用入口，具体查询由各领域的适配器完成。
+public final class MusicServerUtil {
+    public static final SearchQueries SEARCH = new SdkSearchQueries();
+    public static final ResourceDetails DETAIL = new SdkResourceDetails();
+    public static final Recommendations RECOMMEND = new SdkRecommendations();
+    public static final SourceResolver SOURCE = new SdkSourceResolver();
+
     public static void initProgramSearchTag() {
-        MusicSearchTagReq.getInstance().initProgramSearchTag();
+        SEARCH.initProgramSearchTag();
     }
 
-    /**
-     * 加载推荐歌单标签
-     *
-     * @return
-     */
     public static void initRecPlaylistTag() {
-        RecPlaylistTagReq.getInstance().initRecPlaylistTag();
+        RECOMMEND.initRecPlaylistTag();
     }
 
-    /**
-     * 加载歌单标签
-     *
-     * @return
-     */
     public static void initPlaylistTag() {
-        HotPlaylistTagReq.getInstance().initHotPlaylistTag();
+        RECOMMEND.initPlaylistTag();
     }
 
-    /**
-     * 加载飙升歌曲标签
-     *
-     * @return
-     */
     public static void initHotSongTag() {
-        HotSongTagReq.getInstance().initHotSongTag();
+        RECOMMEND.initHotSongTag();
     }
 
-    /**
-     * 加载新歌标签
-     *
-     * @return
-     */
     public static void initNewSongTag() {
-        NewSongTagReq.getInstance().initNewSongTag();
+        RECOMMEND.initNewSongTag();
     }
 
-    /**
-     * 加载新碟标签
-     *
-     * @return
-     */
     public static void initNewAlbumTag() {
-        NewAlbumTagReq.getInstance().initNewAlbumTag();
+        RECOMMEND.initNewAlbumTag();
     }
 
-    /**
-     * 加载歌手标签
-     *
-     * @return
-     */
     public static void initArtistTag() {
-        ArtistTagReq.getInstance().initArtistTag();
+        RECOMMEND.initArtistTag();
     }
 
-    /**
-     * 加载电台标签
-     *
-     * @return
-     */
     public static void initRadioTag() {
-        HotRadioTagReq.getInstance().initRadioTag();
+        RECOMMEND.initRadioTag();
     }
 
-    /**
-     * 加载节目标签
-     *
-     * @return
-     */
     public static void initProgramTag() {
-        ProgramTagReq.getInstance().initProgramTag();
+        RECOMMEND.initProgramTag();
     }
 
-    /**
-     * 加载 MV 标签
-     *
-     * @return
-     */
     public static void initMvTag() {
-        MvTagReq.getInstance().initMvTag();
+        RECOMMEND.initMvTag();
     }
 
-    /**
-     * 获取格言
-     *
-     * @return
-     */
     public static String getMotto() {
-        return MottoReq.getInstance().getMotto();
+        return RECOMMEND.getMotto();
     }
 
-    /**
-     * 获取热搜
-     *
-     * @return
-     */
     public static Set<String> getHotSearch() {
-        return HotSearchReq.getInstance().getHotSearch();
+        return SEARCH.getHotSearch();
     }
 
-    /**
-     * 获取搜索建议
-     *
-     * @return
-     */
     public static Set<String> getSearchSuggestion(String keyword) {
-        return SearchSuggestionReq.getInstance().getSearchSuggestion(keyword);
+        return SEARCH.getSearchSuggestion(keyword);
     }
 
-    /**
-     * 根据关键词获取歌曲
-     */
     public static CommonResult<NetMusicInfo> searchMusic(int src, int type, String subType, String keyword, int page, int limit) {
-        return MusicSearchReq.getInstance().searchMusic(src, type, subType, keyword, page, limit);
+        return SEARCH.searchMusic(src, type, subType, keyword, page, limit);
     }
 
-    /**
-     * 补充 NetMusicInfo 歌曲信息(包括 时长、专辑名称、封面图片、歌词)
-     */
     public static void fillMusicInfo(NetMusicInfo musicInfo) {
-        MusicInfoReq.getInstance().fillMusicInfo(musicInfo);
+        DETAIL.fillMusicInfo(musicInfo);
     }
 
-    /**
-     * 补充 NetMusicInfo 的 url
-     */
     public static void fillMusicUrl(NetMusicInfo musicInfo, boolean forDownload) {
-        MusicUrlReq.getInstance().fillMusicUrl(musicInfo, forDownload);
+        SOURCE.fillMusicUrl(musicInfo, forDownload);
     }
 
-    /**
-     * 根据关键词获取歌单
-     */
     public static CommonResult<NetPlaylistInfo> searchPlaylists(int src, String keyword, int page, int limit) {
-        return PlaylistSearchReq.getInstance().searchPlaylists(src, keyword, page, limit);
+        return SEARCH.searchPlaylists(src, keyword, page, limit);
     }
 
-    /**
-     * 根据关键词获取专辑
-     */
     public static CommonResult<NetAlbumInfo> searchAlbums(int src, String keyword, int page, int limit) {
-        return AlbumSearchReq.getInstance().searchAlbums(src, keyword, page, limit);
+        return SEARCH.searchAlbums(src, keyword, page, limit);
     }
 
-    /**
-     * 根据关键词获取歌手
-     */
     public static CommonResult<NetArtistInfo> searchArtists(int src, String keyword, int page, int limit) {
-        return ArtistSearchReq.getInstance().searchArtists(src, keyword, page, limit);
+        return SEARCH.searchArtists(src, keyword, page, limit);
     }
 
-    /**
-     * 根据关键词获取电台
-     */
     public static CommonResult<NetRadioInfo> searchRadios(int src, String keyword, int page, int limit) {
-        return RadioSearchReq.getInstance().searchRadios(src, keyword, page, limit);
+        return SEARCH.searchRadios(src, keyword, page, limit);
     }
 
-    /**
-     * 根据关键词获取 MV
-     */
     public static CommonResult<NetMvInfo> searchMvs(int src, String keyword, int page, int limit, String cursor) {
-        return MvSearchReq.getInstance().searchMvs(src, keyword, page, limit, cursor);
+        return SEARCH.searchMvs(src, keyword, page, limit, cursor);
     }
 
-    /**
-     * 获取所有榜单
-     */
     public static CommonResult<NetRankInfo> getRanks(int src) {
-        return RankFetchReq.getInstance().getRanks(src);
+        return RECOMMEND.getRanks(src);
     }
 
-    /**
-     * 根据关键词获取用户
-     */
     public static CommonResult<NetUserInfo> searchUsers(int src, String keyword, int page, int limit) {
-        return UserSearchReq.getInstance().searchUsers(src, keyword, page, limit);
+        return SEARCH.searchUsers(src, keyword, page, limit);
     }
 
-    /**
-     * 获取评论
-     */
     public static CommonResult<NetCommentInfo> getComments(NetResource resource, String type, int page, int limit, String cursor) {
-        return CommentReq.getInstance().getComments(resource, type, page, limit, cursor);
+        return DETAIL.getComments(resource, type, page, limit, cursor);
     }
 
-    /**
-     * 获取歌曲乐谱
-     */
     public static CommonResult<NetSheetInfo> getSheets(NetMusicInfo musicInfo) {
-        return SheetReq.getInstance().getSheets(musicInfo);
+        return DETAIL.getSheets(musicInfo);
     }
 
-    /**
-     * 获取乐谱图片链接
-     */
     public static CommonResult<String> getSheetImgUrls(NetSheetInfo sheetInfo) {
-        return SheetReq.getInstance().getSheetImgUrls(sheetInfo);
+        return DETAIL.getSheetImgUrls(sheetInfo);
     }
 
-    /**
-     * 获取专辑照片链接
-     */
     public static CommonResult<String> getAlbumImgUrls(NetAlbumInfo albumInfo, int page, int limit, String cursor) {
-        return AlbumMenuReq.getInstance().getAlbumImgUrls(albumInfo, page, limit, cursor);
+        return DETAIL.getAlbumImgUrls(albumInfo, page, limit, cursor);
     }
 
-    /**
-     * 获取歌手照片链接
-     */
     public static CommonResult<String> getArtistImgUrls(NetArtistInfo artistInfo, int page) {
-        return ArtistMenuReq.getInstance().getArtistImgUrls(artistInfo, page);
+        return DETAIL.getArtistImgUrls(artistInfo, page);
     }
 
-    /**
-     * 获取电台照片链接
-     */
     public static CommonResult<String> getRadioImgUrls(NetRadioInfo radioInfo, int page) {
-        return RadioInfoReq.getInstance().getRadioImgUrls(radioInfo, page);
+        return DETAIL.getRadioImgUrls(radioInfo, page);
     }
 
-    /**
-     * 获取电台海报链接
-     */
     public static CommonResult<String> getRadioPosterUrls(NetRadioInfo radioInfo, int page) {
-        return RadioInfoReq.getInstance().getRadioPosterUrls(radioInfo, page);
+        return DETAIL.getRadioPosterUrls(radioInfo, page);
     }
 
-    /**
-     * 获取推荐歌单
-     */
     public static CommonResult<NetPlaylistInfo> getRecommendPlaylists(int src, String tag, int page, int limit) {
-        return RecommendPlaylistReq.getInstance().getRecommendPlaylists(src, tag, page, limit);
+        return RECOMMEND.getRecommendPlaylists(src, tag, page, limit);
     }
 
-    /**
-     * 获取精品歌单 + 网友精选碟，分页
-     */
     public static CommonResult<NetPlaylistInfo> getHighQualityPlaylists(int src, String tag, int page, int limit) {
-        return HighQualityPlaylistReq.getInstance().getHighQualityPlaylists(src, tag, page, limit);
+        return RECOMMEND.getHighQualityPlaylists(src, tag, page, limit);
     }
 
-    /**
-     * 获取歌手排行
-     */
     public static CommonResult<NetArtistInfo> getArtistLists(int src, String tag, int page, int limit) {
-        return ArtistListReq.getInstance().getArtistLists(src, tag, page, limit);
+        return RECOMMEND.getArtistLists(src, tag, page, limit);
     }
 
-    /**
-     * 获取新晋电台
-     */
     public static CommonResult<NetRadioInfo> getNewRadios(int src, int page, int limit) {
-        return NewRadioReq.getInstance().getNewRadios(src, page, limit);
+        return RECOMMEND.getNewRadios(src, page, limit);
     }
 
-    /**
-     * 获取个性电台 + 今日优选 + 热门电台 + 热门电台榜
-     */
     public static CommonResult<NetRadioInfo> getHotRadios(int src, String tag, int page, int limit) {
-        return HotRadioReq.getInstance().getHotRadios(src, tag, page, limit);
+        return RECOMMEND.getHotRadios(src, tag, page, limit);
     }
 
-    /**
-     * 获取推荐节目
-     */
     public static CommonResult<NetMusicInfo> getRecommendPrograms(int src, String tag, int page, int limit) {
-        return RecommendProgramReq.getInstance().getRecommendPrograms(src, tag, page, limit);
+        return RECOMMEND.getRecommendPrograms(src, tag, page, limit);
     }
 
-    /**
-     * 获取飙升歌曲
-     */
     public static CommonResult<NetMusicInfo> getHotMusicRecommend(int src, String tag, int page, int limit) {
-        return HotMusicRecommendReq.getInstance().getHotMusicRecommend(src, tag, page, limit);
+        return RECOMMEND.getHotMusicRecommend(src, tag, page, limit);
     }
 
-    /**
-     * 获取推荐歌曲 + 新歌速递
-     */
     public static CommonResult<NetMusicInfo> getNewMusic(int src, String tag, int page, int limit) {
-        return NewMusicReq.getInstance().getNewMusic(src, tag, page, limit);
+        return RECOMMEND.getNewMusic(src, tag, page, limit);
     }
 
-    /**
-     * 获取新碟上架
-     */
     public static CommonResult<NetAlbumInfo> getNewAlbums(int src, String tag, int page, int limit) {
-        return NewAlbumReq.getInstance().getNewAlbums(src, tag, page, limit);
+        return RECOMMEND.getNewAlbums(src, tag, page, limit);
     }
 
-    /**
-     * 获取 MV 排行 + 最新 MV + 推荐 MV
-     */
     public static CommonResult<NetMvInfo> getRecommendMvs(int src, String tag, int page, int limit) {
-        return RecommendMvReq.getInstance().getRecommendMvs(src, tag, page, limit);
+        return RECOMMEND.getRecommendMvs(src, tag, page, limit);
     }
 
-    /**
-     * 根据歌单 id 和 source 预加载歌单信息
-     */
     public static void preloadPlaylistInfo(NetPlaylistInfo playlistInfo) {
-        PlaylistInfoReq.getInstance().preloadPlaylistInfo(playlistInfo);
+        DETAIL.preloadPlaylistInfo(playlistInfo);
     }
 
-    /**
-     * 根据歌单 id 获取歌单
-     */
     public static CommonResult<NetPlaylistInfo> getPlaylistInfo(int source, String id) {
-        return PlaylistInfoReq.getInstance().getPlaylistInfo(source, id);
+        return DETAIL.getPlaylistInfo(source, id);
     }
 
-    /**
-     * 根据歌单 id 补全歌单信息(包括封面图、描述)
-     */
     public static void fillPlaylistInfo(NetPlaylistInfo playlistInfo) {
-        PlaylistInfoReq.getInstance().fillPlaylistInfo(playlistInfo);
+        DETAIL.fillPlaylistInfo(playlistInfo);
     }
 
-    /**
-     * 根据专辑 id 预加载专辑信息
-     */
     public static void preloadAlbumInfo(NetAlbumInfo albumInfo) {
-        AlbumInfoReq.getInstance().preloadAlbumInfo(albumInfo);
+        DETAIL.preloadAlbumInfo(albumInfo);
     }
 
-    /**
-     * 根据专辑 id 获取专辑
-     */
     public static CommonResult<NetAlbumInfo> getAlbumInfo(int source, String id) {
-        return AlbumInfoReq.getInstance().getAlbumInfo(source, id);
+        return DETAIL.getAlbumInfo(source, id);
     }
 
-    /**
-     * 根据专辑 id 补全专辑信息(包括封面图、描述)
-     */
     public static void fillAlbumInfo(NetAlbumInfo albumInfo) {
-        AlbumInfoReq.getInstance().fillAlbumInfo(albumInfo);
+        DETAIL.fillAlbumInfo(albumInfo);
     }
 
-    /**
-     * 根据歌手 id 预加载歌手信息
-     */
     public static void preloadArtistInfo(NetArtistInfo artistInfo) {
-        ArtistInfoReq.getInstance().preloadArtistInfo(artistInfo);
+        DETAIL.preloadArtistInfo(artistInfo);
     }
 
-    /**
-     * 根据歌手 id 获取歌手
-     */
     public static CommonResult<NetArtistInfo> getArtistInfo(int source, String id) {
-        return ArtistInfoReq.getInstance().getArtistInfo(source, id);
+        return DETAIL.getArtistInfo(source, id);
     }
 
-    /**
-     * 根据歌手 id 补全歌手信息(包括封面图、描述)
-     */
     public static void fillArtistInfo(NetArtistInfo artistInfo) {
-        ArtistInfoReq.getInstance().fillArtistInfo(artistInfo);
+        DETAIL.fillArtistInfo(artistInfo);
     }
 
-    /**
-     * 根据电台 id 预加载电台信息
-     */
     public static void preloadRadioInfo(NetRadioInfo radioInfo) {
-        RadioInfoReq.getInstance().preloadRadioInfo(radioInfo);
+        DETAIL.preloadRadioInfo(radioInfo);
     }
 
-    /**
-     * 根据电台 id 获取电台
-     */
     public static CommonResult<NetRadioInfo> getRadioInfo(int source, String id) {
-        return RadioInfoReq.getInstance().getRadioInfo(source, id);
+        return DETAIL.getRadioInfo(source, id);
     }
 
-    /**
-     * 根据电台 id 补全电台信息(包括封面图、描述)
-     */
     public static void fillRadioInfo(NetRadioInfo radioInfo) {
-        RadioInfoReq.getInstance().fillRadioInfo(radioInfo);
+        DETAIL.fillRadioInfo(radioInfo);
     }
 
-    /**
-     * 根据 MV id 预加载 MV 信息
-     */
     public static void preloadMvInfo(NetMvInfo mvInfo) {
-        MvInfoReq.getInstance().preloadMvInfo(mvInfo);
+        DETAIL.preloadMvInfo(mvInfo);
     }
 
-    /**
-     * 根据 MV id 补全 MV 信息(只包含 url)
-     */
     public static void fillMvInfo(NetMvInfo mvInfo, boolean forDownload) {
-        MvInfoReq.getInstance().fillMvInfo(mvInfo, forDownload);
+        DETAIL.fillMvInfo(mvInfo, forDownload);
     }
 
-    /**
-     * 根据 MV id 补全 MV 基本信息
-     */
     public static void fillMvDetail(NetMvInfo mvInfo) {
-        MvInfoReq.getInstance().fillMvDetail(mvInfo);
+        DETAIL.fillMvDetail(mvInfo);
     }
 
-    /**
-     * 根据榜单 id 预加载榜单信息(包括封面图)
-     */
     public static void preloadRankInfo(NetRankInfo rankInfo) {
-        RankInfoReq.getInstance().preloadRankInfo(rankInfo);
+        DETAIL.preloadRankInfo(rankInfo);
     }
 
-    /**
-     * 根据榜单 id 补全榜单信息(包括封面图)
-     */
     public static void fillRankInfo(NetRankInfo rankInfo) {
-        RankInfoReq.getInstance().fillRankInfo(rankInfo);
+        DETAIL.fillRankInfo(rankInfo);
     }
 
-    /**
-     * 根据用户 id 预加载用户信息
-     */
     public static void preloadUserInfo(NetUserInfo userInfo) {
-        UserInfoReq.getInstance().preloadUserInfo(userInfo);
+        DETAIL.preloadUserInfo(userInfo);
     }
 
-    /**
-     * 根据用户 id 补全用户信息(包括封面图、描述)
-     */
     public static void fillUserInfo(NetUserInfo userInfo) {
-        UserInfoReq.getInstance().fillUserInfo(userInfo);
+        DETAIL.fillUserInfo(userInfo);
     }
 
-    /**
-     * 根据歌单 id 获取里面歌曲的 id 并获取每首歌曲粗略信息，分页，返回 NetMusicInfo
-     */
+    public static void fillResourceInfo(NetResource item) {
+        DETAIL.fillResourceInfo(item);
+    }
+
+    public static CommonResult<NetMusicInfo> getMusicInfoInResource(NetResource item, int order, int page, int limit) {
+        return DETAIL.getMusicInfoInResource(item, order, page, limit);
+    }
+
     public static CommonResult<NetMusicInfo> getMusicInfoInPlaylist(NetPlaylistInfo playlistInfo, int page, int limit) {
-        return PlaylistInfoReq.getInstance().getMusicInfoInPlaylist(playlistInfo, page, limit);
+        return DETAIL.getMusicInfoInPlaylist(playlistInfo, page, limit);
     }
 
-    /**
-     * 根据专辑 id 获取里面歌曲的粗略信息，分页，返回 NetMusicInfo
-     */
     public static CommonResult<NetMusicInfo> getMusicInfoInAlbum(NetAlbumInfo albumInfo, int page, int limit) {
-        return AlbumInfoReq.getInstance().getMusicInfoInAlbum(albumInfo, page, limit);
+        return DETAIL.getMusicInfoInAlbum(albumInfo, page, limit);
     }
 
-    /**
-     * 根据歌手 id 获取里面歌曲的粗略信息，分页，返回 NetMusicInfo
-     */
     public static CommonResult<NetMusicInfo> getMusicInfoInArtist(NetArtistInfo artistInfo, int page, int limit) {
-        return ArtistInfoReq.getInstance().getMusicInfoInArtist(artistInfo, page, limit);
+        return DETAIL.getMusicInfoInArtist(artistInfo, page, limit);
     }
 
-    /**
-     * 根据歌手 id 获取里面专辑的粗略信息，分页，返回 NetAlbumInfo
-     */
     public static CommonResult<NetAlbumInfo> getAlbumInfoInArtist(NetArtistInfo artistInfo, int page, int limit) {
-        return ArtistMenuReq.getInstance().getAlbumInfoInArtist(artistInfo, page, limit);
+        return DETAIL.getAlbumInfoInArtist(artistInfo, page, limit);
     }
 
-    /**
-     * 根据歌手 id 获取里面 MV 的粗略信息，分页，返回 NetMvInfo
-     */
     public static CommonResult<NetMvInfo> getMvInfoInArtist(NetArtistInfo artistInfo, int page, int limit) {
-        return ArtistMenuReq.getInstance().getMvInfoInArtist(artistInfo, page, limit);
+        return DETAIL.getMvInfoInArtist(artistInfo, page, limit);
     }
 
-    /**
-     * 根据电台 id 获取里面歌曲的 id 并获取每首歌曲粗略信息，分页，返回 NetMusicInfo
-     */
     public static CommonResult<NetMusicInfo> getMusicInfoInRadio(NetRadioInfo radioInfo, int sortType, int page, int limit) {
-        return RadioInfoReq.getInstance().getMusicInfoInRadio(radioInfo, sortType, page, limit);
+        return DETAIL.getMusicInfoInRadio(radioInfo, sortType, page, limit);
     }
 
-    /**
-     * 根据榜单 id 获取里面歌曲的 id 并获取每首歌曲粗略信息，分页，返回 NetMusicInfo
-     */
     public static CommonResult<NetMusicInfo> getMusicInfoInRank(String rankId, int source, int page, int limit) {
-        return RankInfoReq.getInstance().getMusicInfoInRank(rankId, source, page, limit);
+        return DETAIL.getMusicInfoInRank(rankId, source, page, limit);
     }
 
-    /**
-     * 根据用户 id 获取里面歌曲的 id 并获取每首歌曲粗略信息，分页，返回 NetMusicInfo
-     */
     public static CommonResult<NetMusicInfo> getMusicInfoInUser(int recordType, NetUserInfo userInfo, int page, int limit) {
-        return UserInfoReq.getInstance().getMusicInfoInUser(recordType, userInfo, page, limit);
+        return DETAIL.getMusicInfoInUser(recordType, userInfo, page, limit);
     }
 
-    /**
-     * 获取相似歌曲
-     *
-     * @return
-     */
     public static CommonResult<NetMusicInfo> getSimilarSongs(NetMusicInfo musicInfo) {
-        return MusicMenuReq.getInstance().getSimilarSongs(musicInfo);
+        return DETAIL.getSimilarSongs(musicInfo);
     }
 
-    /**
-     * 获取用户歌单（通过评论）
-     *
-     * @return
-     */
     public static CommonResult<NetPlaylistInfo> getUserPlaylists(NetCommentInfo commentInfo, int page, int limit) {
-        return UserMenuReq.getInstance().getUserPlaylists(commentInfo, page, limit);
+        return DETAIL.getUserPlaylists(commentInfo, page, limit);
     }
 
-    /**
-     * 获取用户专辑（通过评论）
-     *
-     * @return
-     */
     public static CommonResult<NetAlbumInfo> getUserAlbums(NetCommentInfo commentInfo, int page, int limit) {
-        return UserMenuReq.getInstance().getUserAlbums(commentInfo, page, limit);
+        return DETAIL.getUserAlbums(commentInfo, page, limit);
     }
 
-    /**
-     * 获取用户歌单（通过用户）
-     *
-     * @return
-     */
     public static CommonResult<NetPlaylistInfo> getUserPlaylists(NetUserInfo userInfo, int page, int limit) {
-        return UserMenuReq.getInstance().getUserPlaylists(userInfo, page, limit);
+        return DETAIL.getUserPlaylists(userInfo, page, limit);
     }
 
-    /**
-     * 获取用户专辑（通过用户）
-     *
-     * @return
-     */
     public static CommonResult<NetAlbumInfo> getUserAlbums(NetUserInfo userInfo, int page, int limit) {
-        return UserMenuReq.getInstance().getUserAlbums(userInfo, page, limit);
+        return DETAIL.getUserAlbums(userInfo, page, limit);
     }
 
-    /**
-     * 获取用户电台（通过用户）
-     *
-     * @return
-     */
     public static CommonResult<NetRadioInfo> getUserRadios(NetUserInfo userInfo, int page, int limit) {
-        return UserMenuReq.getInstance().getUserRadios(userInfo, page, limit);
+        return DETAIL.getUserRadios(userInfo, page, limit);
     }
 
-    /**
-     * 获取用户视频 (通过用户)
-     *
-     * @return
-     */
     public static CommonResult<NetMvInfo> getUserVideos(NetUserInfo userInfo, int sortType, int page, int limit, String cursor) {
-        return UserMenuReq.getInstance().getUserVideos(userInfo, sortType, page, limit, cursor);
+        return DETAIL.getUserVideos(userInfo, sortType, page, limit, cursor);
     }
 
-    /**
-     * 获取相关歌单（通过歌曲）
-     *
-     * @return
-     */
     public static CommonResult<NetPlaylistInfo> getRelatedPlaylists(NetMusicInfo musicInfo) {
-        return MusicMenuReq.getInstance().getRelatedPlaylists(musicInfo);
+        return DETAIL.getRelatedPlaylists(musicInfo);
     }
 
-    /**
-     * 获取相关歌单（通过歌单）
-     *
-     * @return
-     */
     public static CommonResult<NetPlaylistInfo> getSimilarPlaylists(NetPlaylistInfo playlistInfo) {
-        return PlaylistMenuReq.getInstance().getSimilarPlaylists(playlistInfo);
+        return DETAIL.getSimilarPlaylists(playlistInfo);
     }
 
-    /**
-     * 获取相关 MV (通过歌曲)
-     *
-     * @return
-     */
     public static CommonResult<NetMvInfo> getRelatedMvs(NetMusicInfo musicInfo, int page, int limit) {
-        return MvMenuReq.getInstance().getRelatedMvs(musicInfo, page, limit);
+        return DETAIL.getRelatedMvs(musicInfo, page, limit);
     }
 
-    /**
-     * 获取相似 MV (通过 MV)
-     *
-     * @return
-     */
     public static CommonResult<NetMvInfo> getSimilarMvs(NetMvInfo mvInfo) {
-        return MvMenuReq.getInstance().getSimilarMvs(mvInfo);
+        return DETAIL.getSimilarMvs(mvInfo);
     }
 
-    /**
-     * 获取视频分集
-     *
-     * @return
-     */
     public static CommonResult<NetMvInfo> getVideoEpisodes(NetMvInfo mvInfo, int page, int limit) {
-        return MvMenuReq.getInstance().getVideoEpisodes(mvInfo, page, limit);
+        return DETAIL.getVideoEpisodes(mvInfo, page, limit);
     }
 
-    /**
-     * 获取相似专辑
-     *
-     * @return
-     */
     public static CommonResult<NetAlbumInfo> getSimilarAlbums(NetAlbumInfo albumInfo) {
-        return AlbumMenuReq.getInstance().getSimilarAlbums(albumInfo);
+        return DETAIL.getSimilarAlbums(albumInfo);
     }
 
-    /**
-     * 获取相似歌手 (通过歌手)
-     *
-     * @return
-     */
     public static CommonResult<NetArtistInfo> getSimilarArtists(NetArtistInfo artistInfo) {
-        return ArtistMenuReq.getInstance().getSimilarArtists(artistInfo);
+        return DETAIL.getSimilarArtists(artistInfo);
     }
 
-    /**
-     * 获取歌单收藏者
-     *
-     * @return
-     */
     public static CommonResult<NetUserInfo> getPlaylistSubscribers(NetPlaylistInfo playlistInfo, int page, int limit) {
-        return PlaylistMenuReq.getInstance().getPlaylistSubscribers(playlistInfo, page, limit);
+        return DETAIL.getPlaylistSubscribers(playlistInfo, page, limit);
     }
 
-    /**
-     * 获取歌手粉丝
-     *
-     * @return
-     */
     public static CommonResult<NetUserInfo> getArtistFans(NetArtistInfo artistInfo, int page, int limit) {
-        return ArtistMenuReq.getInstance().getArtistFans(artistInfo, page, limit);
+        return DETAIL.getArtistFans(artistInfo, page, limit);
     }
 
-    /**
-     * 获取歌手合作人
-     *
-     * @return
-     */
     public static CommonResult<NetArtistInfo> getArtistBuddies(NetArtistInfo artistInfo, int page, int limit) {
-        return ArtistMenuReq.getInstance().getArtistBuddies(artistInfo, page, limit);
+        return DETAIL.getArtistBuddies(artistInfo, page, limit);
     }
 
-    /**
-     * 获取歌手电台
-     *
-     * @return
-     */
     public static CommonResult<NetRadioInfo> getArtistRadios(NetArtistInfo artistInfo, int page, int limit) {
-        return ArtistMenuReq.getInstance().getArtistRadios(artistInfo, page, limit);
+        return DETAIL.getArtistRadios(artistInfo, page, limit);
     }
 
-    /**
-     * 获取电台订阅者
-     *
-     * @return
-     */
     public static CommonResult<NetUserInfo> getRadioSubscribers(NetRadioInfo radioInfo, int page, int limit) {
-        return RadioMenuReq.getInstance().getRadioSubscribers(radioInfo, page, limit);
+        return DETAIL.getRadioSubscribers(radioInfo, page, limit);
     }
 
-    /**
-     * 获取推荐电台
-     *
-     * @return
-     */
     public static CommonResult<NetRadioInfo> getRecRadios(NetMusicInfo musicInfo) {
-        return MusicMenuReq.getInstance().getRecRadios(musicInfo);
+        return RECOMMEND.getRecRadios(musicInfo);
     }
 
-    /**
-     * 获取相似电台
-     *
-     * @return
-     */
     public static CommonResult<NetRadioInfo> getSimilarRadios(NetRadioInfo radioInfo) {
-        return RadioMenuReq.getInstance().getSimilarRadios(radioInfo);
+        return DETAIL.getSimilarRadios(radioInfo);
     }
 
-    /**
-     * 获取电台演职员
-     *
-     * @return
-     */
     public static CommonResult<NetArtistInfo> getRadioArtists(NetRadioInfo radioInfo) {
-        return RadioMenuReq.getInstance().getRadioArtists(radioInfo);
+        return DETAIL.getRadioArtists(radioInfo);
     }
 
-    /**
-     * 获取用户实体 (通过用户 id)
-     *
-     * @return
-     */
     public static CommonResult<NetUserInfo> getUserInfo(int source, String id) {
-        return UserInfoReq.getInstance().getUserInfo(source, id);
+        return DETAIL.getUserInfo(source, id);
     }
 
-    /**
-     * 获取用户关注 (通过用户)
-     *
-     * @return
-     */
     public static CommonResult<NetUserInfo> getUserFollows(NetUserInfo userInfo, int page, int limit) {
-        return UserMenuReq.getInstance().getUserFollows(userInfo, page, limit);
+        return DETAIL.getUserFollows(userInfo, page, limit);
     }
 
-    /**
-     * 获取用户粉丝 (通过用户)
-     *
-     * @return
-     */
     public static CommonResult<NetUserInfo> getUserFans(NetUserInfo userInfo, int page, int limit) {
-        return UserMenuReq.getInstance().getUserFans(userInfo, page, limit);
+        return DETAIL.getUserFans(userInfo, page, limit);
     }
 
-    /**
-     * 根据为 NetMusicInfo 填充歌词字符串（包括原文、翻译、罗马音），没有的部分填充 ""
-     */
     public static void fillLyric(NetMusicInfo musicInfo) {
-        MusicInfoReq.getInstance().fillLyric(musicInfo);
+        DETAIL.fillLyric(musicInfo);
     }
 }

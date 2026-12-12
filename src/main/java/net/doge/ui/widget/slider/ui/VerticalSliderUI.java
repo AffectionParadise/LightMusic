@@ -1,8 +1,10 @@
 package net.doge.ui.widget.slider.ui;
 
+import net.doge.ui.theme.ThemeManager;
+
 import net.doge.ui.core.dimension.HDDimension;
-import net.doge.util.ui.GraphicsUtil;
-import net.doge.util.ui.ScaleUtil;
+import net.doge.infra.image.GraphicsUtil;
+import net.doge.infra.image.ScaleUtil;
 
 import javax.swing.*;
 import java.awt.*;
@@ -14,13 +16,9 @@ import java.awt.event.MouseEvent;
  * @date 2020/12/13
  */
 public class VerticalSliderUI extends FocuslessSliderUI {
-    private final Color thumbColor;
-    private final Color trackColor;
 
-    public VerticalSliderUI(JSlider slider, Color thumbColor, Color trackColor) {
+    public VerticalSliderUI(JSlider slider) {
         super(slider);
-        this.thumbColor = thumbColor;
-        this.trackColor = trackColor;
     }
 
     @Override
@@ -35,11 +33,7 @@ public class VerticalSliderUI extends FocuslessSliderUI {
      */
     @Override
     public void paintThumb(Graphics g) {
-        Graphics2D g2d = GraphicsUtil.setup(g);
-
-        GraphicsUtil.srcOver(g2d);
-        g2d.setColor(thumbColor);
-        g2d.fillOval(thumbRect.x + (thumbRect.width - thumbRect.height) / 2 + 2, thumbRect.y, thumbRect.height, thumbRect.height);
+        paintThumbIcon(g, 16, ScaleUtil.scale(2), ThemeManager.colors().slider, null, 1f);
     }
 
     /**
@@ -52,7 +46,7 @@ public class VerticalSliderUI extends FocuslessSliderUI {
         Graphics2D g2d = GraphicsUtil.setup(g);
 
         // 画未填充部分
-        g2d.setColor(trackColor);
+        g2d.setColor(ThemeManager.colors().slider);
         GraphicsUtil.srcOver(g2d, 0.3f);
         int arc = ScaleUtil.scale(6);
         g2d.fillRoundRect(trackRect.x + ScaleUtil.scale(9), trackRect.y,

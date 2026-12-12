@@ -3,9 +3,9 @@ package net.doge.sdk.service.music.search.impl.hotsearch;
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
 import net.doge.sdk.common.SdkCommon;
-import net.doge.sdk.common.opt.nc.NcReqOptEnum;
-import net.doge.sdk.common.opt.nc.NcReqOptsBuilder;
-import net.doge.util.core.http.constant.Method;
+import net.doge.sdk.provider.nc.NcReqOptEnum;
+import net.doge.sdk.provider.nc.NcReqOptsBuilder;
+import net.doge.infra.http.constant.Method;
 
 import java.util.ArrayList;
 import java.util.List;

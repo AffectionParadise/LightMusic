@@ -1,14 +1,14 @@
 package net.doge.sdk.service.comment.impl;
 
-import net.doge.constant.core.async.GlobalExecutors;
-import net.doge.constant.service.source.NetResourceSource;
-import net.doge.entity.service.NetCommentInfo;
-import net.doge.entity.service.base.NetResource;
-import net.doge.sdk.common.entity.CommonResult;
+import net.doge.sdk.common.concurrent.SdkTasks;
+import net.doge.catalog.source.NetResourceSource;
+import net.doge.catalog.model.NetCommentInfo;
+import net.doge.catalog.model.base.NetResource;
+import net.doge.catalog.query.CommonResult;
 import net.doge.sdk.util.SdkUtil;
 import net.doge.util.core.RegexUtil;
 import net.doge.util.core.StringUtil;
-import net.doge.util.core.http.HttpRequest;
+import net.doge.infra.http.HttpRequest;
 import net.doge.util.core.time.TimeUtil;
 import org.jsoup.Jsoup;
 import org.jsoup.nodes.Document;
@@ -78,7 +78,7 @@ public class GgCommentReq {
             commentInfo.setContent(content);
             commentInfo.setTime(time);
             String finalProfileUrl1 = profileUrl;
-            GlobalExecutors.imageExecutor.execute(() -> {
+            SdkTasks.loadImage(() -> {
                 BufferedImage profile = SdkUtil.extractProfile(finalProfileUrl1);
                 commentInfo.setProfile(profile);
             });
@@ -103,7 +103,7 @@ public class GgCommentReq {
             ci.setContent(content);
             String finalProfileUrl = profileUrl;
 
-            GlobalExecutors.imageExecutor.execute(() -> {
+            SdkTasks.loadImage(() -> {
                 BufferedImage profile = SdkUtil.extractProfile(finalProfileUrl);
                 ci.setProfile(profile);
             });

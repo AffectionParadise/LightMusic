@@ -2,13 +2,13 @@ package net.doge.sdk.service.user.search.impl;
 
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
-import net.doge.constant.core.async.GlobalExecutors;
-import net.doge.constant.service.source.NetResourceSource;
-import net.doge.entity.service.NetUserInfo;
+import net.doge.sdk.common.concurrent.SdkTasks;
+import net.doge.catalog.source.NetResourceSource;
+import net.doge.catalog.model.NetUserInfo;
 import net.doge.sdk.common.SdkCommon;
-import net.doge.sdk.common.constant.qq.QqSearchDevice;
-import net.doge.sdk.common.constant.qq.QqSearchType;
-import net.doge.sdk.common.entity.CommonResult;
+import net.doge.sdk.provider.qq.QqSearchDevice;
+import net.doge.sdk.provider.qq.QqSearchType;
+import net.doge.catalog.query.CommonResult;
 import net.doge.sdk.util.SdkUtil;
 
 import java.awt.image.BufferedImage;
@@ -58,7 +58,7 @@ public class QqUserSearchReq {
             userInfo.setAvatarUrl(avatarThumbUrl);
             userInfo.setFan(fan);
             userInfo.setPlaylistCount(playlistCount);
-            GlobalExecutors.imageExecutor.execute(() -> {
+            SdkTasks.loadImage(() -> {
                 BufferedImage avatarThumb = SdkUtil.extractCover(avatarThumbUrl);
                 userInfo.setAvatarThumb(avatarThumb);
             });
@@ -91,7 +91,7 @@ public class QqUserSearchReq {
 //            userInfo.setAvatarUrl(avatarThumbUrl);
 //            userInfo.setFan(fan);
 //                userInfo.setPlaylistCount(playlistCount);
-//            GlobalExecutors.imageExecutor.execute(() -> {
+//            SdkTasks.loadImage(() -> {
 //                BufferedImage avatarThumb = SdkUtil.extractCover(avatarThumbUrl);
 //                userInfo.setAvatarThumb(avatarThumb);
 //            });

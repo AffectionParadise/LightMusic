@@ -2,16 +2,17 @@ package net.doge.sdk.service.mv.rcmd.impl;
 
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
-import net.doge.constant.core.async.GlobalExecutors;
-import net.doge.constant.service.source.NetResourceSource;
-import net.doge.constant.service.tag.TagModule;
-import net.doge.constant.service.tag.Tags;
-import net.doge.entity.service.NetMvInfo;
+import net.doge.sdk.common.concurrent.SdkTasks;
+import net.doge.catalog.source.NetResourceSource;
+import net.doge.catalog.tag.TagModule;
+import net.doge.catalog.tag.Tags;
+import net.doge.catalog.tag.TagTable;
+import net.doge.catalog.model.NetMvInfo;
 import net.doge.sdk.common.SdkCommon;
-import net.doge.sdk.common.entity.CommonResult;
+import net.doge.catalog.query.CommonResult;
 import net.doge.sdk.util.SdkUtil;
 import net.doge.util.core.StringUtil;
-import net.doge.util.core.http.HttpRequest;
+import net.doge.infra.http.HttpRequest;
 import net.doge.util.core.time.TimeUtil;
 
 import java.awt.image.BufferedImage;
@@ -40,14 +41,14 @@ public class QqRecommendMvReq {
     public CommonResult<NetMvInfo> getRecommendMv(String tag, int page, int limit) {
         List<NetMvInfo> r = new ArrayList<>();
         int t = 0;
-        String[] s = Tags.mvTags.get(tag);
+        TagTable.Entry entry = Tags.MV.find(tag);
 
-        String param = s[TagModule.RECOMMEND_MV_QQ];
+        String param = entry.value(TagModule.RECOMMEND_MV_QQ);
         if (StringUtil.notEmpty(param)) {
             String mvInfoBody = HttpRequest.post(SdkCommon.MAIN_QQ_API)
                     .jsonBody(String.format("{\"comm\":{\"ct\":24},\"mv_list\":{\"module\":\"MvService.MvInfoProServer\"," +
                             "\"method\":\"GetAllocMvInfo\",\"param\":{\"area_id\":%s,\"version_id\":%s,\"start\":%s,\"size\":%s," +
-                            "\"order\":1}}}", param, s[TagModule.RECOMMEND_MV_QQ_2], (page - 1) * limit, limit))
+                            "\"order\":1}}}", param, entry.value(TagModule.RECOMMEND_MV_QQ_2), (page - 1) * limit, limit))
                     .executeAsStr();
             JSONObject mvInfoJson = JSONObject.parseObject(mvInfoBody);
             JSONObject data = mvInfoJson.getJSONObject("mv_list").getJSONObject("data");
@@ -75,7 +76,7 @@ public class QqRecommendMvReq {
                 mvInfo.setDuration(duration);
                 mvInfo.setPubTime(pubTime);
                 mvInfo.setCoverImgUrl(coverImgUrl);
-                GlobalExecutors.imageExecutor.execute(() -> {
+                SdkTasks.loadImage(() -> {
                     BufferedImage coverImgThumb = SdkUtil.extractMvCover(coverImgUrl);
                     mvInfo.setCoverImgThumb(coverImgThumb);
                 });
@@ -92,9 +93,9 @@ public class QqRecommendMvReq {
     public CommonResult<NetMvInfo> getNewMv(String tag, int page, int limit) {
         List<NetMvInfo> r = new ArrayList<>();
         int t = 0;
-        String[] s = Tags.mvTags.get(tag);
+        TagTable.Entry entry = Tags.MV.find(tag);
 
-        String param = s[TagModule.NEW_MV_QQ];
+        String param = entry.value(TagModule.NEW_MV_QQ);
         if (StringUtil.notEmpty(param)) {
             Map<String, Object> params = new HashMap<>();
             params.put("cmd", "shoubo");
@@ -126,7 +127,7 @@ public class QqRecommendMvReq {
                 mvInfo.setPlayCount(playCount);
                 mvInfo.setPubTime(pubTime);
                 mvInfo.setCoverImgUrl(coverImgUrl);
-                GlobalExecutors.imageExecutor.execute(() -> {
+                SdkTasks.loadImage(() -> {
                     BufferedImage coverImgThumb = SdkUtil.extractMvCover(coverImgUrl);
                     mvInfo.setCoverImgThumb(coverImgThumb);
                 });

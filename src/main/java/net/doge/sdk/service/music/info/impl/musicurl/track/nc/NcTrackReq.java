@@ -2,14 +2,14 @@ package net.doge.sdk.service.music.info.impl.musicurl.track.nc;
 
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
-import net.doge.constant.core.media.AudioQuality;
+import net.doge.playback.AudioQuality;
 import net.doge.sdk.common.SdkCommon;
-import net.doge.sdk.common.opt.nc.NcReqOptEnum;
-import net.doge.sdk.common.opt.nc.NcReqOptsBuilder;
+import net.doge.sdk.provider.nc.NcReqOptEnum;
+import net.doge.sdk.provider.nc.NcReqOptsBuilder;
 import net.doge.util.core.StringUtil;
-import net.doge.util.core.http.constant.Method;
+import net.doge.infra.http.constant.Method;
 import net.doge.util.core.json.JsonUtil;
-import net.doge.util.core.log.LogUtil;
+import net.doge.infra.log.LogUtil;
 
 import java.util.HashMap;
 import java.util.Map;

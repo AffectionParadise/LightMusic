@@ -3,7 +3,7 @@ package net.doge.util.core.crypto;
 import cn.hutool.core.codec.Base64;
 import cn.hutool.core.util.HexUtil;
 import cn.hutool.crypto.digest.DigestUtil;
-import net.doge.util.core.log.LogUtil;
+import net.doge.infra.log.LogUtil;
 
 import javax.crypto.Cipher;
 import javax.crypto.Mac;
@@ -16,7 +16,7 @@ import java.nio.charset.StandardCharsets;
 import java.security.KeyFactory;
 import java.security.PublicKey;
 import java.security.spec.X509EncodedKeySpec;
-import java.util.Arrays;
+import java.util.zip.DataFormatException;
 import java.util.zip.Deflater;
 import java.util.zip.Inflater;
 
@@ -281,13 +281,20 @@ public class CryptoUtil {
      */
     public static byte[] compress(byte[] data) {
         Deflater deflater = new Deflater();
-        deflater.setInput(data);
-        // 压缩数据
-        deflater.finish();
-        byte[] compressedBytes = new byte[data.length];
-        int compressedLength = deflater.deflate(compressedBytes);
-        // 拷贝有效数据
-        return Arrays.copyOf(compressedBytes, compressedLength);
+        try {
+            deflater.setInput(data);
+            deflater.finish();
+            // 压缩小文件时，头部和校验和可能使输出大于原始数据。
+            ByteArrayOutputStream out = new ByteArrayOutputStream();
+            byte[] buffer = new byte[8192];
+            while (!deflater.finished()) {
+                int count = deflater.deflate(buffer);
+                out.write(buffer, 0, count);
+            }
+            return out.toByteArray();
+        } finally {
+            deflater.end();
+        }
     }
 
     /**
@@ -303,13 +310,16 @@ public class CryptoUtil {
         try (ByteArrayOutputStream outputStream = new ByteArrayOutputStream()) {
             while (!inflater.finished()) {
                 int count = inflater.inflate(buffer);
+                if (count == 0 && !inflater.finished())
+                    throw new DataFormatException("压缩数据不完整或需要字典");
                 outputStream.write(buffer, 0, count);
             }
-            inflater.end();
             return outputStream.toByteArray();
         } catch (Exception e) {
             LogUtil.error(e);
             return null;
+        } finally {
+            inflater.end();
         }
     }
 }

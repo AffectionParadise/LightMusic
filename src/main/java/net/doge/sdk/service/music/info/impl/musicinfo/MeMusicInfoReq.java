@@ -1,11 +1,11 @@
 package net.doge.sdk.service.music.info.impl.musicinfo;
 
 import com.alibaba.fastjson2.JSONObject;
-import net.doge.constant.core.async.GlobalExecutors;
-import net.doge.entity.service.NetMusicInfo;
-import net.doge.sdk.common.entity.executor.MultiRunnableExecutor;
+import net.doge.sdk.common.concurrent.SdkTasks;
+import net.doge.catalog.model.NetMusicInfo;
+import net.doge.sdk.common.concurrent.MultiRunnableExecutor;
 import net.doge.sdk.util.SdkUtil;
-import net.doge.util.core.http.HttpRequest;
+import net.doge.infra.http.HttpRequest;
 import net.doge.util.core.json.JsonUtil;
 import net.doge.util.media.DurationUtil;
 import org.jsoup.Jsoup;
@@ -54,7 +54,7 @@ public class MeMusicInfoReq {
             if (!musicInfo.hasArtist()) musicInfo.setArtist(data.getString("username"));
             if (!musicInfo.hasArtistId()) musicInfo.setArtistId(data.getString("user_id"));
             if (!musicInfo.hasAlbumImage()) {
-                GlobalExecutors.imageExecutor.execute(() -> {
+                SdkTasks.loadImage(() -> {
                     BufferedImage albumImage = SdkUtil.getImageFromUrl(data.getString("front_cover"));
                     musicInfo.cacheAlbumImage(albumImage);
                     musicInfo.callback();

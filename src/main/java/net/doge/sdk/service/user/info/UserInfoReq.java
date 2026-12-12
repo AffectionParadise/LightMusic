@@ -1,10 +1,10 @@
 package net.doge.sdk.service.user.info;
 
-import net.doge.constant.core.async.GlobalExecutors;
-import net.doge.constant.service.source.NetResourceSource;
-import net.doge.entity.service.NetMusicInfo;
-import net.doge.entity.service.NetUserInfo;
-import net.doge.sdk.common.entity.CommonResult;
+import net.doge.sdk.common.concurrent.SdkTasks;
+import net.doge.catalog.source.NetResourceSource;
+import net.doge.catalog.model.NetMusicInfo;
+import net.doge.catalog.model.NetUserInfo;
+import net.doge.catalog.query.CommonResult;
 import net.doge.sdk.service.user.info.impl.*;
 import net.doge.sdk.util.SdkUtil;
 
@@ -25,7 +25,7 @@ public class UserInfoReq {
     public void preloadUserInfo(NetUserInfo userInfo) {
         // 信息完整直接跳过
         if (userInfo.isIntegrated()) return;
-        GlobalExecutors.imageExecutor.execute(() -> userInfo.setAvatarThumb(SdkUtil.extractCover(userInfo.getAvatarThumbUrl())));
+        SdkTasks.loadImage(() -> userInfo.setAvatarThumb(SdkUtil.extractCover(userInfo.getAvatarThumbUrl())));
     }
 
     /**

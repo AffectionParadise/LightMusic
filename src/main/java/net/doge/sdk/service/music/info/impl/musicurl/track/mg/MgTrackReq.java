@@ -1,9 +1,9 @@
 package net.doge.sdk.service.music.info.impl.musicurl.track.mg;
 
 import com.alibaba.fastjson2.JSONObject;
-import net.doge.constant.core.media.AudioQuality;
+import net.doge.playback.AudioQuality;
 import net.doge.util.core.StringUtil;
-import net.doge.util.core.http.HttpRequest;
+import net.doge.infra.http.HttpRequest;
 import net.doge.util.core.json.JsonUtil;
 
 import java.util.HashMap;

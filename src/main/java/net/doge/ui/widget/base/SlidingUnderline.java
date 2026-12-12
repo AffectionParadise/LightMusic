@@ -1,8 +1,8 @@
 package net.doge.ui.widget.base;
 
 import net.doge.ui.widget.button.NavigationButton;
-import net.doge.util.ui.GraphicsUtil;
-import net.doge.util.ui.ScaleUtil;
+import net.doge.infra.image.GraphicsUtil;
+import net.doge.infra.image.ScaleUtil;
 
 import javax.swing.*;
 import java.awt.*;

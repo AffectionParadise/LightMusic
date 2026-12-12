@@ -2,10 +2,10 @@ package net.doge.sdk.service.mv.tag.impl;
 
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
-import net.doge.constant.service.tag.TagModule;
-import net.doge.constant.service.tag.Tags;
+import net.doge.catalog.tag.TagModule;
+import net.doge.catalog.tag.TagTable;
 import net.doge.sdk.common.SdkCommon;
-import net.doge.util.core.http.HttpRequest;
+import net.doge.infra.http.HttpRequest;
 
 public class QqMvTagReq {
     private static QqMvTagReq instance;
@@ -23,8 +23,7 @@ public class QqMvTagReq {
      *
      * @return
      */
-    public void initMvTag() {
-        int c = Tags.mvIndices.length;
+    public void initMvTag(TagTable.Builder entries) {
         String mvTagBody = HttpRequest.post(SdkCommon.MAIN_QQ_API)
                 .jsonBody("{\"comm\":{\"ct\":24},\"mv_tag\":{\"module\":\"MvService.MvInfoProServer\",\"method\":\"GetAllocTag\",\"param\":{}}}")
                 .executeAsStr();
@@ -37,9 +36,8 @@ public class QqMvTagReq {
             if ("全部".equals(name)) continue;
             String id = tagJson.getString("id");
 
-            if (!Tags.mvTags.containsKey(name)) Tags.mvTags.put(name, new String[c]);
-            Tags.mvTags.get(name)[TagModule.RECOMMEND_MV_QQ] = "15";
-            Tags.mvTags.get(name)[TagModule.RECOMMEND_MV_QQ_2] = id;
+            entries.put(name, TagModule.RECOMMEND_MV_QQ, "15");
+            entries.put(name, TagModule.RECOMMEND_MV_QQ_2, id);
         }
     }
 }

@@ -2,15 +2,15 @@ package net.doge.sdk.service.rank.info.impl;
 
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
-import net.doge.constant.core.async.GlobalExecutors;
-import net.doge.constant.core.media.AudioQuality;
-import net.doge.constant.service.source.NetResourceSource;
-import net.doge.entity.service.NetMusicInfo;
-import net.doge.entity.service.NetRankInfo;
-import net.doge.sdk.common.entity.CommonResult;
+import net.doge.sdk.common.concurrent.SdkTasks;
+import net.doge.playback.AudioQuality;
+import net.doge.catalog.source.NetResourceSource;
+import net.doge.catalog.model.NetMusicInfo;
+import net.doge.catalog.model.NetRankInfo;
+import net.doge.catalog.query.CommonResult;
 import net.doge.sdk.util.SdkUtil;
 import net.doge.util.core.StringUtil;
-import net.doge.util.core.http.HttpRequest;
+import net.doge.infra.http.HttpRequest;
 import net.doge.util.media.DurationUtil;
 
 import java.util.ArrayList;
@@ -52,7 +52,7 @@ public class MgRankInfoReq {
         if (!rankInfo.hasUpdateTime()) rankInfo.setUpdateTime(data.getString("columnUpdateTime").split(" ")[0]);
         if (!rankInfo.hasCoverImgUrl()) rankInfo.setCoverImgUrl(coverImgUrl);
         String finalCoverImgUrl = coverImgUrl;
-        GlobalExecutors.imageExecutor.execute(() -> rankInfo.setCoverImg(SdkUtil.getImageFromUrl(finalCoverImgUrl)));
+        SdkTasks.loadImage(() -> rankInfo.setCoverImg(SdkUtil.getImageFromUrl(finalCoverImgUrl)));
         // 咪咕需要额外补全榜单描述
         rankInfo.setDescription(description);
     }

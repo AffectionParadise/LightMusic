@@ -2,9 +2,9 @@ package net.doge.sdk.service.music.tag.impl.musicsearchtag;
 
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
-import net.doge.constant.service.tag.TagModule;
-import net.doge.constant.service.tag.Tags;
-import net.doge.util.core.http.HttpRequest;
+import net.doge.catalog.tag.TagModule;
+import net.doge.catalog.tag.TagTable;
+import net.doge.infra.http.HttpRequest;
 
 import java.util.Set;
 
@@ -27,7 +27,7 @@ public class MeMusicSearchTagReq {
      *
      * @return
      */
-    public void initProgramSearchTag() {
+    public void initProgramSearchTag(TagTable.Builder entries) {
         int c = 1;
         String playlistTagBody = HttpRequest.get(PROGRAM_SEARCH_TAG_ME_API)
                 .executeAsStr();
@@ -41,8 +41,7 @@ public class MeMusicSearchTagReq {
                 String name = obj.getString("catalog_name");
                 String id = obj.getString("id");
 
-                if (!Tags.programSearchTags.containsKey(name)) Tags.programSearchTags.put(name, new String[c]);
-                Tags.programSearchTags.get(name)[TagModule.PROGRAM_SEARCH_ME] = id;
+                entries.put(name, TagModule.PROGRAM_SEARCH_ME, id);
             }
         }
     }

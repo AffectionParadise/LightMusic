@@ -1,9 +1,9 @@
 package net.doge.sdk.service.mv.menu;
 
-import net.doge.constant.service.source.NetResourceSource;
-import net.doge.entity.service.NetMusicInfo;
-import net.doge.entity.service.NetMvInfo;
-import net.doge.sdk.common.entity.CommonResult;
+import net.doge.catalog.source.NetResourceSource;
+import net.doge.catalog.model.NetMusicInfo;
+import net.doge.catalog.model.NetMvInfo;
+import net.doge.catalog.query.CommonResult;
 import net.doge.sdk.service.mv.menu.impl.BiMvMenuReq;
 import net.doge.sdk.service.mv.menu.impl.HkMvMenuReq;
 import net.doge.sdk.service.mv.menu.impl.NcMvMenuReq;

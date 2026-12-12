@@ -1,6 +1,6 @@
 package net.doge.ui.widget.dialog.base;
 
-import net.doge.constant.core.ui.Colors;
+import net.doge.ui.theme.Colors;
 
 import javax.swing.*;
 import java.awt.*;

@@ -1,7 +1,7 @@
 package net.doge.ui.widget.menu;
 
 import net.doge.ui.widget.checkbox.AnimatedCheckBoxIcon;
-import net.doge.util.ui.ScaleUtil;
+import net.doge.infra.image.ScaleUtil;
 
 import javax.swing.*;
 
@@ -26,8 +26,8 @@ public class CustomCheckBoxMenuItem extends CustomMenuItem {
         setDisabledIcon(checkIcon);
     }
 
-    public void updateIconStyle() {
-        checkIcon.updateStyle();
+    public void updateIconTheme() {
+        checkIcon.updateTheme();
         repaint();
     }
 }

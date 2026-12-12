@@ -2,8 +2,8 @@ package net.doge.sdk.service.playlist.tag.impl.hotplaylisttag;
 
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
-import net.doge.constant.service.tag.TagModule;
-import net.doge.constant.service.tag.Tags;
+import net.doge.catalog.tag.TagModule;
+import net.doge.catalog.tag.TagTable;
 import net.doge.sdk.common.SdkCommon;
 
 public class QiHotPlaylistTagReq {
@@ -25,8 +25,7 @@ public class QiHotPlaylistTagReq {
      *
      * @return
      */
-    public void initHotPlaylistTag() {
-        int c = Tags.hotPlaylistIndices.length;
+    public void initHotPlaylistTag(TagTable.Builder entries) {
         String playlistTagBody = SdkCommon.qiRequest(PLAYLIST_TAG_QI_API, null)
                 .executeAsStr();
         JSONObject playlistTagJson = JSONObject.parseObject(playlistTagBody);
@@ -39,8 +38,7 @@ public class QiHotPlaylistTagReq {
                 String name = tagJson.getString("categoryName");
                 String id = tagJson.getString("id");
 
-                if (!Tags.hotPlaylistTags.containsKey(name)) Tags.hotPlaylistTags.put(name, new String[c]);
-                Tags.hotPlaylistTags.get(name)[TagModule.CAT_PLAYLIST_QI] = id;
+                entries.put(name, TagModule.CAT_PLAYLIST_QI, id);
             }
         }
     }

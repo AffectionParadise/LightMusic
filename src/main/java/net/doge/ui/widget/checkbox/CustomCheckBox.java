@@ -1,9 +1,9 @@
 package net.doge.ui.widget.checkbox;
 
-import net.doge.constant.core.ui.Fonts;
+import net.doge.ui.typography.Fonts;
 import net.doge.ui.core.dimension.HDDimension;
 import net.doge.ui.widget.border.HDEmptyBorder;
-import net.doge.util.ui.ScaleUtil;
+import net.doge.infra.image.ScaleUtil;
 
 import javax.swing.*;
 import java.awt.*;
@@ -36,8 +36,8 @@ public class CustomCheckBox extends JCheckBox {
         setDisabledSelectedIcon(checkIcon);
     }
 
-    public void updateIconStyle() {
-        checkIcon.updateStyle();
+    public void updateIconTheme() {
+        checkIcon.updateTheme();
         repaint();
     }
 

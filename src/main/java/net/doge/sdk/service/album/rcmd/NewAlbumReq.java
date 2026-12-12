@@ -1,10 +1,10 @@
 package net.doge.sdk.service.album.rcmd;
 
-import net.doge.constant.core.lang.I18n;
-import net.doge.constant.service.source.NetResourceSource;
-import net.doge.entity.service.NetAlbumInfo;
-import net.doge.sdk.common.entity.CommonResult;
-import net.doge.sdk.common.entity.executor.MultiCommonResultCallableExecutor;
+import net.doge.catalog.tag.TagTable;
+import net.doge.catalog.source.NetResourceSource;
+import net.doge.catalog.model.NetAlbumInfo;
+import net.doge.catalog.query.CommonResult;
+import net.doge.sdk.common.concurrent.MultiCommonResultCallableExecutor;
 import net.doge.sdk.service.album.rcmd.impl.*;
 
 public class NewAlbumReq {
@@ -23,10 +23,9 @@ public class NewAlbumReq {
      * 获取新碟上架
      */
     public CommonResult<NetAlbumInfo> getNewAlbums(int src, String tag, int page, int limit) {
-        final String defaultTag = I18n.getText("defaultTag");
         MultiCommonResultCallableExecutor<NetAlbumInfo> executor = new MultiCommonResultCallableExecutor<>();
-        boolean dt = defaultTag.equals(tag);
-        if (dt) {
+        boolean defaultTag = TagTable.isDefault(tag);
+        if (defaultTag) {
             if (src == NetResourceSource.NC || src == NetResourceSource.ALL) {
                 NcNewAlbumReq ncNewAlbumReq = NcNewAlbumReq.getInstance();
                 executor.submit(() -> ncNewAlbumReq.getNewAlbums(tag, page, limit));

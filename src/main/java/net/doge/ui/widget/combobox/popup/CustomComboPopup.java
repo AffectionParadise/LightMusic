@@ -1,14 +1,20 @@
 package net.doge.ui.widget.combobox.popup;
 
+import net.doge.infra.image.GraphicsUtil;
+import net.doge.infra.image.ScaleUtil;
+import net.doge.ui.core.PopupPlacement;
+import net.doge.ui.core.SwingUtil;
+import net.doge.infra.image.ColorUtil;
+import net.doge.ui.theme.ThemeManager;
+
 import lombok.Getter;
-import net.doge.constant.core.ui.Colors;
-import net.doge.ui.MainFrame;
+import net.doge.ui.theme.Colors;
+import net.doge.ui.widget.base.PopupHost;
 import net.doge.ui.widget.base.ExtendedOpacitySupported;
 import net.doge.ui.widget.combobox.CustomComboBox;
 import net.doge.ui.widget.list.CustomList;
 import net.doge.ui.widget.menu.ui.CustomPopupMenuUI;
 import net.doge.ui.widget.scrollpane.CustomScrollPane;
-import net.doge.util.ui.*;
 
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
@@ -23,16 +29,16 @@ public class CustomComboPopup extends BasicComboPopup implements ExtendedOpacity
     private Timer fadingInTimer;
     private boolean resizePending;
 
-    private final MainFrame f;
+    private final PopupHost host;
 
     // 最大阴影透明度
     private final int TOP_OPACITY = Math.min(100, ScaleUtil.scale(30));
     // 阴影大小像素
     private final int pixels = ScaleUtil.scale(10);
 
-    public CustomComboPopup(CustomComboBox comboBox, MainFrame f) {
+    public CustomComboPopup(CustomComboBox comboBox, PopupHost host) {
         super(comboBox);
-        this.f = f;
+        this.host = host;
         init();
     }
 
@@ -143,14 +149,14 @@ public class CustomComboPopup extends BasicComboPopup implements ExtendedOpacity
     public void setVisible(boolean b) {
         if (b && !isVisible()) fadeIn();
         super.setVisible(b);
-        f.currPopup = b ? this : null;
+        host.popupVisibilityChanged(this, b);
     }
 
     @Override
     protected void paintComponent(Graphics g) {
         Graphics2D g2d = GraphicsUtil.setup(g.create());
         int w = getWidth(), h = getHeight();
-        g2d.setColor(f.globalPanel.getBgDominantColor());
+        g2d.setColor(ThemeManager.colors().elevated);
         GraphicsUtil.srcOver(g2d, extendedOpacity);
         int arc = ScaleUtil.scale(8);
         g2d.fillRoundRect(pixels, pixels, w - 2 * pixels, h - 2 * pixels, arc, arc);

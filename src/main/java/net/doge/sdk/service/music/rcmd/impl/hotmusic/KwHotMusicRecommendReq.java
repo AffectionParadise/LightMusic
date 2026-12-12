@@ -1,8 +1,8 @@
 package net.doge.sdk.service.music.rcmd.impl.hotmusic;
 
-import net.doge.constant.service.source.NetResourceSource;
-import net.doge.entity.service.NetMusicInfo;
-import net.doge.sdk.common.entity.CommonResult;
+import net.doge.catalog.source.NetResourceSource;
+import net.doge.catalog.model.NetMusicInfo;
+import net.doge.catalog.query.CommonResult;
 import net.doge.sdk.service.rank.info.RankInfoReq;
 
 public class KwHotMusicRecommendReq {

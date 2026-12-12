@@ -2,16 +2,17 @@ package net.doge.sdk.service.artist.rcmd.impl;
 
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
-import net.doge.constant.core.async.GlobalExecutors;
-import net.doge.constant.service.source.NetResourceSource;
-import net.doge.constant.service.tag.TagModule;
-import net.doge.constant.service.tag.Tags;
-import net.doge.entity.service.NetArtistInfo;
+import net.doge.sdk.common.concurrent.SdkTasks;
+import net.doge.catalog.source.NetResourceSource;
+import net.doge.catalog.tag.TagModule;
+import net.doge.catalog.tag.Tags;
+import net.doge.catalog.tag.TagTable;
+import net.doge.catalog.model.NetArtistInfo;
 import net.doge.sdk.common.SdkCommon;
-import net.doge.sdk.common.entity.CommonResult;
+import net.doge.catalog.query.CommonResult;
 import net.doge.sdk.util.SdkUtil;
 import net.doge.util.core.StringUtil;
-import net.doge.util.core.http.HttpResponse;
+import net.doge.infra.http.HttpResponse;
 import net.doge.util.core.json.JsonUtil;
 
 import java.awt.image.BufferedImage;
@@ -70,7 +71,7 @@ public class QiArtistListReq {
             artistInfo.setSongNum(songNum);
             artistInfo.setAlbumNum(albumNum);
             artistInfo.setCoverImgThumbUrl(coverImgThumbUrl);
-            GlobalExecutors.imageExecutor.execute(() -> {
+            SdkTasks.loadImage(() -> {
                 BufferedImage coverImgThumb = SdkUtil.extractCover(coverImgThumbUrl);
                 artistInfo.setCoverImgThumb(coverImgThumb);
             });
@@ -86,9 +87,9 @@ public class QiArtistListReq {
     public CommonResult<NetArtistInfo> getCatArtists(String tag, int page, int limit) {
         List<NetArtistInfo> r = new ArrayList<>();
         int t = 0;
-        String[] s = Tags.artistTags.get(tag);
+        TagTable.Entry entry = Tags.ARTIST.find(tag);
 
-        String param = s[TagModule.CAT_ARTIST_QI];
+        String param = entry.value(TagModule.CAT_ARTIST_QI);
         if (StringUtil.notEmpty(param)) {
             // 分割时保留空串
             String[] sp = param.split(" ", -1);
@@ -116,7 +117,7 @@ public class QiArtistListReq {
                 artistInfo.setId(artistId);
                 artistInfo.setName(artistName);
                 artistInfo.setCoverImgThumbUrl(coverImgThumbUrl);
-                GlobalExecutors.imageExecutor.execute(() -> {
+                SdkTasks.loadImage(() -> {
                     BufferedImage coverImgThumb = SdkUtil.extractCover(coverImgThumbUrl);
                     artistInfo.setCoverImgThumb(coverImgThumb);
                 });

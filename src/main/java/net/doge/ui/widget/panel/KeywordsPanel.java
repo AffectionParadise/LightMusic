@@ -1,7 +1,7 @@
 package net.doge.ui.widget.panel;
 
 import net.doge.ui.core.layout.KeywordFlowLayout;
-import net.doge.util.ui.ScaleUtil;
+import net.doge.infra.image.ScaleUtil;
 
 import javax.swing.*;
 import javax.swing.border.Border;

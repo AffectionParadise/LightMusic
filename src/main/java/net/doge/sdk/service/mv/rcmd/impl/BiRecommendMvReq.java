@@ -2,16 +2,17 @@ package net.doge.sdk.service.mv.rcmd.impl;
 
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
-import net.doge.constant.core.async.GlobalExecutors;
-import net.doge.constant.service.source.NetResourceSource;
-import net.doge.constant.service.tag.TagModule;
-import net.doge.constant.service.tag.Tags;
-import net.doge.entity.service.NetMvInfo;
+import net.doge.sdk.common.concurrent.SdkTasks;
+import net.doge.catalog.source.NetResourceSource;
+import net.doge.catalog.tag.TagModule;
+import net.doge.catalog.tag.Tags;
+import net.doge.catalog.tag.TagTable;
+import net.doge.catalog.model.NetMvInfo;
 import net.doge.sdk.common.SdkCommon;
-import net.doge.sdk.common.entity.CommonResult;
+import net.doge.catalog.query.CommonResult;
 import net.doge.sdk.util.SdkUtil;
 import net.doge.util.core.StringUtil;
-import net.doge.util.core.http.HttpRequest;
+import net.doge.infra.http.HttpRequest;
 import net.doge.util.core.json.JsonUtil;
 import net.doge.util.core.time.TimeUtil;
 
@@ -84,7 +85,7 @@ public class BiRecommendMvReq {
             mvInfo.setPlayCount(playCount);
             mvInfo.setDuration(duration);
             mvInfo.setPubTime(pubTime);
-            GlobalExecutors.imageExecutor.execute(() -> {
+            SdkTasks.loadImage(() -> {
                 BufferedImage coverImgThumb = SdkUtil.extractMvCover(coverImgUrl);
                 mvInfo.setCoverImgThumb(coverImgThumb);
             });
@@ -136,7 +137,7 @@ public class BiRecommendMvReq {
             mvInfo.setPlayCount(playCount);
             mvInfo.setDuration(duration);
             mvInfo.setPubTime(pubTime);
-            GlobalExecutors.imageExecutor.execute(() -> {
+            SdkTasks.loadImage(() -> {
                 BufferedImage coverImgThumb = SdkUtil.extractMvCover(coverImgUrl);
                 mvInfo.setCoverImgThumb(coverImgThumb);
             });
@@ -185,7 +186,7 @@ public class BiRecommendMvReq {
             mvInfo.setPlayCount(playCount);
             mvInfo.setDuration(duration);
             mvInfo.setPubTime(pubTime);
-            GlobalExecutors.imageExecutor.execute(() -> {
+            SdkTasks.loadImage(() -> {
                 BufferedImage coverImgThumb = SdkUtil.extractMvCover(coverImgUrl);
                 mvInfo.setCoverImgThumb(coverImgThumb);
             });
@@ -201,9 +202,9 @@ public class BiRecommendMvReq {
     public CommonResult<NetMvInfo> getCatRankVideo(String tag, int page, int limit) {
         List<NetMvInfo> r = new ArrayList<>();
         int t = 0;
-        String[] s = Tags.mvTags.get(tag);
+        TagTable.Entry entry = Tags.MV.find(tag);
 
-        String param = s[TagModule.CAT_RANK_VIDEO_BI];
+        String param = entry.value(TagModule.CAT_RANK_VIDEO_BI);
         if (StringUtil.notEmpty(param)) {
             Map<String, Object> params = new HashMap<>();
             params.put("rid", param);
@@ -241,7 +242,7 @@ public class BiRecommendMvReq {
                 mvInfo.setPlayCount(playCount);
                 mvInfo.setDuration(duration);
                 mvInfo.setPubTime(pubTime);
-                GlobalExecutors.imageExecutor.execute(() -> {
+                SdkTasks.loadImage(() -> {
                     BufferedImage coverImgThumb = SdkUtil.extractMvCover(coverImgUrl);
                     mvInfo.setCoverImgThumb(coverImgThumb);
                 });
@@ -258,9 +259,9 @@ public class BiRecommendMvReq {
     public CommonResult<NetMvInfo> getCatNewVideo(String tag, int page, int limit) {
         List<NetMvInfo> r = new ArrayList<>();
         int t = 0;
-        String[] s = Tags.mvTags.get(tag);
+        TagTable.Entry entry = Tags.MV.find(tag);
 
-        String param = s[TagModule.CAT_RANK_VIDEO_BI];
+        String param = entry.value(TagModule.CAT_RANK_VIDEO_BI);
         if (StringUtil.notEmpty(param)) {
             Map<String, Object> params = new HashMap<>();
             params.put("rid", param);
@@ -300,7 +301,7 @@ public class BiRecommendMvReq {
                     mvInfo.setPlayCount(playCount);
                     mvInfo.setDuration(duration);
                     mvInfo.setPubTime(pubTime);
-                    GlobalExecutors.imageExecutor.execute(() -> {
+                    SdkTasks.loadImage(() -> {
                         BufferedImage coverImgThumb = SdkUtil.extractMvCover(coverImgUrl);
                         mvInfo.setCoverImgThumb(coverImgThumb);
                     });
@@ -318,9 +319,9 @@ public class BiRecommendMvReq {
     public CommonResult<NetMvInfo> getPopSeriesVideo(String tag, int page, int limit) {
         List<NetMvInfo> r = new ArrayList<>();
         int t = 0;
-        String[] s = Tags.mvTags.get(tag);
+        TagTable.Entry entry = Tags.MV.find(tag);
 
-        String param = s[TagModule.POP_SERIES_VIDEO_BI];
+        String param = entry.value(TagModule.POP_SERIES_VIDEO_BI);
         if (StringUtil.notEmpty(param)) {
             Map<String, Object> params = new HashMap<>();
             params.put("number", param);
@@ -357,7 +358,7 @@ public class BiRecommendMvReq {
                 mvInfo.setPlayCount(playCount);
                 mvInfo.setDuration(duration);
                 mvInfo.setPubTime(pubTime);
-                GlobalExecutors.imageExecutor.execute(() -> {
+                SdkTasks.loadImage(() -> {
                     BufferedImage coverImgThumb = SdkUtil.extractMvCover(coverImgUrl);
                     mvInfo.setCoverImgThumb(coverImgThumb);
                 });

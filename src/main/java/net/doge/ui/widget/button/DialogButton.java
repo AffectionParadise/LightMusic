@@ -1,14 +1,19 @@
 package net.doge.ui.widget.button;
 
+import net.doge.ui.typography.SwingText;
+import net.doge.ui.theme.ThemeColors;
+import net.doge.ui.theme.color.ColorContrast;
+import net.doge.ui.theme.ThemeManager;
+
 import lombok.Getter;
 import net.doge.ui.widget.base.ExtendedOpacitySupported;
 import net.doge.ui.widget.border.HDEmptyBorder;
 import net.doge.ui.widget.button.base.BaseButton;
 import net.doge.ui.widget.button.listener.DialogButtonMouseAdapter;
 import net.doge.util.core.text.HtmlUtil;
-import net.doge.util.ui.GraphicsUtil;
-import net.doge.util.ui.ScaleUtil;
-import net.doge.util.ui.SwingUtil;
+import net.doge.infra.image.GraphicsUtil;
+import net.doge.infra.image.ScaleUtil;
+import net.doge.ui.core.SwingUtil;
 
 import javax.swing.*;
 import java.awt.*;
@@ -39,12 +44,13 @@ public class DialogButton extends BaseButton implements ExtendedOpacitySupported
 
     // 常规按钮
     public DialogButton(String text, Color foreground, boolean htmlMode) {
-        super(htmlMode ? HtmlUtil.renderFontFallback(text) : text);
-        setForeground(foreground);
+        super(htmlMode ? SwingText.renderFontFallback(text) : text);
+        setForeground(foreground == null ? ThemeManager.target().text : foreground);
         init();
     }
 
     private void init() {
+        setRolloverEnabled(true);
         addMouseListener(new DialogButtonMouseAdapter(this));
         setBorder(BORDER);
 
@@ -99,8 +105,11 @@ public class DialogButton extends BaseButton implements ExtendedOpacitySupported
     @Override
     protected void paintComponent(Graphics g) {
         Graphics2D g2d = GraphicsUtil.setup(g);
-        // 画背景
-        g2d.setColor(getForeground());
+        // 使用当前过渡色绘制悬停层，按钮文字始终由主题或调用方管理。
+        ThemeColors colors = ThemeManager.colors();
+        double progress = (bgAlpha - startBgAlpha) / (destBgAlpha - startBgAlpha);
+        g2d.setColor(isEnabled() && getModel().isPressed() ? colors.pressedAccent
+                : ColorContrast.mix(getForeground(), colors.hoverAccent, progress));
         GraphicsUtil.srcOver(g2d, extendedOpacity * (isEnabled() ? bgAlpha : bgAlpha * 0.5f));
         int arc = ScaleUtil.scale(8);
         g2d.fillRoundRect(0, 0, getWidth(), getHeight(), arc, arc);

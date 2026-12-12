@@ -2,12 +2,12 @@ package net.doge.sdk.service.radio.tag.impl;
 
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
-import net.doge.constant.service.tag.TagModule;
-import net.doge.constant.service.tag.Tags;
+import net.doge.catalog.tag.TagModule;
+import net.doge.catalog.tag.TagTable;
 import net.doge.sdk.common.SdkCommon;
-import net.doge.sdk.common.opt.nc.NcReqOptEnum;
-import net.doge.sdk.common.opt.nc.NcReqOptsBuilder;
-import net.doge.util.core.http.constant.Method;
+import net.doge.sdk.provider.nc.NcReqOptEnum;
+import net.doge.sdk.provider.nc.NcReqOptsBuilder;
+import net.doge.infra.http.constant.Method;
 
 import java.util.Map;
 
@@ -32,8 +32,7 @@ public class NcHotRadioTagReq {
      *
      * @return
      */
-    public void initHotRadioTag() {
-        int c = Tags.radioIndices.length;
+    public void initHotRadioTag(TagTable.Builder entries) {
         Map<NcReqOptEnum, String> options = NcReqOptsBuilder.weapi();
         String radioTagBody = SdkCommon.ncRequest(Method.POST, HOT_RADIO_TAG_NC_API, "{}", options)
                 .executeAsStr();
@@ -45,8 +44,7 @@ public class NcHotRadioTagReq {
             String name = tagJson.getString("categoryName");
             String id = tagJson.getString("categoryId");
 
-            if (!Tags.radioTags.containsKey(name)) Tags.radioTags.put(name, new String[c]);
-            Tags.radioTags.get(name)[TagModule.CAT_HOT_RADIO_NC] = id;
+            entries.put(name, TagModule.CAT_HOT_RADIO_NC, id);
         }
     }
 
@@ -55,8 +53,7 @@ public class NcHotRadioTagReq {
      *
      * @return
      */
-    public void initRecRadioTag() {
-        int c = Tags.radioIndices.length;
+    public void initRecRadioTag(TagTable.Builder entries) {
         Map<NcReqOptEnum, String> options = NcReqOptsBuilder.weapi();
         String radioTagBody = SdkCommon.ncRequest(Method.POST, RECOMMEND_RADIO_TAG_NC_API, "{}", options)
                 .executeAsStr();
@@ -68,8 +65,7 @@ public class NcHotRadioTagReq {
             String name = tagJson.getString("name");
             String id = tagJson.getString("id");
 
-            if (!Tags.radioTags.containsKey(name)) Tags.radioTags.put(name, new String[c]);
-            Tags.radioTags.get(name)[TagModule.CAT_REC_RADIO_NC] = id;
+            entries.put(name, TagModule.CAT_REC_RADIO_NC, id);
         }
     }
 }

@@ -1,0 +1,214 @@
+{
+  "version": 2,
+  "presets": [
+    {
+      "id": "default",
+      "nameKey": "default",
+      "background": "#151A23",
+      "mode": "DARK",
+      "image": "default",
+      "colors": {
+        "textPrimary": "#EFF4FC",
+        "accent": "#83B9FF"
+      }
+    },
+    {
+      "id": "day",
+      "nameKey": "day",
+      "background": "#F4F6FA",
+      "mode": "LIGHT",
+      "image": "day",
+      "colors": {
+        "textPrimary": "#222A36",
+        "accent": "#326FD1"
+      }
+    },
+    {
+      "id": "night",
+      "nameKey": "night",
+      "background": "#101218",
+      "mode": "DARK",
+      "image": "night",
+      "colors": {
+        "textPrimary": "#F3F1EB",
+        "accent": "#E7C987"
+      }
+    },
+    {
+      "id": "spring",
+      "nameKey": "spring",
+      "background": "#15251F",
+      "mode": "DARK",
+      "image": "spring",
+      "colors": {
+        "textPrimary": "#ECF7EF",
+        "accent": "#91DCAF"
+      }
+    },
+    {
+      "id": "summer",
+      "nameKey": "summer",
+      "background": "#122331",
+      "mode": "DARK",
+      "image": "summer",
+      "colors": {
+        "textPrimary": "#EDF7FF",
+        "accent": "#68C9F5"
+      }
+    },
+    {
+      "id": "autumn",
+      "nameKey": "autumn",
+      "background": "#2A201B",
+      "mode": "DARK",
+      "image": "autumn",
+      "colors": {
+        "textPrimary": "#FAF1E8",
+        "accent": "#EAB17B"
+      }
+    },
+    {
+      "id": "winter",
+      "nameKey": "winter",
+      "background": "#17202C",
+      "mode": "DARK",
+      "image": "winter",
+      "colors": {
+        "textPrimary": "#EFF5FC",
+        "accent": "#AECDF9"
+      }
+    },
+    {
+      "id": "pinkParadise",
+      "nameKey": "pinkParadise",
+      "background": "#30202B",
+      "mode": "DARK",
+      "image": "pinkParadise",
+      "colors": {
+        "textPrimary": "#FFF0F6",
+        "accent": "#F69ABB"
+      }
+    },
+    {
+      "id": "minimalism",
+      "nameKey": "minimalism",
+      "background": "#F5F3F0",
+      "mode": "LIGHT",
+      "image": "minimalism",
+      "colors": {
+        "textPrimary": "#292824",
+        "accent": "#8D5949"
+      }
+    },
+    {
+      "id": "abstractLandscape",
+      "nameKey": "abstractLandscape",
+      "background": "#241D31",
+      "mode": "DARK",
+      "image": "abstractLandscape",
+      "colors": {
+        "textPrimary": "#F6EDFF",
+        "accent": "#C8A0F5"
+      }
+    },
+    {
+      "id": "sunsetOcean",
+      "nameKey": "sunsetOcean",
+      "background": "#172A32",
+      "mode": "DARK",
+      "image": "sunsetOcean",
+      "colors": {
+        "textPrimary": "#F0F8FA",
+        "accent": "#F3B681"
+      }
+    },
+    {
+      "id": "starrySunset",
+      "nameKey": "starrySunset",
+      "background": "#1B1C35",
+      "mode": "DARK",
+      "image": "starrySunset",
+      "colors": {
+        "textPrimary": "#F2F1FF",
+        "accent": "#BAA5FF"
+      }
+    },
+    {
+      "id": "coniferousForest",
+      "nameKey": "coniferousForest",
+      "background": "#14251F",
+      "mode": "DARK",
+      "image": "coniferousForest",
+      "colors": {
+        "textPrimary": "#EBF4EE",
+        "accent": "#84C9A3"
+      }
+    },
+    {
+      "id": "she",
+      "nameKey": "she",
+      "background": "#2C2029",
+      "mode": "DARK",
+      "image": "she",
+      "colors": {
+        "textPrimary": "#F8EDF3",
+        "accent": "#E6A1B6"
+      }
+    },
+    {
+      "id": "luming",
+      "nameKey": "luming",
+      "background": "#26251E",
+      "mode": "DARK",
+      "image": "luming",
+      "colors": {
+        "textPrimary": "#F4F1E5",
+        "accent": "#D2C38C"
+      }
+    },
+    {
+      "id": "yourName",
+      "nameKey": "yourName",
+      "background": "#172039",
+      "mode": "DARK",
+      "image": "yourName",
+      "colors": {
+        "textPrimary": "#EDF2FF",
+        "accent": "#91B1FC"
+      }
+    },
+    {
+      "id": "deepSea",
+      "nameKey": "deepSea",
+      "background": "#091D2A",
+      "mode": "DARK",
+      "image": "deepSea",
+      "colors": {
+        "textPrimary": "#E4F5FA",
+        "accent": "#52CCDA"
+      }
+    },
+    {
+      "id": "brook",
+      "nameKey": "brook",
+      "background": "#132925",
+      "mode": "DARK",
+      "image": "brook",
+      "colors": {
+        "textPrimary": "#E8F5F0",
+        "accent": "#76D9BF"
+      }
+    },
+    {
+      "id": "happyNewYear",
+      "nameKey": "happyNewYear",
+      "background": "#321A21",
+      "mode": "DARK",
+      "image": "happyNewYear",
+      "colors": {
+        "textPrimary": "#FFF0E5",
+        "accent": "#F4C576"
+      }
+    }
+  ]
+}

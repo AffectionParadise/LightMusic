@@ -1,13 +1,14 @@
 package net.doge.ui.widget.combobox;
 
 import lombok.Getter;
-import net.doge.constant.core.ui.Fonts;
+import net.doge.ui.typography.Fonts;
+import net.doge.ui.UiAppearance;
 import net.doge.ui.widget.base.ExtendedOpacitySupported;
 import net.doge.ui.widget.button.CustomButton;
 import net.doge.ui.widget.combobox.popup.CustomComboPopup;
 import net.doge.ui.widget.combobox.renderer.StringComboBoxRenderer;
 import net.doge.ui.widget.combobox.ui.base.CustomComboBoxUI;
-import net.doge.util.ui.SwingUtil;
+import net.doge.ui.core.SwingUtil;
 
 import javax.swing.*;
 import java.awt.*;
@@ -27,6 +28,8 @@ public class CustomComboBox<T> extends JComboBox<T> implements ExtendedOpacitySu
     private float extendedOpacity = 1f;
 
     public CustomComboBox() {
+        super(new LocalizedComboBoxModel<>());
+        UiAppearance.track(this);
         init();
     }
 
@@ -87,6 +90,12 @@ public class CustomComboBox<T> extends JComboBox<T> implements ExtendedOpacitySu
 
     public CustomComboPopup getPopup() {
         return ((CustomComboBoxUI) getUI()).getPopup();
+    }
+
+    // 刷新显示值和测量缓存，不触发选中项变化或自动搜索
+    public void refreshAppearance() {
+        selectedItemReminder = getSelectedItem();
+        refreshItemWidths();
     }
 
     public void refreshItemWidths() {

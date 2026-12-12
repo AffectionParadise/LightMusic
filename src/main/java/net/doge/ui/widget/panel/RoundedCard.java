@@ -1,10 +1,10 @@
 package net.doge.ui.widget.panel;
 
-import net.doge.constant.core.ui.style.UIStyleStorage;
+import net.doge.ui.theme.*;
 import net.doge.ui.widget.border.InputFocusOutline;
-import net.doge.util.ui.ColorUtil;
-import net.doge.util.ui.GraphicsUtil;
-import net.doge.util.ui.ScaleUtil;
+import net.doge.infra.image.ColorUtil;
+import net.doge.infra.image.GraphicsUtil;
+import net.doge.infra.image.ScaleUtil;
 
 import javax.swing.*;
 import java.awt.*;
@@ -53,18 +53,18 @@ public final class RoundedCard extends CustomPanel {
         if (width <= 0 || height <= 0 || opacity <= 0f) return;
         Graphics2D canvas = GraphicsUtil.setup(g.create());
         GraphicsUtil.srcOver(canvas, opacity);
-        Color textColor = UIStyleStorage.currUIStyle.getTextColor();
-        canvas.setColor(ColorUtil.deriveAlpha(textColor, fillOpacity));
+        ThemeColors colors = ThemeManager.colors();
+        canvas.setColor(ColorUtil.deriveAlpha(colors.surface, Math.min(.90f, .52f + fillOpacity)));
         canvas.fillRoundRect(0, 0, width, height, arc, arc);
         if (outlined) {
-            canvas.setColor(ColorUtil.deriveAlpha(textColor, 0.22f));
+            canvas.setColor(colors.border);
             canvas.drawRoundRect(0, 0, width - 1, height - 1, arc, arc);
         }
         if (emphasis > 0f) {
             int inset = ScaleUtil.scale(1);
             int innerArc = Math.max(0, arc - 2 * inset);
             canvas.setStroke(new BasicStroke(ScaleUtil.scale(2)));
-            canvas.setColor(ColorUtil.deriveAlpha(textColor, 0.9f * emphasis));
+            canvas.setColor(ColorUtil.deriveAlpha(colors.focus, 0.9f * emphasis));
             canvas.drawRoundRect(inset, inset, width - 2 * inset - 1, height - 2 * inset - 1, innerArc, innerArc);
         }
         canvas.dispose();

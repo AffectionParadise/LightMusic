@@ -1,10 +1,10 @@
 package net.doge.sdk.service.album.info;
 
-import net.doge.constant.core.async.GlobalExecutors;
-import net.doge.constant.service.source.NetResourceSource;
-import net.doge.entity.service.NetAlbumInfo;
-import net.doge.entity.service.NetMusicInfo;
-import net.doge.sdk.common.entity.CommonResult;
+import net.doge.sdk.common.concurrent.SdkTasks;
+import net.doge.catalog.source.NetResourceSource;
+import net.doge.catalog.model.NetAlbumInfo;
+import net.doge.catalog.model.NetMusicInfo;
+import net.doge.catalog.query.CommonResult;
 import net.doge.sdk.service.album.info.impl.*;
 import net.doge.sdk.util.SdkUtil;
 
@@ -25,7 +25,7 @@ public class AlbumInfoReq {
     public void preloadAlbumInfo(NetAlbumInfo albumInfo) {
         // 信息完整直接跳过
         if (albumInfo.isIntegrated()) return;
-        GlobalExecutors.imageExecutor.execute(() -> albumInfo.setCoverImgThumb(SdkUtil.extractCover(albumInfo.getCoverImgThumbUrl())));
+        SdkTasks.loadImage(() -> albumInfo.setCoverImgThumb(SdkUtil.extractCover(albumInfo.getCoverImgThumbUrl())));
     }
 
     /**

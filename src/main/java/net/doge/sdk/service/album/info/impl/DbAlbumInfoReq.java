@@ -1,9 +1,9 @@
 package net.doge.sdk.service.album.info.impl;
 
-import net.doge.constant.core.async.GlobalExecutors;
-import net.doge.entity.service.NetAlbumInfo;
+import net.doge.sdk.common.concurrent.SdkTasks;
+import net.doge.catalog.model.NetAlbumInfo;
 import net.doge.sdk.util.SdkUtil;
-import net.doge.util.core.http.HttpRequest;
+import net.doge.infra.http.HttpRequest;
 import net.doge.util.core.text.HtmlUtil;
 import org.jsoup.Jsoup;
 import org.jsoup.nodes.Document;
@@ -41,6 +41,6 @@ public class DbAlbumInfoReq {
 
         albumInfo.setDescription(info + desc + "\n曲目：\n" + tracks);
         if (!albumInfo.hasCoverImgUrl()) albumInfo.setCoverImgUrl(coverImgUrl);
-        GlobalExecutors.imageExecutor.execute(() -> albumInfo.setCoverImg(SdkUtil.getImageFromUrl(coverImgUrl)));
+        SdkTasks.loadImage(() -> albumInfo.setCoverImg(SdkUtil.getImageFromUrl(coverImgUrl)));
     }
 }

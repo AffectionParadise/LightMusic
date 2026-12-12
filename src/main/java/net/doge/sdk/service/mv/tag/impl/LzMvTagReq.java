@@ -1,8 +1,8 @@
 package net.doge.sdk.service.mv.tag.impl;
 
-import net.doge.constant.service.tag.TagModule;
-import net.doge.constant.service.tag.Tags;
-import net.doge.util.core.http.HttpRequest;
+import net.doge.catalog.tag.TagModule;
+import net.doge.catalog.tag.TagTable;
+import net.doge.infra.http.HttpRequest;
 import org.jsoup.Jsoup;
 import org.jsoup.nodes.Document;
 import org.jsoup.nodes.Element;
@@ -27,8 +27,7 @@ public class LzMvTagReq {
      *
      * @return
      */
-    public void initVideoTag() {
-        int c = Tags.mvIndices.length;
+    public void initVideoTag(TagTable.Builder entries) {
         String mvTagBody = HttpRequest.get(VIDEO_TAG_LZ_API)
                 .executeAsStr();
         Document doc = Jsoup.parse(mvTagBody);
@@ -41,8 +40,7 @@ public class LzMvTagReq {
 
             if ("全部".equals(name)) continue;
 
-            if (!Tags.mvTags.containsKey(name)) Tags.mvTags.put(name, new String[c]);
-            Tags.mvTags.get(name)[TagModule.VIDEO_LZ] = id;
+            entries.put(name, TagModule.VIDEO_LZ, id);
         }
     }
 }

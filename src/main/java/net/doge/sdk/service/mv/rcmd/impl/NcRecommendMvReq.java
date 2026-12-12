@@ -2,17 +2,18 @@ package net.doge.sdk.service.mv.rcmd.impl;
 
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
-import net.doge.constant.core.async.GlobalExecutors;
-import net.doge.constant.service.tag.TagModule;
-import net.doge.constant.service.tag.Tags;
-import net.doge.entity.service.NetMvInfo;
+import net.doge.sdk.common.concurrent.SdkTasks;
+import net.doge.catalog.tag.TagModule;
+import net.doge.catalog.tag.Tags;
+import net.doge.catalog.tag.TagTable;
+import net.doge.catalog.model.NetMvInfo;
 import net.doge.sdk.common.SdkCommon;
-import net.doge.sdk.common.entity.CommonResult;
-import net.doge.sdk.common.opt.nc.NcReqOptEnum;
-import net.doge.sdk.common.opt.nc.NcReqOptsBuilder;
+import net.doge.catalog.query.CommonResult;
+import net.doge.sdk.provider.nc.NcReqOptEnum;
+import net.doge.sdk.provider.nc.NcReqOptsBuilder;
 import net.doge.sdk.util.SdkUtil;
 import net.doge.util.core.StringUtil;
-import net.doge.util.core.http.constant.Method;
+import net.doge.infra.http.constant.Method;
 
 import java.awt.image.BufferedImage;
 import java.util.ArrayList;
@@ -47,9 +48,9 @@ public class NcRecommendMvReq {
     public CommonResult<NetMvInfo> getMvRank(String tag, int page, int limit) {
         List<NetMvInfo> r = new ArrayList<>();
         int t = 0;
-        String[] s = Tags.mvTags.get(tag);
+        TagTable.Entry entry = Tags.MV.find(tag);
 
-        String param = s[TagModule.MV_RANK_NC];
+        String param = entry.value(TagModule.MV_RANK_NC);
         if (StringUtil.notEmpty(param)) {
             Map<NcReqOptEnum, String> options = NcReqOptsBuilder.weapi();
             String mvInfoBody = SdkCommon.ncRequest(Method.POST, TOP_MV_NC_API, String.format("{\"area\":\"%s\",\"offset\":%s,\"limit\":%s,\"total\":true}",
@@ -80,7 +81,7 @@ public class NcRecommendMvReq {
                 mvInfo.setDuration(duration);
                 mvInfo.setPubTime(pubTime);
                 mvInfo.setCoverImgUrl(coverImgUrl);
-                GlobalExecutors.imageExecutor.execute(() -> {
+                SdkTasks.loadImage(() -> {
                     BufferedImage coverImgThumb = SdkUtil.extractMvCover(coverImgUrl);
                     mvInfo.setCoverImgThumb(coverImgThumb);
                 });
@@ -97,9 +98,9 @@ public class NcRecommendMvReq {
     public CommonResult<NetMvInfo> getNewMv(String tag, int page, int limit) {
         List<NetMvInfo> r = new ArrayList<>();
         int t = 0;
-        String[] s = Tags.mvTags.get(tag);
+        TagTable.Entry entry = Tags.MV.find(tag);
 
-        String param = s[TagModule.MV_RANK_NC];
+        String param = entry.value(TagModule.MV_RANK_NC);
         if (StringUtil.notEmpty(param)) {
             Map<NcReqOptEnum, String> options = NcReqOptsBuilder.weapi();
             String mvInfoBody = SdkCommon.ncRequest(Method.POST, NEW_MV_NC_API, String.format("{\"area\":\"%s\",\"limit\":100,\"total\":true}", param), options)
@@ -123,7 +124,7 @@ public class NcRecommendMvReq {
                 mvInfo.setCreatorId(creatorId);
                 mvInfo.setPlayCount(playCount);
                 mvInfo.setCoverImgUrl(coverImgUrl);
-                GlobalExecutors.imageExecutor.execute(() -> {
+                SdkTasks.loadImage(() -> {
                     BufferedImage coverImgThumb = SdkUtil.extractMvCover(coverImgUrl);
                     mvInfo.setCoverImgThumb(coverImgThumb);
                 });
@@ -140,10 +141,10 @@ public class NcRecommendMvReq {
     public CommonResult<NetMvInfo> getAllMv(String tag, int page, int limit) {
         List<NetMvInfo> r = new ArrayList<>();
         int t = 0;
-        String[] s = Tags.mvTags.get(tag);
+        TagTable.Entry entry = Tags.MV.find(tag);
 
-        String param = s[TagModule.MV_RANK_NC];
-        String param2 = s[TagModule.ALL_MV_NC];
+        String param = entry.value(TagModule.MV_RANK_NC);
+        String param2 = entry.value(TagModule.ALL_MV_NC);
         if (StringUtil.notEmpty(param) || StringUtil.notEmpty(param2)) {
             Map<NcReqOptEnum, String> options = NcReqOptsBuilder.weapi();
             String mvInfoBody = SdkCommon.ncRequest(Method.POST, ALL_MV_NC_API,
@@ -171,7 +172,7 @@ public class NcRecommendMvReq {
                 mvInfo.setPlayCount(playCount);
                 mvInfo.setDuration(duration);
                 mvInfo.setCoverImgUrl(coverImgUrl);
-                GlobalExecutors.imageExecutor.execute(() -> {
+                SdkTasks.loadImage(() -> {
                     BufferedImage coverImgThumb = SdkUtil.extractMvCover(coverImgUrl);
                     mvInfo.setCoverImgThumb(coverImgThumb);
                 });
@@ -213,7 +214,7 @@ public class NcRecommendMvReq {
             mvInfo.setPlayCount(playCount);
             mvInfo.setDuration(duration);
             mvInfo.setCoverImgUrl(coverImgUrl);
-            GlobalExecutors.imageExecutor.execute(() -> {
+            SdkTasks.loadImage(() -> {
                 BufferedImage coverImgThumb = SdkUtil.extractMvCover(coverImgUrl);
                 mvInfo.setCoverImgThumb(coverImgThumb);
             });
@@ -255,7 +256,7 @@ public class NcRecommendMvReq {
             mvInfo.setPlayCount(playCount);
 //                mvInfo.setDuration(duration);
             mvInfo.setCoverImgUrl(coverImgUrl);
-            GlobalExecutors.imageExecutor.execute(() -> {
+            SdkTasks.loadImage(() -> {
                 BufferedImage coverImgThumb = SdkUtil.extractMvCover(coverImgUrl);
                 mvInfo.setCoverImgThumb(coverImgThumb);
             });

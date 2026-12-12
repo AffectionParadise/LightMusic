@@ -1,7 +1,7 @@
 package net.doge.util.core.time;
 
 import cn.hutool.core.date.DateUtil;
-import net.doge.util.core.log.LogUtil;
+import net.doge.infra.log.LogUtil;
 
 import java.text.DateFormat;
 import java.text.ParseException;

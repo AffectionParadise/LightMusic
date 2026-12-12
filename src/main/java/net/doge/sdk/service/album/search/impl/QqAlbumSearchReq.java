@@ -2,13 +2,13 @@ package net.doge.sdk.service.album.search.impl;
 
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
-import net.doge.constant.core.async.GlobalExecutors;
-import net.doge.constant.service.source.NetResourceSource;
-import net.doge.entity.service.NetAlbumInfo;
+import net.doge.sdk.common.concurrent.SdkTasks;
+import net.doge.catalog.source.NetResourceSource;
+import net.doge.catalog.model.NetAlbumInfo;
 import net.doge.sdk.common.SdkCommon;
-import net.doge.sdk.common.constant.qq.QqSearchDevice;
-import net.doge.sdk.common.constant.qq.QqSearchType;
-import net.doge.sdk.common.entity.CommonResult;
+import net.doge.sdk.provider.qq.QqSearchDevice;
+import net.doge.sdk.provider.qq.QqSearchType;
+import net.doge.catalog.query.CommonResult;
 import net.doge.sdk.util.SdkUtil;
 
 import java.awt.image.BufferedImage;
@@ -59,7 +59,7 @@ public class QqAlbumSearchReq {
             albumInfo.setCoverImgThumbUrl(coverImgThumbUrl);
             albumInfo.setPublishTime(publishTime);
             albumInfo.setSongNum(songNum);
-            GlobalExecutors.imageExecutor.execute(() -> {
+            SdkTasks.loadImage(() -> {
                 BufferedImage coverImgThumb = SdkUtil.extractCover(coverImgThumbUrl);
                 albumInfo.setCoverImgThumb(coverImgThumb);
             });
@@ -92,7 +92,7 @@ public class QqAlbumSearchReq {
 //            albumInfo.setCoverImgThumbUrl(coverImgThumbUrl);
 //            albumInfo.setPublishTime(publishTime);
 //            albumInfo.setSongNum(songNum);
-//            GlobalExecutors.imageExecutor.execute(() -> {
+//            SdkTasks.loadImage(() -> {
 //                BufferedImage coverImgThumb = SdkUtil.extractCover(coverImgThumbUrl);
 //                albumInfo.setCoverImgThumb(coverImgThumb);
 //            });

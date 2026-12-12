@@ -2,19 +2,20 @@ package net.doge.sdk.service.playlist.rcmd.impl.highqualityplaylist;
 
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
-import net.doge.constant.core.async.GlobalExecutors;
-import net.doge.constant.service.source.NetResourceSource;
-import net.doge.constant.service.tag.TagModule;
-import net.doge.constant.service.tag.Tags;
-import net.doge.entity.service.NetPlaylistInfo;
+import net.doge.sdk.common.concurrent.SdkTasks;
+import net.doge.catalog.source.NetResourceSource;
+import net.doge.catalog.tag.TagModule;
+import net.doge.catalog.tag.Tags;
+import net.doge.catalog.tag.TagTable;
+import net.doge.catalog.model.NetPlaylistInfo;
 import net.doge.sdk.common.SdkCommon;
-import net.doge.sdk.common.builder.KgReqBuilder;
-import net.doge.sdk.common.entity.CommonResult;
-import net.doge.sdk.common.opt.kg.KgReqOptEnum;
-import net.doge.sdk.common.opt.kg.KgReqOptsBuilder;
+import net.doge.sdk.provider.kg.KgReqBuilder;
+import net.doge.catalog.query.CommonResult;
+import net.doge.sdk.provider.kg.KgReqOptEnum;
+import net.doge.sdk.provider.kg.KgReqOptsBuilder;
 import net.doge.sdk.util.SdkUtil;
 import net.doge.util.core.StringUtil;
-import net.doge.util.core.http.HttpRequest;
+import net.doge.infra.http.HttpRequest;
 import net.doge.util.core.json.JsonUtil;
 import net.doge.util.core.text.LangUtil;
 
@@ -51,9 +52,9 @@ public class KgHighQualityPlaylistReq {
     public CommonResult<NetPlaylistInfo> getTopPlaylists(String tag, int page, int limit) {
         List<NetPlaylistInfo> r = new ArrayList<>();
         int t = 0;
-        String[] s = Tags.hotPlaylistTags.get(tag);
+        TagTable.Entry entry = Tags.HOT_PLAYLIST.find(tag);
 
-        String param = s[TagModule.TOP_PLAYLIST_KG];
+        String param = entry.value(TagModule.TOP_PLAYLIST_KG);
         if (StringUtil.notEmpty(param)) {
             String cid = param.trim();
             Map<KgReqOptEnum, Object> options = KgReqOptsBuilder.androidPost(TOP_PLAYLIST_KG_API);
@@ -86,7 +87,7 @@ public class KgHighQualityPlaylistReq {
                     playlistInfo.setCreator(creator);
                     playlistInfo.setCoverImgThumbUrl(coverImgThumbUrl);
                     playlistInfo.setPlayCount(playCount);
-                    GlobalExecutors.imageExecutor.execute(() -> {
+                    SdkTasks.loadImage(() -> {
                         BufferedImage coverImgThumb = SdkUtil.extractCover(coverImgThumbUrl);
                         playlistInfo.setCoverImgThumb(coverImgThumb);
                     });
@@ -104,9 +105,9 @@ public class KgHighQualityPlaylistReq {
     public CommonResult<NetPlaylistInfo> getTagPlaylists(String tag, int page, int limit) {
         List<NetPlaylistInfo> r = new ArrayList<>();
         int t = 0;
-        String[] s = Tags.hotPlaylistTags.get(tag);
+        TagTable.Entry entry = Tags.HOT_PLAYLIST.find(tag);
 
-        String param = s[TagModule.TOP_PLAYLIST_KG];
+        String param = entry.value(TagModule.TOP_PLAYLIST_KG);
         if (StringUtil.notEmpty(param)) {
             Map<String, Object> params = new HashMap<>();
             params.put("is_ajax", 1);
@@ -136,7 +137,7 @@ public class KgHighQualityPlaylistReq {
                 playlistInfo.setCreator(creator);
                 playlistInfo.setCoverImgThumbUrl(coverImgThumbUrl);
                 playlistInfo.setPlayCount(playCount);
-                GlobalExecutors.imageExecutor.execute(() -> {
+                SdkTasks.loadImage(() -> {
                     BufferedImage coverImgThumb = SdkUtil.extractCover(coverImgThumbUrl);
                     playlistInfo.setCoverImgThumb(coverImgThumb);
                 });
@@ -153,9 +154,9 @@ public class KgHighQualityPlaylistReq {
     public CommonResult<NetPlaylistInfo> getHotCollectedTagPlaylists(String tag, int page, int limit) {
         List<NetPlaylistInfo> r = new ArrayList<>();
         int t = 0;
-        String[] s = Tags.hotPlaylistTags.get(tag);
+        TagTable.Entry entry = Tags.HOT_PLAYLIST.find(tag);
 
-        String param = s[TagModule.TOP_PLAYLIST_KG];
+        String param = entry.value(TagModule.TOP_PLAYLIST_KG);
         if (StringUtil.notEmpty(param)) {
             Map<String, Object> params = new HashMap<>();
             params.put("is_ajax", 1);
@@ -185,7 +186,7 @@ public class KgHighQualityPlaylistReq {
                 playlistInfo.setCreator(creator);
                 playlistInfo.setCoverImgThumbUrl(coverImgThumbUrl);
                 playlistInfo.setPlayCount(playCount);
-                GlobalExecutors.imageExecutor.execute(() -> {
+                SdkTasks.loadImage(() -> {
                     BufferedImage coverImgThumb = SdkUtil.extractCover(coverImgThumbUrl);
                     playlistInfo.setCoverImgThumb(coverImgThumb);
                 });
@@ -202,9 +203,9 @@ public class KgHighQualityPlaylistReq {
     public CommonResult<NetPlaylistInfo> getUpTagPlaylists(String tag, int page, int limit) {
         List<NetPlaylistInfo> r = new ArrayList<>();
         int t = 0;
-        String[] s = Tags.hotPlaylistTags.get(tag);
+        TagTable.Entry entry = Tags.HOT_PLAYLIST.find(tag);
 
-        String param = s[TagModule.TOP_PLAYLIST_KG];
+        String param = entry.value(TagModule.TOP_PLAYLIST_KG);
         if (StringUtil.notEmpty(param)) {
             Map<String, Object> params = new HashMap<>();
             params.put("is_ajax", 1);
@@ -234,7 +235,7 @@ public class KgHighQualityPlaylistReq {
                 playlistInfo.setCreator(creator);
                 playlistInfo.setCoverImgThumbUrl(coverImgThumbUrl);
                 playlistInfo.setPlayCount(playCount);
-                GlobalExecutors.imageExecutor.execute(() -> {
+                SdkTasks.loadImage(() -> {
                     BufferedImage coverImgThumb = SdkUtil.extractCover(coverImgThumbUrl);
                     playlistInfo.setCoverImgThumb(coverImgThumb);
                 });
@@ -288,7 +289,7 @@ public class KgHighQualityPlaylistReq {
             playlistInfo.setCoverImgThumbUrl(coverImgThumbUrl);
             playlistInfo.setPlayCount(playCount);
             playlistInfo.setTrackCount(trackCount);
-            GlobalExecutors.imageExecutor.execute(() -> {
+            SdkTasks.loadImage(() -> {
                 BufferedImage coverImgThumb = SdkUtil.extractCover(coverImgThumbUrl);
                 playlistInfo.setCoverImgThumb(coverImgThumb);
             });
@@ -340,7 +341,7 @@ public class KgHighQualityPlaylistReq {
 //                    playlistInfo.setCoverImgThumbUrl(coverImgThumbUrl);
 //                    playlistInfo.setPlayCount(playCount);
 //                    playlistInfo.setTrackCount(trackCount);
-//                    GlobalExecutors.imageExecutor.execute(() -> {
+//                    SdkTasks.loadImage(() -> {
 //                        BufferedImage coverImgThumb = SdkUtil.extractCover(coverImgThumbUrl);
 //                        playlistInfo.setCoverImgThumb(coverImgThumb);
 //                    });

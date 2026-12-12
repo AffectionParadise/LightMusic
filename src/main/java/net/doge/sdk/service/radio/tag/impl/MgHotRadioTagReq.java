@@ -2,9 +2,9 @@ package net.doge.sdk.service.radio.tag.impl;
 
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
-import net.doge.constant.service.tag.TagModule;
-import net.doge.constant.service.tag.Tags;
-import net.doge.util.core.http.HttpRequest;
+import net.doge.catalog.tag.TagModule;
+import net.doge.catalog.tag.TagTable;
+import net.doge.infra.http.HttpRequest;
 import net.doge.util.core.json.JsonUtil;
 
 import java.util.HashMap;
@@ -29,8 +29,7 @@ public class MgHotRadioTagReq {
      *
      * @return
      */
-    public void initHotRadioTag() {
-        int c = Tags.radioIndices.length;
+    public void initHotRadioTag(TagTable.Builder entries) {
         Map<String, Object> params = new HashMap<>();
         params.put("templateVersion", 1);
         String radioTagBody = HttpRequest.get(HOT_RADIO_TAG_MG_API)
@@ -48,8 +47,7 @@ public class MgHotRadioTagReq {
             String name = tag.getString("txt");
             String id = tag.getString("txt2");
 
-            if (!Tags.radioTags.containsKey(name)) Tags.radioTags.put(name, new String[c]);
-            Tags.radioTags.get(name)[TagModule.CAT_RADIO_MG] = id;
+            entries.put(name, TagModule.CAT_RADIO_MG, id);
         }
     }
 }

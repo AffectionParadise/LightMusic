@@ -1,15 +1,15 @@
 package net.doge.ui.widget.panel;
 
-import net.doge.constant.core.ui.Fonts;
-import net.doge.constant.core.ui.style.UIStyleStorage;
-import net.doge.entity.core.ui.UIStyle;
+import net.doge.ui.typography.SwingText;
+import net.doge.ui.theme.*;
+import net.doge.ui.typography.Fonts;
+import net.doge.i18n.I18n;
 import net.doge.ui.core.dimension.HDDimension;
 import net.doge.ui.widget.base.OpacityTransition;
 import net.doge.ui.widget.border.HDEmptyBorder;
 import net.doge.ui.widget.button.CustomToggleButton;
-import net.doge.util.core.text.HtmlUtil;
-import net.doge.util.ui.GraphicsUtil;
-import net.doge.util.ui.ScaleUtil;
+import net.doge.infra.image.GraphicsUtil;
+import net.doge.infra.image.ScaleUtil;
 
 import javax.swing.*;
 import javax.swing.event.ChangeEvent;
@@ -25,24 +25,29 @@ import java.awt.geom.RoundRectangle2D;
 /**
  * 用等高的圆角分段显示少量固定选项。
  */
-public final class SegmentedControl extends CustomPanel {
+public final class SegmentedControl extends CustomPanel implements ThemeAware {
     private static final long SLIDE_NANOS = 220_000_000L;
     private static final float OUTLINE_OPACITY = .34f;
     private final int padding = ScaleUtil.scale(3);
     private final ButtonGroup group = new ButtonGroup();
     private final Timer slide = new Timer(15, event -> advanceSelection());
     private final Segment[] segments;
-    private final Color trackColor, textColor, selectedColor;
+    private Color trackColor, textColor, selectedColor;
     private int selectedIndex = -1;
     private SelectionFrame selectionStart;
     private long slideStarted;
 
+    @Override
+    public void applyTheme(ThemeColors colors) {
+        trackColor = colors.text;
+        textColor = colors.text;
+        selectedColor = colors.accent;
+        repaint();
+    }
+
     public SegmentedControl(String... options) {
         super(null);
-        UIStyle style = UIStyleStorage.currUIStyle;
-        trackColor = style.getTextColor();
-        textColor = style.getTextColor();
-        selectedColor = style.getSelectedColor();
+        applyTheme(ThemeManager.target());
         segments = new Segment[options.length];
         if (options.length == 0) throw new IllegalArgumentException("options");
         for (int i = 0; i < options.length; i++) {
@@ -54,6 +59,14 @@ public final class SegmentedControl extends CustomPanel {
             if ((event.getChangeFlags() & HierarchyEvent.SHOWING_CHANGED) != 0 && !isShowing()) finishSelection();
         });
         setSelectedIndex(0);
+    }
+
+    // 保留选中状态，按新文案重新计算各分段宽度
+    public void refreshOptions() {
+        finishSelection();
+        for (Segment segment : segments) segment.refreshText();
+        revalidate();
+        repaint();
     }
 
     public int getSelectedIndex() {
@@ -215,21 +228,28 @@ public final class SegmentedControl extends CustomPanel {
     }
 
     private final class Segment extends CustomToggleButton {
-        private final int naturalWidth;
+        private int naturalWidth;
+        private final String option;
         private final OpacityTransition selection = new OpacityTransition(this);
         private final OpacityTransition hover = new OpacityTransition(this);
 
         Segment(String text, int index) {
-            super(HtmlUtil.renderFontFallback(text));
+            option = text;
             setForeground(textColor);
             setBorder(new HDEmptyBorder(2, 10, 2, 10));
-            naturalWidth = Math.max(ScaleUtil.scale(44), super.getPreferredSize().width);
-            getAccessibleContext().setAccessibleName(text);
+            refreshText();
             addActionListener(e -> setSelectedIndex(index));
             addItemListener(e -> selection.transitionTo(isSelected()));
             addChangeListener(e -> hover.transitionTo(isEnabled() && getModel().isRollover()));
             bindArrow(index, KeyEvent.VK_LEFT, -1);
             bindArrow(index, KeyEvent.VK_RIGHT, 1);
+        }
+
+        private void refreshText() {
+            String text = I18n.localize(option);
+            setText(SwingText.renderFontFallback(text));
+            getAccessibleContext().setAccessibleName(text);
+            naturalWidth = Math.max(ScaleUtil.scale(44), super.getPreferredSize().width);
         }
 
         private void bindArrow(int index, int key, int direction) {

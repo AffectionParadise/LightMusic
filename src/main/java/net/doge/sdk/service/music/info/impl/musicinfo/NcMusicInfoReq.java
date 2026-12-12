@@ -2,14 +2,14 @@ package net.doge.sdk.service.music.info.impl.musicinfo;
 
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
-import net.doge.constant.core.async.GlobalExecutors;
-import net.doge.entity.service.NetMusicInfo;
+import net.doge.sdk.common.concurrent.SdkTasks;
+import net.doge.catalog.model.NetMusicInfo;
 import net.doge.sdk.common.SdkCommon;
-import net.doge.sdk.common.opt.nc.NcReqOptEnum;
-import net.doge.sdk.common.opt.nc.NcReqOptsBuilder;
+import net.doge.sdk.provider.nc.NcReqOptEnum;
+import net.doge.sdk.provider.nc.NcReqOptsBuilder;
 import net.doge.sdk.service.music.info.impl.musicinfo.lyric.nc.NcLyricReq;
 import net.doge.sdk.util.SdkUtil;
-import net.doge.util.core.http.constant.Method;
+import net.doge.infra.http.constant.Method;
 import net.doge.util.core.json.JsonUtil;
 
 import java.awt.image.BufferedImage;
@@ -51,7 +51,7 @@ public class NcMusicInfoReq {
                 musicInfo.setAlbumName(songJson.getJSONObject("radio").getString("name"));
             if (!musicInfo.hasAlbumId()) musicInfo.setAlbumId(songJson.getJSONObject("radio").getString("id"));
             if (!musicInfo.hasAlbumImage()) {
-                GlobalExecutors.imageExecutor.execute(() -> {
+                SdkTasks.loadImage(() -> {
                     BufferedImage albumImage = SdkUtil.getImageFromUrl(songJson.getString("coverUrl"));
                     musicInfo.cacheAlbumImage(albumImage);
                     musicInfo.callback();
@@ -72,7 +72,7 @@ public class NcMusicInfoReq {
             if (!musicInfo.hasAlbumName()) musicInfo.setAlbumName(albumJson.getString("name"));
             if (!musicInfo.hasAlbumId()) musicInfo.setAlbumId(albumJson.getString("id"));
             if (!musicInfo.hasAlbumImage()) {
-                GlobalExecutors.imageExecutor.execute(() -> {
+                SdkTasks.loadImage(() -> {
                     BufferedImage albumImage = SdkUtil.getImageFromUrl(albumJson.getString("picUrl"));
                     musicInfo.cacheAlbumImage(albumImage);
                     musicInfo.callback();

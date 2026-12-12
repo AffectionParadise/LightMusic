@@ -2,9 +2,9 @@ package net.doge.sdk.service.playlist.tag.impl.hotplaylisttag;
 
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
-import net.doge.constant.service.tag.TagModule;
-import net.doge.constant.service.tag.Tags;
-import net.doge.util.core.http.HttpRequest;
+import net.doge.catalog.tag.TagModule;
+import net.doge.catalog.tag.TagTable;
+import net.doge.infra.http.HttpRequest;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -29,8 +29,7 @@ public class KwHotPlaylistTagReq {
      *
      * @return
      */
-    public void initHotPlaylistTag() {
-        int c = Tags.hotPlaylistIndices.length;
+    public void initHotPlaylistTag(TagTable.Builder entries) {
         Map<String, Object> params = new HashMap<>();
         params.put("cmd", "rcm_keyword_playlist");
         params.put("user", 0);
@@ -53,8 +52,7 @@ public class KwHotPlaylistTagReq {
                 String name = tagJson.getString("name");
                 String id = String.format("%s %s", tagJson.getString("id"), tagJson.getString("digest"));
 
-                if (!Tags.hotPlaylistTags.containsKey(name)) Tags.hotPlaylistTags.put(name, new String[c]);
-                Tags.hotPlaylistTags.get(name)[TagModule.CAT_PLAYLIST_KW] = id;
+                entries.put(name, TagModule.CAT_PLAYLIST_KW, id);
             }
         }
     }

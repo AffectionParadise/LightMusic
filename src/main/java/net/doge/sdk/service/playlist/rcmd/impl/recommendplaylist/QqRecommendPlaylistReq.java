@@ -2,16 +2,17 @@ package net.doge.sdk.service.playlist.rcmd.impl.recommendplaylist;
 
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
-import net.doge.constant.core.async.GlobalExecutors;
-import net.doge.constant.service.source.NetResourceSource;
-import net.doge.constant.service.tag.TagModule;
-import net.doge.constant.service.tag.Tags;
-import net.doge.entity.service.NetPlaylistInfo;
+import net.doge.sdk.common.concurrent.SdkTasks;
+import net.doge.catalog.source.NetResourceSource;
+import net.doge.catalog.tag.TagModule;
+import net.doge.catalog.tag.Tags;
+import net.doge.catalog.tag.TagTable;
+import net.doge.catalog.model.NetPlaylistInfo;
 import net.doge.sdk.common.SdkCommon;
-import net.doge.sdk.common.entity.CommonResult;
+import net.doge.catalog.query.CommonResult;
 import net.doge.sdk.util.SdkUtil;
 import net.doge.util.core.StringUtil;
-import net.doge.util.core.http.HttpRequest;
+import net.doge.infra.http.HttpRequest;
 
 import java.awt.image.BufferedImage;
 import java.util.ArrayList;
@@ -61,7 +62,7 @@ public class QqRecommendPlaylistReq {
             playlistInfo.setCreator(creator);
             playlistInfo.setCoverImgThumbUrl(coverImgThumbUrl);
             playlistInfo.setPlayCount(playCount);
-            GlobalExecutors.imageExecutor.execute(() -> {
+            SdkTasks.loadImage(() -> {
                 BufferedImage coverImgThumb = SdkUtil.extractCover(coverImgThumbUrl);
                 playlistInfo.setCoverImgThumb(coverImgThumb);
             });
@@ -104,7 +105,7 @@ public class QqRecommendPlaylistReq {
 //                    playlistInfo.setCoverImgThumbUrl(coverImgThumbUrl);
 //                    playlistInfo.setPlayCount(playCount);
 //                    playlistInfo.setTrackCount(trackCount);
-//                    GlobalExecutors.imageExecutor.execute(() -> {
+//                    SdkTasks.loadImage(() -> {
 //                        BufferedImage coverImgThumb = SdkUtil.extractCover(coverImgThumbUrl);
 //                        playlistInfo.setCoverImgThumb(coverImgThumb);
 //                    });
@@ -121,9 +122,9 @@ public class QqRecommendPlaylistReq {
     public CommonResult<NetPlaylistInfo> getNewPlaylists(String tag, int page, int limit) {
         List<NetPlaylistInfo> r = new ArrayList<>();
         int t = 0;
-        String[] s = Tags.recPlaylistTags.get(tag);
+        TagTable.Entry entry = Tags.REC_PLAYLIST.find(tag);
 
-        String param = s[TagModule.NEW_PLAYLIST_QQ];
+        String param = entry.value(TagModule.NEW_PLAYLIST_QQ);
         if (StringUtil.notEmpty(param)) {
             boolean isAll = "10000000".equals(param);
             String requestData;
@@ -162,7 +163,7 @@ public class QqRecommendPlaylistReq {
                     String playlistName = playlistJson.getString("title");
                     String creator = playlistJson.getJSONObject("creator_info").getString("nick");
                     Long playCount = playlistJson.getLong("access_num");
-                    String coverImgThumbUrl = playlistJson.getString("cover_url_small");
+                    String coverImgThumbUrl = SdkUtil.qqPlaylistCover(playlistJson);
 
                     NetPlaylistInfo playlistInfo = new NetPlaylistInfo();
                     playlistInfo.setSource(NetResourceSource.QQ);
@@ -171,7 +172,7 @@ public class QqRecommendPlaylistReq {
                     playlistInfo.setCreator(creator);
                     playlistInfo.setCoverImgThumbUrl(coverImgThumbUrl);
                     playlistInfo.setPlayCount(playCount);
-                    GlobalExecutors.imageExecutor.execute(() -> {
+                    SdkTasks.loadImage(() -> {
                         BufferedImage coverImgThumb = SdkUtil.extractCover(coverImgThumbUrl);
                         playlistInfo.setCoverImgThumb(coverImgThumb);
                     });
@@ -189,7 +190,7 @@ public class QqRecommendPlaylistReq {
                     String playlistName = playlistJson.getString("title");
                     String creator = playlistJson.getJSONObject("creator").getString("nick");
                     Long playCount = playlistJson.getLong("play_cnt");
-                    String coverImgThumbUrl = playlistJson.getJSONObject("cover").getString("small_url");
+                    String coverImgThumbUrl = SdkUtil.qqPlaylistCover(playlistJson);
 
                     NetPlaylistInfo playlistInfo = new NetPlaylistInfo();
                     playlistInfo.setSource(NetResourceSource.QQ);
@@ -198,7 +199,7 @@ public class QqRecommendPlaylistReq {
                     playlistInfo.setCreator(creator);
                     playlistInfo.setCoverImgThumbUrl(coverImgThumbUrl);
                     playlistInfo.setPlayCount(playCount);
-                    GlobalExecutors.imageExecutor.execute(() -> {
+                    SdkTasks.loadImage(() -> {
                         BufferedImage coverImgThumb = SdkUtil.extractCover(coverImgThumbUrl);
                         playlistInfo.setCoverImgThumb(coverImgThumb);
                     });

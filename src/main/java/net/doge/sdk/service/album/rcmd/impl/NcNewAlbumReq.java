@@ -2,17 +2,18 @@ package net.doge.sdk.service.album.rcmd.impl;
 
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
-import net.doge.constant.core.async.GlobalExecutors;
-import net.doge.constant.service.tag.TagModule;
-import net.doge.constant.service.tag.Tags;
-import net.doge.entity.service.NetAlbumInfo;
+import net.doge.sdk.common.concurrent.SdkTasks;
+import net.doge.catalog.tag.TagModule;
+import net.doge.catalog.tag.Tags;
+import net.doge.catalog.tag.TagTable;
+import net.doge.catalog.model.NetAlbumInfo;
 import net.doge.sdk.common.SdkCommon;
-import net.doge.sdk.common.entity.CommonResult;
-import net.doge.sdk.common.opt.nc.NcReqOptEnum;
-import net.doge.sdk.common.opt.nc.NcReqOptsBuilder;
+import net.doge.catalog.query.CommonResult;
+import net.doge.sdk.provider.nc.NcReqOptEnum;
+import net.doge.sdk.provider.nc.NcReqOptsBuilder;
 import net.doge.sdk.util.SdkUtil;
 import net.doge.util.core.StringUtil;
-import net.doge.util.core.http.constant.Method;
+import net.doge.infra.http.constant.Method;
 import net.doge.util.core.json.JsonUtil;
 import net.doge.util.core.time.TimeUtil;
 
@@ -53,9 +54,9 @@ public class NcNewAlbumReq {
     public CommonResult<NetAlbumInfo> getNewAlbums(String tag, int page, int limit) {
         List<NetAlbumInfo> r = new ArrayList<>();
         int t = 0;
-        String[] s = Tags.newAlbumTags.get(tag);
+        TagTable.Entry entry = Tags.NEW_ALBUM.find(tag);
 
-        String param = s[TagModule.NEW_ALBUM_NC];
+        String param = entry.value(TagModule.NEW_ALBUM_NC);
         if (StringUtil.notEmpty(param)) {
             Map<NcReqOptEnum, String> options = NcReqOptsBuilder.weapi();
             String albumInfoBody = SdkCommon.ncRequest(Method.POST, NEW_ALBUM_NC_API,
@@ -88,7 +89,7 @@ public class NcNewAlbumReq {
                 albumInfo.setCoverImgThumbUrl(coverImgThumbUrl);
                 albumInfo.setPublishTime(publishTime);
                 albumInfo.setSongNum(songNum);
-                GlobalExecutors.imageExecutor.execute(() -> {
+                SdkTasks.loadImage(() -> {
                     BufferedImage coverImgThumb = SdkUtil.extractCover(coverImgThumbUrl);
                     albumInfo.setCoverImgThumb(coverImgThumb);
                 });
@@ -134,7 +135,7 @@ public class NcNewAlbumReq {
 //                albumInfo.setCoverImgThumbUrl(coverImgThumbUrl);
 //                albumInfo.setPublishTime(publishTime);
 //                albumInfo.setSongNum(songNum);
-//                GlobalExecutors.imageExecutor.execute(() -> {
+//                SdkTasks.loadImage(() -> {
 //                    BufferedImage coverImgThumb = SdkUtil.extractCover(coverImgThumbUrl);
 //                    albumInfo.setCoverImgThumb(coverImgThumb);
 //                });
@@ -151,9 +152,9 @@ public class NcNewAlbumReq {
     public CommonResult<NetAlbumInfo> getAllNewAlbums(String tag, int page, int limit) {
         List<NetAlbumInfo> r = new ArrayList<>();
         int t = 0;
-        String[] s = Tags.newAlbumTags.get(tag);
+        TagTable.Entry entry = Tags.NEW_ALBUM.find(tag);
 
-        String param = s[TagModule.NEW_ALBUM_NC];
+        String param = entry.value(TagModule.NEW_ALBUM_NC);
         if (StringUtil.notEmpty(param)) {
             Map<NcReqOptEnum, String> options = NcReqOptsBuilder.weapi();
             String albumInfoBody = SdkCommon.ncRequest(Method.POST, ALL_NEW_ALBUM_NC_API,
@@ -182,7 +183,7 @@ public class NcNewAlbumReq {
                 albumInfo.setCoverImgThumbUrl(coverImgThumbUrl);
                 albumInfo.setPublishTime(publishTime);
                 albumInfo.setSongNum(songNum);
-                GlobalExecutors.imageExecutor.execute(() -> {
+                SdkTasks.loadImage(() -> {
                     BufferedImage coverImgThumb = SdkUtil.extractCover(coverImgThumbUrl);
                     albumInfo.setCoverImgThumb(coverImgThumb);
                 });
@@ -225,7 +226,7 @@ public class NcNewAlbumReq {
             albumInfo.setCoverImgThumbUrl(coverImgThumbUrl);
             albumInfo.setPublishTime(publishTime);
             albumInfo.setSongNum(songNum);
-            GlobalExecutors.imageExecutor.execute(() -> {
+            SdkTasks.loadImage(() -> {
                 BufferedImage coverImgThumb = SdkUtil.extractCover(coverImgThumbUrl);
                 albumInfo.setCoverImgThumb(coverImgThumb);
             });
@@ -264,7 +265,7 @@ public class NcNewAlbumReq {
             albumInfo.setArtist(artist);
             albumInfo.setCoverImgThumbUrl(coverImgThumbUrl);
             albumInfo.setPublishTime(publishTime);
-            GlobalExecutors.imageExecutor.execute(() -> {
+            SdkTasks.loadImage(() -> {
                 BufferedImage coverImgThumb = SdkUtil.extractCover(coverImgThumbUrl);
                 albumInfo.setCoverImgThumb(coverImgThumb);
             });
@@ -280,9 +281,9 @@ public class NcNewAlbumReq {
     public CommonResult<NetAlbumInfo> getLangDiAlbums(String tag, int page, int limit) {
         List<NetAlbumInfo> r = new ArrayList<>();
         int t = 0;
-        String[] s = Tags.newAlbumTags.get(tag);
+        TagTable.Entry entry = Tags.NEW_ALBUM.find(tag);
 
-        String param = s[TagModule.LANG_DI_ALBUM_NC];
+        String param = entry.value(TagModule.LANG_DI_ALBUM_NC);
         if (StringUtil.notEmpty(param)) {
             Map<NcReqOptEnum, String> options = NcReqOptsBuilder.weapi();
             String albumInfoBody = SdkCommon.ncRequest(Method.POST, LANG_DI_ALBUM_NC_API,
@@ -305,7 +306,7 @@ public class NcNewAlbumReq {
                 albumInfo.setName(albumName);
                 albumInfo.setArtist(artist);
                 albumInfo.setCoverImgThumbUrl(coverImgThumbUrl);
-                GlobalExecutors.imageExecutor.execute(() -> {
+                SdkTasks.loadImage(() -> {
                     BufferedImage coverImgThumb = SdkUtil.extractCover(coverImgThumbUrl);
                     albumInfo.setCoverImgThumb(coverImgThumb);
                 });
@@ -322,9 +323,9 @@ public class NcNewAlbumReq {
     public CommonResult<NetAlbumInfo> getStyleAlbums(String tag, int page, int limit) {
         List<NetAlbumInfo> r = new ArrayList<>();
         int t = 0;
-        String[] s = Tags.newAlbumTags.get(tag);
+        TagTable.Entry entry = Tags.NEW_ALBUM.find(tag);
 
-        String param = s[TagModule.STYLE_ALBUM_NC];
+        String param = entry.value(TagModule.STYLE_ALBUM_NC);
         if (StringUtil.notEmpty(param)) {
             Map<NcReqOptEnum, String> options = NcReqOptsBuilder.weapi();
             String albumInfoBody = SdkCommon.ncRequest(Method.POST, STYLE_ALBUM_NC_API,
@@ -353,7 +354,7 @@ public class NcNewAlbumReq {
                 albumInfo.setCoverImgThumbUrl(coverImgThumbUrl);
                 albumInfo.setPublishTime(publishTime);
                 albumInfo.setSongNum(songNum);
-                GlobalExecutors.imageExecutor.execute(() -> {
+                SdkTasks.loadImage(() -> {
                     BufferedImage coverImgThumb = SdkUtil.extractCover(coverImgThumbUrl);
                     albumInfo.setCoverImgThumb(coverImgThumb);
                 });

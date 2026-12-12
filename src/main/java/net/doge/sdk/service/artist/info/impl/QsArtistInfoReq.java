@@ -2,13 +2,13 @@ package net.doge.sdk.service.artist.info.impl;
 
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
-import net.doge.constant.core.async.GlobalExecutors;
-import net.doge.constant.core.media.AudioQuality;
-import net.doge.constant.service.source.NetResourceSource;
-import net.doge.entity.service.NetArtistInfo;
-import net.doge.entity.service.NetMusicInfo;
+import net.doge.sdk.common.concurrent.SdkTasks;
+import net.doge.playback.AudioQuality;
+import net.doge.catalog.source.NetResourceSource;
+import net.doge.catalog.model.NetArtistInfo;
+import net.doge.catalog.model.NetMusicInfo;
 import net.doge.sdk.common.SdkCommon;
-import net.doge.sdk.common.entity.CommonResult;
+import net.doge.catalog.query.CommonResult;
 import net.doge.sdk.util.SdkUtil;
 import net.doge.util.core.json.JsonUtil;
 
@@ -59,7 +59,7 @@ public class QsArtistInfoReq {
         artistInfo.setSongNum(songNum);
         artistInfo.setAlbumNum(albumNum);
         artistInfo.setCoverImgThumbUrl(coverImgThumbUrl);
-        GlobalExecutors.imageExecutor.execute(() -> {
+        SdkTasks.loadImage(() -> {
             BufferedImage coverImgThumb = SdkUtil.extractCover(coverImgThumbUrl);
             artistInfo.setCoverImgThumb(coverImgThumb);
         });
@@ -84,7 +84,7 @@ public class QsArtistInfoReq {
         String coverImgUrl = SdkUtil.parseQsCoverImgUrl(artistJson);
 
         if (!artistInfo.hasCoverImgUrl()) artistInfo.setCoverImgUrl(coverImgUrl);
-        GlobalExecutors.imageExecutor.execute(() -> artistInfo.setCoverImg(SdkUtil.getImageFromUrl(coverImgUrl)));
+        SdkTasks.loadImage(() -> artistInfo.setCoverImg(SdkUtil.getImageFromUrl(coverImgUrl)));
         artistInfo.setDescription(description);
         if (!artistInfo.hasSongNum()) artistInfo.setSongNum(artistInfoJson.getIntValue("count_tracks"));
         if (!artistInfo.hasAlbumNum()) artistInfo.setAlbumNum(artistInfoJson.getIntValue("count_albums"));

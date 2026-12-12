@@ -1,13 +1,13 @@
 package net.doge.ui;
 
-import net.doge.constant.core.ui.Fonts;
+import net.doge.ui.typography.Fonts;
 import net.doge.ui.core.resource.HDInsetsUIResource;
-import net.doge.util.core.log.LogUtil;
+import net.doge.infra.log.LogUtil;
 
 import javax.swing.*;
 import javax.swing.plaf.FontUIResource;
 
-class UIPreProcessor {
+public final class UIPreProcessor {
     // 虚拟机图形参数
     private static void initGraphicsConfig() {
         // 全局字体抗锯齿，必须在初始化 UIManager 之前调用！
@@ -44,7 +44,7 @@ class UIPreProcessor {
     }
 
     // 初始化 UI 管理器配置
-    private static void initUIManagerConfig() {
+    public static void initUIManagerConfig() {
         // 列表不按照行块为单位滚动，提升动画流畅性
         UIManager.put("List.lockToPositionOnScroll", false);
         UIManager.put("TabbedPane.tabInsets", new HDInsetsUIResource(0, 4, 0, 4));
@@ -59,7 +59,7 @@ class UIPreProcessor {
         UIManager.put("ProgressBar.font", smallFont);
     }
 
-    static void process() {
+    public static void process() {
         initGraphicsConfig();
         initLAF();
         initUIManagerConfig();

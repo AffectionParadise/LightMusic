@@ -1,12 +1,13 @@
 package net.doge.ui.widget.scrollpane;
 
 import lombok.Getter;
+import net.doge.ui.theme.ThemeManager;
 import net.doge.ui.widget.base.ExtendedOpacitySupported;
 import net.doge.ui.widget.scrollpane.scrollbar.CustomScrollBar;
 import net.doge.ui.widget.scrollpane.scrollbar.ui.CustomScrollBarUI;
 import net.doge.ui.widget.scrollpane.viewport.CustomViewport;
-import net.doge.util.ui.ScaleUtil;
-import net.doge.util.ui.SwingUtil;
+import net.doge.infra.image.ScaleUtil;
+import net.doge.ui.core.SwingUtil;
 
 import javax.swing.*;
 import java.awt.*;
@@ -22,6 +23,8 @@ public class CustomScrollPane extends JScrollPane implements ExtendedOpacitySupp
     private Timer wheelScrollingTimer;
     private int scrollingFrom;
     private int scrollingTo;
+    private long scrollingStart;
+    private static final long WHEEL_DURATION = 175_000_000L;
 
     public CustomScrollPane() {
         this(null);
@@ -37,28 +40,48 @@ public class CustomScrollPane extends JScrollPane implements ExtendedOpacitySupp
         // 默认有黑边，不绘制边框
         setBorder(null);
 
-        // 滚轮滚动动画
-        wheelScrollingTimer = new Timer(0, e -> {
-            int vValue = getVBarValue();
-            if (vValue == scrollingTo) wheelScrollingTimer.stop();
-
-            int gap = scrollingTo - scrollingFrom, piece = Math.max(1, Math.abs(gap) / ScaleUtil.scale(20));
-            setVBarValue(gap > 0 ? Math.min(scrollingTo, vValue + piece) : Math.max(scrollingTo, vValue - piece));
-
-            if (getVBarValue() == vValue) wheelScrollingTimer.stop();
+        // 以实际经过的时间推进滚动，避免零延迟定时器挤占事件队列。
+        wheelScrollingTimer = new Timer(16, e -> {
+            if (isVBarAdjusting()) {
+                stopWheelScrolling();
+                return;
+            }
+            double t = Math.min(1, (System.nanoTime() - scrollingStart) / (double) WHEEL_DURATION);
+            int next = scrollingTo + (int) Math.round((scrollingFrom - scrollingTo) * Math.pow(1 - t, 3));
+            if (next != getVBarValue()) setVBarValue(next);
+            if (t >= 1 || getVBarValue() == scrollingTo) stopWheelScrolling();
         });
         setWheelScrollingEnabled(false);
         addMouseWheelListener(e -> {
-            scrollingFrom = getVBarValue();
-            scrollingTo = e.getWheelRotation() > 0 ? Math.min(getVBarMax(), scrollingFrom + scrollAmount) : Math.max(getVBarMin(), scrollingFrom - scrollAmount);
-            if (scrollingFrom == scrollingTo || wheelScrollingTimer.isRunning()) return;
-            wheelScrollingTimer.start();
+            if (e.isConsumed() || isVBarAdjusting()) return;
+            double delta = e.getPreciseWheelRotation() * scrollAmount;
+            if (delta == 0) return;
+            int current = getVBarValue();
+            int max = getVBarMax() - verticalScrollBar.getVisibleAmount();
+            // 同向滚动累加目标，反向操作从可见位置立即折返。
+            int base = wheelScrollingTimer.isRunning() && (scrollingTo - current) * delta > 0 ? scrollingTo : current;
+            scrollingFrom = current;
+            scrollingTo = (int) Math.max(getVBarMin(), Math.min(max, Math.round(base + delta)));
+            if (scrollingFrom == scrollingTo || ThemeManager.reduceMotion) {
+                stopWheelScrolling();
+                setVBarValue(scrollingTo);
+                return;
+            }
+            scrollingStart = System.nanoTime();
+            if (!wheelScrollingTimer.isRunning()) wheelScrollingTimer.start();
         });
 
         horizontalScrollBar.setPreferredSize(new Dimension(0, thickness));
         horizontalScrollBar.setUI(new CustomScrollBarUI());
         verticalScrollBar.setPreferredSize(new Dimension(thickness, 0));
         verticalScrollBar.setUI(new CustomScrollBarUI());
+    }
+
+    // 页面关闭后不再向已移除的视口推送动画。
+    @Override
+    public void removeNotify() {
+        stopWheelScrolling();
+        super.removeNotify();
     }
 
     public void stopWheelScrolling() {

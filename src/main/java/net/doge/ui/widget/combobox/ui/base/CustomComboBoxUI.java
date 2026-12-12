@@ -1,17 +1,17 @@
 package net.doge.ui.widget.combobox.ui.base;
 
+import net.doge.ui.theme.ThemeIcon;
+
 import lombok.Getter;
-import net.doge.constant.core.ui.style.UIStyleStorage;
-import net.doge.entity.core.ui.UIStyle;
-import net.doge.ui.MainFrame;
+import net.doge.ui.theme.ThemeManager;
+import net.doge.ui.theme.Theme;
+import net.doge.ui.widget.base.PopupHost;
 import net.doge.ui.core.dimension.HDDimension;
 import net.doge.ui.widget.button.CustomButton;
 import net.doge.ui.widget.combobox.CustomComboBox;
 import net.doge.ui.widget.combobox.popup.CustomComboPopup;
-import net.doge.util.core.img.ImageUtil;
-import net.doge.util.lmdata.manager.LMIconManager;
-import net.doge.util.ui.GraphicsUtil;
-import net.doge.util.ui.ScaleUtil;
+import net.doge.infra.image.GraphicsUtil;
+import net.doge.infra.image.ScaleUtil;
 
 import javax.swing.*;
 import javax.swing.event.ListDataEvent;
@@ -35,25 +35,25 @@ public class CustomComboBoxUI extends BasicComboBoxUI {
     protected CustomComboPopup popup;
     @Getter
     protected CustomButton arrowButton;
-    protected final MainFrame f;
+    protected final PopupHost host;
     private final int minimumWidth;
-    protected ImageIcon arrowIcon = LMIconManager.getIcon("toolbar.arrow");
+    protected ImageIcon arrowIcon = ThemeIcon.load("form.down");
 
-    public CustomComboBoxUI(CustomComboBox<?> comboBox, MainFrame f) {
-        this(comboBox, f, 170);
+    public CustomComboBoxUI(CustomComboBox<?> comboBox, PopupHost host) {
+        this(comboBox, host, 170);
     }
 
-    public CustomComboBoxUI(CustomComboBox<?> comboBox, MainFrame f, int width) {
+    public CustomComboBoxUI(CustomComboBox<?> comboBox, PopupHost host, int width) {
         this.comboBox = comboBox;
-        this.f = f;
+        this.host = host;
         minimumWidth = ScaleUtil.scale(width);
 
-        UIStyle style = UIStyleStorage.currUIStyle;
-        Color textColor = style.getTextColor();
-        Color iconColor = style.getIconColor();
+        Theme theme = ThemeManager.displayed();
+        Color textColor = theme.getTextColor();
+        Color iconColor = theme.getIconColor();
 
         comboBox.setForeground(textColor);
-        arrowIcon = ImageUtil.dye(arrowIcon, iconColor);
+        arrowIcon = ThemeIcon.dye(arrowIcon, iconColor);
     }
 
     // 通过 Swing 的渲染器测量实际项目，窗口布局仍可将下拉框缩到设计最小宽度
@@ -116,7 +116,7 @@ public class CustomComboBoxUI extends BasicComboBoxUI {
     public void paintCurrentValueBackground(Graphics g, Rectangle bounds, boolean hasFocus) {
         // 画背景
         Graphics2D g2d = GraphicsUtil.setup(g);
-        g2d.setColor(UIStyleStorage.currUIStyle.getTextColor());
+        g2d.setColor(ThemeManager.target().text);
         float extendedOpacity = comboBox.getExtendedOpacity(), bgAlpha = comboBox.getBgAlpha();
         GraphicsUtil.srcOver(g2d, extendedOpacity * bgAlpha);
         int arc = ScaleUtil.scale(10);
@@ -147,7 +147,7 @@ public class CustomComboBoxUI extends BasicComboBoxUI {
 
     @Override
     protected ComboPopup createPopup() {
-        popup = new CustomComboPopup(comboBox, f);
+        popup = new CustomComboPopup(comboBox, host);
         popup.addMouseListener(new MouseAdapter() {
             @Override
             public void mouseEntered(MouseEvent e) {

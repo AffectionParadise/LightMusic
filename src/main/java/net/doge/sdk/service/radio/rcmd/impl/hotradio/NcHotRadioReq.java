@@ -2,17 +2,18 @@ package net.doge.sdk.service.radio.rcmd.impl.hotradio;
 
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
-import net.doge.constant.core.async.GlobalExecutors;
-import net.doge.constant.service.tag.TagModule;
-import net.doge.constant.service.tag.Tags;
-import net.doge.entity.service.NetRadioInfo;
+import net.doge.sdk.common.concurrent.SdkTasks;
+import net.doge.catalog.tag.TagModule;
+import net.doge.catalog.tag.Tags;
+import net.doge.catalog.tag.TagTable;
+import net.doge.catalog.model.NetRadioInfo;
 import net.doge.sdk.common.SdkCommon;
-import net.doge.sdk.common.entity.CommonResult;
-import net.doge.sdk.common.opt.nc.NcReqOptEnum;
-import net.doge.sdk.common.opt.nc.NcReqOptsBuilder;
+import net.doge.catalog.query.CommonResult;
+import net.doge.sdk.provider.nc.NcReqOptEnum;
+import net.doge.sdk.provider.nc.NcReqOptsBuilder;
 import net.doge.sdk.util.SdkUtil;
 import net.doge.util.core.StringUtil;
-import net.doge.util.core.http.constant.Method;
+import net.doge.infra.http.constant.Method;
 
 import java.awt.image.BufferedImage;
 import java.util.ArrayList;
@@ -105,7 +106,7 @@ public class NcHotRadioReq {
 //                String createTime = TimeUtils.msToDate(ms);
 //                radioInfo.setCreateTime(createTime);
 //            }
-            GlobalExecutors.imageExecutor.execute(() -> {
+            SdkTasks.loadImage(() -> {
                 BufferedImage coverImgThumb = SdkUtil.extractCover(coverImgThumbUrl);
                 radioInfo.setCoverImgThumb(coverImgThumb);
             });
@@ -151,7 +152,7 @@ public class NcHotRadioReq {
             radioInfo.setTrackCount(trackCount);
             radioInfo.setCategory(category);
 
-            GlobalExecutors.imageExecutor.execute(() -> {
+            SdkTasks.loadImage(() -> {
                 BufferedImage coverImgThumb = SdkUtil.extractCover(coverImgThumbUrl);
                 radioInfo.setCoverImgThumb(coverImgThumb);
             });
@@ -197,7 +198,7 @@ public class NcHotRadioReq {
             radioInfo.setTrackCount(trackCount);
             radioInfo.setCategory(category);
 
-            GlobalExecutors.imageExecutor.execute(() -> {
+            SdkTasks.loadImage(() -> {
                 BufferedImage coverImgThumb = SdkUtil.extractCover(coverImgThumbUrl);
                 radioInfo.setCoverImgThumb(coverImgThumb);
             });
@@ -243,7 +244,7 @@ public class NcHotRadioReq {
             radioInfo.setTrackCount(trackCount);
             radioInfo.setCategory(category);
 
-            GlobalExecutors.imageExecutor.execute(() -> {
+            SdkTasks.loadImage(() -> {
                 BufferedImage coverImgThumb = SdkUtil.extractCover(coverImgThumbUrl);
                 radioInfo.setCoverImgThumb(coverImgThumb);
             });
@@ -259,9 +260,9 @@ public class NcHotRadioReq {
     public CommonResult<NetRadioInfo> getCatHotRadios(String tag, int page, int limit) {
         List<NetRadioInfo> r = new ArrayList<>();
         int t = 0;
-        String[] s = Tags.radioTags.get(tag);
+        TagTable.Entry entry = Tags.RADIO.find(tag);
 
-        String param = s[TagModule.CAT_HOT_RADIO_NC];
+        String param = entry.value(TagModule.CAT_HOT_RADIO_NC);
         if (StringUtil.notEmpty(param)) {
             Map<NcReqOptEnum, String> options = NcReqOptsBuilder.weapi();
             String radioInfoBody = SdkCommon.ncRequest(Method.POST, CAT_HOT_RADIO_NC_API,
@@ -293,7 +294,7 @@ public class NcHotRadioReq {
                 radioInfo.setTrackCount(trackCount);
                 radioInfo.setCategory(category);
 
-                GlobalExecutors.imageExecutor.execute(() -> {
+                SdkTasks.loadImage(() -> {
                     BufferedImage coverImgThumb = SdkUtil.extractCover(coverImgThumbUrl);
                     radioInfo.setCoverImgThumb(coverImgThumb);
                 });
@@ -310,9 +311,9 @@ public class NcHotRadioReq {
     public CommonResult<NetRadioInfo> getCatRecRadios(String tag, int page, int limit) {
         List<NetRadioInfo> r = new ArrayList<>();
         int t = 0;
-        String[] s = Tags.radioTags.get(tag);
+        TagTable.Entry entry = Tags.RADIO.find(tag);
 
-        String param = s[TagModule.CAT_REC_RADIO_NC];
+        String param = entry.value(TagModule.CAT_REC_RADIO_NC);
         if (StringUtil.notEmpty(param)) {
             Map<NcReqOptEnum, String> options = NcReqOptsBuilder.weapi();
             String radioInfoBody = SdkCommon.ncRequest(Method.POST, CAT_REC_RADIO_NC_API, String.format("{\"cateId\":\"%s\"}", param), options)
@@ -343,7 +344,7 @@ public class NcHotRadioReq {
                 radioInfo.setTrackCount(trackCount);
                 radioInfo.setCategory(category);
 
-                GlobalExecutors.imageExecutor.execute(() -> {
+                SdkTasks.loadImage(() -> {
                     BufferedImage coverImgThumb = SdkUtil.extractCover(coverImgThumbUrl);
                     radioInfo.setCoverImgThumb(coverImgThumb);
                 });

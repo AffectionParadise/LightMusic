@@ -2,14 +2,14 @@ package net.doge.sdk.service.user.info.impl;
 
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
-import net.doge.constant.core.async.GlobalExecutors;
-import net.doge.constant.service.source.NetResourceSource;
-import net.doge.entity.service.NetMusicInfo;
-import net.doge.entity.service.NetUserInfo;
-import net.doge.sdk.common.entity.CommonResult;
+import net.doge.sdk.common.concurrent.SdkTasks;
+import net.doge.catalog.source.NetResourceSource;
+import net.doge.catalog.model.NetMusicInfo;
+import net.doge.catalog.model.NetUserInfo;
+import net.doge.catalog.query.CommonResult;
 import net.doge.sdk.util.SdkUtil;
 import net.doge.util.core.StringUtil;
-import net.doge.util.core.http.HttpRequest;
+import net.doge.infra.http.HttpRequest;
 
 import java.awt.image.BufferedImage;
 import java.util.ArrayList;
@@ -62,11 +62,11 @@ public class XmUserInfoReq {
 
         String avatarUrl = "https:" + data.getString("cover");
         if (!userInfo.hasAvatarUrl()) userInfo.setAvatarUrl(avatarUrl);
-        GlobalExecutors.imageExecutor.execute(() -> userInfo.setAvatar(SdkUtil.getImageFromUrl(avatarUrl)));
+        SdkTasks.loadImage(() -> userInfo.setAvatar(SdkUtil.getImageFromUrl(avatarUrl)));
 
         String bgImgUrl = "https:" + data.getString("background");
         if (!userInfo.hasBgImgUrl()) userInfo.setBgImgUrl(bgImgUrl);
-        GlobalExecutors.imageExecutor.execute(() -> userInfo.setBgImg(SdkUtil.getImageFromUrl(bgImgUrl)));
+        SdkTasks.loadImage(() -> userInfo.setBgImg(SdkUtil.getImageFromUrl(bgImgUrl)));
     }
 
     /**
@@ -151,7 +151,7 @@ public class XmUserInfoReq {
         userInfo.setRadioCount(radioCount);
         userInfo.setProgramCount(programCount);
 
-        GlobalExecutors.imageExecutor.execute(() -> {
+        SdkTasks.loadImage(() -> {
             BufferedImage avatarThumb = SdkUtil.extractCover(avatarThumbUrl);
             userInfo.setAvatarThumb(avatarThumb);
         });

@@ -1,9 +1,9 @@
 package net.doge.ui.widget.slider.ui;
 
+import net.doge.ui.theme.ThemeManager;
 import net.doge.ui.widget.slider.CustomSlider;
-import net.doge.util.ui.ColorUtil;
-import net.doge.util.ui.GraphicsUtil;
-import net.doge.util.ui.ScaleUtil;
+import net.doge.infra.image.GraphicsUtil;
+import net.doge.infra.image.ScaleUtil;
 
 import javax.swing.*;
 import java.awt.*;
@@ -14,16 +14,12 @@ import java.awt.*;
  * @date 2020/12/13
  */
 public class MuteSliderUI extends FocuslessSliderUI {
-    private final Color trackColor;
-    private final Color trackBgColor;
 
     // 休息模式，只画一个透明的满条
     private boolean rest;
 
-    public MuteSliderUI(JSlider slider, Color trackColor) {
+    public MuteSliderUI(JSlider slider) {
         super(slider);
-        this.trackColor = trackColor;
-        this.trackBgColor = ColorUtil.darker(trackColor);
     }
 
     public void setRest(boolean rest) {
@@ -51,7 +47,7 @@ public class MuteSliderUI extends FocuslessSliderUI {
         Graphics2D g2d = GraphicsUtil.setup(g);
         CustomSlider sli = (CustomSlider) slider;
         float extendedOpacity = sli.getExtendedOpacity();
-        g2d.setColor(trackBgColor);
+        g2d.setColor(ThemeManager.colors().secondary);
         int thx = Math.max(thumbRect.x, trackRect.x), thy = trackRect.y + ScaleUtil.scale(5), height = trackRect.height - ScaleUtil.scale(10), arc = ScaleUtil.scale(6);
         // 画未填充部分
         if (!rest) {
@@ -59,7 +55,7 @@ public class MuteSliderUI extends FocuslessSliderUI {
             g2d.fillRoundRect(thx, thy, trackRect.width - thx + trackRect.x, height, arc, arc);
         }
         // 画已填充部分
-        g2d.setColor(trackColor);
+        g2d.setColor(ThemeManager.colors().slider);
         GraphicsUtil.srcOver(g2d, extendedOpacity * (rest ? 0.5f : 1f));
         g2d.fillRoundRect(trackRect.x, thy, thumbRect.x - trackRect.x + thumbRect.width / 2, height, arc, arc);
     }

@@ -2,8 +2,8 @@ package net.doge.sdk.service.mv.info.impl.mvurl;
 
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
-import net.doge.entity.service.NetMvInfo;
-import net.doge.util.core.http.HttpRequest;
+import net.doge.catalog.model.NetMvInfo;
+import net.doge.infra.http.HttpRequest;
 import org.jsoup.Jsoup;
 import org.jsoup.nodes.Document;
 import org.jsoup.select.Elements;

@@ -1,0 +1,84 @@
+{
+  "": {
+    "CAT_RADIO_ME": "0 0 0",
+    "CAT_GAME_RADIO_DB": " "
+  },
+  "小说": {
+    "CHANNEL_RADIO_XM": "7"
+  },
+  "儿童": {
+    "CHANNEL_RADIO_XM": "11"
+  },
+  "相声小品": {
+    "CHANNEL_RADIO_XM": "9"
+  },
+  "评书": {
+    "CHANNEL_RADIO_XM": "10"
+  },
+  "娱乐": {
+    "CHANNEL_RADIO_XM": "13"
+  },
+  "悬疑": {
+    "CHANNEL_RADIO_XM": "14"
+  },
+  "人文": {
+    "CHANNEL_RADIO_XM": "17"
+  },
+  "国学": {
+    "CHANNEL_RADIO_XM": "18"
+  },
+  "头条": {
+    "CHANNEL_RADIO_XM": "24"
+  },
+  "音乐": {
+    "CHANNEL_RADIO_XM": "19"
+  },
+  "历史": {
+    "CHANNEL_RADIO_XM": "16"
+  },
+  "情感": {
+    "CHANNEL_RADIO_XM": "20"
+  },
+  "投资理财": {
+    "CHANNEL_RADIO_XM": "26"
+  },
+  "个人提升": {
+    "CHANNEL_RADIO_XM": "31"
+  },
+  "健康": {
+    "CHANNEL_RADIO_XM": "22"
+  },
+  "生活": {
+    "CHANNEL_RADIO_XM": "21"
+  },
+  "影视": {
+    "CHANNEL_RADIO_XM": "15"
+  },
+  "商业管理": {
+    "CHANNEL_RADIO_XM": "27"
+  },
+  "英语": {
+    "CHANNEL_RADIO_XM": "29"
+  },
+  "少儿素养": {
+    "CHANNEL_RADIO_XM": "12"
+  },
+  "科技": {
+    "CHANNEL_RADIO_XM": "28"
+  },
+  "教育考试": {
+    "CHANNEL_RADIO_XM": "32"
+  },
+  "体育": {
+    "CHANNEL_RADIO_XM": "25"
+  },
+  "小语种": {
+    "CHANNEL_RADIO_XM": "30"
+  },
+  "广播剧": {
+    "CHANNEL_RADIO_XM": "8"
+  },
+  "汽车": {
+    "CHANNEL_RADIO_XM": "23"
+  }
+}

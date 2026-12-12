@@ -2,15 +2,16 @@ package net.doge.sdk.service.artist.rcmd.impl;
 
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
-import net.doge.constant.core.async.GlobalExecutors;
-import net.doge.constant.service.source.NetResourceSource;
-import net.doge.constant.service.tag.TagModule;
-import net.doge.constant.service.tag.Tags;
-import net.doge.entity.service.NetArtistInfo;
-import net.doge.sdk.common.entity.CommonResult;
+import net.doge.sdk.common.concurrent.SdkTasks;
+import net.doge.catalog.source.NetResourceSource;
+import net.doge.catalog.tag.TagModule;
+import net.doge.catalog.tag.Tags;
+import net.doge.catalog.tag.TagTable;
+import net.doge.catalog.model.NetArtistInfo;
+import net.doge.catalog.query.CommonResult;
 import net.doge.sdk.util.SdkUtil;
 import net.doge.util.core.StringUtil;
-import net.doge.util.core.http.HttpRequest;
+import net.doge.infra.http.HttpRequest;
 
 import java.awt.image.BufferedImage;
 import java.util.ArrayList;
@@ -40,9 +41,9 @@ public class MeArtistListReq {
     public CommonResult<NetArtistInfo> getCatCVs(String tag, int page, int limit) {
         List<NetArtistInfo> r = new ArrayList<>();
         int t = 0;
-        String[] s = Tags.artistTags.get(tag);
+        TagTable.Entry entry = Tags.ARTIST.find(tag);
 
-        String param = s[TagModule.CAT_CV_ME];
+        String param = entry.value(TagModule.CAT_CV_ME);
         if (StringUtil.notEmpty(param)) {
             Map<String, Object> params = new HashMap<>();
             params.put("initial", param.trim());
@@ -68,7 +69,7 @@ public class MeArtistListReq {
                 artistInfo.setName(artistName);
                 artistInfo.setCoverImgThumbUrl(coverImgThumbUrl);
 
-                GlobalExecutors.imageExecutor.execute(() -> {
+                SdkTasks.loadImage(() -> {
                     BufferedImage coverImgThumb = SdkUtil.extractCover(coverImgThumbUrl);
                     artistInfo.setCoverImgThumb(coverImgThumb);
                 });
@@ -85,9 +86,9 @@ public class MeArtistListReq {
     public CommonResult<NetArtistInfo> getCatOrganizations(String tag, int page, int limit) {
         List<NetArtistInfo> r = new ArrayList<>();
         int t = 0;
-        String[] s = Tags.artistTags.get(tag);
+        TagTable.Entry entry = Tags.ARTIST.find(tag);
 
-        String param = s[TagModule.CAT_CV_ME];
+        String param = entry.value(TagModule.CAT_CV_ME);
         if (StringUtil.notEmpty(param)) {
             Map<String, Object> params = new HashMap<>();
             params.put("initial", param.trim());
@@ -114,7 +115,7 @@ public class MeArtistListReq {
                 artistInfo.setName(artistName);
                 artistInfo.setCoverImgThumbUrl(coverImgThumbUrl);
 
-                GlobalExecutors.imageExecutor.execute(() -> {
+                SdkTasks.loadImage(() -> {
                     BufferedImage coverImgThumb = SdkUtil.extractCover(coverImgThumbUrl);
                     artistInfo.setCoverImgThumb(coverImgThumb);
                 });

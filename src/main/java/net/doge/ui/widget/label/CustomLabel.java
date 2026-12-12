@@ -1,19 +1,23 @@
 package net.doge.ui.widget.label;
 
+import net.doge.ui.typography.SwingText;
+import net.doge.ui.theme.ThemeIcon;
+
 import lombok.Getter;
 import lombok.Setter;
-import net.doge.constant.core.ui.Fonts;
-import net.doge.constant.core.ui.style.UIStyleStorage;
+import net.doge.i18n.I18n;
+import net.doge.ui.typography.Fonts;
+import net.doge.ui.theme.ThemeManager;
 import net.doge.ui.widget.base.ExtendedOpacitySupported;
 import net.doge.ui.widget.base.VerticalEdgeFade;
 import net.doge.util.core.StringUtil;
-import net.doge.util.core.img.ImageUtil;
-import net.doge.util.ui.GraphicsUtil;
-import net.doge.util.ui.ScaleUtil;
-import net.doge.util.ui.SwingUtil;
+import net.doge.infra.image.GraphicsUtil;
+import net.doge.infra.image.ScaleUtil;
+import net.doge.ui.core.SwingUtil;
 
 import javax.swing.*;
 import java.awt.*;
+import java.util.function.Supplier;
 
 public class CustomLabel extends JLabel implements ExtendedOpacitySupported {
     @Setter
@@ -27,6 +31,41 @@ public class CustomLabel extends JLabel implements ExtendedOpacitySupported {
     private VerticalEdgeFade edgeFade;
     @Getter
     private float extendedOpacity = 1f;
+
+    private Supplier<String> localizedText;
+
+    // 分页、总数等内容保留参数，切换语言时无需重新请求数据
+    public static CustomLabel formatted(String key, Object... args) {
+        CustomLabel label = new CustomLabel();
+        label.setFormattedText(key, args);
+        return label;
+    }
+
+    public void setFormattedText(String key, Object... args) {
+        setLocalizedText(() -> String.format(I18n.getText(key), args));
+    }
+
+    // 只翻译界面词条，原始的歌曲、专辑和用户名称始终保留
+    public void setLocalizedHtml(String prefix, String suffix) {
+        setLocalizedText(() -> SwingText.renderFontFallback(prefix + I18n.localize(suffix)));
+    }
+
+    public void setLocalizedText(Supplier<String> source) {
+        localizedText = source;
+        refreshLocalizedText();
+    }
+
+    public boolean refreshLocalizedText() {
+        if (localizedText == null) return false;
+        super.setText(localizedText.get());
+        return true;
+    }
+
+    @Override
+    public void setText(String text) {
+        localizedText = null;
+        super.setText(text);
+    }
 
     public CustomLabel() {
         this(null, null);
@@ -66,10 +105,10 @@ public class CustomLabel extends JLabel implements ExtendedOpacitySupported {
     }
 
     // 根据主题色更新图标
-    public void updateIconStyle() {
+    public void updateIconTheme() {
         Icon icon = getIcon();
         if (icon == null) return;
-        setIcon(ImageUtil.dye((ImageIcon) icon, UIStyleStorage.currUIStyle.getIconColor()));
+        setIcon(ThemeIcon.dye((ImageIcon) icon, ThemeManager.target().icon));
     }
 
     // 是否为空文本

@@ -1,10 +1,10 @@
 package net.doge.sdk.service.mv.info;
 
-import net.doge.constant.core.async.GlobalExecutors;
-import net.doge.constant.core.media.VideoQuality;
-import net.doge.constant.core.os.Format;
-import net.doge.constant.service.source.NetResourceSource;
-import net.doge.entity.service.NetMvInfo;
+import net.doge.sdk.common.concurrent.SdkTasks;
+import net.doge.playback.VideoQuality;
+import net.doge.platform.Format;
+import net.doge.catalog.source.NetResourceSource;
+import net.doge.catalog.model.NetMvInfo;
 import net.doge.sdk.service.mv.info.impl.mvinfo.KgMvInfoReq;
 import net.doge.sdk.service.mv.info.impl.mvinfo.KwMvInfoReq;
 import net.doge.sdk.service.mv.info.impl.mvinfo.NcMvInfoReq;
@@ -28,7 +28,7 @@ public class MvInfoReq {
     public void preloadMvInfo(NetMvInfo mvInfo) {
         // 信息完整直接跳过
         if (mvInfo.isIntegrated()) return;
-        GlobalExecutors.imageExecutor.execute(() -> mvInfo.setCoverImgThumb(SdkUtil.extractMvCover(mvInfo.getCoverImgUrl())));
+        SdkTasks.loadImage(() -> mvInfo.setCoverImgThumb(SdkUtil.extractMvCover(mvInfo.getCoverImgUrl())));
     }
 
     /**
