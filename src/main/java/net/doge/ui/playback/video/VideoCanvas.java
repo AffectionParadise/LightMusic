@@ -1,12 +1,13 @@
 package net.doge.ui.playback.video;
 
+import net.doge.infra.image.GraphicsUtil;
 import net.doge.ui.typography.Fonts;
 import net.doge.ui.typography.SwingText;
 import net.doge.ui.widget.panel.CustomPanel;
 
-import javax.swing.*;
 import java.awt.*;
 import java.awt.image.BufferedImage;
+import javax.swing.*;
 
 import static net.doge.infra.image.ScaleUtil.scale;
 
@@ -164,7 +165,7 @@ final class VideoCanvas extends CustomPanel {
             paintImage(g, image, width, height);
             if (next != null) recordPaint();
             if (message.isEmpty() && (subtitle.isEmpty() || preparing)) return;
-            g.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
+            GraphicsUtil.text(g);
             if (!message.isEmpty()) {
                 g.setFont(Fonts.NORMAL);
                 draw(g, message, width, scale(30));

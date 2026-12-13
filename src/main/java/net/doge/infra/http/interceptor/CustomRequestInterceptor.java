@@ -1,6 +1,6 @@
 package net.doge.infra.http.interceptor;
 
-import net.doge.util.core.StringUtil;
+import net.doge.util.core.text.StringUtil;
 import okhttp3.Interceptor;
 import okhttp3.Request;
 import okhttp3.Response;

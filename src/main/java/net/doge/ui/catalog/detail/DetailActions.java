@@ -80,7 +80,7 @@ final class DetailActions extends CustomPanel {
         play.setForeground(colors.accent);
         play.setIcon(ThemeIcon.load("player.play", 16).tint(colors.accent));
         append.setForeground(colors.text);
-        append.setIcon(ThemeIcon.load("player.queue", 17).tint(colors.text));
+        append.setIcon(ThemeIcon.load("player.append", 17).tint(colors.text));
         appendLabel = I18n.getText("detail.append");
         append.setText(appendLabel);
         append.setToolTipText(null);

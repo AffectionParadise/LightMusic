@@ -1,6 +1,7 @@
 package net.doge.infra.image;
 
-import net.doge.util.core.StringUtil;
+import net.doge.util.core.math.MathUtil;
+import net.doge.util.core.text.StringUtil;
 
 import java.awt.*;
 
@@ -127,7 +128,7 @@ public class ColorUtil {
      * @return
      */
     public static Color deriveAlpha(Color color, int alpha) {
-        return new Color(color.getRed(), color.getGreen(), color.getBlue(), alpha);
+        return new Color(color.getRed(), color.getGreen(), color.getBlue(), MathUtil.clamp(alpha, 0, 255));
     }
 
     /**
@@ -222,30 +223,7 @@ public class ColorUtil {
      * @return
      */
     public static Color hsvToColor(float h, float s, float v) {
-        s /= 100;
-        v /= 100;
-        float f, p, q, t;
-        if (s == 0) return new Color(merge(v, v, v));
-        h /= 60;
-        int i = (int) h;
-        f = h - i;
-        p = v * (1 - s);
-        q = v * (1 - s * f);
-        t = v * (1 - s * (1 - f));
-        switch (i) {
-            case 0:
-                return new Color(merge(v, t, p));
-            case 1:
-                return new Color(merge(q, v, p));
-            case 2:
-                return new Color(merge(p, v, t));
-            case 3:
-                return new Color(merge(p, q, v));
-            case 4:
-                return new Color(merge(t, p, v));
-            default:
-                return new Color(merge(v, p, q));
-        }
+        return Color.getHSBColor(h / 360, MathUtil.clamp(s, 0, 100) / 100, MathUtil.clamp(v, 0, 100) / 100);
     }
 
     /**
@@ -265,6 +243,7 @@ public class ColorUtil {
      * @return
      */
     public static Color brighter(Color color, float factor) {
+        factor = MathUtil.clamp(factor, 0, 1);
         int red = Math.round((color.getRed() * (1 - factor) / 255 + factor) * 255);
         int green = Math.round((color.getGreen() * (1 - factor) / 255 + factor) * 255);
         int blue = Math.round((color.getBlue() * (1 - factor) / 255 + factor) * 255);
@@ -288,6 +267,7 @@ public class ColorUtil {
      * @return
      */
     public static Color darker(Color color, float factor) {
+        factor = MathUtil.clamp(factor, 0, 1);
         int red = Math.round(color.getRed() * (1 - factor));
         int green = Math.round(color.getGreen() * (1 - factor));
         int blue = Math.round(color.getBlue() * (1 - factor));
@@ -302,9 +282,7 @@ public class ColorUtil {
      */
     public static Color rotate(Color color, float deg) {
         HSL hsl = colorToHsl(color);
-        float d = hsl.h + deg;
-        hsl.h = d >= 0 ? d % 360 : 360 + d;
-        return hslToColor(hsl);
+        return deriveAlpha(hslToColor(hsl.h + deg, hsl.s, hsl.l), color.getAlpha());
     }
 
     /**
@@ -371,9 +349,9 @@ public class ColorUtil {
      * @return
      */
     public static Color hslToColor(float h, float s, float l) {
-        h /= 360;
-        s /= 100;
-        l /= 100;
+        h = ((h % 360 + 360) % 360) / 360;
+        s = MathUtil.clamp(s, 0, 100) / 100;
+        l = MathUtil.clamp(l, 0, 100) / 100;
         float r, g, b, v, x, y, z;
 
         /*

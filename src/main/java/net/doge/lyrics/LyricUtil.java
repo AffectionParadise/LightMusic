@@ -1,6 +1,6 @@
 package net.doge.lyrics;
 
-import net.doge.util.core.StringUtil;
+import net.doge.util.core.text.StringUtil;
 
 /**
  * @author Doge
@@ -15,6 +15,7 @@ public class LyricUtil {
      * @return
      */
     public static String cleanLyricStr(String lyricStr) {
+        if (StringUtil.isEmpty(lyricStr)) return lyricStr;
         return StringUtil.trimStringWith(lyricStr.replaceAll("[\t\r\n]", ""), ' ', ' ', '　');
     }
 

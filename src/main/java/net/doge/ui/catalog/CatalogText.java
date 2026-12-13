@@ -4,6 +4,15 @@ import net.doge.i18n.I18n;
 
 // 列表与详情只展示有效统计值，数字单位随当前界面语言切换。
 public final class CatalogText {
+    // 兼容音源和历史收藏中的性别写法，保密或未声明时不显示标识。
+    public static String genderIcon(String value) {
+        if (value == null) return null;
+        String gender = value.trim();
+        if (gender.startsWith("♂") || "男".equals(gender) || "male".equalsIgnoreCase(gender)) return "social.male";
+        if (gender.startsWith("♀") || "女".equals(gender) || "female".equalsIgnoreCase(gender)) return "social.female";
+        return null;
+    }
+
     // 英文数量用单复数，中文沿用统一单位。
     public static String count(Number value, String unit) {
         if (value == null || value.longValue() <= 0) return "";

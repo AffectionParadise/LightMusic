@@ -2,6 +2,7 @@ package net.doge.sdk.service.mv.search.impl;
 
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
+import net.doge.catalog.model.ArtistCredits;
 import net.doge.sdk.common.concurrent.SdkTasks;
 import net.doge.catalog.model.MvInfoType;
 import net.doge.catalog.model.NetMvInfo;
@@ -9,8 +10,8 @@ import net.doge.sdk.common.SdkCommon;
 import net.doge.catalog.query.CommonResult;
 import net.doge.sdk.provider.nc.NcReqOptEnum;
 import net.doge.sdk.provider.nc.NcReqOptsBuilder;
-import net.doge.sdk.util.SdkUtil;
 import net.doge.infra.http.constant.Method;
+import net.doge.sdk.util.SdkUtil;
 import net.doge.util.core.json.JsonUtil;
 
 import java.awt.image.BufferedImage;
@@ -55,8 +56,9 @@ public class NcMvSearchReq {
 
                 String mvId = mvJson.getString("id");
                 String mvName = mvJson.getString("name").trim();
-                String artistName = SdkUtil.parseArtist(mvJson);
-                String creatorId = SdkUtil.parseArtistId(mvJson);
+                ArtistCredits mvJsonCredits = SdkUtil.parseArtists(mvJson);
+                String artistName = mvJsonCredits.names;
+                String creatorId = mvJsonCredits.ids;
                 Long playCount = mvJson.getLong("playCount");
                 Double duration = mvJson.getDouble("duration") / 1000;
                 String coverImgUrl = mvJson.getString("cover");
@@ -103,8 +105,9 @@ public class NcMvSearchReq {
                 Integer type = mvJson.getIntValue("type");
                 String mvId = mvJson.getString("vid");
                 String mvName = mvJson.getString("title");
-                String creator = SdkUtil.parseArtist(mvJson);
-                String creatorId = SdkUtil.parseArtistId(mvJson);
+                ArtistCredits mvJsonCredits = SdkUtil.parseArtists(mvJson);
+                String creator = mvJsonCredits.names;
+                String creatorId = mvJsonCredits.ids;
                 Long playCount = mvJson.getLong("playTime");
                 Double duration = mvJson.getDouble("durationms") / 1000;
                 String coverImgUrl = mvJson.getString("coverUrl");

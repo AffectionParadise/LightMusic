@@ -6,7 +6,7 @@ import net.doge.catalog.model.base.NetResource;
 import net.doge.catalog.source.NetResourceSource;
 import net.doge.infra.io.FileUtil;
 import net.doge.platform.Format;
-import net.doge.util.core.StringUtil;
+import net.doge.util.core.text.StringUtil;
 
 import java.awt.image.BufferedImage;
 import java.util.Objects;

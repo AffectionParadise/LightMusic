@@ -113,7 +113,7 @@ public class TabButton extends BaseButton implements ExtendedOpacitySupported {
             g2d.setColor(getForeground());
             GraphicsUtil.srcOver(g2d, extendedOpacity * (active ? 0.1f : bgAlpha));
             int arc = ScaleUtil.scale(10);
-            g2d.fillRoundRect(0, 0, getWidth(), getHeight(), arc, arc);
+            CustomButton.paintMask(g2d, getWidth(), getHeight(), arc);
         }
         GraphicsUtil.srcOver(g, extendedOpacity * opacity);
         super.paintComponent(g);

@@ -1,6 +1,6 @@
 package net.doge.sdk.service.music.info.impl.musicinfo.lyric.mg.decoder;
 
-import net.doge.util.core.StringUtil;
+import net.doge.util.core.text.StringUtil;
 
 import java.math.BigInteger;
 import java.nio.ByteBuffer;

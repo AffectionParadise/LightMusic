@@ -26,7 +26,7 @@ public class CustomViewport extends JViewport {
     // 提示显示时子项重绘需经过容器，防止悬停或滚动将提示局部擦除。
     @Override
     protected boolean isPaintingOrigin() {
-        return ListLoading.visible(this) || super.isPaintingOrigin();
+        return edgeFaded || ListLoading.visible(this) || super.isPaintingOrigin();
     }
 
     @Override

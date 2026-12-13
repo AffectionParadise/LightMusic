@@ -1,5 +1,8 @@
 package net.doge.sdk.service.music.rcmd.impl.newmusic;
 
+import net.doge.catalog.model.ArtistCredits;
+
+
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
 import net.doge.catalog.model.NetMusicInfo;
@@ -7,6 +10,8 @@ import net.doge.catalog.query.CommonResult;
 import net.doge.catalog.source.NetResourceSource;
 import net.doge.infra.http.HttpRequest;
 import net.doge.playback.AudioQuality;
+import net.doge.sdk.util.SdkUtil;
+import net.doge.sdk.util.TrackCover;
 import net.doge.util.core.json.JsonUtil;
 
 import java.util.ArrayList;
@@ -85,7 +90,9 @@ public class MgNewMusicReq {
 
             String songId = songJson.getString("copyrightId");
             String songName = songJson.getString("txt");
-            String artist = songJson.getString("txt2").replace("|", "、");
+            ArtistCredits credits = SdkUtil.parseArtists(songJson);
+            String artist = credits.names.isEmpty() ? songJson.getString("txt2").replace("|", "、") : credits.names;
+            String artistId = credits.ids;
             String albumName = songJson.getString("txt3");
             int qualityType;
             JSONArray qualities = songJson.getJSONArray("qualities");
@@ -95,13 +102,16 @@ public class MgNewMusicReq {
             else if ("hq".equals(qs)) qualityType = AudioQuality.HQ;
             else if ("pq".equals(qs)) qualityType = AudioQuality.MQ;
             else qualityType = AudioQuality.LQ;
+            String albumThumbUrl = TrackCover.migu(songJson);
 
             NetMusicInfo musicInfo = new NetMusicInfo();
             musicInfo.setSource(NetResourceSource.MG);
             musicInfo.setId(songId);
             musicInfo.setName(songName);
             musicInfo.setArtist(artist);
+            musicInfo.setArtistId(artistId);
             musicInfo.setAlbumName(albumName);
+            musicInfo.setAlbumThumbUrl(albumThumbUrl);
             musicInfo.setQualityType(qualityType);
 
             r.add(musicInfo);

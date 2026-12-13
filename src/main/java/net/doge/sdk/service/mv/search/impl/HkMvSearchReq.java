@@ -6,7 +6,6 @@ import net.doge.catalog.model.NetMvInfo;
 import net.doge.catalog.query.CommonResult;
 import net.doge.catalog.source.NetResourceSource;
 import net.doge.infra.http.HttpRequest;
-import net.doge.infra.http.HttpResponse;
 import net.doge.sdk.common.SdkCommon;
 import net.doge.sdk.common.concurrent.SdkTasks;
 import net.doge.sdk.util.SdkUtil;
@@ -46,11 +45,10 @@ public class HkMvSearchReq {
         params.put("pn", page);
         params.put("rn", limit);
         params.put("type", "video");
-        HttpResponse resp = HttpRequest.get(SEARCH_MV_HK_API)
+        String mvInfoBody = HttpRequest.get(SEARCH_MV_HK_API)
                 .queryParams(params)
                 .cookie(SdkCommon.HK_COOKIE)
-                .execute();
-        String mvInfoBody = resp.body();
+                .executeAsStr();
         JSONObject mvInfoJson = JSONObject.parseObject(mvInfoBody);
         JSONObject data = mvInfoJson == null ? null : mvInfoJson.getJSONObject("data");
         if (data == null) return CommonResult.create();

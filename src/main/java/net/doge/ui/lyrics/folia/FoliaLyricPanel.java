@@ -55,8 +55,9 @@ public class FoliaLyricPanel extends CustomPanel {
     private static CefApp chromium;
     private static final String LOADING_CARD = "loading";
     private static final String BROWSER_CARD = "browser";
-    private static final int MONET_COVER_MAX_EDGE = 640;
-    private static final long CLOCK_UPDATE_INTERVAL_NANOS = 30_000_000L;
+    private static final int COVER_MAX_EDGE = 640;
+    private static final long CLOCK_UPDATE_INTERVAL_NANOS = 400_000_000L;
+    private static final double CLOCK_DRIFT_SECONDS = .04;
     private static final long CLOCK_STALL_TIMEOUT_NANOS = 150_000_000L;
 
     private final CardLayout cards;
@@ -79,7 +80,8 @@ public class FoliaLyricPanel extends CustomPanel {
     private double lastDuration;
     private double lastTime, lastSpeed, lastOffset;
     private boolean lastPlaying;
-    private long lastClockNanos;
+    private long lastClockNanos, lastSampleNanos;
+    private double clockAnchor;
 
     // 初始化透明占位并根据面板可见性启停渲染器
     public FoliaLyricPanel() {
@@ -123,12 +125,12 @@ public class FoliaLyricPanel extends CustomPanel {
         return false;
     }
 
-    // 在样式、歌词、字幕、时长、配色或莫奈封面变化时重新发送配置
+    // 在样式、歌词、字幕、时长、配色或专辑封面变化时重新发送配置
     public void updateTrack(LyricListStyle style, List<Statement> lines, LyricType lyricType, MetaMusicInfo track,
                             Color foreground, Color accent) {
         double duration = finite(track.getDuration());
         BufferedImage cover = null;
-        if (style == LyricListStyle.MONET) {
+        if (style.usesCover()) {
             cover = track.getAlbumImage();
             if (cover == null) cover = ImageConstants.DEFAULT_IMG;
         }
@@ -162,13 +164,13 @@ public class FoliaLyricPanel extends CustomPanel {
     private void loadCoverUrl(BufferedImage cover) {
         CompletableFuture.supplyAsync(() -> {
             int edge = Math.max(cover.getWidth(), cover.getHeight());
-            BufferedImage preview = edge > MONET_COVER_MAX_EDGE ? ImageUtil.scale(cover, (double) MONET_COVER_MAX_EDGE / edge) : cover;
+            BufferedImage preview = edge > COVER_MAX_EDGE ? ImageUtil.scale(cover, (double) COVER_MAX_EDGE / edge) : cover;
             byte[] png = ImageFiles.toBytes(preview != null ? preview : cover);
             return "data:image/png;base64," + CryptoUtil.base64Encode(png);
         }, GlobalExecutors.imageExecutor).whenComplete((url, error) -> SwingUtilities.invokeLater(() -> {
             if (cover != lastCover) return;
             if (error != null) {
-                LogUtil.error("生成莫奈专辑封面", error);
+                LogUtil.error("生成歌词场景专辑封面", error);
                 return;
             }
             coverUrl = url;
@@ -183,26 +185,32 @@ public class FoliaLyricPanel extends CustomPanel {
         offset = finite(offset);
         speed = speed > 0 && Double.isFinite(speed) ? speed : 1;
         long now = System.nanoTime();
-        long sinceLastClock = now - lastClockNanos;
         boolean timeChanged = time != lastTime;
-        // 恢复时等到媒体时间推进，避免 Folia 从同一个暂停时间戳反复重算。
-        playing = playing && (timeChanged || lastPlaying && sinceLastClock < CLOCK_STALL_TIMEOUT_NANOS);
+        boolean backwards = time < lastTime;
+        if (timeChanged) lastSampleNanos = now;
+        playing = playing && (timeChanged || lastPlaying && now - lastSampleNanos < CLOCK_STALL_TIMEOUT_NANOS);
         boolean changed = playing != lastPlaying || speed != lastSpeed || offset != lastOffset;
-        if (!changed && (!timeChanged || sinceLastClock < CLOCK_UPDATE_INTERVAL_NANOS)) return;
+        if (!changed && !timeChanged) return;
         lastTime = time;
         lastSpeed = speed;
         lastOffset = offset;
         lastPlaying = playing;
-        lastClockNanos = now;
+
+        // 浏览器逐帧推算播放时间。忽略播放器轮询与 Swing 定时器之间的小幅抖动。
+        long elapsed = now - lastClockNanos;
+        double expected = clockAnchor + elapsed * 1e-9 * speed;
+        if (!changed && playing && !backwards && elapsed < CLOCK_UPDATE_INTERVAL_NANOS
+                && Math.abs(time - expected) < CLOCK_DRIFT_SECONDS) return;
         publishClock();
     }
 
-    // 将缓存的进度、时长、播放速度、偏移和播放状态发送给浏览器源
     private void publishClock() {
-        if (source != null) source.updateClock(lastTime, lastDuration, lastSpeed, lastOffset, lastPlaying);
+        if (source == null) return;
+        lastClockNanos = System.nanoTime();
+        clockAnchor = lastTime;
+        source.updateClock(lastTime, lastDuration, lastSpeed, lastOffset, lastPlaying);
     }
 
-    // 将 NaN 和无穷大归零后用于播放状态
     private static double finite(double value) {
         return Double.isFinite(value) ? value : 0;
     }

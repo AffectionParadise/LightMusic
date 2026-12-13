@@ -2,6 +2,7 @@ package net.doge.sdk.service.artist.info.impl;
 
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
+import net.doge.catalog.model.ArtistCredits;
 import net.doge.catalog.model.NetArtistInfo;
 import net.doge.catalog.model.NetMusicInfo;
 import net.doge.catalog.query.CommonResult;
@@ -11,6 +12,7 @@ import net.doge.playback.AudioQuality;
 import net.doge.sdk.common.SdkCommon;
 import net.doge.sdk.common.concurrent.SdkTasks;
 import net.doge.sdk.util.SdkUtil;
+import net.doge.sdk.util.TrackCover;
 import net.doge.util.core.net.UrlUtil;
 import net.doge.util.core.text.HtmlUtil;
 
@@ -134,8 +136,9 @@ public class KwArtistInfoReq {
             String songId = songJson.getString("rid");
             // 酷我歌名中可能含有 HTML 标签，先去除
             String name = HtmlUtil.strip(songJson.getString("name"));
-            String artist = songJson.getString("artist").replace("&", "、");
-            String artistId = songJson.getString("artistid");
+            ArtistCredits credits = SdkUtil.parseArtists(songJson);
+            String artist = credits.names.replace("&", "、");
+            String artistId = credits.ids;
             String albumName = songJson.getString("album");
             String albumId = songJson.getString("albumid");
             Double duration = songJson.getDouble("duration");
@@ -143,6 +146,7 @@ public class KwArtistInfoReq {
             int qualityType;
             if (songJson.getBoolean("hasLossless")) qualityType = AudioQuality.SQ;
             else qualityType = AudioQuality.HQ;
+            String albumThumbUrl = TrackCover.kuwo(songJson);
 
             NetMusicInfo musicInfo = new NetMusicInfo();
             musicInfo.setSource(NetResourceSource.KW);
@@ -152,6 +156,7 @@ public class KwArtistInfoReq {
             musicInfo.setArtist(artist);
             musicInfo.setAlbumName(albumName);
             musicInfo.setAlbumId(albumId);
+            musicInfo.setAlbumThumbUrl(albumThumbUrl);
             musicInfo.setDuration(duration);
             musicInfo.setMvId(mvId);
             musicInfo.setQualityType(qualityType);

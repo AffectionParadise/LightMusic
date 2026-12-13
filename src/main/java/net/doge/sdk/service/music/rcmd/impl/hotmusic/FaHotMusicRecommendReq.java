@@ -7,6 +7,7 @@ import net.doge.catalog.query.CommonResult;
 import net.doge.catalog.source.NetResourceSource;
 import net.doge.infra.http.HttpRequest;
 import net.doge.sdk.common.SdkCommon;
+import net.doge.sdk.util.TrackCover;
 import org.jsoup.Jsoup;
 import org.jsoup.nodes.Document;
 import org.jsoup.select.Elements;
@@ -62,12 +63,14 @@ public class FaHotMusicRecommendReq {
             String songId = songJson.getString("id");
             String name = songJson.getString("title");
             String artist = songJson.getString("author");
+            String albumThumbUrl = TrackCover.first(songJson, "pic");
 
             NetMusicInfo musicInfo = new NetMusicInfo();
             musicInfo.setSource(NetResourceSource.FA);
             musicInfo.setId(songId);
             musicInfo.setName(name);
             musicInfo.setArtist(artist);
+            musicInfo.setAlbumThumbUrl(albumThumbUrl);
 
             r.add(musicInfo);
         }

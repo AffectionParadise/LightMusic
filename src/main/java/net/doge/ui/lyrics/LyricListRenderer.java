@@ -40,6 +40,22 @@ public class LyricListRenderer extends CustomListCellRenderer implements StableC
     private HighlightLyric hl;
     // 比例
     private double ratio;
+    private Statement timedLine;
+    private HighlightLyric timing;
+
+    // 换行时即使尚未绘制新单元格，也能按列表字号计算当前词的位置。
+    public void updateProgress(LyricProgress frame) {
+        if (timedLine != frame.line) {
+            timedLine = frame.line;
+            timing = new HighlightLyric(frame.line, highlightLyricTargetFont);
+        }
+        ratio = frame.ratio(timing, true, 0);
+        if (ThemeManager.reduceMotion || hl == null || frame.elapsed < 0
+                || !hl.getLyric().equals(frame.line.getLyric())) return;
+        if (hl.isByWord()) hl.updateWordEffects(frame.elapsed, 0);
+        else if (frame.duration > 0) hl.updateNormalWordEffects(frame.elapsed, 0, frame.duration);
+    }
+
     // 高亮行
     private int row = -1;
 

@@ -9,6 +9,7 @@ import net.doge.catalog.source.NetResourceSource;
 import net.doge.infra.http.HttpRequest;
 import net.doge.sdk.common.concurrent.SdkTasks;
 import net.doge.sdk.util.SdkUtil;
+import net.doge.sdk.util.TrackCover;
 import net.doge.util.core.text.HtmlUtil;
 
 import java.awt.image.BufferedImage;
@@ -144,6 +145,9 @@ public class MeRadioInfoReq {
             String albumName = radioInfo.getName();
             String albumId = radioInfo.getId();
             Double duration = programJson.getDouble("duration") / 1000;
+            String albumThumbUrl = TrackCover.first(programJson, "front_cover", "cover");
+            if (albumThumbUrl == null) albumThumbUrl = TrackCover.first(SdkUtil.optionalObject(info, "drama"), "cover");
+            albumThumbUrl = TrackCover.fallback(albumThumbUrl, radioInfo.getCoverImgThumbUrl(), radioInfo.getCoverImgUrl());
 
             NetMusicInfo musicInfo = new NetMusicInfo();
             musicInfo.setSource(NetResourceSource.ME);
@@ -153,6 +157,7 @@ public class MeRadioInfoReq {
 //                musicInfo.setArtistId(artistId);
             musicInfo.setAlbumName(albumName);
             musicInfo.setAlbumId(albumId);
+            musicInfo.setAlbumThumbUrl(albumThumbUrl);
             musicInfo.setDuration(duration);
 
             res.add(musicInfo);

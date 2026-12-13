@@ -1,16 +1,14 @@
 package net.doge.sdk.service.music.info.impl.musicinfo;
 
-import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
+import net.doge.catalog.model.ArtistCredits;
 import net.doge.catalog.model.NetMusicInfo;
 import net.doge.infra.http.HttpRequest;
-import net.doge.sdk.common.concurrent.SdkTasks;
 import net.doge.sdk.service.music.info.impl.musicinfo.lyric.mg.MgLyricReq;
 import net.doge.sdk.util.SdkUtil;
-import net.doge.util.core.json.JsonUtil;
+import net.doge.sdk.util.TrackCover;
 import net.doge.util.media.DurationUtil;
 
-import java.awt.image.BufferedImage;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -38,7 +36,10 @@ public class MgMusicInfoReq {
         String songBody = buildSongDetailRequest(songId)
                 .executeAsStr();
         JSONObject data = JSONObject.parseObject(songBody).getJSONArray("resource").getJSONObject(0);
-        if (!musicInfo.hasDuration()) musicInfo.setDuration(DurationUtil.toSeconds(data.getString("length")));
+        if (!musicInfo.hasDuration()) {
+            double duration = DurationUtil.toSeconds(data.getString("length"));
+            musicInfo.setDuration(duration);
+        }
     }
 
     /**
@@ -50,19 +51,18 @@ public class MgMusicInfoReq {
                 .executeAsStr();
         JSONObject data = JSONObject.parseObject(songBody).getJSONArray("resource").getJSONObject(0);
 
-        if (!musicInfo.hasArtist()) musicInfo.setArtist(SdkUtil.parseArtist(data));
-        if (!musicInfo.hasArtistId()) musicInfo.setArtistId(SdkUtil.parseArtistId(data));
-        if (!musicInfo.hasAlbumName()) musicInfo.setAlbumName(data.getString("album"));
-        if (!musicInfo.hasAlbumId()) musicInfo.setAlbumId(data.getString("albumId"));
-        if (!musicInfo.hasDuration()) musicInfo.setDuration(DurationUtil.toSeconds(data.getString("length")));
-        if (!musicInfo.hasAlbumImage()) {
-            SdkTasks.loadImage(() -> {
-                JSONArray imgArray = data.getJSONArray("albumImgs");
-                BufferedImage albumImage = SdkUtil.getImageFromUrl(JsonUtil.isEmpty(imgArray) ? "" : JsonUtil.findObject(imgArray, "imgSizeType", "03").getString("img"));
-                musicInfo.cacheAlbumImage(albumImage);
-                musicInfo.callback();
-            });
+        ArtistCredits credits = SdkUtil.parseArtists(data);
+        musicInfo.mergeArtistCredits(credits);
+        String albumName = data.getString("album");
+        if (!musicInfo.hasAlbumName()) musicInfo.setAlbumName(albumName);
+        String albumId = data.getString("albumId");
+        if (!musicInfo.hasAlbumId()) musicInfo.setAlbumId(albumId);
+        if (!musicInfo.hasDuration()) {
+            double duration = DurationUtil.toSeconds(data.getString("length"));
+            musicInfo.setDuration(duration);
         }
+        String albumThumbUrl = TrackCover.migu(data);
+        TrackCover.load(musicInfo, albumThumbUrl);
     }
 
     /**

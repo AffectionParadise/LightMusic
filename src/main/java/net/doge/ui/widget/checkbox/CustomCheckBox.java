@@ -1,5 +1,6 @@
 package net.doge.ui.widget.checkbox;
 
+import net.doge.ui.UiAppearance;
 import net.doge.infra.image.ScaleUtil;
 import net.doge.ui.core.dimension.HDDimension;
 import net.doge.ui.theme.ThemeManager;
@@ -25,6 +26,7 @@ public class CustomCheckBox extends JCheckBox {
     }
 
     private void init() {
+        UiAppearance.track(this);
         setOpaque(false);
         setFocusPainted(false);
         setBorder(PADDING);

@@ -12,7 +12,7 @@ import net.doge.platform.Format;
 import net.doge.playback.AudioQuality;
 import net.doge.sdk.service.music.info.impl.musicurl.*;
 import net.doge.sdk.service.music.search.MusicSearchReq;
-import net.doge.util.core.StringUtil;
+import net.doge.util.core.text.StringUtil;
 
 import java.util.ArrayList;
 import java.util.HashSet;

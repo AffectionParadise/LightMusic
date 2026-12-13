@@ -3,9 +3,9 @@ package net.doge.sdk.service.music.info.impl.musicinfo.lyric.kw;
 import net.doge.catalog.model.NetMusicInfo;
 import net.doge.infra.http.HttpRequest;
 import net.doge.lyrics.LyricPattern;
-import net.doge.util.core.RegexUtil;
-import net.doge.util.core.StringUtil;
-import net.doge.util.core.array.ArrayUtil;
+import net.doge.util.core.text.RegexUtil;
+import net.doge.util.core.text.StringUtil;
+import net.doge.util.core.collection.ArrayUtil;
 import net.doge.util.core.crypto.CryptoUtil;
 
 import java.nio.charset.StandardCharsets;

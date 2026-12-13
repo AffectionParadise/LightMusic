@@ -16,12 +16,13 @@ import net.doge.ui.widget.border.HDEmptyBorder;
 import net.doge.ui.widget.box.CustomBox;
 import net.doge.ui.widget.button.DialogButton;
 import net.doge.ui.widget.dialog.base.AbstractTitledDialog;
-import net.doge.ui.widget.label.CustomLabel;
+import net.doge.ui.widget.textarea.CustomTextArea;
 import net.doge.ui.widget.list.CustomList;
 import net.doge.ui.widget.list.ListAction;
 import net.doge.ui.widget.list.entity.ChoosableListItem;
 import net.doge.ui.widget.panel.CustomPanel;
 import net.doge.ui.widget.scrollpane.CustomScrollPane;
+import net.doge.ui.widget.scrollpane.viewport.CustomViewport;
 import net.doge.ui.widget.textfield.CustomTextField;
 import net.doge.util.core.collection.ListUtil;
 
@@ -47,7 +48,7 @@ public class AddToFavoritesDialog extends AbstractTitledDialog<MainFrame> {
     private final CustomPanel centerPanel = new CustomPanel();
     private final CustomPanel bottomPanel = new CustomPanel();
 
-    private final CustomLabel tipLabel = new CustomLabel();
+    private final CustomTextArea tipLabel = new CustomTextArea(0, 0);
     private final CustomList<ChoosableListItem<LocalPlaylist>> localPlaylistList = new CustomList<>();
     private final DefaultListModel<ChoosableListItem<LocalPlaylist>> localPlaylistListModel = new DefaultListModel<>();
     private final CustomTextField search = new CustomTextField(18, true);
@@ -71,7 +72,7 @@ public class AddToFavoritesDialog extends AbstractTitledDialog<MainFrame> {
     }
 
     public AddToFavoritesDialog(MainFrame f, List<MusicResource> resources) {
-        super(f, I18n.getText("favorites.title"));
+        super(f.miniDialog != null && f.miniDialog.isShowing() ? f.miniDialog : f, f, I18n.getText("favorites.title"));
         this.playlists = f.collectionPlaylists;
         this.resources = resources;
         firstResource = resources.get(0);
@@ -112,7 +113,8 @@ public class AddToFavoritesDialog extends AbstractTitledDialog<MainFrame> {
         Color selectedColor = theme.getSelectedColor();
 
         // 添加标签
-        tipLabel.setBorder(new HDEmptyBorder(10, 10, 10, 10));
+        tipLabel.setEditable(false);
+        tipLabel.setBorder(new HDEmptyBorder(0, 10, 0, 10));
         tipLabel.setForeground(textColor);
         String name = null;
         if (firstResource instanceof AudioFile) {
@@ -126,7 +128,26 @@ public class AddToFavoritesDialog extends AbstractTitledDialog<MainFrame> {
         if (size <= 1) tipLabel.setText(String.format(TIP_MSG, name));
         else tipLabel.setText(String.format(MULTI_TIP_MSG, name, size));
         CustomPanel top = new CustomPanel(new BorderLayout());
-        top.add(tipLabel, BorderLayout.NORTH);
+        tipLabel.setCaretPosition(0);
+        // 固定宽度内按实际行高展示最多四行，超长歌名只滚动说明区。
+        CustomScrollPane summary = new CustomScrollPane(tipLabel);
+        int width = WIDTH - ScaleUtil.scale(20);
+        int lineHeight = tipLabel.getFontMetrics(tipLabel.getFont()).getHeight();
+        tipLabel.setSize(width, Short.MAX_VALUE);
+        int contentHeight = tipLabel.getPreferredSize().height;
+        int height = Math.min(lineHeight * 4, contentHeight);
+        if (contentHeight <= height) {
+            tipLabel.setBorder(new HDEmptyBorder(5, 10, 5, 10));
+            height += tipLabel.getInsets().top + tipLabel.getInsets().bottom;
+        }
+        summary.setHorizontalScrollBarPolicy(ScrollPaneConstants.HORIZONTAL_SCROLLBAR_NEVER);
+        summary.setBorder(new HDEmptyBorder(7, 0, 5, 0));
+        Insets padding = summary.getInsets();
+        summary.setPreferredSize(new Dimension(width, height + padding.top + padding.bottom));
+        CustomViewport viewport = (CustomViewport) summary.getViewport();
+        viewport.setReadableArea(viewport::getViewRect);
+        top.add(summary, BorderLayout.NORTH);
+
         search.setHintText(I18n.getText("list.searchFavorites"));
         search.addDocumentListener(new DocumentListener() {
             public void insertUpdate(DocumentEvent e) {
@@ -224,6 +245,7 @@ public class AddToFavoritesDialog extends AbstractTitledDialog<MainFrame> {
         // 注意：将 JList 加到 JScrollPane 时必须使用构造器，而不是 add ！！！
         CustomScrollPane sp = new CustomScrollPane(localPlaylistList);
         sp.setBorder(new HDEmptyBorder(0, 10, 10, 0));
+        sp.setHorizontalScrollBarPolicy(ScrollPaneConstants.HORIZONTAL_SCROLLBAR_NEVER);
         bottomBox.add(sp);
         bottomBox.add(rightBox);
         centerPanel.add(bottomBox, BorderLayout.CENTER);

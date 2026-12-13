@@ -1,5 +1,6 @@
 package net.doge.playback.engine.gstreamer;
 
+import net.doge.playback.audio.SpectrumFrame;
 import com.sun.jna.Library;
 import com.sun.jna.Platform;
 import com.sun.jna.Pointer;
@@ -68,6 +69,10 @@ public final class GstMediaSession implements AutoCloseable, PlaybackClock {
         default void timeChanged(double position, double duration, double buffered) {
         }
 
+        default void spectrum(SpectrumFrame frame) {
+            spectrum(frame.magnitudes(), frame.rate);
+        }
+
         default void spectrum(float[] magnitudes, int sampleRate) {
         }
 
@@ -98,7 +103,9 @@ public final class GstMediaSession implements AutoCloseable, PlaybackClock {
     private volatile int outputAttempt;
     private final AtomicBoolean closed = new AtomicBoolean();
     private final AtomicBoolean updateQueued = new AtomicBoolean();
-    private final AtomicReference<float[]> magnitudes = new AtomicReference<>();
+    private final AtomicReference<SpectrumFrame> magnitudes = new AtomicReference<>();
+    private final AtomicLong spectrumGeneration = new AtomicLong();
+    private volatile SpectrumFrame lastSpectrum;
     private final AtomicReference<AudioEffectSettings> pendingEffects = new AtomicReference<>();
     private final ScheduledFuture<?> clock;
     private volatile Listener listener = new Listener() {
@@ -119,7 +126,8 @@ public final class GstMediaSession implements AutoCloseable, PlaybackClock {
 
     // 以下状态只在媒体线程读写
     private boolean live;
-    private double volume = 1, gain = 1;
+    private double volume = 1;
+    private volatile double gain = 1;
     private long pendingFadeIn;
     private ScheduledFuture<?> fade;
     private ScheduledFuture<?> deviceRetry;
@@ -127,6 +135,8 @@ public final class GstMediaSession implements AutoCloseable, PlaybackClock {
     private boolean restoringOutputPosition;
     private String openedDefaultDevice = "";
     private volatile String disconnectedDeviceId = "";
+    private Pad pcmPad;
+    private volatile PcmFade pcmFade;
     private Pad fadeOutputPad;
     private Pad.PROBE fadeOutputProbe;
     private Element downloadBuffer;
@@ -135,7 +145,7 @@ public final class GstMediaSession implements AutoCloseable, PlaybackClock {
     private double speed = 1;
     private double appliedSpeed = 1;
     private Double pendingSeek;
-    private long seekSettlingUntil;
+    private volatile long seekSettlingUntil;
     private long nextBufferQuery;
     private boolean bufferQueryAvailable = true;
     private boolean timeBufferingKnown;
@@ -386,13 +396,17 @@ public final class GstMediaSession implements AutoCloseable, PlaybackClock {
                 });
                 return;
             }
-            if (!data.hasName("spectrum")) return;
+            if (!data.hasName("spectrum") || closed.get()) return;
+            long generation = spectrumGeneration.get();
+            long received = System.nanoTime();
+            if (received < seekSettlingUntil || !desiredPlaying || buffering && !live) return;
             if (spectrumRate == 0 && message.getSource() instanceof Element)
                 spectrumRate = readSampleRate((Element) message.getSource());
             List<Float> values = data.getValues(Float.class, "magnitude");
             float[] levels = new float[values.size()];
             for (int i = 0; i < levels.length; i++) levels[i] = values.get(i);
-            magnitudes.set(levels);
+            if (generation == spectrumGeneration.get() && levels.length > 0)
+                magnitudes.set(new SpectrumFrame(generation, received, spectrumRate, levels));
         });
     }
 
@@ -598,6 +612,7 @@ public final class GstMediaSession implements AutoCloseable, PlaybackClock {
         submit(() -> {
             pendingSeek = position > 0 ? position : null;
             restoringOutputPosition = true;
+            cancelFade();
             gain = 0;
             applyVolume();
             live = pipeline.pause() == StateChangeReturn.NO_PREROLL;
@@ -611,6 +626,7 @@ public final class GstMediaSession implements AutoCloseable, PlaybackClock {
 
     public void pause(long fadeMillis) {
         desiredPlaying = false;
+        resetSpectrum();
         submit(() -> {
             pendingFadeIn = 0;
             if (waitingForAudioDevice || restoringOutputPosition) return;
@@ -682,6 +698,7 @@ public final class GstMediaSession implements AutoCloseable, PlaybackClock {
             cacheEntry = next.cache;
         }
         position = duration = 0;
+        resetSpectrum();
         spectrumRate = 0;
         bufferedRange = BufferedRange.EMPTY;
         nextBufferQuery = 0;
@@ -847,6 +864,31 @@ public final class GstMediaSession implements AutoCloseable, PlaybackClock {
         }
     }
 
+    // 切歌、定位和暂停使已经排队的旧帧失效。
+    private void resetSpectrum() {
+        spectrumGeneration.incrementAndGet();
+        magnitudes.set(null);
+        lastSpectrum = null;
+    }
+
+    public boolean supportsSpectrum() {
+        return audioFilter != null && audioFilter.hasSpectrum;
+    }
+
+    public SpectrumFrame lastSpectrum() {
+        SpectrumFrame frame = lastSpectrum;
+        return closed.get() || frame == null || frame.generation != spectrumGeneration.get() ? null : frame;
+    }
+
+    public long spectrumGeneration() {
+        return spectrumGeneration.get();
+    }
+
+    public double spectrumGain() {
+        PcmFade envelope = pcmFade;
+        return envelope == null ? gain : envelope.currentGain();
+    }
+
     public boolean isPlaying() {
         return playing && desiredPlaying && !closed.get();
     }
@@ -1001,7 +1043,7 @@ public final class GstMediaSession implements AutoCloseable, PlaybackClock {
 
     // 淡化增益与用户音量分开计算，调节音量不会中断过渡
     private void applyVolume() {
-        pipeline.set("volume", volume * gain);
+        pipeline.set("volume", volume * (pcmFade == null ? gain : pcmFade.volumeFactor()));
     }
 
     private void fadeTo(double target, long millis, Runnable finished) {
@@ -1016,6 +1058,49 @@ public final class GstMediaSession implements AutoCloseable, PlaybackClock {
             if (finished != null) finished.run();
             return;
         }
+        if (!startPcmFade(target, millis, finished, quadraticFadeOut))
+            fadeWithVolume(target, millis, finished, quadraticFadeOut);
+    }
+
+    // 淡化期间保持管线音量不变，避免每个定时器周期产生一次增益跳变。
+    private boolean startPcmFade(double target, long millis, Runnable finished, boolean quadratic) {
+        Element output = audioOutput();
+        if (output == null) return false;
+        Pad pad = output.getStaticPad("sink");
+        if (pad == null) return false;
+        PcmFade envelope = PcmFade.forPad(pad, gain, target, millis, quadratic);
+        if (envelope == null) {
+            pad.dispose();
+            return false;
+        }
+        pcmFade = envelope;
+        pcmPad = pad;
+        pad.addProbe(PadProbeType.BUFFER, envelope);
+        applyVolume();
+        long start = System.nanoTime();
+        fade = MEDIA_THREAD.scheduleWithFixedDelay(() -> {
+            if (failed || closed.get()) {
+                cancelFade();
+                return;
+            }
+            long elapsed = TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - start);
+            if (envelope.complete()) {
+                gain = target;
+                applyVolume();
+                fade.cancel(false);
+                fade = null;
+                if (finished == null) cancelFade();
+                else finishAfterFadeOutput(finished);
+            } else if (envelope.unavailable() || elapsed > millis + 250) {
+                cancelFade();
+                fadeWithVolume(target, Math.max(1, millis - elapsed), finished, quadratic);
+            }
+        }, FADE_STEP_MILLIS, FADE_STEP_MILLIS, TimeUnit.MILLISECONDS);
+        return true;
+    }
+
+    // 无法写入 PCM 或输出未协商时仍能完成暂停和关闭。
+    private void fadeWithVolume(double target, long millis, Runnable finished, boolean quadraticFadeOut) {
         long start = System.nanoTime(), duration = TimeUnit.MILLISECONDS.toNanos(millis);
         double from = gain;
         fade = MEDIA_THREAD.scheduleAtFixedRate(() -> {
@@ -1033,15 +1118,21 @@ public final class GstMediaSession implements AutoCloseable, PlaybackClock {
         }, FADE_STEP_MILLIS, FADE_STEP_MILLIS, TimeUnit.MILLISECONDS);
     }
 
-    // 等音频输出时钟走到淡出末尾，再暂停或释放管线
-    private void finishAfterFadeOutput(Runnable finished) {
-        Element output = pipeline.getElementsRecursive().stream().filter(element -> {
+    private Element audioOutput() {
+        return pipeline.getElementsRecursive().stream().filter(element -> {
             ElementFactory factory = element.getFactory();
             return factory != null && !(element instanceof Bin)
-                    && (factory.getKlass().contains("Sink/Audio") || element instanceof AppSink);
+                    && (factory.getKlass().contains("Sink/Audio") || element instanceof AppSink && !element.equals(videoSink));
         }).findFirst().orElse(null);
+    }
+
+    // 等音频输出时钟走到淡出末尾，再暂停或释放管线
+    private void finishAfterFadeOutput(Runnable finished) {
+        Element output = audioOutput();
         fadeOutputPad = output == null ? null : output.getStaticPad("sink");
         if (fadeOutputPad == null) {
+            cancelFade();
+            applyVolume();
             finished.run();
             return;
         }
@@ -1065,6 +1156,7 @@ public final class GstMediaSession implements AutoCloseable, PlaybackClock {
             long end = tail.get();
             if (System.nanoTime() < timeout && (end < 0 || output.queryPosition(Format.TIME) < end)) return;
             cancelFade();
+            applyVolume();
             finished.run();
         }, FADE_STEP_MILLIS, FADE_STEP_MILLIS, TimeUnit.MILLISECONDS);
     }
@@ -1088,6 +1180,13 @@ public final class GstMediaSession implements AutoCloseable, PlaybackClock {
         if (fade != null) {
             fade.cancel(false);
             fade = null;
+        }
+        if (pcmFade != null) {
+            gain = pcmFade.stop();
+            pcmPad.removeProbe(pcmFade);
+            pcmPad.dispose();
+            pcmPad = null;
+            pcmFade = null;
         }
         if (fadeOutputPad != null) {
             fadeOutputPad.removeProbe(fadeOutputProbe);
@@ -1142,6 +1241,7 @@ public final class GstMediaSession implements AutoCloseable, PlaybackClock {
     }
 
     private void seekOnMediaThread(double seconds) {
+        resetSpectrum();
         pendingSeek = Math.max(0, duration > 0 ? Math.min(seconds, duration) : seconds);
         if (prepared) applySeek();
     }
@@ -1171,6 +1271,7 @@ public final class GstMediaSession implements AutoCloseable, PlaybackClock {
         appliedSpeed = speed;
         atEnd = false;
         seekSettlingUntil = System.nanoTime() + TimeUnit.MILLISECONDS.toNanos(100);
+        resetSpectrum();
         publishClock();
         finishOutputRestore();
     }
@@ -1284,8 +1385,11 @@ public final class GstMediaSession implements AutoCloseable, PlaybackClock {
             updateQueued.set(false);
             if (listener != target) return;
             target.timeChanged(position, duration, getBufferedSeconds());
-            float[] levels = magnitudes.getAndSet(null);
-            if (levels != null && isPlaying()) target.spectrum(levels, spectrumRate);
+            SpectrumFrame levels = magnitudes.getAndSet(null);
+            if (levels != null && levels.generation == spectrumGeneration.get() && isPlaying() && (!buffering || live)) {
+                lastSpectrum = levels;
+                target.spectrum(levels);
+            }
         });
     }
 

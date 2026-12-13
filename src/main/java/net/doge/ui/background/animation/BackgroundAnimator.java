@@ -1,5 +1,6 @@
 package net.doge.ui.background.animation;
 
+import net.doge.util.core.math.MathUtil;
 import net.doge.ui.background.BackgroundSettings;
 import net.doge.ui.background.BackgroundScene;
 
@@ -42,7 +43,7 @@ public final class BackgroundAnimator {
     }
 
     public Pose advance(BackgroundSettings s, BackgroundScene scene, long now, boolean playing, double px, double py) {
-        double dt = last == 0 ? 0 : Math.min(.12, Math.max(0, (now - last) / 1e9));
+        double dt = last == 0 ? 0 : MathUtil.clamp((now - last) / 1e9, 0, .12);
         last = now;
         double amount = scene.motion * s.get(STRENGTH) / 100d;
         double smoothing = 1 - Math.exp(-dt * 4);

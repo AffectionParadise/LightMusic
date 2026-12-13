@@ -5,9 +5,11 @@ import net.doge.config.ConfigStore;
 import net.doge.infra.resources.manager.LMFontManager;
 import net.doge.infra.image.ScaleUtil;
 
+import javax.swing.text.StyleContext;
 import java.awt.*;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 /**
  * @author Doge
@@ -65,7 +67,7 @@ public class Fonts {
         if (index < 0 || index >= FONT_NAMES.length) index = 0;
         if (currFont == index) return;
         if (BUNDLED[index] == null) BUNDLED[index] = LMFontManager.getFont(FONT_NAMES[index], FONT_SIZE);
-        NORMAL = BUNDLED[index] != null ? BUNDLED[index] : new Font(Font.DIALOG, Font.PLAIN, FONT_SIZE);
+        NORMAL = withSystemFallback(BUNDLED[index]);
         NORMAL_TINY = NORMAL.deriveFont((float) TINY_SIZE);
         NAVIGATION = NORMAL.deriveFont((float) ScaleUtil.scale(15));
         NORMAL_TITLE = NORMAL.deriveFont((float) TITLE_FONT_SIZE);
@@ -81,6 +83,14 @@ public class Fonts {
         TYPES_HUGE = fallbackFonts(NORMAL_HUGE, EMOJI_HUGE, names);
         currentFontBytes = null;
         currFont = index;
+    }
+
+    // 通过 Swing 字体上下文为已注册的字体补齐系统字形，保留原字面及派生字号。
+    private static Font withSystemFallback(Font primary) {
+        if (primary == null) return new Font(Font.DIALOG, Font.PLAIN, FONT_SIZE);
+        String face = primary.getFontName(Locale.ENGLISH);
+        Font composite = new StyleContext().getFont(face, primary.getStyle(), primary.getSize());
+        return face.equals(composite.getFontName(Locale.ENGLISH)) ? composite.deriveFont(primary.getSize2D()) : primary;
     }
 
     // 整体替换列表，后台正在排版的歌词仍可安全遍历原列表

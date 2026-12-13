@@ -1,9 +1,8 @@
 package net.doge.util.media;
 
-import net.doge.util.core.RegexUtil;
-import net.doge.util.core.StringUtil;
-
-import java.util.List;
+import java.math.BigDecimal;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 /**
  * @author Doge
@@ -12,7 +11,9 @@ import java.util.List;
  */
 public class DurationUtil {
     // 标准歌词时间正则
-    private static final String LYRIC_TIME_EXP = "\\[\\]";
+    private static final Pattern CLOCK = Pattern.compile("(?:(\\d+):)?(?:(\\d+):)?(\\d+(?:\\.\\d+)?)");
+    private static final Pattern UNITS = Pattern.compile("(\\d+(?:\\.\\d+)?)\\s*(小时|时|分钟|分|秒钟|秒)");
+    private static final Pattern LYRIC_TIME = Pattern.compile("(\\d+):(\\d+)(?:[.:](\\d+))?");
 
     /**
      * 转换秒为 mm:ss 格式
@@ -21,14 +22,9 @@ public class DurationUtil {
      * @return
      */
     public static String format(double seconds) {
-        StringBuilder sb = new StringBuilder();
-        int secondsIntPart = (int) seconds;
-        int minutePart = secondsIntPart / 60, secondPart = secondsIntPart % 60;
-        if (minutePart < 10) sb.append("0");
-        sb.append(minutePart).append(":");
-        if (secondPart < 10) sb.append("0");
-        sb.append(secondPart);
-        return sb.toString();
+        long total = Double.isFinite(seconds) && seconds > 0 ? (long) seconds : 0;
+        long minutes = total / 60, rest = total % 60;
+        return (minutes < 10 ? "0" : "") + minutes + (rest < 10 ? ":0" : ":") + rest;
     }
 
     /**
@@ -38,14 +34,14 @@ public class DurationUtil {
      * @return
      */
     public static double toSeconds(String s) {
-        if (StringUtil.isEmpty(s)) return 0;
-        List<String> groups = RegexUtil.findAllGroup0("\\d+", s);
-        double res = 0, u = 1;
-        for (int i = groups.size() - 1; i >= 0; i--) {
-            res += Integer.parseInt(groups.get(i)) * u;
-            u *= 60;
-        }
-        return res;
+        if (s == null) return 0;
+        String text = s.trim().replace('：', ':').replaceFirst("^时长\\s*:\\s*", "");
+        Matcher clock = CLOCK.matcher(text);
+        if (!clock.matches()) return chineseToSeconds(text);
+        double value = 0;
+        for (int i = 1; i <= clock.groupCount(); i++)
+            if (clock.group(i) != null) value = value * 60 + Double.parseDouble(clock.group(i));
+        return Double.isFinite(value) ? value : 0;
     }
 
     /**
@@ -55,20 +51,15 @@ public class DurationUtil {
      * @return
      */
     public static double chineseToSeconds(String s) {
-        s = s.replaceFirst("时长：", "");
-        List<String> groups = RegexUtil.findAllGroup0("\\d+", s);
-        if (groups.size() == 1) {
-            int first = Integer.parseInt(groups.get(0));
-            if (s.contains("秒")) return first;
-            else if (s.contains("分")) return first * 60;
-            else return first * 3600;
-        } else if (groups.size() == 2) {
-            int first = Integer.parseInt(groups.get(0)), second = Integer.parseInt(groups.get(1));
-            if (s.contains("时") && s.contains("分")) return first * 3600 + second * 60;
-            else if (s.contains("时") && s.contains("秒")) return first * 3600 + second;
-            else return first * 60 + second;
-        } else
-            return Integer.parseInt(groups.get(0)) * 3600 + Integer.parseInt(groups.get(1)) * 60 + Integer.parseInt(groups.get(2));
+        if (s == null) return 0;
+        Matcher matcher = UNITS.matcher(s);
+        double value = 0;
+        while (matcher.find()) {
+            String unit = matcher.group(2);
+            int factor = unit.endsWith("时") ? 3600 : unit.startsWith("分") ? 60 : 1;
+            value += Double.parseDouble(matcher.group(1)) * factor;
+        }
+        return Double.isFinite(value) ? value : 0;
     }
 
     /**
@@ -78,23 +69,11 @@ public class DurationUtil {
      * @return
      */
     public static String formatToLyricTime(Double seconds) {
-        if (seconds == null) return "";
-        if (seconds < 0) seconds = 0D;
-        StringBuilder sb = new StringBuilder();
-        int secondsIntPart = seconds.intValue();
-        String secondsStr = String.valueOf(seconds);
-        int minutePart = secondsIntPart / 60, secondPart = secondsIntPart % 60;
-        String millisecondsPart = secondsStr.substring(secondsStr.lastIndexOf('.'));
-        sb.append("[");
-        if (minutePart < 10) sb.append("0");
-        sb.append(minutePart).append(":");
-        if (secondPart < 10) sb.append("0");
-        sb.append(secondPart);
-        sb.append(millisecondsPart);
-        // 毫秒部分至少保留 2 位
-        if (millisecondsPart.length() == 2) sb.append("0");
-        sb.append("]");
-        return sb.toString();
+        if (seconds == null || !Double.isFinite(seconds)) return "";
+        String decimal = BigDecimal.valueOf(Math.max(0, seconds)).stripTrailingZeros().toPlainString();
+        int dot = decimal.indexOf('.');
+        String fraction = dot < 0 ? "00" : decimal.substring(dot + 1);
+        return "[" + format(seconds) + "." + fraction + (fraction.length() == 1 ? "0]" : "]");
     }
 
     /**
@@ -104,11 +83,13 @@ public class DurationUtil {
      * @return
      */
     public static double lyricTimeToSeconds(String s) {
-        String[] parts = StringUtil.trimStringWith(s, '[', ']').split("[.:]");
-        int secondsIntPart = Integer.parseInt(parts[0]) * 60 + Integer.parseInt(parts[1]);
-        // mm:ss
-        if (parts.length == 2) return secondsIntPart;
-        // mm:ss.xx(ms)
-        return secondsIntPart + Double.parseDouble("0." + parts[2]);
+        if (s == null) return 0;
+        String text = s.trim();
+        if (text.startsWith("[") && text.endsWith("]")) text = text.substring(1, text.length() - 1);
+        Matcher time = LYRIC_TIME.matcher(text);
+        if (!time.matches()) return 0;
+        double value = Double.parseDouble(time.group(1)) * 60 + Double.parseDouble(time.group(2));
+        if (time.group(3) != null) value += Double.parseDouble("0." + time.group(3));
+        return Double.isFinite(value) ? value : 0;
     }
 }

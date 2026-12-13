@@ -9,10 +9,9 @@ import net.doge.catalog.tag.TagModule;
 import net.doge.catalog.tag.TagTable;
 import net.doge.catalog.tag.Tags;
 import net.doge.infra.http.HttpRequest;
-import net.doge.infra.http.HttpResponse;
 import net.doge.sdk.common.concurrent.SdkTasks;
 import net.doge.sdk.util.SdkUtil;
-import net.doge.util.core.StringUtil;
+import net.doge.util.core.text.StringUtil;
 
 import java.awt.image.BufferedImage;
 import java.util.ArrayList;
@@ -53,11 +52,10 @@ public class KwHighQualityPlaylistReq {
         params.put("rn", limit);
         params.put("order", "hot");
         params.put("httpsStatus", 1);
-        HttpResponse resp = HttpRequest.get(HOT_PLAYLIST_KW_API)
+        String playlistInfoBody = HttpRequest.get(HOT_PLAYLIST_KW_API)
                 .queryParams(params)
-                .execute();
-        if (resp.isSuccessful()) {
-            String playlistInfoBody = resp.body();
+                .executeAsStrIfSuccessful();
+        if (playlistInfoBody != null) {
             JSONObject playlistInfoJson = JSONObject.parseObject(playlistInfoBody);
             JSONObject data = playlistInfoJson.getJSONObject("data");
             t = data.getIntValue("total");
@@ -102,11 +100,10 @@ public class KwHighQualityPlaylistReq {
         params.put("pn", page);
         params.put("rn", limit);
         params.put("order", "hot");
-        HttpResponse resp = HttpRequest.get(DEFAULT_PLAYLIST_KW_API)
+        String playlistInfoBody = HttpRequest.get(DEFAULT_PLAYLIST_KW_API)
                 .queryParams(params)
-                .execute();
-        if (resp.isSuccessful()) {
-            String playlistInfoBody = resp.body();
+                .executeAsStrIfSuccessful();
+        if (playlistInfoBody != null) {
             JSONObject playlistInfoJson = JSONObject.parseObject(playlistInfoBody);
             JSONObject data = playlistInfoJson.getJSONObject("data");
             t = data.getIntValue("total");
@@ -158,11 +155,10 @@ public class KwHighQualityPlaylistReq {
                 catPlaylist2Params.put("f", "web");
                 catPlaylist2Params.put("id", sp[0]);
                 catPlaylist2Params.put("prod", "pc");
-                HttpResponse resp = HttpRequest.get(CAT_PLAYLIST_KW_API_2)
+                String playlistInfoBody = HttpRequest.get(CAT_PLAYLIST_KW_API_2)
                         .queryParams(catPlaylist2Params)
-                        .execute();
-                if (resp.isSuccessful()) {
-                    String playlistInfoBody = resp.body();
+                        .executeAsStrIfSuccessful();
+                if (playlistInfoBody != null) {
                     JSONArray playlistArray = JSONArray.parseArray(playlistInfoBody);
                     for (int i = 0, l = playlistArray.size(); i < l; i++) {
                         JSONArray list = playlistArray.getJSONObject(i).getJSONArray("list");
@@ -197,11 +193,10 @@ public class KwHighQualityPlaylistReq {
                 params.put("id", sp[0]);
                 params.put("pn", page);
                 params.put("rn", limit);
-                HttpResponse resp = HttpRequest.get(CAT_PLAYLIST_KW_API)
+                String playlistInfoBody = HttpRequest.get(CAT_PLAYLIST_KW_API)
                         .queryParams(params)
-                        .execute();
-                if (resp.isSuccessful()) {
-                    String playlistInfoBody = resp.body();
+                        .executeAsStrIfSuccessful();
+                if (playlistInfoBody != null) {
                     JSONObject playlistInfoJson = JSONObject.parseObject(playlistInfoBody);
                     JSONObject data = playlistInfoJson.getJSONObject("data");
                     t = data.getIntValue("total");

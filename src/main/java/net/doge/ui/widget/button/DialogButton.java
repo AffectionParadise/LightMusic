@@ -7,6 +7,7 @@ import net.doge.ui.theme.ThemeManager;
 
 import lombok.Getter;
 import net.doge.ui.widget.base.ExtendedOpacitySupported;
+import net.doge.ui.widget.base.OpacityTransition;
 import net.doge.ui.widget.border.HDEmptyBorder;
 import net.doge.ui.widget.button.base.BaseButton;
 import net.doge.ui.widget.button.listener.DialogButtonMouseAdapter;
@@ -17,6 +18,7 @@ import net.doge.ui.core.SwingUtil;
 
 import javax.swing.*;
 import java.awt.*;
+import java.awt.event.HierarchyEvent;
 
 /**
  * @author Doge
@@ -26,11 +28,8 @@ import java.awt.*;
 public class DialogButton extends BaseButton implements ExtendedOpacitySupported {
     private static final HDEmptyBorder BORDER = new HDEmptyBorder(4, 15, 4, 15);
 
-    private boolean highlightBgIncreasing;
-    private Timer highlightBgTimer;
-    private final float startBgAlpha = 0.2f;
-    private final float destBgAlpha = 0.4f;
-    private float bgAlpha = startBgAlpha;
+    private final OpacityTransition hover = new OpacityTransition(this);
+
     @Getter
     private float extendedOpacity = 1f;
 
@@ -54,37 +53,30 @@ public class DialogButton extends BaseButton implements ExtendedOpacitySupported
         addMouseListener(new DialogButtonMouseAdapter(this));
         setBorder(BORDER);
 
-        highlightBgTimer = new Timer(2, e -> {
-            if (highlightBgIncreasing) bgAlpha = Math.min(destBgAlpha, bgAlpha + 0.005f);
-            else bgAlpha = Math.max(startBgAlpha, bgAlpha - 0.005f);
-            if (bgAlpha <= startBgAlpha || bgAlpha >= destBgAlpha) highlightBgTimer.stop();
-            repaint();
+        addHierarchyListener(e -> {
+            if ((e.getChangeFlags() & HierarchyEvent.SHOWING_CHANGED) != 0 && !isShowing()) resetHover();
         });
     }
 
-    public void transitionHighlightBg(boolean drawBgIncreasing) {
-        if (!isEnabled()) return;
-        this.highlightBgIncreasing = drawBgIncreasing;
-        if (highlightBgTimer.isRunning()) return;
-        highlightBgTimer.start();
+    public void transitionHighlightBg(boolean active) {
+        hover.transitionTo(active && isEnabled() && isShowing());
     }
 
-    public void setHighlightBg(boolean highlightBg) {
-        if (!isEnabled()) return;
-        highlightBgTimer.stop();
-        bgAlpha = highlightBg ? destBgAlpha : startBgAlpha;
-        repaint();
+    public void setHighlightBg(boolean active) {
+        hover.jumpTo(active && isEnabled() && isShowing());
+    }
+
+    // 弹层关闭和父组件切换可能没有 mouseExited，主动清除图标和背景的悬停状态。
+    private void resetHover() {
+        getModel().setRollover(false);
+        hover.jumpTo(false);
     }
 
     @Override
     public void setEnabled(boolean enabled) {
         super.setEnabled(enabled);
         setCursor(Cursor.getPredefinedCursor(enabled ? Cursor.HAND_CURSOR : Cursor.DEFAULT_CURSOR));
-        if (!enabled && highlightBgTimer != null) {
-            highlightBgTimer.stop();
-            bgAlpha = startBgAlpha;
-            repaint();
-        }
+        if (!enabled && hover != null) resetHover();
     }
 
     public String getPlainText() {
@@ -107,12 +99,13 @@ public class DialogButton extends BaseButton implements ExtendedOpacitySupported
         Graphics2D g2d = GraphicsUtil.setup(g);
         // 使用当前过渡色绘制悬停层，按钮文字始终由主题或调用方管理。
         ThemeColors colors = ThemeManager.colors();
-        double progress = (bgAlpha - startBgAlpha) / (destBgAlpha - startBgAlpha);
-        g2d.setColor(isEnabled() && getModel().isPressed() ? colors.pressedAccent
+        float progress = hover.getProgress();
+        float bgAlpha = .2f + .2f * progress;
+        g2d.setColor(isEnabled() && getModel().isArmed() && getModel().isPressed() ? colors.pressedAccent
                 : ColorContrast.mix(getForeground(), colors.hoverAccent, progress));
         GraphicsUtil.srcOver(g2d, extendedOpacity * (isEnabled() ? bgAlpha : bgAlpha * 0.5f));
         int arc = ScaleUtil.scale(8);
-        g2d.fillRoundRect(0, 0, getWidth(), getHeight(), arc, arc);
+        CustomButton.paintMask(g2d, getWidth(), getHeight(), arc);
         GraphicsUtil.srcOver(g2d, extendedOpacity);
         super.paintComponent(g);
     }

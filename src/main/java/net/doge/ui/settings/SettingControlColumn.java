@@ -1,5 +1,6 @@
 package net.doge.ui.settings;
 
+import net.doge.util.core.math.MathUtil;
 import net.doge.ui.widget.panel.CustomPanel;
 import net.doge.ui.widget.panel.SegmentedControl;
 import net.doge.infra.image.ScaleUtil;
@@ -81,7 +82,7 @@ public final class SettingControlColumn {
 
             @Override
             public void doLayout() {
-                int width = Math.max(0, Math.min(naturalWidth.getAsInt(), getWidth() - 2 * inset));
+                int width = MathUtil.clamp(getWidth() - 2 * inset, 0, naturalWidth.getAsInt());
                 int height = Math.min(heightForWidth(width), getHeight());
                 control.setBounds(Math.max(0, getWidth() - inset - width), (getHeight() - height) / 2, width, height);
             }

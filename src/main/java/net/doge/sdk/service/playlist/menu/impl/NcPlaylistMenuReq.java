@@ -11,7 +11,7 @@ import net.doge.sdk.common.concurrent.SdkTasks;
 import net.doge.sdk.provider.nc.NcReqOptEnum;
 import net.doge.sdk.provider.nc.NcReqOptsBuilder;
 import net.doge.sdk.util.SdkUtil;
-import net.doge.util.core.RegexUtil;
+import net.doge.util.core.text.RegexUtil;
 import org.jsoup.Jsoup;
 import org.jsoup.nodes.Document;
 import org.jsoup.nodes.Element;

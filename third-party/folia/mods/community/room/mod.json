@@ -1,0 +1,11 @@
+{
+  "folium": 1,
+  "id": "room",
+  "name": "房间",
+  "version": "1.0.0",
+  "author": "furry-maimai-fork",
+  "description": "薄荷绿纵深隧道歌词页：透视地毯、流星与光点、逐词在空间里浮现，支持关键词着色。",
+  "client": "client.mjs",
+  "preview": "preview.jpg",
+  "folia": ">=0.8.0"
+}

@@ -1,5 +1,6 @@
 package net.doge.app.update;
 
+import net.doge.infra.io.FileUtil;
 import cn.hutool.core.util.HexUtil;
 import net.doge.app.SoftInfo;
 import net.doge.exception.core.InvalidPackageFileException;
@@ -88,11 +89,7 @@ public final class UpdateService {
             String md5 = verify(part, info);
             if (md5 == null) throw new InvalidPackageFileException();
             checkCanceled();
-            try {
-                Files.move(part, target, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING);
-            } catch (AtomicMoveNotSupportedException e) {
-                Files.move(part, target, StandardCopyOption.REPLACE_EXISTING);
-            }
+            FileUtil.replaceFile(part, target);
             return md5;
         } finally {
             active = null;

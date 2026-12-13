@@ -1,6 +1,8 @@
 package net.doge.ui.catalog;
 
 import net.doge.catalog.model.ArtworkQueue;
+import net.doge.catalog.query.CommonResult;
+import net.doge.catalog.search.MusicSearchType;
 import net.doge.catalog.search.SearchQuery;
 import net.doge.infra.http.TimeoutRuntimeException;
 import net.doge.sdk.util.SdkUtil;
@@ -8,6 +10,7 @@ import net.doge.sdk.util.SdkUtil;
 import javax.swing.*;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.List;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.Future;
@@ -20,6 +23,7 @@ public final class SearchLifecycleChecks {
     public static void main(String[] args) throws Exception {
         artwork();
         search();
+        restore();
     }
 
     // 可见项应越过旧页的预取任务，同 ID 不同实例仍分别只解码一次。
@@ -78,6 +82,38 @@ public final class SearchLifecycleChecks {
                     .submit(q, () -> 5, result::set);
         });
         SwingUtilities.invokeAndWait(() -> check(errors.get() == 3 && busy.get() == 0 && result.get() == 4, "terminal state"));
+    }
+
+    // 回切复用的是成功展示的同一组条件，手动刷新和其他分类不能被去重。
+    private static void restore() throws Exception {
+        AtomicInteger calls = new AtomicInteger();
+        SearchController controller = new SearchController(Runnable::run, () -> 1, busy -> {
+        }, ex -> {
+            throw new AssertionError(ex);
+        });
+        MusicHallPage hall = new MusicHallPage(controller, null, null, null, null);
+        DefaultListModel<String> songs = new DefaultListModel<>(), playlists = new DefaultListModel<>();
+        SearchQuery page = new SearchQuery("test", 1, 3, 50, "cursor");
+        SearchQuery first = new SearchQuery("test", 1, 1, 50);
+        Runnable submit = () -> hall.search(songs, page, () -> {
+            calls.incrementAndGet();
+            return new CommonResult<>(Collections.singletonList("track"), 150);
+        }, result -> songs.addElement(result.data.get(0)));
+        SwingUtilities.invokeAndWait(submit);
+        SwingUtilities.invokeAndWait(() -> {
+            check(hall.canRestore(songs, first), "return to page three");
+            check(!hall.canRestore(playlists, first), "separate categories");
+            check(!hall.canRestore(songs, new SearchQuery("other", 1, 1, 50)), "keyword");
+            check(!hall.canRestore(songs, new SearchQuery("test", 2, 1, 50)), "source");
+            check(!hall.canRestore(songs, new SearchQuery("test", 1, 1, 50, MusicSearchType.NORMAL, null, true)), "playlist ID");
+            check(!hall.canRestore(songs, new SearchQuery("test", 1, 1, 50, MusicSearchType.PROGRAM, "tag", false)), "type");
+            submit.run();
+        });
+        SwingUtilities.invokeAndWait(() -> {
+            check(calls.get() == 2, "manual refresh");
+            songs.clear();
+            check(!hall.canRestore(songs, first), "cleared results");
+        });
     }
 
     private static void check(boolean value, String message) {

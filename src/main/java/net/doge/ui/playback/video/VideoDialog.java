@@ -34,11 +34,13 @@ import net.doge.ui.widget.label.CustomLabel;
 import net.doge.ui.widget.menu.CustomMenuItem;
 import net.doge.ui.widget.menu.CustomPopupMenu;
 import net.doge.ui.widget.menu.CustomRadioButtonMenuItem;
+import net.doge.ui.widget.menu.CustomSeparator;
+import net.doge.ui.widget.menu.CustomSubMenu;
 import net.doge.ui.widget.panel.CustomPanel;
 import net.doge.ui.widget.slider.CustomSlider;
+import net.doge.util.core.math.MathUtil;
 import net.doge.util.media.DurationUtil;
 
-import javax.swing.*;
 import java.awt.*;
 import java.awt.event.KeyEvent;
 import java.awt.event.MouseAdapter;
@@ -47,6 +49,7 @@ import java.io.File;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import javax.swing.*;
 
 /**
  * @author Doge
@@ -243,7 +246,7 @@ public class VideoDialog extends AbstractTitledDialog<MainFrame> implements Vide
         if (timeBar.isEnabled() != usable) timeBar.setEnabled(usable);
         if (!timeBar.getValueIsAdjusting()) {
             if (usable)
-                timeBar.setValue((int) (Math.min(1, Math.max(0, (position - start) / (end - start))) * TIME_BAR_MAX));
+                timeBar.setValue((int) (MathUtil.clamp((position - start) / (end - start), 0, 1) * TIME_BAR_MAX));
         }
         double total = Double.isFinite(duration) && duration > 0 ? duration : 0;
         if (displayedDuration != total) {
@@ -281,6 +284,7 @@ public class VideoDialog extends AbstractTitledDialog<MainFrame> implements Vide
     public void dispose() {
         if (closed) return;
         closed = true;
+        if (fullScreen) f.desktopLyricDialog.videoFullscreen(false);
         nextRequest.cancel();
         subtitleTicket++;
         hideControls.stop();
@@ -517,7 +521,7 @@ public class VideoDialog extends AbstractTitledDialog<MainFrame> implements Vide
         });
     }
 
-    private void item(CustomPopupMenu target, String icon, String text, Runnable action) {
+    private void item(JPopupMenu target, String icon, String text, Runnable action) {
         CustomMenuItem item = new CustomMenuItem(text);
         item.setIcon(ThemeIcon.load(icon, 17).tint(ThemeManager.target().icon));
         item.setForeground(ThemeManager.target().text);
@@ -525,20 +529,14 @@ public class VideoDialog extends AbstractTitledDialog<MainFrame> implements Vide
         target.add(item);
     }
 
-    private void group(String icon, String title, java.util.function.Consumer<CustomPopupMenu> entries) {
-        item(menu, icon, title + "   ›", () -> {
-            CustomPopupMenu popup = new CustomPopupMenu(f);
-            popup.setLightWeightPopupEnabled(true);
-            entries.accept(popup);
-            SwingUtilities.invokeLater(() -> {
-                if (closed) return;
-                if (options.isShowing()) popup.show(options, 0, 0);
-                else popup.show(canvas, canvas.getWidth() / 2, canvas.getHeight() / 2);
-            });
-        });
+    // 随父菜单一起按当前视频重建，悬停或按方向键进入对应选项。
+    private void group(String icon, String title, java.util.function.Consumer<JPopupMenu> entries) {
+        CustomSubMenu group = new CustomSubMenu(title, icon);
+        entries.accept(group.getPopupMenu());
+        menu.add(group);
     }
 
-    private void choose(CustomPopupMenu target, String name, boolean selected, Runnable action) {
+    private void choose(JPopupMenu target, String name, boolean selected, Runnable action) {
         CustomRadioButtonMenuItem option = new CustomRadioButtonMenuItem(name);
         option.setForeground(ThemeManager.target().text);
         option.setSelected(selected);
@@ -620,22 +618,22 @@ public class VideoDialog extends AbstractTitledDialog<MainFrame> implements Vide
         });
     }
 
-    private void subtitleMenu(CustomPopupMenu popup) {
-        item(popup, "action.open", I18n.getText("video.subtitleOpen"), this::loadSubtitle);
+    private void subtitleMenu(JPopupMenu popup) {
+        item(popup, "action.import", I18n.getText("video.subtitleOpen"), this::loadSubtitle);
         item(popup, "video.subtitlesOff", I18n.getText("video.subtitleOff"), () -> selectSubtitle(-1));
         if (streams != null) for (int i = 0; i < streams.subtitles.size(); i++) {
             int index = i;
             choose(popup, streams.subtitles.get(i), textTrack == i, () -> selectSubtitle(index));
         }
         if (subtitles == null) return;
-        popup.addSeparator();
+        popup.add(new CustomSeparator());
         for (int size : new int[]{16, 20, 26, 32})
             choose(popup, I18n.getText("video.subtitleSize") + "  " + size, subtitleSize == size, () -> {
                 subtitleSize = size;
                 updateSubtitles();
             });
         for (int delta : new int[]{-250, 0, 250})
-            item(popup, "lyrics.offset", I18n.getText("video.subtitleDelay") + "  " + (delta == 0 ? "0" : (offsetMillis + delta)) + " ms", () -> {
+            item(popup, "video.subtitleDelay", I18n.getText("video.subtitleDelay") + "  " + (delta == 0 ? "0" : (offsetMillis + delta)) + " ms", () -> {
                 offsetMillis = delta == 0 ? 0 : offsetMillis + delta;
                 updateSubtitles();
             });
@@ -785,6 +783,7 @@ public class VideoDialog extends AbstractTitledDialog<MainFrame> implements Vide
         previous = getBounds();
         Rectangle screen = getGraphicsConfiguration().getBounds();
         fullScreen = true;
+        f.desktopLyricDialog.videoFullscreen(true);
         // 全屏没有透明阴影，关闭逐像素窗口合成，避免每帧额外复制整个窗口。
         setBackground(Color.BLACK);
         fullScreenButton.setThemedIcon(ThemeIcon.load("video.exitFullscreen", 20));
@@ -817,7 +816,10 @@ public class VideoDialog extends AbstractTitledDialog<MainFrame> implements Vide
     private void restoreWindow() {
         hideControls.stop();
         if (mini) setAlwaysOnTop(false);
-        if (fullScreen) setBackground(Colors.TRANSPARENT);
+        if (fullScreen) {
+            setBackground(Colors.TRANSPARENT);
+            f.desktopLyricDialog.videoFullscreen(false);
+        }
         fullScreen = mini = controlsPressed = false;
         fullScreenButton.setThemedIcon(fullScreenIcon);
         canvas.overlay(null);

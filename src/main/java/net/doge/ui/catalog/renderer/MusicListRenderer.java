@@ -2,6 +2,7 @@ package net.doge.ui.catalog.renderer;
 
 import net.doge.catalog.model.NetMusicInfo;
 import net.doge.catalog.model.base.MusicResource;
+import net.doge.infra.image.ImageConstants;
 import net.doge.library.model.AudioFile;
 import net.doge.playback.MusicPlayer;
 import net.doge.ui.catalog.detail.TrackPageModel;
@@ -15,6 +16,7 @@ import net.doge.ui.widget.list.renderer.base.ListCellView;
 import net.doge.util.media.DurationUtil;
 
 import java.awt.*;
+import java.awt.image.BufferedImage;
 import java.util.function.BooleanSupplier;
 import java.util.function.IntSupplier;
 import java.util.function.Predicate;
@@ -27,6 +29,7 @@ public class MusicListRenderer extends ListCellView {
     private final MusicPlayer player;
     private final TrackArtwork covers = new TrackArtwork();
     private IntSupplier currentIndex;
+    private boolean floatingQueue;
     @lombok.Setter
     private BooleanSupplier loading = () -> false;
     private Predicate<MusicResource> favorite = value -> false;
@@ -52,6 +55,11 @@ public class MusicListRenderer extends ListCellView {
         return accessibleContext;
     }
 
+    // 浮窗只展示队列内可直接完成的操作。
+    public void setFloatingQueue(boolean floatingQueue) {
+        this.floatingQueue = floatingQueue;
+    }
+
     public void setCurrentIndex(IntSupplier index) {
         currentIndex = index;
     }
@@ -62,7 +70,7 @@ public class MusicListRenderer extends ListCellView {
 
     @Override
     public void artworkChanged(CustomList<?> list, Object item) {
-        if (item instanceof NetMusicInfo) covers.invalidate(list, (NetMusicInfo) item);
+        if (item instanceof MusicResource) covers.invalidate(list, (MusicResource) item);
     }
 
     @Override
@@ -80,6 +88,7 @@ public class MusicListRenderer extends ListCellView {
     }
 
     private ListAction quick(boolean net, int count, int slot) {
+        if (floatingQueue) return slot == count - 1 ? REMOVE : FAVORITE;
         if (currentIndex != null && count == 4 && slot == 2) return REMOVE;
         if (count < 4 && slot == 0 && count > 1) return FAVORITE;
         if (count == 3 && slot == 1) return ListAction.NEXT;
@@ -90,16 +99,27 @@ public class MusicListRenderer extends ListCellView {
     public ListAction actionAt(CustomList<?> list, int index, Object value, Point p) {
         MusicColumnLayout c = new MusicColumnLayout(list.getFixedCellWidth(), list.getFixedCellHeight());
         boolean net = value instanceof NetMusicInfo;
-        if (c.number.contains(p)) return PLAY;
+        if (c.number.contains(p) || floatingQueue && c.cover.contains(p)) return PLAY;
         for (int i = 0; i < c.slots; i++)
             if (c.button(i).contains(p)) return quick(net, c.slots, i);
+        if (floatingQueue) return null;
         if (net) {
             NetMusicInfo song = (NetMusicInfo) value;
             if (song.hasMv() && c.cover.contains(p)) return VIDEO;
-            if (song.hasArtist() && overText(list, c.artist, p, song.getArtist())) return ARTIST;
+            if (song.hasArtist()) {
+                if (overText(list, c.artist, p, song.getArtist())) return ARTIST;
+                if (c.stacked && c.title.height >= scale(56) && c.title.contains(p) && p.y >= c.title.height / 2) {
+                    int left = TrackBadges.detailStart(song, c.title.x, c.title.width);
+                    if (overArtist(list, left, p, song.getArtist())) return ARTIST;
+                }
+            }
             if (song.hasAlbumName() && overText(list, c.album, p, song.getAlbumName())) return ALBUM;
         }
         return null;
+    }
+
+    private boolean overArtist(CustomList<?> list, int left, Point point, String artist) {
+        return point.x >= left && point.x - left < list.getFontMetrics(Fonts.NORMAL_TINY).stringWidth(artist);
     }
 
     private boolean overText(CustomList<?> list, Rectangle column, Point point, String value) {
@@ -127,10 +147,10 @@ public class MusicListRenderer extends ListCellView {
 
         if (c.cover.width > 0) {
             String icon = net != null && net.hasMv() ? "media.videoTrack" : net != null && net.isProgram() ? "media.podcast" : "media.track";
-            java.awt.image.BufferedImage image = active ? player.getMetaMusicInfo().getAlbumImage() : null;
-            if (image == null && net != null) image = covers.get(owner, net);
+            BufferedImage playing = active ? player.getMetaMusicInfo().getAlbumImage() : null;
+            BufferedImage image = covers.get(owner, (MusicResource) item, playing == ImageConstants.DEFAULT_IMG ? null : playing);
             artwork(g, c.cover, image, icon, false, 1);
-            if (net != null && net.hasMv() && pointer != null && c.cover.contains(pointer)) {
+            if (!floatingQueue && net != null && net.hasMv() && pointer != null && c.cover.contains(pointer)) {
                 ink(g, Color.BLACK, .45f);
                 g.fillRoundRect(c.cover.x, c.cover.y, c.cover.width, c.cover.height, scale(10), scale(10));
                 icon(g, "media.video", 20, (int) c.cover.getCenterX(), y, 1);
@@ -157,7 +177,11 @@ public class MusicListRenderer extends ListCellView {
         }
         line(g, name, titleX, two ? y - scale(11) : y, right - titleX, Fonts.NORMAL,
                 active ? ThemeManager.colors().playing : textColor, 1, LEFT);
-        if (two && right > detailX) text(g, detail, detailX, y + scale(11), right - detailX, Fonts.NORMAL_TINY, .72f);
+        if (two && right > detailX) {
+            boolean hot = !floatingQueue && c.stacked && net != null && net.hasArtist() && pointer != null && pointer.y >= y
+                    && pointer.x < right && overArtist(owner, detailX, pointer, artist);
+            text(g, detail, detailX, y + scale(11), right - detailX, Fonts.NORMAL_TINY, hot ? 1 : .72f);
+        }
         text(g, artist, c.artist.x, y, c.artist.width, Fonts.NAVIGATION, hot(c.artist, artist) ? 1 : .8f);
         text(g, album, c.album.x, y, c.album.width, Fonts.NAVIGATION, hot(c.album, album) ? 1 : .7f);
         double duration = net != null ? net.getDuration() : file.getDuration();

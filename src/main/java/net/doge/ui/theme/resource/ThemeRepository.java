@@ -1,5 +1,7 @@
 package net.doge.ui.theme.resource;
 
+import net.doge.util.core.text.StringUtil;
+import net.doge.infra.io.FileUtil;
 import com.alibaba.fastjson2.*;
 import net.doge.infra.resources.LMDataConstants;
 import net.doge.platform.SimplePath;
@@ -7,6 +9,7 @@ import net.doge.ui.theme.Theme;
 import net.doge.infra.image.ImageUtil;
 import net.doge.infra.log.LogUtil;
 import net.doge.infra.resources.LMDataUtil;
+import net.doge.util.core.RandomUtil;
 import net.doge.util.core.crypto.CryptoUtil;
 
 import javax.imageio.*;
@@ -19,7 +22,6 @@ import java.util.*;
 import java.util.concurrent.*;
 import java.util.zip.*;
 
-import static java.nio.file.StandardCopyOption.*;
 import static java.nio.file.StandardOpenOption.CREATE_NEW;
 
 public final class ThemeRepository {
@@ -55,7 +57,7 @@ public final class ThemeRepository {
     }
 
     public static String newId() {
-        return "custom-" + UUID.randomUUID();
+        return "custom-" + RandomUtil.randomUuid();
     }
 
     private static Path directory(String id) throws IOException {
@@ -77,7 +79,7 @@ public final class ThemeRepository {
                     JSONObject json = JSON.parseObject(Files.readAllBytes(file));
                     if (json.getIntValue("version") != 2) throw new IOException("Unsupported theme version");
                     String image = json.getString("image");
-                    if (image != null && !image.isEmpty()) {
+                    if (StringUtil.notEmpty(image)) {
                         if (!image.matches("cover-[0-9a-f-]{36}[.]png")) throw new IOException("Invalid image path");
                         image = path.resolve(image).toString();
                     }
@@ -171,7 +173,7 @@ public final class ThemeRepository {
                 throw new IOException("Invalid theme manifest");
             oldFile = old.getString("image");
         }
-        String file = image == null ? "" : "cover-" + UUID.randomUUID() + ".png";
+        String file = image == null ? "" : "cover-" + RandomUtil.randomUuid() + ".png";
         JSONObject json = ThemeSerializer.encode(definition);
         json.put("image", file);
         Theme theme = ThemeSerializer.decode(json, definition.id, file.isEmpty() ? "" : dir.resolve(file).toString());
@@ -187,7 +189,7 @@ public final class ThemeRepository {
                 theme.setThumbnail(ImageUtil.coverCenter(image, 360, 225));
             }
             Files.write(temp, json.toJSONString().getBytes(StandardCharsets.UTF_8));
-            move(temp, target);
+            FileUtil.replaceFile(temp, target);
             committed = true;
         } finally {
             if (!committed && created) Files.deleteIfExists(dir.resolve(file));
@@ -204,19 +206,11 @@ public final class ThemeRepository {
         return theme;
     }
 
-    private static void move(Path temp, Path target) throws IOException {
-        try {
-            Files.move(temp, target, ATOMIC_MOVE, REPLACE_EXISTING);
-        } catch (AtomicMoveNotSupportedException ex) {
-            Files.move(temp, target, REPLACE_EXISTING);
-        }
-    }
-
     // 移入可恢复的归档目录，旧版外部图片不参与清理
     public static void archive(Theme theme) throws IOException {
         Path dir = directory(theme.id);
         if (!Files.isDirectory(dir)) save(theme, theme.image.isEmpty() ? null : read(theme, false));
-        Files.move(dir, ROOT.resolve("archived-" + UUID.randomUUID()));
+        Files.move(dir, ROOT.resolve("archived-" + RandomUtil.randomUuid()));
     }
 
     public static void exportTheme(Theme theme, Path path) throws IOException {
@@ -227,7 +221,7 @@ public final class ThemeRepository {
         Path temp = Files.createTempFile(path.toAbsolutePath().getParent(), "lightmusic-", ".tmp");
         try {
             writeArchive(temp, json, img);
-            move(temp, path);
+            FileUtil.replaceFile(temp, path);
         } finally {
             Files.deleteIfExists(temp);
         }

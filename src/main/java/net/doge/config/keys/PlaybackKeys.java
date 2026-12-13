@@ -12,6 +12,11 @@ public final class PlaybackKeys {
     // 是否显示频谱
     public static final String SHOW_SPECTRUM = "showSpectrum";
     // 频谱透明渐变
+    public static final String SPEC_RESPONSE = "spectrumResponse";
+    public static final String SPEC_RANGE = "spectrumRange";
+    public static final String SPEC_DENSITY = "spectrumDensity";
+    public static final String SPEC_HOLD = "spectrumPeakHold";
+    public static final String SPEC_SAVING = "spectrumPowerSaving";
     public static final String SPEC_GRADIENT = "spectrumGradient";
     // 频谱透明度
     public static final String SPEC_OPACITY = "spectrumOpacity";

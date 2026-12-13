@@ -10,11 +10,13 @@ only. The full text is in the accompanying `LICENSE`. The legacy Apache 2.0 text
 
 ## Media playback
 
-LightMusic uses the GStreamer runtime through the gst1-java-core binding. The Windows package keeps
-the
-native runtime and its plugins in a separate directory. Preserve their upstream notices and corresponding source
-information
-when distributing the runtime.
+LightMusic uses the GStreamer runtime through the gst1-java-core binding. Windows x64 binaries and plugins are
+packaged under `gstreamer/` in the application JAR and can be replaced with an external installation.
+Preserve upstream notices and corresponding source information when distributing the runtime.
+
+The optional browser request helper loads the Windows x64 shared library from
+[libcurl-impersonate v2.4.2](https://github.com/lexiforest/curl-impersonate/releases/tag/v2.4.2).
+See `curl-impersonate/LICENSE` and `curl-impersonate/runtime.sha256` in this JAR for the license and binary digest.
 
 - [GStreamer licensing and source information](https://gstreamer.freedesktop.org/documentation/frequently-asked-questions/licensing.html)
 - [gst1-java-core source](https://github.com/gstreamer-java/gst1-java-core)
@@ -37,17 +39,26 @@ in `third-party/folia/`.
 and in the Folia source snapshot.
 
 This build also includes **IronTime** v1.0.0 at `9e9fa6c57e9c`, copyright © 2026 voidkio, under the MIT license. The
-upstream manifest, client, and license are retained in `third-party/folia/iron-time/`. The renderer bundles the MIT
+upstream manifest, client, and license are retained in `third-party/folia/mods/iron-time/`. The renderer bundles the MIT
 license in
 `dist/licenses/iron-time.txt` inside `folia/app.asar`.
 [IronTime upstream source](https://github.com/voidkio/iron-time/tree/9e9fa6c57e9c)
 
 This build includes 21 LIZI visualizers supplied from `lizi-mods`. The Folium bridge by furry-maimai-fork is distributed
 under AGPL-3.0, and the original LIZI stage code is attributed to woshi32s under the authorization documented by the
-mod authors. The manifests, clients, stages, and license files are in `third-party/folia/lizi-mods/`. The bridge license
+mod authors. The manifests, clients, stages, and license files are in `third-party/folia/mods/lizi/`. The bridge license
 is included as
 `dist/licenses/lizi-mods.txt` in `folia/app.asar`.
 [Folium mod source and authorization](https://github.com/furry-maimai-fork/lizi-mods#许可) · [LIZI upstream](https://github.com/woshi32s/liziair)
 
 LIZI stages that include three.js r160 retain its MIT license in `dist/licenses/lizi-three.txt`.
 [three.js r160 license](https://github.com/mrdoob/three.js/blob/r160/LICENSE)
+
+## Additional Folium visualizers
+
+LightMusic adapted 16 [Folium Compound visualizers](https://folium-compound.cielaniska.top/?c=visualizer)
+on 2026-12-13 for embedded rendering, playback time updates and local assets.
+The renderer archive lists all 39 bundled mod stages and licenses in `dist/licenses/folium/catalog.json`.
+For community additions, the source index is in `dist/licenses/folium/sources.json` and license files under
+`dist/licenses/folium/<mod-id>/`. The corresponding source includes the visualizers, notices and build adaptations
+in [third-party/folia](https://github.com/AffectionParadise/LightMusic/tree/master/third-party/folia).

@@ -4,6 +4,7 @@ import com.jhlabs.image.PerspectiveFilter;
 import net.doge.infra.image.GraphicsUtil;
 import net.doge.infra.image.ImageUtil;
 import net.doge.infra.log.LogUtil;
+import net.doge.ui.core.animation.CoverMotion;
 import net.doge.ui.widget.label.CustomLabel;
 
 import javax.swing.*;
@@ -186,6 +187,7 @@ public class AlbumCoverLabel extends CustomLabel {
         else {
             scaleX = startScaleX + (targetScale - startScaleX) * springProgress(progress, HORIZONTAL_FREQUENCY);
             scaleY = startScaleY + (targetScale - startScaleY) * springProgress(progress, VERTICAL_FREQUENCY);
+            revalidate();
         }
     }
 
@@ -193,6 +195,7 @@ public class AlbumCoverLabel extends CustomLabel {
     private void finishAnimation() {
         scaling = false;
         scaleX = scaleY = jellyAnimationEnabled ? targetScale : 1;
+        revalidate();
     }
 
     // 根据归一化时间和振荡频率计算弹簧响应
@@ -325,9 +328,23 @@ public class AlbumCoverLabel extends CustomLabel {
         return perspectiveFilter.filter(source, buffer);
     }
 
-    // 从封面中心合成缩放和透视效果，保留标签在布局中的尺寸
+    // 约束在组件内部，避免回弹超调时下方的按钮超出播放区域。
+    int contentWidth(int edge) {
+        return Math.min(edge, (int) Math.round((edge - 2 * PlaybackSidebar.shadowInset(edge)) * scaleX));
+    }
+
+    // 位移动画跟随暂停缩放，排除封面位图的阴影留白。
+    public Rectangle artworkBounds() {
+        int edge = Math.min(getWidth(), getHeight());
+        int inner = edge - 2 * PlaybackSidebar.shadowInset(edge);
+        int w = contentWidth(edge), h = (int) Math.round(inner * scaleY);
+        return new Rectangle((getWidth() - w) / 2, (getHeight() - h) / 2, w, h);
+    }
+
+    // 从封面中心合成缩放和透视效果，保留标签在布局中的尺寸。
     @Override
     protected void paintComponent(Graphics g) {
+        if (CoverMotion.hidden(this, this)) return;
         Icon icon = getIcon();
         boolean tilted = hoverTiltEnabled && (tiltX != 0 || tiltY != 0) && icon instanceof ImageIcon
                 && icon.getIconWidth() > 0 && icon.getIconHeight() > 0;

@@ -9,6 +9,7 @@ import net.doge.catalog.source.NetResourceSource;
 import net.doge.infra.http.HttpRequest;
 import net.doge.sdk.common.concurrent.SdkTasks;
 import net.doge.sdk.util.SdkUtil;
+import net.doge.sdk.util.TrackCover;
 
 import java.awt.image.BufferedImage;
 import java.util.ArrayList;
@@ -138,6 +139,8 @@ public class XmRadioInfoReq {
             Double duration = songJson.getDouble("duration");
             String albumName = songJson.getString("albumTitle");
             String albumId = songJson.getString("albumId");
+            String albumThumbUrl = TrackCover.first(songJson, "coverPath", "cover", "albumCoverPath", "coverSmall", "coverMiddle", "coverLarge");
+            albumThumbUrl = TrackCover.fallback(albumThumbUrl, radioInfo.getCoverImgThumbUrl(), radioInfo.getCoverImgUrl());
 
             NetMusicInfo musicInfo = new NetMusicInfo();
             musicInfo.setSource(NetResourceSource.XM);
@@ -148,6 +151,7 @@ public class XmRadioInfoReq {
             musicInfo.setDuration(duration);
             musicInfo.setAlbumName(albumName);
             musicInfo.setAlbumId(albumId);
+            musicInfo.setAlbumThumbUrl(albumThumbUrl);
             res.add(musicInfo);
         }
 

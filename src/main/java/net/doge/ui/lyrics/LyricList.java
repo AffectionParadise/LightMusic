@@ -1,6 +1,7 @@
 package net.doge.ui.lyrics;
 
 import net.doge.i18n.I18n;
+import net.doge.infra.image.GraphicsUtil;
 import net.doge.infra.image.ScaleUtil;
 import net.doge.ui.theme.ThemeIcon;
 import net.doge.ui.theme.ThemeManager;
@@ -8,11 +9,8 @@ import net.doge.ui.typography.Fonts;
 import net.doge.ui.widget.button.CustomButton;
 import net.doge.ui.widget.list.CustomList;
 import net.doge.ui.widget.list.renderer.base.StableCellHeightProvider;
+import net.doge.util.core.math.MathUtil;
 
-import javax.swing.*;
-import javax.swing.event.ChangeListener;
-import javax.swing.event.ListDataEvent;
-import javax.swing.event.ListDataListener;
 import java.awt.*;
 import java.awt.event.ComponentAdapter;
 import java.awt.event.ComponentEvent;
@@ -21,6 +19,10 @@ import java.awt.event.MouseWheelListener;
 import java.beans.PropertyChangeListener;
 import java.util.Arrays;
 import java.util.function.Function;
+import javax.swing.*;
+import javax.swing.event.ChangeListener;
+import javax.swing.event.ListDataEvent;
+import javax.swing.event.ListDataListener;
 
 /**
  * 与 Renderer 解耦、支持 JScrollPane 外部滚动的歌词列表。
@@ -45,7 +47,8 @@ public class LyricList<E> extends CustomList<E> {
 
     // 视口只保护当前动画帧中的实际行高，不影响手动浏览。
     Rectangle activeBounds() {
-        if (activeIndex < 0 || activeIndex >= y.length || activeIndex >= heights.length) return null;
+        if (autoScroll || externalScrolling || activeIndex < 0 || activeIndex >= y.length || activeIndex >= heights.length)
+            return null;
         return new Rectangle(0, (int) Math.round(y[activeIndex]), getWidth(), heights[activeIndex]);
     }
 
@@ -178,6 +181,10 @@ public class LyricList<E> extends CustomList<E> {
     private double scrollV;
     // 自动滚动的最终目标 Y 坐标
     private double scrollGoal;
+    // 定位只展示目标附近的一段移动，时间轴和高亮行立即更新。
+    private static final double SEEK_DURATION = .26;
+    private double seekFrom;
+    private double seekElapsed = -1;
     // 监听视口位置及尺寸变化
     private final ChangeListener viewportListener = e -> viewportChanged();
     // 是否安装了普通容器模式的滚轮监听器
@@ -286,22 +293,34 @@ public class LyricList<E> extends CustomList<E> {
      * @param animate 是否播放弹簧动画；为 false 时立即定位
      */
     public void setActiveIndex(int index, boolean animate) {
+        moveToIndex(index, animate, false);
+    }
+
+    // 用户定位时不排队等待逐行弹簧，重复定位从当前视口重新出发。
+    public void seekToIndex(int index) {
+        moveToIndex(index, true, true);
+    }
+
+    // 自动换行使用弹簧，主动定位和跨屏返回采用限时过渡。
+    private void moveToIndex(int index, boolean animate, boolean seek) {
         if (!SwingUtilities.isEventDispatchThread()) {
-            SwingUtilities.invokeLater(() -> setActiveIndex(index, animate));
+            SwingUtilities.invokeLater(() -> moveToIndex(index, animate, seek));
             return;
         }
         int n = getModel().getSize();
         if (index < 0 || index >= n) return;
         int old = activeIndex;
         ensureGeometry();
-        boolean playAnimation = animateActiveIndex && animate && !ThemeManager.reduceMotion && Math.abs(old - index) <= 5
-                && isShowing() && positionsInitialized;
-        if (playAnimation) cascade(index > old);
+        boolean distant = Math.abs(old - index) > 5;
+        boolean playAnimation = animateActiveIndex && animate && !ThemeManager.reduceMotion && isShowing()
+                && positionsInitialized && (!distant || isScrollMode() && (seek || old >= 0));
+        boolean locating = playAnimation && isScrollMode() && (seek || distant || autoScroll && seekElapsed >= 0);
         activeIndex = index;
-        if (!playAnimation) snapRows();
+        if (!playAnimation || locating) snapRows();
+        else cascade(index > old);
         if (isScrollMode() && followActiveIndex) {
             if (playAnimation) {
-                startAutoScroll();
+                startAutoScroll(locating);
             } else {
                 // 若视口尚未完成布局，稍后在视口尺寸变化时再定位
                 pendingInitialActiveCenter = true;
@@ -600,7 +619,7 @@ public class LyricList<E> extends CustomList<E> {
         JViewport vp = getViewport();
         if (vp == null) return;
         int max = Math.max(0, documentHeight() - getViewportHeight());
-        int next = Math.max(0, Math.min(max, value));
+        int next = MathUtil.clamp(value, 0, max);
         int current = vp.getViewPosition().y;
         if (current == next) return;
         internalViewportChange = true;
@@ -620,8 +639,7 @@ public class LyricList<E> extends CustomList<E> {
         double top = Math.max(height * .10, height * anchor - block * .5);
         if (block > height * .80) top = Math.max(0, (height - block) * .5);
         double centered = documentY(activeIndex) - top;
-        return Math.max(0, Math.min(Math.max(0, documentHeight() - getViewportHeight()),
-                (int) Math.round(centered)));
+        return MathUtil.clamp((int) Math.round(centered), 0, Math.max(0, documentHeight() - getViewportHeight()));
     }
 
     // 立即将活动行定位到目标位置
@@ -640,7 +658,7 @@ public class LyricList<E> extends CustomList<E> {
     }
 
     // 设置自动滚动目标并启动动画
-    private void startAutoScroll() {
+    private void startAutoScroll(boolean locating) {
         JViewport vp = getViewport();
         if (vp == null || getViewportHeight() <= 0) {
             pendingInitialActiveCenter = true;
@@ -648,6 +666,15 @@ public class LyricList<E> extends CustomList<E> {
         }
         scrollY = vp.getViewPosition().y;
         scrollGoal = scrollTargetForActive();
+        seekElapsed = locating ? 0 : -1;
+        if (locating) {
+            scrollV = 0;
+            int extent = getViewportHeight();
+            double center = documentY(activeIndex) + heights[activeIndex] * .5 - scrollY;
+            if (center < 0 || center > extent) scrollY = scrollGoal - Math.copySign(extent * .32, scrollGoal - scrollY);
+            seekFrom = scrollY;
+            setViewportY((int) scrollY);
+        }
         autoScroll = Math.abs(scrollGoal - scrollY) > .5;
         externalScrolling = false;
         pendingInitialActiveCenter = false;
@@ -690,7 +717,7 @@ public class LyricList<E> extends CustomList<E> {
         }
         if (first < 0) return;
         boolean forward = delta > 0;
-        double limit = Math.max(45, Math.min(125, getViewportHeight() * .30));
+        double limit = MathUtil.clamp(getViewportHeight() * .30, 45, 125);
         for (int i = Math.max(0, first - 2); i <= Math.min(y.length - 1, last + 2); i++) {
             int rank = Math.max(0, forward ? i - first : last - i);
             double influence = Math.min(1., .23 + rank * .18);
@@ -728,18 +755,26 @@ public class LyricList<E> extends CustomList<E> {
     }
 
     private void stopTimer() {
+        seekElapsed = -1;
+        scrollV = 0;
         if (timer != null) timer.stop();
     }
 
     // 执行动画参数计算
-    private void advance(double dt) {
+    void advance(double dt) {
         if (dt <= 0) return;
         ensureGeometry();
         int oldViewportY = isScrollMode() ? getViewport().getViewPosition().y : 0;
         int steps = LyricRowMotion.steps(dt);
         double sub = dt / steps;
-        for (int s = 0; s < steps; s++) {
-            if (autoScroll && isScrollMode()) {
+        boolean locating = autoScroll && seekElapsed >= 0;
+        if (locating) {
+            seekElapsed += dt;
+            double remaining = ThemeManager.reduceMotion ? 0 : Math.max(0, 1 - seekElapsed / SEEK_DURATION);
+            scrollY = scrollGoal + (seekFrom - scrollGoal) * remaining * remaining * remaining;
+            autoScroll = remaining > 0;
+        } else if (autoScroll && isScrollMode()) {
+            for (int s = 0; s < steps; s++) {
                 // 视口滚动采用接近临界阻尼的运动，行弹簧则保留更柔和的回弹。
                 double a = autoScrollStiffness * (scrollGoal - scrollY) - autoScrollDamping * scrollV;
                 scrollV += a * sub;
@@ -754,7 +789,7 @@ public class LyricList<E> extends CustomList<E> {
         if (isScrollMode() && (autoScroll || scrollY != oldViewportY)) {
             setViewportY((int) Math.round(scrollY));
             int newViewportY = getViewport().getViewPosition().y;
-            injectLag(newViewportY - oldViewportY, true);
+            if (!locating) injectLag(newViewportY - oldViewportY, true);
             // 到达滚动边界时，将浮点位置校正为视口的实际坐标
             if (newViewportY == oldViewportY && Math.abs(scrollY - oldViewportY) > 2)
                 scrollY = oldViewportY;
@@ -834,7 +869,7 @@ public class LyricList<E> extends CustomList<E> {
                     tintedLocate.paintIcon(this, g2d,
                             left + ScaleUtil.scale(8), center - locateIcon.getIconHeight() / 2);
                     g2d.setFont(Fonts.NORMAL_TINY);
-                    g2d.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
+                    GraphicsUtil.text(g2d);
                     FontMetrics fm = g2d.getFontMetrics();
                     g2d.drawString(time, x + w - ScaleUtil.scale(9) - fm.stringWidth(time),
                             yy + (heights[i] + fm.getAscent() - fm.getDescent()) / 2);

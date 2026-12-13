@@ -1,12 +1,10 @@
 package net.doge.ui.lyrics;
 
-import com.ibm.icu.lang.UCharacter;
-import com.ibm.icu.lang.UProperty;
 import com.ibm.icu.text.BreakIterator;
-import net.doge.ui.typography.Fonts;
 import net.doge.infra.image.GraphicsUtil;
+import net.doge.ui.typography.Fonts;
+import net.doge.ui.typography.SwingText;
 
-import javax.swing.*;
 import java.awt.*;
 import java.awt.font.FontRenderContext;
 import java.awt.font.TextAttribute;
@@ -17,6 +15,7 @@ import java.util.HashMap;
 import java.util.Locale;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
+import javax.swing.*;
 
 /**
  * 按字素簇选字和换行，宽度变化时复用已测量的文本。
@@ -65,7 +64,7 @@ public final class LyricTextLayout {
             while (softBreak != BreakIterator.DONE && softBreak < end) softBreak = breaks.next();
             softBreaks[i + 1] = softBreak == end;
             Font font = primary;
-            if (!canDisplay(primary, text, start, end)) {
+            if (!SwingText.canDisplay(primary, text, start, end)) {
                 Font fallback = fallbackFont(text.substring(start, end));
                 font = sizedFallbacks.computeIfAbsent(fallback, face -> face.deriveFont(primary.getSize2D()));
             }
@@ -80,22 +79,10 @@ public final class LyricTextLayout {
         lineHeight = baseline + (int) Math.ceil(descent);
     }
 
-    private static boolean canDisplay(Font font, String text, int start, int end) {
-        for (int i = start; i < end; ) {
-            int codePoint = text.codePointAt(i);
-            if (!Character.isISOControl(codePoint) && !UCharacter.hasBinaryProperty(codePoint, UProperty.DEFAULT_IGNORABLE_CODE_POINT)
-                    && !font.canDisplay(codePoint)) return false;
-            i += Character.charCount(codePoint);
-        }
-        return true;
-    }
-
     private static Font fallbackFont(String cluster) {
         if (FALLBACK_FONTS.size() >= 4096) FALLBACK_FONTS.clear();
-        return FALLBACK_FONTS.computeIfAbsent(cluster, text -> {
-            for (Font font : Fonts.TYPES) if (canDisplay(font, text, 0, text.length())) return font;
-            return new Font(Font.DIALOG, Font.PLAIN, Fonts.FONT_SIZE);
-        });
+        return FALLBACK_FONTS.computeIfAbsent(cluster, text ->
+                SwingText.findDisplayFont(text, 0, text.length(), Fonts.NORMAL));
     }
 
     private boolean hardBreak(int index) {
@@ -166,6 +153,16 @@ public final class LyricTextLayout {
         }
         if (count > 0 && hardBreak(count - 1)) ends[rows++] = count;
         lineEnds = Arrays.copyOf(ends, rows);
+    }
+
+    // 桌面副行只在自然断点换一次，剩余超宽部分交给独立视口。
+    String[] subtitleLines(int width) {
+        if (singleLine() == null || singleLine().getAdvance() <= width) return new String[]{text};
+        int best = 0;
+        for (int i = 1; i < fonts.length && advances[i] <= width; i++) {
+            if (softBreaks[i]) best = offsets[i];
+        }
+        return best == 0 ? new String[]{text} : new String[]{text.substring(0, best).trim(), text.substring(best).trim()};
     }
 
     public int getWrappedHeight(int width) {
@@ -262,16 +259,15 @@ public final class LyricTextLayout {
                 float offset = alignment == SwingConstants.RIGHT ? remaining : alignment == SwingConstants.CENTER ? remaining / 2 : 0;
                 float left = x + offset, top = y + i * lineHeight;
                 if (played >= lineAdvances[i + 1]) canvas.setColor(highlight);
-                else canvas.setColor(unplayed);
+                else if (played <= lineAdvances[i]) canvas.setColor(unplayed);
+                else {
+                    float amount = (float) (played - lineAdvances[i]);
+                    float edge = line.isLeftToRight() ? left + amount : left + advance - amount;
+                    float fade = Math.max(1, lineHeight / 2f);
+                    canvas.setPaint(new GradientPaint(edge, 0, highlight,
+                            edge + (line.isLeftToRight() ? fade : -fade), 0, unplayed));
+                }
                 line.draw(canvas, left, top + baseline);
-                if (played <= lineAdvances[i] || played >= lineAdvances[i + 1]) continue;
-                double amount = played - lineAdvances[i];
-                Graphics2D foreground = (Graphics2D) canvas.create();
-                foreground.clip(new java.awt.geom.Rectangle2D.Double(
-                        line.isLeftToRight() ? left : left + advance - amount, top, amount, lineHeight));
-                foreground.setColor(highlight);
-                line.draw(foreground, left, top + baseline);
-                foreground.dispose();
             }
             canvas.dispose();
         }

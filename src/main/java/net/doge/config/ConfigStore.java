@@ -1,5 +1,6 @@
 package net.doge.config;
 
+import net.doge.infra.io.FileUtil;
 import com.alibaba.fastjson2.JSON;
 import com.alibaba.fastjson2.JSONObject;
 import net.doge.util.core.crypto.CryptoUtil;
@@ -10,7 +11,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.*;
 import java.util.zip.InflaterInputStream;
 
-import static java.nio.file.StandardCopyOption.*;
+import static java.nio.file.StandardCopyOption.REPLACE_EXISTING;
 
 // 配置文件的唯一读写入口。保持原有 UTF-8 JSON 和 zlib 格式，启动阶段只读取一次。
 public final class ConfigStore {
@@ -83,11 +84,7 @@ public final class ConfigStore {
                     Files.copy(path, Files.createTempFile(parent, "config-damaged-", ".lmd"), REPLACE_EXISTING);
                 else Files.copy(path, backup, REPLACE_EXISTING);
             }
-            try {
-                Files.move(pending, path, ATOMIC_MOVE, REPLACE_EXISTING);
-            } catch (AtomicMoveNotSupportedException unsupported) {
-                Files.move(pending, path, REPLACE_EXISTING);
-            }
+            FileUtil.replaceFile(pending, path);
             loaded = JSONObject.parseObject(json);
             recovered = false;
         } finally {

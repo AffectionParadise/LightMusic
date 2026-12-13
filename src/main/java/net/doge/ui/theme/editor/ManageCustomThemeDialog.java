@@ -47,7 +47,7 @@ public class ManageCustomThemeDialog extends AbstractTitledDialog<MainFrame> imp
     private final DialogButton favorite = button("theme.star", "action.favorite", this::toggleFavorite);
     private final DialogButton export = button("theme.export", "action.export", this::exportTheme);
     private final DialogButton apply = button("theme.apply", "action.apply", this::apply);
-    private final DialogButton load = button("theme.import", "action.open", this::importTheme);
+    private final DialogButton load = button("theme.import", "action.import", this::importTheme);
     private boolean busy;
     private boolean rebuilding;
 

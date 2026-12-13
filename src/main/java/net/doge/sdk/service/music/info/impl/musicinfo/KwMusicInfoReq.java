@@ -2,13 +2,11 @@ package net.doge.sdk.service.music.info.impl.musicinfo;
 
 import com.alibaba.fastjson2.JSONObject;
 import net.doge.catalog.model.NetMusicInfo;
-import net.doge.infra.http.HttpResponse;
 import net.doge.sdk.common.SdkCommon;
-import net.doge.sdk.common.concurrent.SdkTasks;
 import net.doge.sdk.service.music.info.impl.musicinfo.lyric.kw.KwLyricReq;
 import net.doge.sdk.util.SdkUtil;
+import net.doge.sdk.util.TrackCover;
 
-import java.awt.image.BufferedImage;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -35,25 +33,23 @@ public class KwMusicInfoReq {
         Map<String, Object> params = new HashMap<>();
         params.put("mid", id);
         params.put("httpsStatus", 1);
-        HttpResponse resp = SdkCommon.kwRequest(SONG_DETAIL_KW_API)
+        String songBody = SdkCommon.kwRequest(SONG_DETAIL_KW_API)
                 .queryParams(params)
-                .execute();
-        if (!resp.isSuccessful()) return;
-        String songBody = resp.body();
+                .executeAsStrIfSuccessful();
+        if (songBody == null) return;
         JSONObject data = JSONObject.parseObject(songBody).getJSONObject("data");
 
-        if (!musicInfo.hasDuration()) musicInfo.setDuration(data.getDouble("duration"));
-        if (!musicInfo.hasArtist()) musicInfo.setArtist(data.getString("artist").replace("&", "、"));
-        if (!musicInfo.hasArtistId()) musicInfo.setArtistId(data.getString("artistid"));
-        if (!musicInfo.hasAlbumName()) musicInfo.setAlbumName(data.getString("album"));
-        if (!musicInfo.hasAlbumId()) musicInfo.setAlbumId(data.getString("albumid"));
-        if (!musicInfo.hasAlbumImage()) {
-            SdkTasks.loadImage(() -> {
-                BufferedImage albumImage = SdkUtil.getImageFromUrl(data.getString("pic"));
-                musicInfo.cacheAlbumImage(albumImage);
-                musicInfo.callback();
-            });
+        if (!musicInfo.hasDuration()) {
+            double duration = data.getDoubleValue("duration");
+            musicInfo.setDuration(duration);
         }
+        musicInfo.mergeArtistCredits(SdkUtil.parseArtists(data));
+        String albumName = data.getString("album");
+        if (!musicInfo.hasAlbumName()) musicInfo.setAlbumName(albumName);
+        String albumId = data.getString("albumid");
+        if (!musicInfo.hasAlbumId()) musicInfo.setAlbumId(albumId);
+        String albumThumbUrl = TrackCover.kuwo(data);
+        TrackCover.load(musicInfo, albumThumbUrl);
     }
 
     /**

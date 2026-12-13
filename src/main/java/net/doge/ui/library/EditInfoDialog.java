@@ -7,6 +7,7 @@ import net.doge.infra.image.ImageFiles;
 import net.doge.infra.image.ImageUtil;
 import net.doge.infra.image.ScaleUtil;
 import net.doge.infra.io.FileUtil;
+import net.doge.catalog.model.ArtworkUpdates;
 import net.doge.library.metadata.MediaUtil;
 import net.doge.library.model.AudioFile;
 import net.doge.platform.Format;
@@ -27,7 +28,7 @@ import net.doge.ui.widget.panel.CustomPanel;
 import net.doge.ui.widget.scrollpane.CustomScrollPane;
 import net.doge.ui.widget.textarea.CustomTextArea;
 import net.doge.ui.widget.textfield.CustomTextField;
-import net.doge.util.core.StringUtil;
+import net.doge.util.core.text.StringUtil;
 import net.doge.util.core.time.TimeUtil;
 import net.doge.util.media.DurationUtil;
 
@@ -359,6 +360,7 @@ public class EditInfoDialog extends AbstractTitledDialog<MainFrame> {
                 MediaUtil.writeAudioFileInfo(file, mediaInfo);
                 // 歌曲信息更改后重新填充
                 MediaUtil.fillAudioFileInfo(file);
+                ArtworkUpdates.publish(file);
             }
             close();
         });

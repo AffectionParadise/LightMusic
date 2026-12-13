@@ -1,1 +1,4 @@
 icon/**/*.svg text eol=lf
+src/main/resources/*/runtime.sha256 text eol=lf
+# Preserve original upstream files, including their line endings.
+third-party/folia/mods/community/** -text -whitespace

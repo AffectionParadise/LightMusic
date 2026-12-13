@@ -2,13 +2,14 @@ package net.doge.sdk.service.album.rcmd.impl;
 
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
+import net.doge.catalog.model.ArtistCredits;
 import net.doge.sdk.common.concurrent.SdkTasks;
 import net.doge.catalog.source.NetResourceSource;
 import net.doge.catalog.model.NetAlbumInfo;
 import net.doge.sdk.common.SdkCommon;
 import net.doge.catalog.query.CommonResult;
 import net.doge.sdk.util.SdkUtil;
-import net.doge.util.core.StringUtil;
+import net.doge.util.core.text.StringUtil;
 import net.doge.util.core.json.JsonUtil;
 
 import java.awt.image.BufferedImage;
@@ -61,8 +62,9 @@ public class QiNewAlbumReq {
 
             String albumId = albumJson.getString("albumAssetCode");
             String albumName = albumJson.getString("title");
-            String artist = SdkUtil.parseArtist(albumJson);
-            String artistId = SdkUtil.parseArtistId(albumJson);
+            ArtistCredits albumJsonCredits = SdkUtil.parseArtists(albumJson);
+            String artist = albumJsonCredits.names;
+            String artistId = albumJsonCredits.ids;
             String coverImgThumbUrl = albumJson.getString("pic");
             String releaseDate = albumJson.getString("releaseDate");
             if (StringUtil.isEmpty(releaseDate)) releaseDate = albumJson.getString("pushTime");
@@ -112,8 +114,9 @@ public class QiNewAlbumReq {
 
             String albumId = albumJson.getString("albumAssetCode");
             String albumName = albumJson.getString("title");
-            String artist = SdkUtil.parseArtist(albumJson);
-            String artistId = SdkUtil.parseArtistId(albumJson);
+            ArtistCredits albumJsonCredits = SdkUtil.parseArtists(albumJson);
+            String artist = albumJsonCredits.names;
+            String artistId = albumJsonCredits.ids;
             String coverImgThumbUrl = albumJson.getString("pic");
             String publishTime = albumJson.getString("releaseDate").split("T")[0];
             Integer songNum = albumJson.getIntValue("trackCount");
@@ -157,8 +160,9 @@ public class QiNewAlbumReq {
 
             String albumId = albumJson.getString("albumAssetCode");
             String albumName = albumJson.getString("title");
-            String artist = SdkUtil.parseArtist(albumJson);
-            String artistId = SdkUtil.parseArtistId(albumJson);
+            ArtistCredits albumJsonCredits = SdkUtil.parseArtists(albumJson);
+            String artist = albumJsonCredits.names;
+            String artistId = albumJsonCredits.ids;
             String coverImgThumbUrl = albumJson.getString("pic");
             String publishTime = albumJson.getString("releaseDate").split("T")[0];
             Integer songNum = albumJson.getIntValue("trackCount");

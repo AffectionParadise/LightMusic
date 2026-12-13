@@ -1,0 +1,114 @@
+{
+  "go-code-lyrics": {
+    "stage": "editor",
+    "version": "1.2.4",
+    "source": "https://github.com/Sayge1/Go-code-lyrics",
+    "commit": "c2138f5ed1c3",
+    "sha256": "a8ac43da3e94bb39cadb448997c5a476f8f280670ae77ba92aaf790b350c98c1"
+  },
+  "miside-drop": {
+    "stage": "miside-drop",
+    "version": "2.5.3",
+    "source": "https://github.com/baiyangmuzz/miside-drop",
+    "commit": "a9d5b1b5b525",
+    "sha256": "914926064ca0dbf7b0018b46a66374f946423b3d97ddc5eb597431c6e010e514"
+  },
+  "wave-light": {
+    "stage": "wave-light",
+    "version": "1.6.0",
+    "source": "https://github.com/Zhangyx0824/folia-mod-wave-light",
+    "commit": "eb950c353069",
+    "sha256": "66e59bb11ee36c7385d519774ab2850d8b1b5ad217827c1f3419d78d79eda6fe"
+  },
+  "zichao": {
+    "stage": "zichao",
+    "version": "1.5.0",
+    "source": "https://github.com/furry-maimai-fork/zichao",
+    "commit": "28499acdc87a",
+    "sha256": "e750ed1d9b8835ec677547a0313871b954e97e5a2b97ef2cbb8ba6becc1d1640"
+  },
+  "cinerama": {
+    "stage": "cinerama-screen",
+    "version": "1.0.0",
+    "source": "https://cnb.cool/ai-zoomer/fork-from/folia",
+    "commit": "2498536c457f",
+    "sha256": "dbfe5833b8b55781e12d02fff502edb4860ee42835294d4a9628ffa9bf5c9ad1"
+  },
+  "lizi-imessage-504": {
+    "stage": "delivered",
+    "version": "1.0.0",
+    "source": "https://github.com/woshi32s/folia-mod-lizi-imessage-504",
+    "commit": "14e03a2d414b",
+    "sha256": "3f2134039eed875c6d627a069fd66a3c448c65ba4ee2e55226f44b95f8c17b5b"
+  },
+  "room": {
+    "stage": "room",
+    "version": "1.0.0",
+    "source": "https://github.com/furry-maimai-fork/room",
+    "commit": "fa94a5f86b9a",
+    "sha256": "048bdd1e3365ea893bd82d2e4d8ed621abb961b3e17ced1e379d52f97ea827c2"
+  },
+  "visualizer-prompt": {
+    "stage": "prompt",
+    "version": "1.0.12",
+    "source": "https://github.com/baixiao0919/folia-visualizer-mods",
+    "commit": "c9715a639331",
+    "sha256": "42a873972f37ea79613407ecfdddd819ac006ecb2046d24338ff8c74bd639396"
+  },
+  "visualizer-kinetic": {
+    "stage": "kinetic",
+    "version": "1.1.10",
+    "source": "https://github.com/baixiao0919/folia-visualizer-mods",
+    "commit": "59c69cdb4156",
+    "sha256": "7d9a6c031bdb54ceb064e6fdee0881be722cf12617fb0035646787161505608a"
+  },
+  "wenflash": {
+    "stage": "wenflash",
+    "version": "2.0.1",
+    "source": "https://github.com/furry-maimai-fork/wenflash",
+    "commit": "f68d6160ea9b",
+    "sha256": "c3589cdc378aa49bccb42a0550acecc84a9e3384ea8421e61576757ed0b00045"
+  },
+  "stardrift": {
+    "stage": "stardrift",
+    "version": "1.39.0",
+    "source": "https://github.com/w0w1w2/stardrift",
+    "commit": "c931c6ec94da",
+    "sha256": "4a4cd6981075721485272c0255e7528c373927fce92c86f43120c6375a45f416"
+  },
+  "letterpress": {
+    "stage": "letterpress",
+    "version": "1.1.8",
+    "source": "https://github.com/furry-maimai-fork/letterpress",
+    "commit": "603d41e30f8c",
+    "sha256": "7067b27061be482af495a0b76ebf3fc94deedb8de4ad88fbfae903f4dd6fcdf4"
+  },
+  "sweet-lyrics": {
+    "stage": "sweet-lyrics",
+    "version": "2.4.0",
+    "source": "https://github.com/zgp2686/sweet-lyrics",
+    "commit": "b5b3f91c9413",
+    "sha256": "0187fb9c82bc5edd19262630d71563231e9f67f84ae1efd74cc008518463acbf"
+  },
+  "huajian": {
+    "stage": "stage",
+    "version": "1.2.0",
+    "source": "https://github.com/wittyfunn/folia-huajian",
+    "commit": "0ac9a7ec9680",
+    "sha256": "09b5fbc9bc18488f95eb0df3315bb253dcf553d401772eb147ac6ef75015b4df"
+  },
+  "vinyl-disc": {
+    "stage": "disc",
+    "version": "1.8.0",
+    "source": "https://github.com/Zhangyx0824/folia-mod-vinyl-disc",
+    "commit": "8c8a3acc4ee5",
+    "sha256": "1f33d80cc8a412ab4816a7faebb02f6310c48e5263d502ab79b55ef0fbf874d3"
+  },
+  "visualizer-jump": {
+    "stage": "jump-course",
+    "version": "1.2.0",
+    "source": "https://cnb.cool/ai-zoomer/fork-from/folia",
+    "commit": "f77181ca827f",
+    "sha256": "fe9935420867f3118b4154008c94833c99b29f3fe9218b3e28fedab6dbb79ea4"
+  }
+}

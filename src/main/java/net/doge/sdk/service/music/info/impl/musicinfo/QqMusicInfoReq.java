@@ -1,15 +1,14 @@
 package net.doge.sdk.service.music.info.impl.musicinfo;
 
 import com.alibaba.fastjson2.JSONObject;
+import net.doge.catalog.model.ArtistCredits;
 import net.doge.catalog.model.NetMusicInfo;
 import net.doge.infra.http.HttpRequest;
-import net.doge.infra.image.ImageConstants;
 import net.doge.sdk.common.SdkCommon;
-import net.doge.sdk.common.concurrent.SdkTasks;
 import net.doge.sdk.service.music.info.impl.musicinfo.lyric.qq.QqLyricReq;
 import net.doge.sdk.util.SdkUtil;
+import net.doge.sdk.util.TrackCover;
 
-import java.awt.image.BufferedImage;
 
 public class QqMusicInfoReq {
     private static final class Holder {
@@ -33,26 +32,25 @@ public class QqMusicInfoReq {
                 .executeAsStr();
         JSONObject data = JSONObject.parseObject(songBody).getJSONObject("songinfo").getJSONObject("data");
         JSONObject trackInfo = data.getJSONObject("track_info");
-        JSONObject album = trackInfo.getJSONObject("album");
+        JSONObject album = SdkUtil.optionalObject(trackInfo, "album");
 
-        if (!musicInfo.hasDuration()) musicInfo.setDuration(trackInfo.getDouble("interval"));
-        if (!musicInfo.hasArtist()) musicInfo.setArtist(SdkUtil.parseArtist(trackInfo));
-        if (!musicInfo.hasArtistId()) musicInfo.setArtistId(SdkUtil.parseArtistId(trackInfo));
-        if (!musicInfo.hasAlbumName()) musicInfo.setAlbumName(album.getString("name"));
-        if (!musicInfo.hasAlbumId()) musicInfo.setAlbumId(album.getString("mid"));
-        if (!musicInfo.hasAlbumImage()) {
-            SdkTasks.loadImage(() -> {
-                // QQ 的歌曲专辑图片需要额外请求接口获得！
-                BufferedImage albumImage = SdkUtil.getImageFromUrl(String.format(SdkCommon.SONG_IMG_QQ_API, album.getString("mid")));
-                // 有的歌曲没有专辑，先找备份专辑图片，如果还没有就将歌手的图片作为封面
-                if (albumImage == ImageConstants.DEFAULT_IMG)
-                    albumImage = SdkUtil.getImageFromUrl(String.format(SdkCommon.SONG_IMG_QQ_API, album.getString("pmid")));
-                if (albumImage == ImageConstants.DEFAULT_IMG)
-                    albumImage = SdkUtil.getImageFromUrl(String.format(SdkCommon.ARTIST_IMG_QQ_API, SdkUtil.parseArtistId(trackInfo)));
-                musicInfo.cacheAlbumImage(albumImage);
-                musicInfo.callback();
-            });
+        if (!musicInfo.hasDuration()) {
+            double duration = trackInfo.getDoubleValue("interval");
+            musicInfo.setDuration(duration);
         }
+        ArtistCredits credits = SdkUtil.parseArtists(trackInfo);
+        musicInfo.mergeArtistCredits(credits);
+        String albumName = album.getString("name");
+        if (!musicInfo.hasAlbumName()) musicInfo.setAlbumName(albumName);
+        String albumId = album.getString("mid");
+        if (!musicInfo.hasAlbumId()) musicInfo.setAlbumId(albumId);
+        String albumThumbUrl = TrackCover.qq(trackInfo, albumId);
+        // 优先使用专辑原图，缺少专辑时再尝试备用专辑和歌手图片。
+        String originalUrl = TrackCover.qqOriginal(albumId);
+        String alternateUrl = TrackCover.qqOriginal(album.getString("pmid"));
+        String artistId = credits.firstId();
+        String artistUrl = artistId.isEmpty() ? null : String.format(SdkCommon.ARTIST_IMG_QQ_API, artistId);
+        TrackCover.load(musicInfo, albumThumbUrl, originalUrl, alternateUrl, artistUrl);
     }
 
     /**

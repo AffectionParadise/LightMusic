@@ -4,7 +4,6 @@ import net.doge.ui.theme.ThemeManager;
 import net.doge.ui.theme.Theme;
 import net.doge.ui.core.dimension.HDDimension;
 import net.doge.util.core.math.MathUtil;
-import net.doge.infra.image.ColorUtil;
 import net.doge.infra.image.GraphicsUtil;
 import net.doge.infra.image.ScaleUtil;
 
@@ -30,12 +29,12 @@ public final class TrackSliderUI extends FocuslessSliderUI {
         Graphics2D canvas = GraphicsUtil.setup(g.create());
         int thickness = ScaleUtil.scale(4);
         int y = trackRect.y + (trackRect.height - thickness) / 2;
-        Color color = ThemeManager.target().slider;
-        canvas.setColor(ThemeManager.target().track);
+        Color color = ThemeManager.colors().slider;
+        GraphicsUtil.srcOver(canvas, .66f);
+        canvas.setColor(ThemeManager.colors().track);
         canvas.fillRoundRect(trackRect.x, y, trackRect.width, thickness, thickness, thickness);
-        canvas.setColor(ColorUtil.deriveAlpha(color, slider.isEnabled() ? 1f : .32f));
-        canvas.fillRoundRect(trackRect.x, y, thumbRect.x + thumbRect.width / 2 - trackRect.x + 1,
-                thickness, thickness, thickness);
+        int filled = MathUtil.clamp(thumbRect.x + thumbRect.width / 2 - trackRect.x, 0, trackRect.width);
+        paintFilledTrack(canvas, color, trackRect.x, y, filled, thickness);
         canvas.dispose();
     }
 

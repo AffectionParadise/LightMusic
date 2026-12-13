@@ -11,7 +11,7 @@ import net.doge.ui.widget.label.CustomLabel;
 import net.doge.ui.widget.panel.CustomPanel;
 import net.doge.ui.widget.panel.RoundedCard;
 import net.doge.ui.widget.scrollpane.CustomScrollPane;
-import net.doge.util.core.StringUtil;
+import net.doge.util.core.text.StringUtil;
 
 import javax.swing.*;
 import java.awt.*;

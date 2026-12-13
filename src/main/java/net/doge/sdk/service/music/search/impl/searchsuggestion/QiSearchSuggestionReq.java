@@ -3,7 +3,6 @@ package net.doge.sdk.service.music.search.impl.searchsuggestion;
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
 import net.doge.sdk.common.SdkCommon;
-import net.doge.infra.http.HttpResponse;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -36,10 +35,10 @@ public class QiSearchSuggestionReq {
         Map<String, Object> params = new TreeMap<>();
         params.put("type", "");
         params.put("word", keyword);
-        HttpResponse resp = SdkCommon.qiRequest(SEARCH_SUGGESTION_QI_API, params)
-                .execute();
-        if (resp.isSuccessful()) {
-            JSONObject searchSuggestionJson = JSONObject.parseObject(resp.body());
+        String responseBody = SdkCommon.qiRequest(SEARCH_SUGGESTION_QI_API, params)
+                .executeAsStrIfSuccessful();
+        if (responseBody != null) {
+            JSONObject searchSuggestionJson = JSONObject.parseObject(responseBody);
             JSONArray data = searchSuggestionJson.getJSONArray("data");
             for (int i = 0, len = data.size(); i < len; i++) {
                 r.add(data.getString(i));

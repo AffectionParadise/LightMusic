@@ -55,6 +55,13 @@ public abstract class AbstractMiniDialog extends BaseDialog {
         setContentPane(globalPanel);
     }
 
+    @Override
+    public void dispose() {
+        revision.incrementAndGet();
+        globalPanelTimer.stop();
+        super.dispose();
+    }
+
     public void updateBgImg() {
         if (!SwingUtilities.isEventDispatchThread()) {
             SwingUtilities.invokeLater(this::updateBgImg);

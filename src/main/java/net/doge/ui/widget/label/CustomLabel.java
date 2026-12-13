@@ -1,5 +1,6 @@
 package net.doge.ui.widget.label;
 
+import net.doge.ui.UiAppearance;
 import lombok.Getter;
 import lombok.Setter;
 import net.doge.i18n.I18n;
@@ -13,7 +14,7 @@ import net.doge.ui.typography.SwingText;
 import net.doge.ui.widget.base.ExtendedOpacitySupported;
 import net.doge.ui.widget.base.VerticalEdgeFade;
 import net.doge.ui.widget.tooltip.CustomToolTip;
-import net.doge.util.core.StringUtil;
+import net.doge.util.core.text.StringUtil;
 
 import javax.swing.*;
 import java.awt.*;
@@ -81,6 +82,7 @@ public class CustomLabel extends JLabel implements ExtendedOpacitySupported {
 
     public CustomLabel(String text, Icon icon) {
         super(text, icon, CENTER);
+        UiAppearance.track(this);
         setFont(Fonts.NORMAL);
         setForeground(ThemeManager.target().text);
         setVerticalAlignment(CENTER);

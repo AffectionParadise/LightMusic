@@ -1,5 +1,6 @@
 package net.doge.ui.widget.menu;
 
+import net.doge.ui.UiAppearance;
 import lombok.Getter;
 import net.doge.infra.image.GraphicsUtil;
 import net.doge.infra.image.ScaleUtil;
@@ -23,11 +24,11 @@ import java.awt.event.HierarchyEvent;
  */
 public class CustomMenuItem extends JMenuItem implements ExtendedOpacitySupported {
     private final OpacityTransition hover = new OpacityTransition(this);
-    private final int HORIZONTAL_INSET = ScaleUtil.scale(6);
-    private final int VERTICAL_INSET = ScaleUtil.scale(2);
+    private static final int HORIZONTAL_INSET = ScaleUtil.scale(6);
+    private static final int VERTICAL_INSET = ScaleUtil.scale(2);
     @Getter
     private float extendedOpacity = 1f;
-    private static final HDEmptyBorder BORDER = new HDEmptyBorder(6, 4, 6, 4);
+    static final HDEmptyBorder BORDER = new HDEmptyBorder(6, 4, 6, 4);
 
     public CustomMenuItem() {
         this(null);
@@ -39,6 +40,7 @@ public class CustomMenuItem extends JMenuItem implements ExtendedOpacitySupporte
     }
 
     private void init() {
+        UiAppearance.track(this);
         setFont(Fonts.NORMAL);
         setIconTextGap(ScaleUtil.scale(10));
         setForeground(ThemeManager.target().text);
@@ -75,22 +77,24 @@ public class CustomMenuItem extends JMenuItem implements ExtendedOpacitySupporte
 
     @Override
     protected void paintComponent(Graphics g) {
-        float progress = hover.getProgress();
-        if (progress > 0f) {
-            // 背景抗锯齿和分数度量只作用在副本上，文字始终使用相同的字形位置。
-            Graphics2D background = GraphicsUtil.setup(g.create());
-            try {
-                background.setColor(getModel().isPressed() ? ThemeManager.colors().pressed : ThemeManager.colors().hover);
-                GraphicsUtil.srcOver(background, extendedOpacity * progress);
-                int arc = ScaleUtil.scale(10);
-                background.fillRoundRect(HORIZONTAL_INSET, VERTICAL_INSET, getWidth() - 2 * HORIZONTAL_INSET,
-                        getHeight() - 2 * VERTICAL_INSET, arc, arc);
-            } finally {
-                background.dispose();
-            }
-        }
+        paintHighlight(g, this, extendedOpacity * hover.getProgress());
         GraphicsUtil.srcOver(g, extendedOpacity);
-        super.paintComponent(g);
+        super.paintComponent(GraphicsUtil.text(g));
+    }
+
+    // 普通菜单项和子菜单入口共用同一块悬停背景。
+    static void paintHighlight(Graphics g, JMenuItem item, float opacity) {
+        if (opacity <= 0f) return;
+        Graphics2D background = GraphicsUtil.setup(g.create());
+        try {
+            background.setColor(item.getModel().isPressed() ? ThemeManager.colors().pressed : ThemeManager.colors().hover);
+            GraphicsUtil.srcOver(background, opacity);
+            int arc = ScaleUtil.scale(10);
+            background.fillRoundRect(HORIZONTAL_INSET, VERTICAL_INSET, item.getWidth() - 2 * HORIZONTAL_INSET,
+                    item.getHeight() - 2 * VERTICAL_INSET, arc, arc);
+        } finally {
+            background.dispose();
+        }
     }
 
     @Override

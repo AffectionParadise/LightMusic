@@ -3,11 +3,13 @@ package net.doge.ui.shell;
 import net.doge.i18n.I18n;
 import net.doge.infra.image.ScaleUtil;
 import net.doge.platform.DesktopUtil;
+import net.doge.ui.core.SwingUtil;
 import net.doge.ui.theme.ThemeManager;
 import net.doge.ui.typography.Fonts;
 import net.doge.ui.typography.SwingText;
 import net.doge.ui.widget.border.HDEmptyBorder;
 import net.doge.ui.widget.box.CustomBox;
+import net.doge.ui.theme.ThemeIcon;
 import net.doge.ui.widget.button.DialogButton;
 import net.doge.ui.widget.dialog.base.AbstractTitledDialog;
 import net.doge.ui.widget.label.CustomLabel;
@@ -16,10 +18,10 @@ import net.doge.ui.widget.panel.RoundedCard;
 import net.doge.ui.widget.panel.SegmentedControl;
 import net.doge.ui.widget.scrollpane.CustomScrollPane;
 
-import javax.swing.*;
 import java.awt.*;
 import java.awt.event.KeyEvent;
 import java.util.Arrays;
+import javax.swing.*;
 
 // 指南与关于共用的分栏阅读窗口，按当前屏幕、字体和主题排版。
 abstract class InformationDialog extends AbstractTitledDialog<Window> {
@@ -31,11 +33,8 @@ abstract class InformationDialog extends AbstractTitledDialog<Window> {
 
     InformationDialog(Window owner, String title, String... topics) {
         super(owner, I18n.getText(title));
-        GraphicsConfiguration screen = owner.getGraphicsConfiguration();
-        Rectangle bounds = screen.getBounds();
-        Insets edges = Toolkit.getDefaultToolkit().getScreenInsets(screen);
-        setSize(Math.min(ScaleUtil.scale(704), bounds.width - edges.left - edges.right),
-                Math.min(ScaleUtil.scale(638), bounds.height - edges.top - edges.bottom));
+        Rectangle bounds = SwingUtil.usableBounds(owner.getGraphicsConfiguration());
+        setSize(Math.min(ScaleUtil.scale(704), bounds.width), Math.min(ScaleUtil.scale(638), bounds.height));
         lineWidth = Math.max(1, getWidth() - pixels * 2 - ScaleUtil.scale(118));
         initTitleBar();
         getRootPane().registerKeyboardAction(e -> close(), KeyStroke.getKeyStroke(KeyEvent.VK_ESCAPE, 0),
@@ -51,6 +50,56 @@ abstract class InformationDialog extends AbstractTitledDialog<Window> {
         body.add(tabs, BorderLayout.NORTH);
         body.add(scroll, BorderLayout.CENTER);
         globalPanel.add(body, BorderLayout.CENTER);
+    }
+
+    // 指南的按钮、快捷键和顶部导航共用同一个选中页。
+    final void enablePageNavigation() {
+        CustomPanel footer = new CustomPanel(new BorderLayout());
+        footer.setBorder(new HDEmptyBorder(0, 20, 16, 20));
+        DialogButton previous = pageButton("toolbar.previousPage", "page.previous", SwingConstants.RIGHT);
+        DialogButton next = pageButton("toolbar.nextPage", "page.next", SwingConstants.LEFT);
+        CustomLabel count = new CustomLabel();
+        count.setHorizontalAlignment(SwingConstants.CENTER);
+        count.setForeground(textColor);
+        count.setFont(Fonts.NORMAL_TINY);
+        previous.addActionListener(e -> tabs.setSelectedIndex(tabs.getSelectedIndex() - 1));
+        next.addActionListener(e -> tabs.setSelectedIndex(tabs.getSelectedIndex() + 1));
+        getRootPane().registerKeyboardAction(e -> previous.doClick(0), KeyStroke.getKeyStroke("alt LEFT"),
+                JComponent.WHEN_IN_FOCUSED_WINDOW);
+        getRootPane().registerKeyboardAction(e -> next.doClick(0), KeyStroke.getKeyStroke("alt RIGHT"),
+                JComponent.WHEN_IN_FOCUSED_WINDOW);
+        Runnable update = () -> {
+            int index = tabs.getSelectedIndex();
+            previous.setEnabled(index > 0);
+            next.setEnabled(index + 1 < pages.length);
+            count.setText(String.format(I18n.getText("page.summary"), index + 1, pages.length));
+        };
+        tabs.addChangeListener(e -> update.run());
+        update.run();
+        CustomBox actions = CustomBox.createHorizontalBox();
+        actions.add(previous);
+        actions.add(Box.createHorizontalStrut(ScaleUtil.scale(10)));
+        actions.add(next);
+        footer.add(Box.createHorizontalStrut(actions.getPreferredSize().width), BorderLayout.WEST);
+        footer.add(count, BorderLayout.CENTER);
+        footer.add(actions, BorderLayout.EAST);
+        globalPanel.add(footer, BorderLayout.SOUTH);
+    }
+
+    // 按文字实际宽度扩展点击区域，箭头分别朝向页面外侧。
+    private DialogButton pageButton(String key, String icon, int textPosition) {
+        DialogButton button = new DialogButton(I18n.getText(key), textColor);
+        button.setFont(Fonts.NORMAL_TINY);
+        button.setThemedIcon(ThemeIcon.load(icon, 17));
+        button.setBorder(new HDEmptyBorder(5, 9, 5, 9));
+        button.setIconTextGap(ScaleUtil.scale(6));
+        button.setHorizontalTextPosition(textPosition);
+        Dimension size = button.getPreferredSize();
+        size.width = Math.max(size.width, ScaleUtil.scale(102));
+        size.height = Math.max(size.height, ScaleUtil.scale(40));
+        button.setPreferredSize(size);
+        button.setMaximumSize(size);
+        return button;
     }
 
     // 显示时只组装当前主题，切换后再读取对应文案。

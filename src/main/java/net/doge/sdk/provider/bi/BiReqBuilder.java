@@ -2,7 +2,7 @@ package net.doge.sdk.provider.bi;
 
 import com.alibaba.fastjson2.JSONObject;
 import net.doge.sdk.common.SdkCommon;
-import net.doge.util.core.RegexUtil;
+import net.doge.util.core.text.RegexUtil;
 import net.doge.util.core.crypto.CryptoUtil;
 import net.doge.infra.http.HttpRequest;
 import net.doge.util.core.net.UrlUtil;

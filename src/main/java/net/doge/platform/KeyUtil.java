@@ -234,7 +234,10 @@ public class KeyUtil {
             return numpad + c;
         }
 
-        if ((code & 0x01000000) != 0) return String.valueOf((char) (code ^ 0x01000000));
+        if ((code & 0x01000000) != 0) {
+            int codePoint = code ^ 0x01000000;
+            if (Character.isValidCodePoint(codePoint)) return new String(Character.toChars(codePoint));
+        }
 
         return "Unknown code: 0x" + Integer.toString(code, 16);
     }

@@ -33,7 +33,7 @@ final class PlaybackSettingsPage {
     private final CustomComboBox<String> audioPlayQualityComboBox = new CustomComboBox<>();
     private final CustomPanel videoPlayQualityPanel = new CustomPanel();
     private final CustomLabel videoPlayQualityLabel = new CustomLabel(I18n.getText("settings.videoPlaybackQuality"));
-    private final CustomComboBox<String> videoPlayQualityComboBox = new CustomComboBox<>();
+    private final SegmentedControl videoPlayQualityOptions = new SegmentedControl(VideoQuality.NAMES);
     private final CustomCheckBox resumeAfterVideo = new CustomCheckBox(I18n.getText("player.resumeAfterVideo"));
     private final CustomPanel videoOnlyPanel = new CustomPanel();
     private final CustomCheckBox videoOnlyCheckBox = new CustomCheckBox(I18n.getText("settings.videoOnly"));
@@ -46,7 +46,7 @@ final class PlaybackSettingsPage {
         CustomBox quality = dialog.addCard(page, "settings.playbackQuality").rows;
         dialog.addComboRow(quality, audioPlayQualityPanel, audioPlayQualityLabel, audioPlayQualityComboBox, AudioQuality.NAMES);
         dialog.addDescribedSettingRow(quality, new CustomPanel(), "settings.preferLossless.help", preferLossless);
-        dialog.addComboRow(quality, videoPlayQualityPanel, videoPlayQualityLabel, videoPlayQualityComboBox, VideoQuality.NAMES);
+        dialog.addSettingRow(quality, videoPlayQualityPanel, videoPlayQualityLabel, videoPlayQualityOptions);
         CustomBox controls = dialog.addCard(page, "settings.playbackControls").rows;
         dialog.addSettingRow(controls, videoOnlyPanel, videoOnlyCheckBox);
         dialog.addSettingRow(controls, new CustomPanel(), resumeAfterVideo);
@@ -73,7 +73,7 @@ final class PlaybackSettingsPage {
     void load(PlaybackPreferences playback, boolean lossless, AudioEffectSettings effects) {
         preferLossless.setSelected(lossless);
         audioPlayQualityComboBox.setSelectedIndex(AudioQuality.playQuality);
-        videoPlayQualityComboBox.setSelectedIndex(VideoQuality.playQuality);
+        videoPlayQualityOptions.setSelectedIndex(VideoQuality.playQuality);
         transitionMode.setSelectedIndex(playback.transition.ordinal());
         crossfadeSeconds.setValue(playback.fadeSeconds);
         crossfadeSeconds.setEnabled(playback.transition == PlaybackPreferences.Transition.CROSSFADE);
@@ -106,7 +106,7 @@ final class PlaybackSettingsPage {
     // 所有页面通过校验后才写回播放状态。
     void apply(AudioEffectSettings effects) {
         AudioQuality.playQuality = audioPlayQualityComboBox.getSelectedIndex();
-        VideoQuality.playQuality = videoPlayQualityComboBox.getSelectedIndex();
+        VideoQuality.playQuality = videoPlayQualityOptions.getSelectedIndex();
         effects.set(AudioEffectSettings.Parameter.REPLAY_GAIN, replayGain.isSelected() ? 1 : 0);
     }
 

@@ -50,12 +50,11 @@ public class UrlUtil {
      */
     public static String sortQuery(String query) {
         // 将参数按照字典序排序
+        if (query == null || query.isEmpty()) return "";
         String[] sp = query.split("&");
         Arrays.sort(sp);
         // 合并排序后的参数
-        StringJoiner sj = new StringJoiner("&");
-        for (String s : sp) sj.add(s);
-        return sj.toString();
+        return String.join("&", sp);
     }
 
     /**
@@ -79,6 +78,7 @@ public class UrlUtil {
     }
 
     public static String buildQuery(Map<String, Object> params, boolean encode) {
+        if (params == null || params.isEmpty()) return "";
         StringJoiner sj = new StringJoiner("&");
         for (Map.Entry<String, Object> e : params.entrySet()) {
             String k = e.getKey();

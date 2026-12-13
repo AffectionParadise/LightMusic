@@ -2,13 +2,14 @@ package net.doge.sdk.service.album.search.impl;
 
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
+import net.doge.catalog.model.ArtistCredits;
 import net.doge.catalog.model.NetAlbumInfo;
 import net.doge.catalog.query.CommonResult;
 import net.doge.catalog.source.NetResourceSource;
 import net.doge.sdk.common.SdkCommon;
 import net.doge.sdk.common.concurrent.SdkTasks;
 import net.doge.sdk.util.SdkUtil;
-import net.doge.util.core.StringUtil;
+import net.doge.util.core.text.StringUtil;
 import net.doge.util.core.json.JsonUtil;
 
 import java.awt.image.BufferedImage;
@@ -55,8 +56,9 @@ public class QiAlbumSearchReq {
 
             String albumId = albumJson.getString("albumAssetCode");
             String albumName = albumJson.getString("title");
-            String artist = SdkUtil.parseArtist(albumJson);
-            String artistId = SdkUtil.parseArtistId(albumJson);
+            ArtistCredits albumJsonCredits = SdkUtil.parseArtists(albumJson);
+            String artist = albumJsonCredits.names;
+            String artistId = albumJsonCredits.ids;
             String rd = albumJson.getString("releaseDate");
             String publishTime = StringUtil.notEmpty(rd) ? rd.split("T")[0] : "";
             String coverImgThumbUrl = albumJson.getString("pic");

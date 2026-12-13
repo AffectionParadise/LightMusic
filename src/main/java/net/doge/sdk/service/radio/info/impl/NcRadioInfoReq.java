@@ -11,7 +11,8 @@ import net.doge.sdk.common.concurrent.SdkTasks;
 import net.doge.sdk.provider.nc.NcReqOptEnum;
 import net.doge.sdk.provider.nc.NcReqOptsBuilder;
 import net.doge.sdk.util.SdkUtil;
-import net.doge.util.core.StringUtil;
+import net.doge.sdk.util.TrackCover;
+import net.doge.util.core.text.StringUtil;
 
 import java.awt.image.BufferedImage;
 import java.util.ArrayList;
@@ -125,7 +126,7 @@ public class NcRadioInfoReq {
             JSONObject programJson = songArray.getJSONObject(i);
             JSONObject mainSongJson = programJson.getJSONObject("mainSong");
             JSONObject djJson = programJson.getJSONObject("dj");
-            JSONObject radioJson = programJson.getJSONObject("radio");
+            JSONObject radioJson = SdkUtil.optionalObject(programJson, "radio");
 
             String programId = programJson.getString("id");
             String songId = mainSongJson.getString("id");
@@ -135,6 +136,8 @@ public class NcRadioInfoReq {
             String albumName = radioJson.getString("name");
             String albumId = radioJson.getString("id");
             Double duration = mainSongJson.getDouble("duration") / 1000;
+            String albumThumbUrl = TrackCover.neteaseProgram(programJson, radioJson);
+            albumThumbUrl = TrackCover.fallback(albumThumbUrl, radioInfo.getCoverImgThumbUrl(), radioInfo.getCoverImgUrl());
 
             NetMusicInfo musicInfo = new NetMusicInfo();
             musicInfo.setProgramId(programId);
@@ -144,6 +147,7 @@ public class NcRadioInfoReq {
             musicInfo.setArtistId(artistId);
             musicInfo.setAlbumName(albumName);
             musicInfo.setAlbumId(albumId);
+            musicInfo.setAlbumThumbUrl(albumThumbUrl);
             musicInfo.setDuration(duration);
             res.add(musicInfo);
         }

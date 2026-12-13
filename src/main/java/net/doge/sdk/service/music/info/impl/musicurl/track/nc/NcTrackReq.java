@@ -6,7 +6,7 @@ import net.doge.playback.AudioQuality;
 import net.doge.sdk.common.SdkCommon;
 import net.doge.sdk.provider.nc.NcReqOptEnum;
 import net.doge.sdk.provider.nc.NcReqOptsBuilder;
-import net.doge.util.core.StringUtil;
+import net.doge.util.core.text.StringUtil;
 import net.doge.infra.http.constant.Method;
 import net.doge.util.core.json.JsonUtil;
 import net.doge.infra.log.LogUtil;

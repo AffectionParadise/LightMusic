@@ -12,7 +12,7 @@ import net.doge.ui.widget.box.CustomBox;
 import net.doge.ui.widget.button.CustomButton;
 import net.doge.ui.widget.label.CustomLabel;
 import net.doge.ui.widget.panel.CustomPanel;
-import net.doge.util.core.StringUtil;
+import net.doge.util.core.text.StringUtil;
 import net.doge.util.core.text.HtmlUtil;
 
 import javax.swing.*;

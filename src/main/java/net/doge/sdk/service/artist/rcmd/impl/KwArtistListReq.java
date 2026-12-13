@@ -8,11 +8,10 @@ import net.doge.catalog.source.NetResourceSource;
 import net.doge.catalog.tag.TagModule;
 import net.doge.catalog.tag.TagTable;
 import net.doge.catalog.tag.Tags;
-import net.doge.infra.http.HttpResponse;
 import net.doge.sdk.common.SdkCommon;
 import net.doge.sdk.common.concurrent.SdkTasks;
 import net.doge.sdk.util.SdkUtil;
-import net.doge.util.core.StringUtil;
+import net.doge.util.core.text.StringUtil;
 
 import java.awt.image.BufferedImage;
 import java.util.ArrayList;
@@ -52,11 +51,10 @@ public class KwArtistListReq {
             params.put("pn", page);
             params.put("rn", limit);
             params.put("httpsStatus", 1);
-            HttpResponse resp = SdkCommon.kwRequest(ARTIST_LIST_KW_API)
+            String artistInfoBody = SdkCommon.kwRequest(ARTIST_LIST_KW_API)
                     .queryParams(params)
-                    .execute();
-            if (resp.isSuccessful()) {
-                String artistInfoBody = resp.body();
+                    .executeAsStrIfSuccessful();
+            if (artistInfoBody != null) {
                 JSONObject artistInfoJson = JSONObject.parseObject(artistInfoBody);
                 JSONObject data = artistInfoJson.getJSONObject("data");
                 t = data.getIntValue("total");
@@ -108,12 +106,11 @@ public class KwArtistListReq {
             params.put("pn", page);
             params.put("rn", limit);
             params.put("httpsStatus", 1);
-            HttpResponse resp = SdkCommon.kwRequest(ALL_ARTISTS_LIST_KW_API)
+            String artistInfoBody = SdkCommon.kwRequest(ALL_ARTISTS_LIST_KW_API)
                     .queryParams(params)
                     .referer(StringUtil.notEmpty(sp[1]) ? "https://kuwo.cn/singers" : "")
-                    .execute();
-            if (resp.isSuccessful()) {
-                String artistInfoBody = resp.body();
+                    .executeAsStrIfSuccessful();
+            if (artistInfoBody != null) {
                 JSONObject artistInfoJson = JSONObject.parseObject(artistInfoBody);
                 JSONObject data = artistInfoJson.getJSONObject("data");
                 t = data.getIntValue("total");

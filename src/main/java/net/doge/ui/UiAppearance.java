@@ -31,6 +31,7 @@ public final class UiAppearance {
     private final Set<Component> visited = Collections.newSetFromMap(new IdentityHashMap<>());
     private final Font previous;
     private ThemeColors colors;
+    private ThemeColors previousPalette;
 
     // 未展示的页面、弹出菜单可能暂时不在窗口树上，弱引用不延长其生命周期
     public static synchronized void track(JComponent component) {
@@ -47,7 +48,13 @@ public final class UiAppearance {
     }
 
     public static void applyTheme(ThemeColors colors, Component... roots) {
+        changeTheme(ThemeManager.target(), colors, roots);
+    }
+
+    // 仅对上一次调色板中的颜色实例保留其角色，相同 RGB 的独立颜色仍按正文处理。
+    public static void changeTheme(ThemeColors before, ThemeColors colors, Component... roots) {
         UiAppearance change = new UiAppearance(null);
+        change.previousPalette = before;
         change.colors = colors;
         change.walk(roots);
     }
@@ -68,10 +75,21 @@ public final class UiAppearance {
         }
     }
 
-    // 保留未挂到当前窗口的页面，并跳过非主题图片
+    // 区分正文、说明、强调和错误提示，避免一次通用刷新抹掉文字层级。
+    private Color foreground(Component c) {
+        Color previous = c.getForeground();
+        if (previous == previousPalette.secondary) return colors.secondary;
+        if (previous == previousPalette.tertiary) return colors.tertiary;
+        if (previous == previousPalette.accent) return colors.accent;
+        if (previous == previousPalette.error) return colors.error;
+        if (previous == previousPalette.disabled) return colors.disabled;
+        if (previous == previousPalette.icon) return colors.icon;
+        return colors.text;
+    }
+
     private void recolor(Component c) {
         if (c instanceof JLabel || c instanceof AbstractButton || c instanceof JComboBox || c instanceof JToolTip || c instanceof JSlider)
-            c.setForeground(colors.text);
+            c.setForeground(foreground(c));
         if (c instanceof JLabel) {
             JLabel label = (JLabel) c;
             if (label.getIcon() instanceof ThemeIcon) label.setIcon(((ThemeIcon) label.getIcon()).tint(colors.icon));
@@ -86,7 +104,7 @@ public final class UiAppearance {
                 button.setSelectedIcon(((ThemeIcon) button.getSelectedIcon()).tint(colors.accent));
             if (button instanceof CustomCheckBox) ((CustomCheckBox) button).updateIconTheme();
             if (button instanceof CustomMenuItem && button.getUI() instanceof CustomMenuItemUI)
-                ((CustomMenuItemUI) button.getUI()).refreshColors();
+                ((CustomMenuItemUI) button.getUI()).refreshColors(colors);
             if (button instanceof CustomRadioButtonMenuItem) ((CustomRadioButtonMenuItem) button).updateIconTheme();
             else if (button instanceof CustomCheckBoxMenuItem) ((CustomCheckBoxMenuItem) button).updateIconTheme();
             else if (button instanceof NavigationButton)
@@ -98,26 +116,31 @@ public final class UiAppearance {
             }
         } else if (c instanceof javax.swing.text.JTextComponent) {
             javax.swing.text.JTextComponent field = (javax.swing.text.JTextComponent) c;
-            if (field instanceof CustomTextField) ((CustomTextField) field).updateTheme();
+            if (field instanceof CustomTextField) ((CustomTextField) field).updateTheme(colors);
             else field.setForeground(colors.text);
             field.setCaretColor(colors.text);
             field.setDisabledTextColor(colors.disabled);
-            TextSelectionTheme.apply(field);
+            TextSelectionTheme.apply(field, colors);
         } else if (c instanceof JList) {
             JList<?> list = (JList<?>) c;
-            list.setForeground(colors.text);
-            list.setSelectionForeground(colors.selectionText);
-            list.setSelectionBackground(colors.selection);
-            if (list.getCellRenderer() instanceof ListCellView) {
-                ListCellView view = (ListCellView) list.getCellRenderer();
-                view.setForeColor(colors.text);
-                view.setSelectedColor(colors.accent);
-                view.setIconColor(colors.icon);
-                view.setTextColor(colors.text);
-            }
+            applyListTheme(list, colors);
         } else if (c instanceof JTabbedPane) {
             JTabbedPane tabs = (JTabbedPane) c;
             for (int i = 0; i < tabs.getTabCount(); i++) visit(tabs.getTabComponentAt(i));
+        }
+    }
+
+    // 新建、替换渲染器和切换主题时使用同一套列表色与图标缓存刷新逻辑。
+    public static void applyListTheme(JList<?> list, ThemeColors colors) {
+        list.setForeground(colors.text);
+        list.setSelectionForeground(colors.selectionText);
+        list.setSelectionBackground(colors.selection);
+        if (list.getCellRenderer() instanceof ListCellView) {
+            ListCellView view = (ListCellView) list.getCellRenderer();
+            view.setForeColor(colors.text);
+            view.setSelectedColor(colors.accent);
+            view.setIconColor(colors.icon);
+            view.setTextColor(colors.text);
         }
     }
 

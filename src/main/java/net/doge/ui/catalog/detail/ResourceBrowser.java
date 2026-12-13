@@ -6,6 +6,7 @@ import net.doge.catalog.model.base.NetResource;
 import net.doge.catalog.query.CommonResult;
 import net.doge.i18n.I18n;
 import net.doge.infra.log.LogUtil;
+import net.doge.ui.catalog.ArtistChooser;
 import net.doge.ui.catalog.renderer.ItemRecommendListRenderer;
 import net.doge.ui.theme.ThemeIcon;
 import net.doge.ui.theme.ThemeManager;
@@ -40,6 +41,8 @@ import static net.doge.ui.catalog.detail.ResourceHistory.*;
 // 一个详情入口拥有一个浏览器，负责局部导航、分页、查询及共享曲目列表的交接。
 public final class ResourceBrowser implements AutoCloseable {
     public interface Actions {
+        void findContributor(String name, boolean user);
+
         void queue(List<NetMusicInfo> tracks, boolean play);
 
         void video(NetMvInfo item);
@@ -253,6 +256,7 @@ public final class ResourceBrowser implements AutoCloseable {
         Rectangle origin = ResourcePage.coverOrigin(cards, item);
         save();
         if (!history.push(item, 0)) return;
+        history.current().fromCard = origin != null;
         cancelRequest();
         showEntry();
         page.animateCover(origin);
@@ -261,17 +265,13 @@ public final class ResourceBrowser implements AutoCloseable {
     // 详情内的关联跳转不改变主导航。没有稳定 ID 时交给现有搜索入口。
     public boolean related(NetMusicInfo track, boolean artist) {
         if (closed || !bound || track == null || !page.isShowing() || songs.getModel() != model) return false;
-        String id = artist ? track.getArtistId() : track.getAlbumId();
+        if (artist) {
+            contributor(track.getSource(), track.getArtist(), track.getArtistId(), track.isProgram());
+            return true;
+        }
+        String id = track.getAlbumId();
         if (id == null || id.trim().isEmpty() || "0".equals(id) || id.matches(".*[,;/、].*")) return false;
-        if (artist && track.isProgram()) {
-            NetUserInfo user = new NetUserInfo();
-            user.setSource(track.getSource());
-            user.setId(id);
-            user.setName(track.getArtist());
-            deeper(user);
-        } else if (artist) {
-            artist(track.getSource(), id, track.getArtist());
-        } else if (track.isProgram()) {
+        if (track.isProgram()) {
             NetRadioInfo radio = new NetRadioInfo();
             radio.setSource(track.getSource());
             radio.setId(id);
@@ -289,18 +289,33 @@ public final class ResourceBrowser implements AutoCloseable {
         return true;
     }
 
-    private void artist(int source, String id, String name) {
-        NetArtistInfo artist = new NetArtistInfo();
-        artist.setSource(source);
-        artist.setId(id);
-        artist.setName(name);
-        deeper(artist);
+    // 在当前详情历史栈中进入选定的歌手或作者，返回时恢复原列表。
+    private void contributor(int source, String names, String ids, boolean user) {
+        Entry parent = history.current();
+        ArtistChooser.choose(page, names, ids, user, credit -> {
+            if (closed || !page.isShowing() || history.current() != parent) return;
+            if (!ArtistCredits.validId(credit.ids)) {
+                actions.findContributor(credit.names, user);
+            } else if (user) {
+                NetUserInfo author = new NetUserInfo();
+                author.setSource(source);
+                author.setId(credit.ids);
+                author.setName(credit.names);
+                deeper(author);
+            } else {
+                NetArtistInfo artist = new NetArtistInfo();
+                artist.setSource(source);
+                artist.setId(credit.ids);
+                artist.setName(credit.names);
+                deeper(artist);
+            }
+        });
     }
 
     void creator() {
         if (history.current().item instanceof NetAlbumInfo) {
             NetAlbumInfo album = (NetAlbumInfo) history.current().item;
-            if (album.hasArtistId()) artist(album.getSource(), album.getArtistId(), album.getArtist());
+            contributor(album.getSource(), album.getArtist(), album.getArtistId(), album.isPhoto());
         } else if (history.current().item instanceof NetPlaylistInfo) {
             NetPlaylistInfo list = (NetPlaylistInfo) history.current().item;
             if (list.hasCreatorId()) {
@@ -314,7 +329,9 @@ public final class ResourceBrowser implements AutoCloseable {
     }
 
     public boolean back() {
-        if (closed || !history.back()) return false;
+        if (closed || !history.nested()) return false;
+        if (history.current().fromCard) page.returnCover(cards);
+        history.back();
         cancelRequest();
         showEntry();
         return true;

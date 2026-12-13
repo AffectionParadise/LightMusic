@@ -14,6 +14,8 @@ import static net.doge.config.keys.WindowKeys.*;
 
 // 窗口、显示偏好和快捷键的文件格式。由界面传入尺寸及关闭选项的有效范围。
 public final class WindowConfig {
+    public int miniWidth, miniEdge, miniPosition;
+    public boolean miniPin, miniHide, miniLyric;
     public int windowSize, currCloseWindowOption, miniX, miniY;
     public boolean autoUpdate, keyEnabled, showTotal, videoTimeElapsedMode, videoOnly, resumeAfterVideo;
     public boolean showTabText, showSheetButton, showFobButton, compactLists, reduceListMotion;
@@ -41,6 +43,12 @@ public final class WindowConfig {
         values.albumCoverJellyEnabled = ConfigValues.flag(config, ALBUM_COVER_JELLY_ENABLED, true);
         values.albumCoverTiltEnabled = ConfigValues.flag(config, ALBUM_COVER_TILT_ENABLED, true);
         values.compactLists = ConfigValues.flag(config, COMPACT_LISTS, false);
+        values.miniWidth = ConfigValues.bounded(config, MINI_WIDTH, 460, 340, 640);
+        values.miniPin = ConfigValues.flag(config, MINI_PIN, true);
+        values.miniHide = ConfigValues.flag(config, MINI_HIDE, true);
+        values.miniLyric = ConfigValues.flag(config, MINI_LYRIC, false);
+        values.miniEdge = ConfigValues.index(config, MINI_EDGE, 0, 5);
+        values.miniPosition = ConfigValues.bounded(config, MINI_POSITION, 500, 0, 1000);
         values.miniX = ConfigValues.integer(config, MINIX, -0x3f3f3f3f);
         values.miniY = ConfigValues.integer(config, MINIY, -0x3f3f3f3f);
         values.showTotal = ConfigValues.flag(config, TIME_ELAPSED_MODE, true);
@@ -68,6 +76,12 @@ public final class WindowConfig {
         config.put(ALBUM_COVER_JELLY_ENABLED, albumCoverJellyEnabled);
         config.put(ALBUM_COVER_TILT_ENABLED, albumCoverTiltEnabled);
         config.put(COMPACT_LISTS, compactLists);
+        config.put(MINI_WIDTH, miniWidth);
+        config.put(MINI_PIN, miniPin);
+        config.put(MINI_HIDE, miniHide);
+        config.put(MINI_LYRIC, miniLyric);
+        config.put(MINI_EDGE, miniEdge);
+        config.put(MINI_POSITION, miniPosition);
         config.put(MINIX, miniX);
         config.put(MINIY, miniY);
         config.put(TIME_ELAPSED_MODE, showTotal);

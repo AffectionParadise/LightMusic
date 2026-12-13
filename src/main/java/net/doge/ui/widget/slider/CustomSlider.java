@@ -1,5 +1,6 @@
 package net.doge.ui.widget.slider;
 
+import net.doge.ui.UiAppearance;
 import lombok.Getter;
 import net.doge.ui.widget.base.ExtendedOpacitySupported;
 import net.doge.ui.widget.border.HDEmptyBorder;
@@ -27,6 +28,7 @@ public class CustomSlider extends JSlider implements ExtendedOpacitySupported {
     }
 
     private void init() {
+        UiAppearance.track(this);
         setOpaque(false);
         setFocusable(false);
         setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));

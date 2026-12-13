@@ -1,5 +1,6 @@
 package net.doge.ui.widget.panel;
 
+import net.doge.util.core.math.MathUtil;
 import net.doge.ui.playback.FloatingPlaybackBar;
 import net.doge.ui.theme.ThemeManager;
 import net.doge.infra.image.ColorUtil;
@@ -217,7 +218,7 @@ public final class FrostedSurface {
         double value = ThemeManager.displayed().opacity + (ThemeManager.glass - 1) * .18;
         if (!content) value += .18;
         if (ThemeManager.target().light) value += .08;
-        return (float) Math.max(.08, Math.min(.96, value));
+        return (float) MathUtil.clamp(value, .08, .96);
     }
 
     private static Color mix(Color base, Color tint, float amount) {

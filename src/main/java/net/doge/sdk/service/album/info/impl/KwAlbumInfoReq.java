@@ -2,6 +2,7 @@ package net.doge.sdk.service.album.info.impl;
 
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
+import net.doge.catalog.model.ArtistCredits;
 import net.doge.catalog.model.NetAlbumInfo;
 import net.doge.catalog.model.NetMusicInfo;
 import net.doge.catalog.query.CommonResult;
@@ -11,6 +12,7 @@ import net.doge.playback.AudioQuality;
 import net.doge.sdk.common.SdkCommon;
 import net.doge.sdk.common.concurrent.SdkTasks;
 import net.doge.sdk.util.SdkUtil;
+import net.doge.sdk.util.TrackCover;
 import net.doge.util.core.json.JsonUtil;
 
 import java.awt.image.BufferedImage;
@@ -58,8 +60,9 @@ public class KwAlbumInfoReq {
 
         String albumId = albumJson.getString("albumid");
         String name = albumJson.getString("album");
-        String artist = albumJson.getString("artist").replace("&", "、");
-        String artistId = albumJson.getString("artistid");
+        ArtistCredits credits = SdkUtil.parseArtists(albumJson);
+        String artist = credits.names.replace("&", "、");
+        String artistId = credits.ids;
         String publishTime = albumJson.getString("releaseDate");
         String coverImgThumbUrl = albumJson.getString("pic");
         Integer songNum = albumJson.getInteger("total");
@@ -124,8 +127,9 @@ public class KwAlbumInfoReq {
 
             String songId = songJson.getString("rid");
             String name = songJson.getString("name");
-            String artist = songJson.getString("artist").replace("&", "、");
-            String artistId = songJson.getString("artistid");
+            ArtistCredits credits = SdkUtil.parseArtists(songJson);
+            String artist = credits.names.replace("&", "、");
+            String artistId = credits.ids;
             String albumName = songJson.getString("album");
             String albumId = songJson.getString("albumid");
             Double duration = songJson.getDouble("duration");
@@ -133,6 +137,9 @@ public class KwAlbumInfoReq {
             int qualityType;
             if (songJson.getBoolean("hasLossless")) qualityType = AudioQuality.SQ;
             else qualityType = AudioQuality.HQ;
+            String albumThumbUrl = TrackCover.kuwo(songJson);
+            if (albumThumbUrl == null) albumThumbUrl = TrackCover.kuwo(data);
+            albumThumbUrl = TrackCover.fallback(albumThumbUrl, albumInfo.getCoverImgThumbUrl(), albumInfo.getCoverImgUrl());
 
             NetMusicInfo musicInfo = new NetMusicInfo();
             musicInfo.setSource(NetResourceSource.KW);
@@ -142,6 +149,7 @@ public class KwAlbumInfoReq {
             musicInfo.setArtistId(artistId);
             musicInfo.setAlbumName(albumName);
             musicInfo.setAlbumId(albumId);
+            musicInfo.setAlbumThumbUrl(albumThumbUrl);
             musicInfo.setDuration(duration);
             musicInfo.setMvId(mvId);
             musicInfo.setQualityType(qualityType);

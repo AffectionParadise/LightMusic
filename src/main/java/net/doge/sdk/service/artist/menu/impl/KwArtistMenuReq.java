@@ -2,12 +2,12 @@ package net.doge.sdk.service.artist.menu.impl;
 
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
+import net.doge.catalog.model.ArtistCredits;
 import net.doge.catalog.model.NetAlbumInfo;
 import net.doge.catalog.model.NetArtistInfo;
 import net.doge.catalog.model.NetMvInfo;
 import net.doge.catalog.query.CommonResult;
 import net.doge.catalog.source.NetResourceSource;
-import net.doge.infra.http.HttpResponse;
 import net.doge.sdk.common.SdkCommon;
 import net.doge.sdk.common.concurrent.SdkTasks;
 import net.doge.sdk.util.SdkUtil;
@@ -50,12 +50,11 @@ public class KwArtistMenuReq {
         params.put("pn", page);
         params.put("rn", limit);
         params.put("httpsStatus", 1);
-        HttpResponse resp = SdkCommon.kwRequest(ARTIST_ALBUMS_KW_API)
+        String albumInfoBody = SdkCommon.kwRequest(ARTIST_ALBUMS_KW_API)
                 .queryParams(params)
                 .referer("https://kuwo.cn/singer_detail/" + UrlUtil.encodeAll(id) + "/album")
-                .execute();
-        if (resp.isSuccessful()) {
-            String albumInfoBody = resp.body();
+                .executeAsStrIfSuccessful();
+        if (albumInfoBody != null) {
             JSONObject albumInfoJson = JSONObject.parseObject(albumInfoBody);
             JSONObject data = albumInfoJson.getJSONObject("data");
             total = data.getIntValue("total");
@@ -65,8 +64,9 @@ public class KwArtistMenuReq {
 
                 String albumId = albumJson.getString("albumid");
                 String albumName = HtmlUtil.strip(albumJson.getString("album"));
-                String artist = HtmlUtil.strip(albumJson.getString("artist")).replace("&", "、");
-                String artistId = albumJson.getString("artistid");
+                ArtistCredits credits = SdkUtil.parseArtists(albumJson);
+                String artist = HtmlUtil.strip(credits.names).replace("&", "、");
+                String artistId = credits.ids;
                 String publishTime = albumJson.getString("releaseDate");
                 String coverImgThumbUrl = albumJson.getString("pic");
 
@@ -102,12 +102,11 @@ public class KwArtistMenuReq {
         params.put("pn", page);
         params.put("rn", limit);
         params.put("httpsStatus", 1);
-        HttpResponse resp = SdkCommon.kwRequest(ARTIST_MVS_KW_API)
+        String mvInfoBody = SdkCommon.kwRequest(ARTIST_MVS_KW_API)
                 .queryParams(params)
                 .referer("https://kuwo.cn/singer_detail/" + UrlUtil.encodeAll(id) + "/mv")
-                .execute();
-        if (resp.isSuccessful()) {
-            String mvInfoBody = resp.body();
+                .executeAsStrIfSuccessful();
+        if (mvInfoBody != null) {
             JSONObject mvInfoJson = JSONObject.parseObject(mvInfoBody);
             JSONObject data = mvInfoJson.getJSONObject("data");
             total = data.getIntValue("total");
@@ -117,8 +116,9 @@ public class KwArtistMenuReq {
 
                 String mvId = mvJson.getString("id");
                 String mvName = mvJson.getString("name").trim();
-                String artistName = mvJson.getString("artist").replace("&", "、");
-                String creatorId = mvJson.getString("artistid");
+                ArtistCredits mvCredits = SdkUtil.parseArtists(mvJson);
+                String artistName = mvCredits.names.replace("&", "、");
+                String creatorId = mvCredits.ids;
                 String coverImgUrl = mvJson.getString("pic");
                 Long playCount = mvJson.getLong("mvPlayCnt");
                 Double duration = mvJson.getDouble("duration");

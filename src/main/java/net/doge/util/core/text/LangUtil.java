@@ -1,11 +1,13 @@
 package net.doge.util.core.text;
 
 import com.github.houbb.opencc4j.util.ZhConverterUtil;
-import net.doge.util.core.StringUtil;
 import net.doge.util.core.text.comparator.NameComparator;
 
+import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.text.Normalizer;
 import java.util.Locale;
+import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
@@ -14,6 +16,7 @@ import java.util.regex.Pattern;
  * @date 2020/12/15
  */
 public class LangUtil {
+    private static final Pattern COUNT = Pattern.compile("([+-]?(?:\\d{1,3}(?:,\\d{3})+|\\d+)(?:\\.\\d+)?)\\s*([kKwW千万亿]?)\\+?");
     private static final Pattern COMPARISON_PUNCTUATION =
             Pattern.compile("[\\s\\p{Pd}'‘’.,，&\"“”、()（）`~<>|/\\[\\]!！]", Pattern.UNICODE_CHARACTER_CLASS);
 
@@ -25,6 +28,7 @@ public class LangUtil {
      * @return
      */
     public static int compareName(String s1, String s2) {
+        if (s1 == s2) return 0;
         if (s1 == null) return -1;
         if (s2 == null) return 1;
         return NameComparator.getInstance().compare(s1, s2);
@@ -58,8 +62,10 @@ public class LangUtil {
      */
     public static String formatNumber(long n) {
         if (n < 10000) return String.valueOf(n);
-        if (n < 100000000) return String.format("%.1f 万", (double) n / 10000).replace(".0", "");
-        return String.format("%.1f 亿", (double) n / 100000000).replace(".0", "");
+        boolean large = n >= 100000000;
+        String number = BigDecimal.valueOf(n, large ? 8 : 4).setScale(1, RoundingMode.HALF_UP)
+                .stripTrailingZeros().toPlainString();
+        return number + (large ? " 亿" : " 万");
     }
 
     /**
@@ -70,12 +76,16 @@ public class LangUtil {
      */
     public static long parseNumber(String s) {
         if (StringUtil.isEmpty(s)) return 0;
-        if (s.contains("k") || s.contains("千"))
-            return (long) (Double.parseDouble(s.replaceAll("[k千]", "").trim()) * 1000);
-        else if (s.contains("w") || s.contains("万"))
-            return (long) (Double.parseDouble(s.replaceAll("[w万]", "").trim()) * 10000);
-        else if (s.contains("亿")) return (long) (Double.parseDouble(s.replace("亿", "").trim()) * 100000000);
-        return Long.parseLong(s.trim());
+        Matcher match = COUNT.matcher(s.trim().replace('，', ','));
+        if (!match.matches()) return 0;
+        String unit = match.group(2);
+        int power = unit.isEmpty() ? 0 : "亿".equals(unit) ? 8 : "kK千".contains(unit) ? 3 : 4;
+        try {
+            return new BigDecimal(match.group(1).replace(",", "")).movePointRight(power)
+                    .setScale(0, RoundingMode.DOWN).longValueExact();
+        } catch (ArithmeticException e) {
+            return 0;
+        }
     }
 
     /**

@@ -2,10 +2,10 @@ package net.doge.sdk.service.album.search.impl;
 
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
+import net.doge.catalog.model.ArtistCredits;
 import net.doge.catalog.model.NetAlbumInfo;
 import net.doge.catalog.query.CommonResult;
 import net.doge.catalog.source.NetResourceSource;
-import net.doge.infra.http.HttpResponse;
 import net.doge.sdk.common.SdkCommon;
 import net.doge.sdk.common.concurrent.SdkTasks;
 import net.doge.sdk.util.SdkUtil;
@@ -44,11 +44,10 @@ public class KwAlbumSearchReq {
         params.put("pn", page);
         params.put("rn", limit);
         params.put("httpsStatus", 1);
-        HttpResponse resp = SdkCommon.kwRequest(SEARCH_ALBUM_KW_API)
+        String albumInfoBody = SdkCommon.kwRequest(SEARCH_ALBUM_KW_API)
                 .queryParams(params)
-                .execute();
-        if (resp.isSuccessful()) {
-            String albumInfoBody = resp.body();
+                .executeAsStrIfSuccessful();
+        if (albumInfoBody != null) {
             JSONObject albumInfoJson = JSONObject.parseObject(albumInfoBody);
             JSONObject data = albumInfoJson.getJSONObject("data");
             t = data.getIntValue("total");
@@ -58,8 +57,9 @@ public class KwAlbumSearchReq {
 
                 String albumId = albumJson.getString("albumid");
                 String albumName = HtmlUtil.strip(albumJson.getString("album"));
-                String artist = albumJson.getString("artist").replace("&", "、");
-                String artistId = albumJson.getString("artistid");
+                ArtistCredits credits = SdkUtil.parseArtists(albumJson);
+                String artist = credits.names.replace("&", "、");
+                String artistId = credits.ids;
                 String publishTime = albumJson.getString("releaseDate");
                 String coverImgThumbUrl = albumJson.getString("pic");
 

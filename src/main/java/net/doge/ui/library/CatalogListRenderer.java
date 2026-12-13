@@ -46,7 +46,7 @@ public class CatalogListRenderer extends ListCellView {
         }
         int x = scale(54), width = getWidth() - x - scale(12);
         boolean exists = available.get(dir);
-        icon(g, exists ? "action.folder" : "app.info", 23, scale(26), getHeight() / 2, .85f);
+        icon(g, exists ? "action.folder" : "action.missingFolder", 23, scale(26), getHeight() / 2, .85f);
         String name = dir.getName().isEmpty() ? dir.getAbsolutePath() : dir.getName();
         text(g, exists ? name : details(I18n.getText("list.missingFolder"), name), x, scale(20), width, Fonts.NORMAL, 1);
         String path = dir.getAbsolutePath();

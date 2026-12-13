@@ -43,18 +43,14 @@ public class VerticalSliderUI extends FocuslessSliderUI {
      */
     @Override
     public void paintTrack(Graphics g) {
-        Graphics2D g2d = GraphicsUtil.setup(g);
-
-        // 画未填充部分
-        g2d.setColor(ThemeManager.colors().slider);
-        GraphicsUtil.srcOver(g2d, 0.3f);
-        int arc = ScaleUtil.scale(6);
-        g2d.fillRoundRect(trackRect.x + ScaleUtil.scale(9), trackRect.y,
-                trackRect.width - ScaleUtil.scale(14), thumbRect.y - trackRect.y + thumbRect.height / 2, arc, arc);
-        // 画已填充部分
-        GraphicsUtil.srcOver(g2d);
-        g2d.fillRoundRect(trackRect.x + ScaleUtil.scale(9), thumbRect.y + thumbRect.height / 2,
-                trackRect.width - ScaleUtil.scale(14), trackRect.height - thumbRect.y + trackRect.y - thumbRect.height / 2, arc, arc);
+        Graphics2D canvas = GraphicsUtil.setup(g.create());
+        int x = trackRect.x + ScaleUtil.scale(9), width = trackRect.width - ScaleUtil.scale(14);
+        int y = Math.max(trackRect.y, thumbRect.y + thumbRect.height / 2);
+        canvas.setColor(ThemeManager.colors().track);
+        GraphicsUtil.srcOver(canvas, .66f);
+        canvas.fillRoundRect(x, trackRect.y, width, trackRect.height, width, width);
+        paintFilledTrack(canvas, ThemeManager.colors().slider, x, y, width, trackRect.y + trackRect.height - y);
+        canvas.dispose();
     }
 
     @Override

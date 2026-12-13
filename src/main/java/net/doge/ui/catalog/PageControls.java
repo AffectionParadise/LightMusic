@@ -1,8 +1,6 @@
 package net.doge.ui.catalog;
 
 import net.doge.i18n.I18n;
-import net.doge.ui.core.dimension.HDDimension;
-import net.doge.ui.theme.ThemeIcon;
 import net.doge.ui.widget.button.CustomButton;
 import net.doge.ui.widget.dialog.TipDialog;
 import net.doge.ui.widget.textfield.CustomTextField;
@@ -23,10 +21,7 @@ public final class PageControls {
 
     // 只在创建控件时读取图标，沿用公共主题和语言刷新机制。
     private static CustomButton button(String icon, String tip) {
-        CustomButton button = new CustomButton(ThemeIcon.load(icon));
-        button.setPreferredSize(new HDDimension(30, 30));
-        button.setToolTipText(I18n.getText(tip));
-        return button;
+        return CustomButton.icon(icon, tip, 30);
     }
 
     // 按原顺序放入外层流式布局，保留现有的刷新动作与页数文本。

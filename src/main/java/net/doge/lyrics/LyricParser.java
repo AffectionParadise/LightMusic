@@ -1,8 +1,8 @@
 package net.doge.lyrics;
 
-import net.doge.util.core.RegexUtil;
-import net.doge.util.core.StringUtil;
-import net.doge.util.core.array.ArrayUtil;
+import net.doge.util.core.text.RegexUtil;
+import net.doge.util.core.text.StringUtil;
+import net.doge.util.core.collection.ArrayUtil;
 import net.doge.util.media.DurationUtil;
 
 import java.util.ArrayList;

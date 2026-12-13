@@ -2,10 +2,10 @@ package net.doge.sdk.service.mv.search.impl;
 
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
+import net.doge.catalog.model.ArtistCredits;
 import net.doge.catalog.model.NetMvInfo;
 import net.doge.catalog.query.CommonResult;
 import net.doge.catalog.source.NetResourceSource;
-import net.doge.infra.http.HttpResponse;
 import net.doge.sdk.common.SdkCommon;
 import net.doge.sdk.common.concurrent.SdkTasks;
 import net.doge.sdk.util.SdkUtil;
@@ -43,11 +43,10 @@ public class KwMvSearchReq {
         params.put("pn", page);
         params.put("rn", limit);
         params.put("httpsStatus", 1);
-        HttpResponse resp = SdkCommon.kwRequest(SEARCH_MV_KW_API)
+        String mvInfoBody = SdkCommon.kwRequest(SEARCH_MV_KW_API)
                 .queryParams(params)
-                .execute();
-        if (resp.isSuccessful()) {
-            String mvInfoBody = resp.body();
+                .executeAsStrIfSuccessful();
+        if (mvInfoBody != null) {
             JSONObject mvInfoJson = JSONObject.parseObject(mvInfoBody);
             JSONObject data = mvInfoJson.getJSONObject("data");
             t = data.getIntValue("total");
@@ -57,8 +56,9 @@ public class KwMvSearchReq {
 
                 String mvId = mvJson.getString("id");
                 String mvName = mvJson.getString("name").trim();
-                String artistName = mvJson.getString("artist").replace("&", "、");
-                String creatorId = mvJson.getString("artistid");
+                ArtistCredits mvCredits = SdkUtil.parseArtists(mvJson);
+                String artistName = mvCredits.names.replace("&", "、");
+                String creatorId = mvCredits.ids;
                 Long playCount = mvJson.getLong("mvPlayCnt");
                 Double duration = mvJson.getDouble("duration");
                 String coverImgUrl = mvJson.getString("pic");

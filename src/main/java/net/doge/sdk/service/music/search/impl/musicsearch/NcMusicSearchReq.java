@@ -2,6 +2,7 @@ package net.doge.sdk.service.music.search.impl.musicsearch;
 
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
+import net.doge.catalog.model.ArtistCredits;
 import net.doge.catalog.model.NetMusicInfo;
 import net.doge.catalog.query.CommonResult;
 import net.doge.infra.http.constant.Method;
@@ -10,6 +11,7 @@ import net.doge.sdk.common.SdkCommon;
 import net.doge.sdk.provider.nc.NcReqOptEnum;
 import net.doge.sdk.provider.nc.NcReqOptsBuilder;
 import net.doge.sdk.util.SdkUtil;
+import net.doge.sdk.util.TrackCover;
 import net.doge.util.core.PageUtil;
 import net.doge.util.core.json.JsonUtil;
 import net.doge.util.core.text.HtmlUtil;
@@ -54,12 +56,13 @@ public class NcMusicSearchReq {
             if (JsonUtil.notEmpty(songArray)) {
                 for (int i = 0, len = songArray.size(); i < len; i++) {
                     JSONObject songJson = songArray.getJSONObject(i);
-                    JSONObject albumJson = songJson.getJSONObject("al");
+                    JSONObject albumJson = SdkUtil.optionalObject(songJson, "al");
 
                     String songId = songJson.getString("id");
                     String songName = songJson.getString("name").trim();
-                    String artist = SdkUtil.parseArtist(songJson);
-                    String artistId = SdkUtil.parseArtistId(songJson);
+                    ArtistCredits songJsonCredits = SdkUtil.parseArtists(songJson);
+                    String artist = songJsonCredits.names;
+                    String artistId = songJsonCredits.ids;
                     String albumName = albumJson.getString("name");
                     String albumId = albumJson.getString("id");
                     Double duration = songJson.getDouble("dt") / 1000;
@@ -70,6 +73,7 @@ public class NcMusicSearchReq {
                     else if (JsonUtil.notEmpty(songJson.getJSONObject("h"))) qualityType = AudioQuality.HQ;
                     else if (JsonUtil.notEmpty(songJson.getJSONObject("m"))) qualityType = AudioQuality.MQ;
                     else if (JsonUtil.notEmpty(songJson.getJSONObject("l"))) qualityType = AudioQuality.LQ;
+                    String albumThumbUrl = TrackCover.netease(songJson, albumJson);
 
                     NetMusicInfo musicInfo = new NetMusicInfo();
                     musicInfo.setId(songId);
@@ -78,7 +82,7 @@ public class NcMusicSearchReq {
                     musicInfo.setArtistId(artistId);
                     musicInfo.setAlbumName(albumName);
                     musicInfo.setAlbumId(albumId);
-                    musicInfo.setAlbumThumbUrl(albumJson.getString("picUrl"));
+                    musicInfo.setAlbumThumbUrl(albumThumbUrl);
                     musicInfo.setDuration(duration);
                     musicInfo.setMvId(mvId);
                     musicInfo.setQualityType(qualityType);
@@ -109,12 +113,13 @@ public class NcMusicSearchReq {
             if (JsonUtil.notEmpty(songs)) {
                 for (int i = 0, len = songs.size(); i < len; i++) {
                     JSONObject songJson = songs.getJSONObject(i);
-                    JSONObject albumJson = songJson.getJSONObject("al");
+                    JSONObject albumJson = SdkUtil.optionalObject(songJson, "al");
 
                     String songId = songJson.getString("id");
                     String songName = songJson.getString("name").trim();
-                    String artist = SdkUtil.parseArtist(songJson);
-                    String artistId = SdkUtil.parseArtistId(songJson);
+                    ArtistCredits songJsonCredits = SdkUtil.parseArtists(songJson);
+                    String artist = songJsonCredits.names;
+                    String artistId = songJsonCredits.ids;
                     String albumName = albumJson.getString("name");
                     String albumId = albumJson.getString("id");
                     Double duration = songJson.getDouble("dt") / 1000;
@@ -135,6 +140,7 @@ public class NcMusicSearchReq {
                         }
                         lyricMatch = HtmlUtil.strip(sj.toString());
                     }
+                    String albumThumbUrl = TrackCover.netease(songJson, albumJson);
 
                     NetMusicInfo musicInfo = new NetMusicInfo();
                     musicInfo.setId(songId);
@@ -143,7 +149,7 @@ public class NcMusicSearchReq {
                     musicInfo.setArtistId(artistId);
                     musicInfo.setAlbumName(albumName);
                     musicInfo.setAlbumId(albumId);
-                    musicInfo.setAlbumThumbUrl(albumJson.getString("picUrl"));
+                    musicInfo.setAlbumThumbUrl(albumThumbUrl);
                     musicInfo.setDuration(duration);
                     musicInfo.setMvId(mvId);
                     musicInfo.setQualityType(qualityType);
@@ -178,7 +184,7 @@ public class NcMusicSearchReq {
                 JSONObject programJson = songArray.getJSONObject(i).getJSONObject("baseInfo");
                 JSONObject mainSongJson = programJson.getJSONObject("mainSong");
                 JSONObject djJson = programJson.getJSONObject("dj");
-                JSONObject radioJson = programJson.getJSONObject("radio");
+                JSONObject radioJson = SdkUtil.optionalObject(programJson, "radio");
 
                 String programId = programJson.getString("id");
                 String songId = mainSongJson.getString("id");
@@ -188,6 +194,7 @@ public class NcMusicSearchReq {
                 String albumName = radioJson.getString("name");
                 String albumId = radioJson.getString("id");
                 Double duration = mainSongJson.getDouble("duration") / 1000;
+                String albumThumbUrl = TrackCover.neteaseProgram(programJson, radioJson);
 
                 NetMusicInfo musicInfo = new NetMusicInfo();
                 musicInfo.setProgramId(programId);
@@ -197,6 +204,7 @@ public class NcMusicSearchReq {
                 musicInfo.setArtistId(artistId);
                 musicInfo.setAlbumName(albumName);
                 musicInfo.setAlbumId(albumId);
+                musicInfo.setAlbumThumbUrl(albumThumbUrl);
                 musicInfo.setDuration(duration);
 
                 r.add(musicInfo);

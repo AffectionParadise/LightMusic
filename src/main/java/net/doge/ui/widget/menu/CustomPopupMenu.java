@@ -30,9 +30,9 @@ public class CustomPopupMenu extends JPopupMenu implements ExtendedOpacitySuppor
     private final PopupHost host;
 
     // 最大阴影透明度
-    private final int TOP_OPACITY = Math.min(100, ScaleUtil.scale(30));
+    private static final int TOP_OPACITY = Math.min(100, ScaleUtil.scale(30));
     // 阴影大小像素
-    private final int pixels = ScaleUtil.scale(10);
+    private static final int SHADOW = ScaleUtil.scale(10);
 
     public CustomPopupMenu(PopupHost host) {
         this.host = host;
@@ -40,13 +40,15 @@ public class CustomPopupMenu extends JPopupMenu implements ExtendedOpacitySuppor
         init();
     }
 
-    private void init() {
-        setOpaque(false);
-        // 重量级弹出，刷新时不会带动主界面重绘
-        setLightWeightPopupEnabled(false);
-        // 阴影边框
-        setBorder(new EmptyBorder(pixels, pixels, pixels, pixels));
+    // 共享菜单表面尺寸，保留各入口原有的轻量弹出策略。
+    static void style(JPopupMenu popup, boolean lightweight) {
+        popup.setOpaque(false);
+        popup.setLightWeightPopupEnabled(lightweight);
+        popup.setBorder(new EmptyBorder(SHADOW, SHADOW, SHADOW, SHADOW));
+    }
 
+    private void init() {
+        style(this, false);
         fadingInTimer = new Timer(10, e -> {
             // 淡入
             float opacity = Math.min(1f, extendedOpacity + 0.1f);
@@ -126,15 +128,20 @@ public class CustomPopupMenu extends JPopupMenu implements ExtendedOpacitySuppor
 
     @Override
     protected void paintComponent(Graphics g) {
+        paintSurface(g, this, extendedOpacity);
+    }
+
+    // JMenu 自带的弹出层也使用主题背景和同一套阴影。
+    static void paintSurface(Graphics g, JComponent menu, float opacity) {
         Graphics2D g2d = GraphicsUtil.setup(g.create());
-        int w = getWidth(), h = getHeight();
+        int w = menu.getWidth(), h = menu.getHeight();
         g2d.setColor(ThemeManager.colors().elevated);
-        GraphicsUtil.srcOver(g2d, extendedOpacity);
+        GraphicsUtil.srcOver(g2d, opacity);
         int arc = ScaleUtil.scale(10);
-        g2d.fillRoundRect(pixels, pixels, w - 2 * pixels, h - 2 * pixels, arc, arc);
+        g2d.fillRoundRect(SHADOW, SHADOW, w - 2 * SHADOW, h - 2 * SHADOW, arc, arc);
         // 画边框阴影
-        int step = TOP_OPACITY / pixels;
-        for (int i = 0; i < pixels; i++) {
+        int step = TOP_OPACITY / SHADOW;
+        for (int i = 0; i < SHADOW; i++) {
             g2d.setColor(ColorUtil.deriveAlpha(Colors.BLACK, step * i));
             g2d.drawRoundRect(i, i, w - i * 2, h - i * 2, arc, arc);
         }

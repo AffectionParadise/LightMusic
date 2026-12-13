@@ -17,7 +17,7 @@ import net.doge.sdk.common.SdkCommon;
 import net.doge.catalog.query.CommonResult;
 import net.doge.sdk.util.SdkUtil;
 import net.doge.util.core.PageUtil;
-import net.doge.util.core.StringUtil;
+import net.doge.util.core.text.StringUtil;
 import net.doge.infra.http.HttpRequest;
 import net.doge.util.core.json.JsonUtil;
 import net.doge.util.core.time.TimeUtil;

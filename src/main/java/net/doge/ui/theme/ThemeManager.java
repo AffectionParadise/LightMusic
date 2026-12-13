@@ -288,13 +288,14 @@ public final class ThemeManager {
 
     private static void publish(Theme theme, int duration) {
         Theme previous = displayed;
+        ThemeColors previousPalette = previous.palette();
         ThemeColors old = colors(), target = resolve(theme);
         transition.stop();
         displayed = theme;
         if (previous != theme && previous != current()) previous.releaseImage();
         theme.setPalette(target);
         if (frame == null) return;
-        frame.applyTheme(target);
+        frame.applyTheme(previousPalette, target);
         transition.start(frame, old, target, reduceMotion || !frame.isShowing() ? 0 : duration);
     }
 }

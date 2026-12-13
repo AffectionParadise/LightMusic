@@ -22,7 +22,7 @@ import net.doge.ui.widget.panel.CustomPanel;
 import net.doge.ui.widget.textfield.CustomTextField;
 import net.doge.ui.widget.textfield.filter.LimitedDocumentFilter;
 import net.doge.util.core.PageUtil;
-import net.doge.util.core.StringUtil;
+import net.doge.util.core.text.StringUtil;
 import net.doge.util.core.collection.ListUtil;
 
 import javax.swing.*;

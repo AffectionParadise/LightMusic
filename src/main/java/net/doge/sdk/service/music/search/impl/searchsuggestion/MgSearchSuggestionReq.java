@@ -2,7 +2,6 @@ package net.doge.sdk.service.music.search.impl.searchsuggestion;
 
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
-import net.doge.infra.http.HttpResponse;
 import net.doge.sdk.common.SdkCommon;
 
 import java.util.ArrayList;
@@ -35,11 +34,11 @@ public class MgSearchSuggestionReq {
 
         Map<String, Object> params = new HashMap<>();
         params.put("text", keyword);
-        HttpResponse resp = SdkCommon.kwRequest(SEARCH_SUGGESTION_MG_API)
+        String responseBody = SdkCommon.kwRequest(SEARCH_SUGGESTION_MG_API)
                 .queryParams(params)
-                .execute();
-        if (resp.isSuccessful()) {
-            JSONObject searchSuggestionJson = JSONObject.parseObject(resp.body());
+                .executeAsStrIfSuccessful();
+        if (responseBody != null) {
+            JSONObject searchSuggestionJson = JSONObject.parseObject(responseBody);
             JSONArray data = searchSuggestionJson.getJSONObject("data").getJSONArray("songList");
             for (int i = 0, len = data.size(); i < len; i++) {
                 r.add(data.getJSONObject(i).getString("songName"));

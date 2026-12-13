@@ -10,7 +10,7 @@ import net.doge.i18n.I18n;
 import net.doge.infra.http.HttpRequest;
 import net.doge.sdk.common.concurrent.SdkTasks;
 import net.doge.sdk.util.SdkUtil;
-import net.doge.util.core.StringUtil;
+import net.doge.util.core.text.StringUtil;
 import net.doge.util.core.json.JsonUtil;
 import net.doge.util.core.net.UrlUtil;
 import net.doge.util.core.time.TimeUtil;

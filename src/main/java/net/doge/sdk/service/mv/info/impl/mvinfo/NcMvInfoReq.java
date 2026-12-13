@@ -1,6 +1,7 @@
 package net.doge.sdk.service.mv.info.impl.mvinfo;
 
 import com.alibaba.fastjson2.JSONObject;
+import net.doge.catalog.model.ArtistCredits;
 import net.doge.catalog.model.NetMvInfo;
 import net.doge.infra.http.constant.Method;
 import net.doge.sdk.common.SdkCommon;
@@ -38,8 +39,9 @@ public class NcMvInfoReq {
         JSONObject mvJson = JSONObject.parseObject(mvBody);
         JSONObject data = mvJson.getJSONObject("data");
         String name = data.getString("name").trim();
-        String artist = SdkUtil.parseArtist(data);
-        String creatorId = SdkUtil.parseArtistId(data);
+        ArtistCredits dataCredits = SdkUtil.parseArtists(data);
+        String artist = dataCredits.names;
+        String creatorId = dataCredits.ids;
         Long playCount = data.getLong("playCount");
         Double duration = data.getDouble("duration") / 1000;
         String pubTime = data.getString("publishTime");

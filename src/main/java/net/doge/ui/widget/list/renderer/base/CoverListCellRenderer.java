@@ -1,5 +1,6 @@
 package net.doge.ui.widget.list.renderer.base;
 
+import net.doge.ui.core.animation.CoverMotion;
 import net.doge.catalog.model.*;
 import net.doge.catalog.model.base.NetResource;
 import net.doge.ui.catalog.CatalogText;
@@ -26,6 +27,7 @@ public abstract class CoverListCellRenderer extends ListCellView {
         final BufferedImage image;
         final String placeholder, title, plays;
         private final String[] fields;
+        String titleIcon;
 
         public Card(BufferedImage image, String placeholder, String title, String... fields) {
             this(image, placeholder, title, null, fields);
@@ -40,6 +42,12 @@ public abstract class CoverListCellRenderer extends ListCellView {
         }
 
         // 按实际字宽逐项装入当前行，跳过缺失字段，超长单项交由文本渲染器截断。
+        // 可选标识跟随标题，保留统计字段的完整行宽。
+        public Card withTitleIcon(String key) {
+            titleIcon = key;
+            return this;
+        }
+
         String[] rows(FontMetrics metrics, int width, int limit) {
             String[] rows = new String[limit];
             String separator = "  ·  ";
@@ -128,9 +136,11 @@ public abstract class CoverListCellRenderer extends ListCellView {
         boolean horizontal = type == ListLayoutMetrics.RANK || type == ListLayoutMetrics.SHEET;
         boolean round = item instanceof NetArtistInfo || item instanceof NetUserInfo;
         Rectangle art = artBounds(getWidth(), type);
-        artwork(g, art, data.image, data.placeholder, round, CustomList.isReduceMotion() ? 1 : 1 + .035f * hover);
+        boolean moving = CoverMotion.hidden(owner, item);
+        if (!moving)
+            artwork(g, art, data.image, data.placeholder, round, CustomList.isReduceMotion() ? 1 : 1 + .035f * hover);
         // 遮罩覆盖整个可见封面，圆形头像与圆角封面使用各自的轮廓。
-        if (hover > 0 && (owner.supports(ListAction.PLAY) || owner.supports(ListAction.FAVORITE))) {
+        if (!moving && hover > 0 && (owner.supports(ListAction.PLAY) || owner.supports(ListAction.FAVORITE))) {
             int arc = round ? art.width : Math.min(scale(20), art.height / 3);
             ink(g, Color.BLACK, .16f * hover);
             g.fillRoundRect(art.x, art.y, art.width, art.height, arc, arc);
@@ -139,10 +149,11 @@ public abstract class CoverListCellRenderer extends ListCellView {
         int w = horizontal ? getWidth() - x - scale(12) : art.width;
         int y = horizontal ? scale(27) : art.y + art.height + scale(18);
         int align = round ? CENTER : LEFT;
-        line(g, data.title, x, y, w, Fonts.NAVIGATION, textColor, 1, align);
+        line(g, data.title, x, y, w, Fonts.NAVIGATION, textColor, 1, align, data.titleIcon);
         String[] rows = data.rows(g.getFontMetrics(Fonts.NORMAL_TINY), w, horizontal ? 3 : 2);
         for (int i = 0; i < rows.length && rows[i] != null; i++)
             line(g, rows[i], x, y + scale(22 + 20 * i), w, Fonts.NORMAL_TINY, textColor, i == 0 ? .78f : .64f, align);
+        if (moving) return;
         if (!data.plays.isEmpty()) paintPlays(g, art, data.plays);
         if (hover > 0) {
             if (owner.supports(ListAction.PLAY))

@@ -2,6 +2,7 @@ package net.doge.sdk.service.playlist.info.impl;
 
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
+import net.doge.catalog.model.ArtistCredits;
 import net.doge.catalog.model.NetMusicInfo;
 import net.doge.catalog.model.NetPlaylistInfo;
 import net.doge.catalog.query.CommonResult;
@@ -12,7 +13,8 @@ import net.doge.sdk.common.concurrent.SdkTasks;
 import net.doge.sdk.provider.nc.NcReqOptEnum;
 import net.doge.sdk.provider.nc.NcReqOptsBuilder;
 import net.doge.sdk.util.SdkUtil;
-import net.doge.util.core.StringUtil;
+import net.doge.sdk.util.TrackCover;
+import net.doge.util.core.text.StringUtil;
 import net.doge.util.core.json.JsonUtil;
 
 import java.awt.image.BufferedImage;
@@ -132,12 +134,13 @@ public class NcPlaylistInfoReq {
         JSONArray songArray = playlistInfoJson.getJSONArray("songs");
         for (int i = 0, len = songArray.size(); i < len; i++) {
             JSONObject songJson = songArray.getJSONObject(i);
-            JSONObject albumJson = songJson.getJSONObject("al");
+            JSONObject albumJson = SdkUtil.optionalObject(songJson, "al");
 
             String songId = songJson.getString("id");
             String name = songJson.getString("name").trim();
-            String artist = SdkUtil.parseArtist(songJson);
-            String artistId = SdkUtil.parseArtistId(songJson);
+            ArtistCredits songJsonCredits = SdkUtil.parseArtists(songJson);
+            String artist = songJsonCredits.names;
+            String artistId = songJsonCredits.ids;
             String albumName = albumJson.getString("name");
             String albumId = albumJson.getString("id");
             Double duration = songJson.getDouble("dt") / 1000;
@@ -148,6 +151,7 @@ public class NcPlaylistInfoReq {
             else if (JsonUtil.notEmpty(songJson.getJSONObject("h"))) qualityType = AudioQuality.HQ;
             else if (JsonUtil.notEmpty(songJson.getJSONObject("m"))) qualityType = AudioQuality.MQ;
             else if (JsonUtil.notEmpty(songJson.getJSONObject("l"))) qualityType = AudioQuality.LQ;
+            String albumThumbUrl = TrackCover.netease(songJson, albumJson);
 
             NetMusicInfo musicInfo = new NetMusicInfo();
             musicInfo.setId(songId);
@@ -156,7 +160,7 @@ public class NcPlaylistInfoReq {
             musicInfo.setArtistId(artistId);
             musicInfo.setAlbumName(albumName);
             musicInfo.setAlbumId(albumId);
-            musicInfo.setAlbumThumbUrl(albumJson.getString("picUrl"));
+            musicInfo.setAlbumThumbUrl(albumThumbUrl);
             musicInfo.setDuration(duration);
             musicInfo.setMvId(mvId);
             musicInfo.setQualityType(qualityType);

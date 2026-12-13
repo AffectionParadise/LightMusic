@@ -28,10 +28,12 @@ public class LocalPlaylistListRenderer extends ListCellView {
         int y = getHeight() / 2, x = getWidth() - scale(12) - toggle.getIconWidth();
         icon(g, "media.playlist", 20, scale(23), y, .86f);
         int tracks = playlist.getTracks().size();
-        int countWidth = tracks > 0 ? scale(56) : 0;
-        text(g, playlist.getName(), scale(44), y, x - scale(56) - countWidth, Fonts.NORMAL, 1);
+        String count = tracks > 0 ? Integer.toString(tracks) : "";
+        int countWidth = g.getFontMetrics(Fonts.NORMAL_TINY).stringWidth(count);
+        int end = x - scale(12) - countWidth;
+        text(g, playlist.getName(), scale(44), y, Math.max(0, end - scale(tracks > 0 ? 54 : 44)), Fonts.NORMAL, 1);
         if (tracks > 0)
-            line(g, Integer.toString(tracks), x - scale(64), y, scale(50), Fonts.NORMAL_TINY, textColor, .7f, RIGHT);
+            line(g, count, end, y, countWidth, Fonts.NORMAL_TINY, textColor, .7f, RIGHT);
         g.setComposite(AlphaComposite.SrcOver.derive(getExtendedOpacity()));
         toggle.paintProgress(this, g, x, y - toggle.getIconHeight() / 2, owner.toggleProgress(row, entry.isSelected()));
     }

@@ -2,6 +2,7 @@ package net.doge.sdk.service.artist.info.impl;
 
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
+import net.doge.catalog.model.ArtistCredits;
 import net.doge.catalog.model.NetArtistInfo;
 import net.doge.catalog.model.NetMusicInfo;
 import net.doge.catalog.query.CommonResult;
@@ -10,6 +11,7 @@ import net.doge.playback.AudioQuality;
 import net.doge.sdk.common.SdkCommon;
 import net.doge.sdk.common.concurrent.SdkTasks;
 import net.doge.sdk.util.SdkUtil;
+import net.doge.sdk.util.TrackCover;
 import net.doge.util.core.json.JsonUtil;
 
 import java.awt.image.BufferedImage;
@@ -109,12 +111,13 @@ public class QsArtistInfoReq {
         total = page * limit + (artistInfoJson.getBooleanValue("has_more") ? 1 : 0);
         for (int i = 0, len = songArray.size(); i < len; i++) {
             JSONObject songJson = songArray.getJSONObject(i);
-            JSONObject albumJson = songJson.getJSONObject("album");
+            JSONObject albumJson = SdkUtil.optionalObject(songJson, "album");
 
             String songId = songJson.getString("id");
             String songName = songJson.getString("name");
-            String artist = SdkUtil.parseArtist(songJson);
-            String artistId = SdkUtil.parseArtistId(songJson);
+            ArtistCredits songJsonCredits = SdkUtil.parseArtists(songJson);
+            String artist = songJsonCredits.names;
+            String artistId = songJsonCredits.ids;
             String albumName = albumJson.getString("name");
             String albumId = albumJson.getString("id");
             Double duration = songJson.getDouble("duration") / 1000;
@@ -130,6 +133,8 @@ public class QsArtistInfoReq {
                 qualityType = AudioQuality.MQ;
             else if (JsonUtil.hasObject(bitRates, "quality", "medium"))
                 qualityType = AudioQuality.LQ;
+            String albumThumbUrl = TrackCover.qishui(songJson);
+            if (albumThumbUrl == null) albumThumbUrl = TrackCover.qishui(albumJson);
 
             NetMusicInfo musicInfo = new NetMusicInfo();
             musicInfo.setSource(NetResourceSource.QS);
@@ -139,6 +144,7 @@ public class QsArtistInfoReq {
             musicInfo.setArtistId(artistId);
             musicInfo.setAlbumName(albumName);
             musicInfo.setAlbumId(albumId);
+            musicInfo.setAlbumThumbUrl(albumThumbUrl);
             musicInfo.setDuration(duration);
             musicInfo.setQualityType(qualityType);
 

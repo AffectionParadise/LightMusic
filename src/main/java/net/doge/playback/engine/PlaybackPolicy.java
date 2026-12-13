@@ -1,5 +1,7 @@
 package net.doge.playback.engine;
 
+import net.doge.util.core.math.MathUtil;
+
 // 只判断播放状态，不读取原生对象，不改变用户的播放意图。
 public final class PlaybackPolicy {
     public enum BufferAction {NONE, PAUSE, RESUME, STAY_PAUSED}
@@ -14,7 +16,7 @@ public final class PlaybackPolicy {
 
     // 用经过的时间计算淡化曲线，调度迟到时准确落到端点。
     public static double fadeProgress(long elapsed, long duration, boolean quadratic) {
-        double progress = duration <= 0 ? 1 : Math.max(0, Math.min(1, elapsed / (double) duration));
+        double progress = duration <= 0 ? 1 : MathUtil.clamp(elapsed / (double) duration, 0, 1);
         return quadratic ? 1 - (1 - progress) * (1 - progress) : progress;
     }
 

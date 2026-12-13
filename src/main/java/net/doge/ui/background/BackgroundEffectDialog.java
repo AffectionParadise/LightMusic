@@ -1,5 +1,6 @@
 package net.doge.ui.background;
 
+import net.doge.infra.image.GraphicsUtil;
 import net.doge.platform.Format;
 import net.doge.platform.chooser.PathChooser;
 import net.doge.ui.background.BackgroundSettings.Motion;
@@ -31,15 +32,15 @@ import net.doge.ui.widget.scrollpane.CustomScrollPane;
 import net.doge.ui.widget.slider.CustomSlider;
 import net.doge.ui.widget.slider.ui.TrackSliderUI;
 import net.doge.ui.widget.toolbar.WrappingToolBar;
-import net.doge.util.core.StringUtil;
+import net.doge.util.core.text.StringUtil;
 
-import javax.swing.*;
 import java.awt.*;
 import java.awt.event.KeyEvent;
 import java.awt.geom.RoundRectangle2D;
 import java.awt.image.BufferedImage;
 import java.io.File;
 import java.util.EnumMap;
+import javax.swing.*;
 
 import static net.doge.i18n.I18n.getText;
 import static net.doge.infra.image.ScaleUtil.scale;
@@ -529,7 +530,7 @@ public class BackgroundEffectDialog extends AbstractTitledDialog<MainFrame> {
 
         @Override
         protected void paintComponent(Graphics g) {
-            Graphics2D canvas = (Graphics2D) g.create();
+            Graphics2D canvas = GraphicsUtil.text(g.create());
             canvas.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
             canvas.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BILINEAR);
             int w = getWidth(), h = getHeight(), arc = scale(13), pad = scale(4);

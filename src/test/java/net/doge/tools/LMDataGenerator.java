@@ -7,8 +7,16 @@ import net.doge.infra.io.FileUtil;
 import net.doge.infra.resources.LMDataUtil;
 import net.doge.infra.resources.SvgIcon;
 
+import javax.imageio.ImageIO;
+import javax.imageio.stream.MemoryCacheImageOutputStream;
 import java.awt.image.BufferedImage;
+import java.io.ByteArrayOutputStream;
 import java.io.File;
+import java.io.IOException;
+import java.nio.ByteBuffer;
+import java.nio.ByteOrder;
+import java.nio.file.Files;
+import java.nio.file.Paths;
 import java.util.Arrays;
 import java.util.Comparator;
 
@@ -18,11 +26,12 @@ import java.util.Comparator;
 public class LMDataGenerator {
     private static final String OUTPUT_PATH = FileUtil.resolvePath("src/main/resources", LMDataConstants.RESOURCE_DIRECTORY);
 
-    public static void main(String[] args) {
+    public static void main(String[] args) throws IOException {
         if (args.length == 0 || args.length == 1 && "icon".equals(args[0])) icon();
         else if (args.length == 1 && "theme".equals(args[0])) theme();
         else if (args.length == 1 && "font".equals(args[0])) font();
-        else throw new IllegalArgumentException("支持的资源类型为 icon、theme、font");
+        else if (args.length == 1 && "favicon".equals(args[0])) favicon();
+        else throw new IllegalArgumentException("支持的资源类型为 icon、theme、font、favicon");
     }
 
     // 从同一份源目录生成主题清单和背景包，不依赖上一次打包的类路径资源。
@@ -42,6 +51,24 @@ public class LMDataGenerator {
             throw new IllegalArgumentException("首个预设必须为默认主题");
         LMDataUtil.toFile(images, FileUtil.resolvePath(OUTPUT_PATH, LMDataConstants.THEME_IMAGES_FILE_NAME));
         LMDataUtil.toFile(config, FileUtil.resolvePath(OUTPUT_PATH, LMDataConstants.THEME_DATA_FILE_NAME));
+    }
+
+    // 将已有品牌矢量图按最终尺寸渲染为透明 PNG，写入单图标 ICO 容器。
+    private static void favicon() throws IOException {
+        File source = new File("icon/brand/mark.svg");
+        BufferedImage image = new SvgIcon("brand.mark", FileUtil.readBytes(source)).render(32, 1f);
+        if (image.getWidth() != 32 || image.getHeight() != 32) throw new IOException("品牌图标应为正方形");
+        ByteArrayOutputStream png = new ByteArrayOutputStream();
+        try (MemoryCacheImageOutputStream output = new MemoryCacheImageOutputStream(png)) {
+            if (!ImageIO.write(image, "png", output)) throw new IOException("无法编码 PNG");
+        }
+        int offset = 6 + 16;
+        ByteBuffer ico = ByteBuffer.allocate(offset + png.size()).order(ByteOrder.LITTLE_ENDIAN);
+        ico.putShort((short) 0).putShort((short) 1).putShort((short) 1);
+        ico.put((byte) 32).put((byte) 32).putShort((short) 0);
+        ico.putShort((short) 1).putShort((short) 32).putInt(png.size()).putInt(offset);
+        ico.put(png.toByteArray());
+        Files.write(Paths.get("favicon.ico"), ico.array());
     }
 
     static void icon() {

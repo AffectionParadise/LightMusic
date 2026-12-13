@@ -1,7 +1,7 @@
 package net.doge.sdk.provider.nc;
 
 import net.doge.util.core.RandomUtil;
-import net.doge.util.core.array.ArrayUtil;
+import net.doge.util.core.collection.ArrayUtil;
 import net.doge.util.core.crypto.CryptoUtil;
 import net.doge.util.core.net.UrlUtil;
 
@@ -26,9 +26,7 @@ public class NcCrypto {
     private final String EAPI_KEY = "e82ckenh8dichen8";
 
     public String weapi(String data) {
-        byte[] secretKey = RandomUtil.randomBytes(16);
-        for (int i = 0, s = secretKey.length; i < s; i++)
-            secretKey[i] = (byte) BASE62.charAt(secretKey[i] % 62);
+        byte[] secretKey = RandomUtil.randomString(16, BASE62).getBytes(StandardCharsets.US_ASCII);
         // params
         byte[] aesBytes = CryptoUtil.aesCbcEncrypt(data.getBytes(StandardCharsets.UTF_8), PRESET_KEY.getBytes(StandardCharsets.UTF_8), IV.getBytes(StandardCharsets.UTF_8));
         byte[] base64Bytes = CryptoUtil.base64Encode(aesBytes).getBytes(StandardCharsets.UTF_8);

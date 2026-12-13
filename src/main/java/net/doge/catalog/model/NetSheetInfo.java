@@ -1,7 +1,7 @@
 package net.doge.catalog.model;
 
 import lombok.Data;
-import net.doge.util.core.StringUtil;
+import net.doge.util.core.text.StringUtil;
 
 import java.awt.image.BufferedImage;
 

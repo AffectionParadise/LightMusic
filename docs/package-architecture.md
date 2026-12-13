@@ -41,6 +41,7 @@
   `sdk.service`，平台特有的构造、选项和签名位于 `sdk.provider`。`MusicServerUtil` 保留旧的静态委托入口。
 - **翻页与返回**　`MusicHallPage` 负责展示与滚动。`SearchQuery` 固定关键词、来源、页码、过滤条件和游标。`SearchController`
   在后台执行请求，在 EDT 校验页面和请求序号。返回会取消在途请求。关联资源分页在提交时捕获目标资源。
+  `MusicHallPage` 按结果模型记录已展示的查询。切回相同搜索条件时直接保留当前页、游标和选中状态，手动提交仍可刷新。
 - **批量调用**　`sdk.common.concurrent.RequestBatch` 统一超时、中断和错误记录。单平台保留游标，多平台按提交顺序交错去重。成功但为空与全部失败分别处理，
   `CommonResult.hasTotal()` 区分未知总数和零。
 - **下一曲与输出**　`TrackPreloader` 准备下一项，接管前校验队列与会话身份。`PlaybackPolicy` 计算缓冲动作、重试次数和淡化进度。
@@ -85,6 +86,7 @@ net.doge
 │  └─ widget                   多个页面共用的控件、布局和无业务渲染器
 ├─ platform                    系统集成、路径选择、全局热键和定时器
 ├─ infra                       HTTP、磁盘、日志、缓存和资源归档
+├─ util                        通用文本、集合、数值、时间与媒体时长
 └─ i18n                        文案、语言切换和格式化
 ```
 
@@ -108,6 +110,20 @@ net.doge
 | `CustomScrollPane`、`RoundedCard`、`SegmentedControl`、`ListCellView`                  | `ui.widget`                                            | 只依赖主题、尺寸、通用交互。组件通过回调发出动作，避免持有主窗口                                            |
 | 常量、异常和工具类                                                                     | 归所属模块或共享的 `util`                              | 播放模式与异常随播放模块，HTTP 和日志随基础设施，纯文本及数学函数可留在小型共享包。带状态的服务使用具体名称 |
 | `LMDataGenerator`、`CodeCounter`                                                       | `src/test/java/net/doge/tools`                         | 开发环境使用测试类路径运行，生成物随主程序发布                                                              |
+
+## 工具类放在哪里
+
+优先按输入数据和依赖选择工具。通用算法只处理传入的数据，界面状态、线程切换和服务生命周期由调用方管理。
+
+| 位置                                             | 职责和调用方式                                                                                                                                                             |
+|--------------------------------------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `util.core.text`                                 | `StringUtil` 处理判空、裁剪和截断，`CharUtil` 判断字符，`RegexUtil` 负责匹配和提取，`HtmlUtil` 提取和转义文本，`LangUtil` 处理语言与名称规范化。                           |
+| `util.core.collection`                           | `ArrayUtil` 处理数组及字节转换，`ListUtil` 处理列表合并、去重和比较，`MapUtil.lruCache` 创建按条目数限制的缓存。共享缓存由调用方同步，按像素计费的缓存单独维护。           |
+| `util.core.math`、`util.core.time`、`util.media` | 数值限幅使用 `MathUtil.clamp`，日期与毫秒时间戳使用 `TimeUtil`，歌曲秒数和歌词时间码使用 `DurationUtil`。                                                                  |
+| `util.core` 及其余子包                           | `PageUtil` 统一分页边界，`VersionUtil` 比较版本，`RandomUtil` 提供随机值。异步队列、编码签名、JSON 和 URL 操作分别放在 `async`、`crypto`、`json` 和 `net`。                |
+| `infra`、`platform`                              | 文件、流、HTTP、日志、资源归档、图像和字体加载由相应基础设施模块提供。系统终端、桌面操作和键位映射由平台层负责。                                                           |
+| `ui.core`、`ui.typography`                       | 窗口工作区统一调用 `SwingUtil.usableBounds`。画布文字使用 `GraphicsUtil.text` 或 `setup`，HTML 和原生排版分别调用 `SwingText.renderFontFallback`、`SwingText.attributed`。 |
+| 业务包                                           | `AreaUtil`、`LyricUtil`、`MediaUtil` 随目录查询、歌词、媒体元数据模块维护。平台响应解析和旧服务委托保留在 `sdk.util`。                                                     |
 
 ## 依赖、线程和状态
 
@@ -154,6 +170,9 @@ net.doge
 | `net.doge.lyrics.LyricDataChecks`、`net.doge.ui.lyrics.LyricTransitionChecks`            | 偏移、缺行、错行、逐字时间轴、行运动与滑条读数                                                                        |
 | `net.doge.playback.PlaybackChecks`                                                       | 同一会话换曲、时钟确认与超时、暂停和缓冲、随机预读、重复歌词时间戳                                                    |
 | `net.doge.ui.playback.PlaybackLayoutChecks`                                              | 布局回差、混排和表情、拖动只提交一次、同曲多次入队、音乐馆返回和过期查询                                              |
+| `net.doge.ui.catalog.SearchLifecycleChecks`                                              | 分类回切复用、条件改变、手动刷新和异步请求终止                                                                        |
+| `net.doge.ui.lyrics.folia.BundledVisualizerChecks`                                       | 对照社区模组清单核验 ASAR 版本、样式 ID 和许可                                                                        |
+| `net.doge.platform.BundledRuntimeChecks`                                                 | 原生资源定位，Windows x64 本地验证浏览器配置、重定向和压缩响应                                                        |
 | `net.doge.playback.GstPlaybackChecks`                                                    | 独立进程中生成静音 WAV，检查 0.5×、1×、2× 下暂停定位、恢复、媒体时钟与原生运行库退出。需要 GStreamer 和可用的输出设备 |
 | `net.doge.config.ConfigChecks`                                                           | 旧键、损坏恢复、窗口和搜索历史、曲库与下载任务往返                                                                    |
 | `net.doge.download.DownloadChecks`                                                       | 同名保护、取消重启、错误正文与未知长度                                                                                |

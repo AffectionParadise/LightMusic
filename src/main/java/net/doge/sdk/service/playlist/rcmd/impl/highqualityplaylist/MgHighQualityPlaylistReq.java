@@ -11,8 +11,8 @@ import net.doge.catalog.tag.Tags;
 import net.doge.infra.http.HttpRequest;
 import net.doge.sdk.common.concurrent.SdkTasks;
 import net.doge.sdk.util.SdkUtil;
-import net.doge.util.core.RegexUtil;
-import net.doge.util.core.StringUtil;
+import net.doge.util.core.text.RegexUtil;
+import net.doge.util.core.text.StringUtil;
 import net.doge.util.core.text.LangUtil;
 
 import java.awt.image.BufferedImage;

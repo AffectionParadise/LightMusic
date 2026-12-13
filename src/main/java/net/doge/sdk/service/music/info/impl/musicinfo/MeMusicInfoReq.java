@@ -4,8 +4,8 @@ import com.alibaba.fastjson2.JSONObject;
 import net.doge.catalog.model.NetMusicInfo;
 import net.doge.infra.http.HttpRequest;
 import net.doge.sdk.common.concurrent.MultiRunnableExecutor;
-import net.doge.sdk.common.concurrent.SdkTasks;
 import net.doge.sdk.util.SdkUtil;
+import net.doge.sdk.util.TrackCover;
 import net.doge.util.core.json.JsonUtil;
 import net.doge.util.media.DurationUtil;
 import org.jsoup.Jsoup;
@@ -13,7 +13,6 @@ import org.jsoup.nodes.Document;
 import org.jsoup.nodes.Element;
 import org.jsoup.select.Elements;
 
-import java.awt.image.BufferedImage;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -51,16 +50,16 @@ public class MeMusicInfoReq {
                     .executeAsStr();
             JSONObject data = JSONObject.parseObject(songBody).getJSONObject("info").getJSONObject("sound");
             // 时长是毫秒，转为秒
-            if (!musicInfo.hasDuration()) musicInfo.setDuration(data.getDouble("duration") / 1000);
-            if (!musicInfo.hasArtist()) musicInfo.setArtist(data.getString("username"));
-            if (!musicInfo.hasArtistId()) musicInfo.setArtistId(data.getString("user_id"));
-            if (!musicInfo.hasAlbumImage()) {
-                SdkTasks.loadImage(() -> {
-                    BufferedImage albumImage = SdkUtil.getImageFromUrl(data.getString("front_cover"));
-                    musicInfo.cacheAlbumImage(albumImage);
-                    musicInfo.callback();
-                });
+            if (!musicInfo.hasDuration()) {
+                double duration = data.getDoubleValue("duration") / 1000;
+                musicInfo.setDuration(duration);
             }
+            String artist = data.getString("username");
+            if (!musicInfo.hasArtist()) musicInfo.setArtist(artist);
+            String artistId = data.getString("user_id");
+            if (!musicInfo.hasArtistId()) musicInfo.setArtistId(artistId);
+            String albumThumbUrl = TrackCover.first(data, "front_cover", "cover");
+            TrackCover.load(musicInfo, albumThumbUrl);
         };
         // 专辑信息
         Runnable fillAlbumInfo = () -> {
@@ -73,9 +72,11 @@ public class MeMusicInfoReq {
             // 可能是字符串也可能是 json 对象，先判断
             if (!JsonUtil.isValidObject(infoStr)) return;
             JSONObject info = JSONObject.parseObject(infoStr);
-            JSONObject albumData = info.getJSONObject("drama");
-            if (!musicInfo.hasAlbumName()) musicInfo.setAlbumName(albumData.getString("name"));
-            if (!musicInfo.hasAlbumId()) musicInfo.setAlbumId(albumData.getString("id"));
+            JSONObject albumData = SdkUtil.optionalObject(info, "drama");
+            String albumName = albumData.getString("name");
+            if (!musicInfo.hasAlbumName()) musicInfo.setAlbumName(albumName);
+            String albumId = albumData.getString("id");
+            if (!musicInfo.hasAlbumId()) musicInfo.setAlbumId(albumId);
         };
 
         MultiRunnableExecutor executor = new MultiRunnableExecutor();
@@ -107,7 +108,8 @@ public class MeMusicInfoReq {
             sb.append(d.text());
             sb.append("\n");
         }
-        musicInfo.setLyric(sb.toString());
+        String lyrics = sb.toString();
+        musicInfo.setLyric(lyrics);
         musicInfo.setTrans("");
         musicInfo.setRoma("");
     }

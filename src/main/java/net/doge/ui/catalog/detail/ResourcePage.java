@@ -10,6 +10,7 @@ import net.doge.i18n.I18n;
 import net.doge.infra.log.LogUtil;
 import net.doge.ui.catalog.renderer.TrackBadges;
 import net.doge.ui.core.dimension.HDDimension;
+import net.doge.ui.core.animation.CoverMotion;
 import net.doge.ui.theme.ThemeAware;
 import net.doge.ui.theme.ThemeColors;
 import net.doge.ui.theme.ThemeIcon;
@@ -24,7 +25,7 @@ import net.doge.ui.widget.list.CustomList;
 import net.doge.ui.widget.list.renderer.base.CoverListCellRenderer;
 import net.doge.ui.widget.panel.CustomPanel;
 import net.doge.ui.widget.panel.RoundedCard;
-import net.doge.util.core.StringUtil;
+import net.doge.util.core.text.StringUtil;
 
 import javax.swing.*;
 import java.awt.*;
@@ -56,6 +57,7 @@ public final class ResourcePage extends CustomPanel implements ThemeAware {
     private Rectangle coverStart, coverFrame;
     private long coverStarted;
     private ResourceBrowser browser;
+    private CustomList<?> coverSource;
     private ResourceDetails details;
     private final Consumer<Object> artwork = item -> SwingUtilities.invokeLater(() -> {
         if (browser != null && item == resource()) refreshImages();
@@ -188,6 +190,7 @@ public final class ResourcePage extends CustomPanel implements ThemeAware {
     public boolean back() {
         if (browser == null) return false;
         if (browser.back()) return true;
+        returnCover(coverSource);
         finish();
         return false;
     }
@@ -203,6 +206,7 @@ public final class ResourcePage extends CustomPanel implements ThemeAware {
             firePropertyChange("open", true, false);
         }
         ArtworkUpdates.unsubscribe(artwork);
+        coverSource = null;
         backAction = reload = null;
         removeAll();
     }
@@ -367,7 +371,7 @@ public final class ResourcePage extends CustomPanel implements ThemeAware {
         if (value.isEmpty()) return false;
         label.setBorder(new HDEmptyBorder(top, 0, 0, 0));
         Font font = label.getFont();
-        String text = descriptionExpanded ? value : StringUtil.shorten(value.replaceAll("\\s+", " "), 600);
+        String text = descriptionExpanded ? value : StringUtil.shorten(StringUtil.shortenBlank(value), 600);
         String wrapped = SwingText.wrapLineByWidth(text, textWidth, font.getSize(), font.getStyle());
         String[] rows = wrapped.split("\n", lines + 1);
         boolean clipped = !descriptionExpanded && rows.length > lines;
@@ -417,9 +421,45 @@ public final class ResourcePage extends CustomPanel implements ThemeAware {
                 ? SwingUtilities.convertRectangle(list, art, list.getRootPane()) : null;
     }
 
+    // 保留来源列表，返回时从已恢复的布局重新取得卡片位置。
+    public void setCoverSource(CustomList<?> source) {
+        coverSource = source;
+    }
+
+    // 先快照当前封面，后续帧从窗口分层绘制，允许详情页立即释放内容。
+    void returnCover(CustomList<?> list) {
+        NetResource item = resource();
+        if (list == null || !isShowing() || item == null || getRootPane() == null
+                || ThemeManager.reduceMotion || CustomList.isReduceMotion()) return;
+        JLayeredPane layer = getRootPane().getLayeredPane();
+        CoverMotion.cancel(layer);
+        Rectangle area = coverFrame == null ? coverTarget() : new Rectangle(coverFrame);
+        if (area.isEmpty()) return;
+        area.y = Math.max(0, area.y);
+        Rectangle start = SwingUtilities.convertRectangle(this, area, layer);
+        BufferedImage artwork = cover.image;
+        if (artwork == null) {
+            // 快速返回时图片可能仍在下载，保留当前占位图的形状和内容。
+            artwork = new BufferedImage(area.width, area.height, BufferedImage.TYPE_INT_ARGB_PRE);
+            Graphics2D graphics = artwork.createGraphics();
+            try {
+                graphics.scale(area.width / (double) cover.getWidth(), area.height / (double) cover.getHeight());
+                cover.paintArtwork(graphics);
+            } finally {
+                graphics.dispose();
+            }
+        }
+        CoverMotion.hide(list, item);
+        CoverMotion.move(layer, start, () -> {
+            Rectangle target = coverOrigin(list, item);
+            return target == null ? null : SwingUtilities.convertRectangle(list.getRootPane(), target, layer);
+        }, artwork, cover.round, () -> CoverMotion.hide(list, null));
+    }
+
     // 布局完成后再读取终点，非卡片入口从摘要下方轻移进入。
     public void animateCover(Rectangle origin) {
         if (ThemeManager.reduceMotion || CustomList.isReduceMotion()) return;
+        if (getRootPane() != null) CoverMotion.cancel(getRootPane().getLayeredPane());
         coverStart = origin;
         coverStarted = System.nanoTime();
         coverTimer.restart();

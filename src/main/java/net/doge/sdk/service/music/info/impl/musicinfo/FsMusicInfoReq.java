@@ -4,10 +4,8 @@ import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
 import net.doge.catalog.model.NetMusicInfo;
 import net.doge.infra.http.HttpRequest;
-import net.doge.sdk.common.concurrent.SdkTasks;
-import net.doge.sdk.util.SdkUtil;
+import net.doge.sdk.util.TrackCover;
 
-import java.awt.image.BufferedImage;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -40,15 +38,12 @@ public class FsMusicInfoReq {
                 .executeAsStr();
         JSONObject data = JSONArray.parseArray(songBody).getJSONObject(0);
 
-        if (!musicInfo.hasArtist()) musicInfo.setArtist(data.getString("nickname"));
-        if (!musicInfo.hasArtistId()) musicInfo.setArtist(data.getString("userid"));
-        if (!musicInfo.hasAlbumImage()) {
-            SdkTasks.loadImage(() -> {
-                BufferedImage albumImage = SdkUtil.getImageFromUrl(data.getString("avatar"));
-                musicInfo.cacheAlbumImage(albumImage);
-                musicInfo.callback();
-            });
-        }
+        String artist = data.getString("nickname");
+        if (!musicInfo.hasArtist()) musicInfo.setArtist(artist);
+        String artistId = data.getString("userid");
+        if (!musicInfo.hasArtistId()) musicInfo.setArtistId(artistId);
+        String albumThumbUrl = TrackCover.first(data, "cover_url", "pictureUrl", "cover");
+        TrackCover.load(musicInfo, albumThumbUrl, TrackCover.first(data, "avatar"));
     }
 
     /**
@@ -65,7 +60,8 @@ public class FsMusicInfoReq {
                 .queryParams(params)
                 .executeAsStr();
         JSONObject lyricJson = JSONObject.parseObject(lyricBody);
-        musicInfo.setLyric(lyricJson.getString("txt"));
+        String lyrics = lyricJson.getString("txt");
+        musicInfo.setLyric(lyrics);
         musicInfo.setTrans("");
         musicInfo.setRoma("");
     }

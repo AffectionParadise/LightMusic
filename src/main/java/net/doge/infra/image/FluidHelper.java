@@ -36,7 +36,7 @@ public class FluidHelper {
             float[] hsb = Color.RGBtoHSB(color.getRed(), color.getGreen(), color.getBlue(), null);
             // 保留单色艺术作品，温和地提亮暗色调和浓郁色彩
             Color lifted = Color.getHSBColor(hsb[0], Math.min(1f, hsb[1] * 1.08f),
-                    Math.max(0.12f, Math.min(0.98f, hsb[2] * 1.08f)));
+                    MathUtil.clamp(hsb[2] * 1.08f, 0.12f, 0.98f));
             linearColors[i][0] = toLinear(lifted.getRed());
             linearColors[i][1] = toLinear(lifted.getGreen());
             linearColors[i][2] = toLinear(lifted.getBlue());

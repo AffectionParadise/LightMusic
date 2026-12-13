@@ -3,14 +3,13 @@ package net.doge.sdk.service.music.info.impl.musicinfo;
 import com.alibaba.fastjson2.JSONObject;
 import net.doge.catalog.model.NetMusicInfo;
 import net.doge.sdk.common.SdkCommon;
-import net.doge.sdk.common.concurrent.SdkTasks;
 import net.doge.sdk.provider.kg.KgReqBuilder;
 import net.doge.sdk.provider.kg.KgReqOptEnum;
 import net.doge.sdk.provider.kg.KgReqOptsBuilder;
 import net.doge.sdk.service.music.info.impl.musicinfo.lyric.kg.KgLyricReq;
 import net.doge.sdk.util.SdkUtil;
+import net.doge.sdk.util.TrackCover;
 
-import java.awt.image.BufferedImage;
 import java.util.Map;
 
 public class KgMusicInfoReq {
@@ -76,18 +75,20 @@ public class KgMusicInfoReq {
         JSONObject songData = JSONObject.parseObject(songBody).getJSONArray("data").getJSONObject(0);
         JSONObject info = songData.getJSONObject("info");
         // 时长是毫秒，转为秒
-        if (!musicInfo.hasDuration()) musicInfo.setDuration(info.getDouble("duration") / 1000);
-        if (!musicInfo.hasArtist()) musicInfo.setArtist(songData.getString("singername"));
-//                if (!musicInfo.hasArtistId()) musicInfo.setArtistId(SdkUtil.parseArtistId(data));
-        if (!musicInfo.hasAlbumName()) musicInfo.setAlbumName(songData.getString("albumname"));
-        if (!musicInfo.hasAlbumId()) musicInfo.setAlbumId(songData.getString("recommend_album_id"));
-        if (!musicInfo.hasAlbumImage()) {
-            SdkTasks.loadImage(() -> {
-                BufferedImage albumImage = SdkUtil.getImageFromUrl(info.getString("image").replace("/{size}", ""));
-                musicInfo.cacheAlbumImage(albumImage);
-                musicInfo.callback();
-            });
+        if (!musicInfo.hasDuration()) {
+            double duration = info.getDoubleValue("duration") / 1000;
+            musicInfo.setDuration(duration);
         }
+        musicInfo.mergeArtistCredits(SdkUtil.parseArtists(songData));
+//                if (!musicInfo.hasArtistId()) musicInfo.setArtistId(SdkUtil.parseArtistId(data));
+        String albumName = songData.getString("albumname");
+        if (!musicInfo.hasAlbumName()) musicInfo.setAlbumName(albumName);
+        String albumId = songData.getString("recommend_album_id");
+        if (!musicInfo.hasAlbumId()) musicInfo.setAlbumId(albumId);
+        String albumThumbUrl = TrackCover.kugou(info);
+        String image = info.getString("image");
+        String originalUrl = image == null ? null : image.replace("/{size}", "");
+        TrackCover.load(musicInfo, albumThumbUrl, originalUrl);
     }
 
     /**

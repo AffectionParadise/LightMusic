@@ -33,7 +33,8 @@ public class CustomSeparator extends JSeparator implements ExtendedOpacitySuppor
 
     @Override
     public Dimension getPreferredSize() {
-        return new Dimension(0, ScaleUtil.scale(9));
+        return getOrientation() == VERTICAL ? new Dimension(ScaleUtil.scale(9), ScaleUtil.scale(32))
+                : new Dimension(0, ScaleUtil.scale(9));
     }
 
     @Override
@@ -41,6 +42,8 @@ public class CustomSeparator extends JSeparator implements ExtendedOpacitySuppor
         Graphics2D g2d = GraphicsUtil.setup(g);
         GraphicsUtil.srcOver(g2d, extendedOpacity);
         g2d.setColor(ThemeManager.colors().divider);
-        g2d.fillRect(HORIZONTAL_INSET, getHeight() / 2, getWidth() - 2 * HORIZONTAL_INSET, 1);
+        if (getOrientation() == VERTICAL) {
+            g2d.fillRect(getWidth() / 2, ScaleUtil.scale(5), 1, getHeight() - ScaleUtil.scale(10));
+        } else g2d.fillRect(HORIZONTAL_INSET, getHeight() / 2, getWidth() - 2 * HORIZONTAL_INSET, 1);
     }
 }

@@ -7,7 +7,7 @@ import net.doge.catalog.model.NetArtistInfo;
 import net.doge.catalog.model.NetRadioInfo;
 import net.doge.catalog.query.CommonResult;
 import net.doge.sdk.util.SdkUtil;
-import net.doge.util.core.RegexUtil;
+import net.doge.util.core.text.RegexUtil;
 import net.doge.infra.http.HttpRequest;
 import org.jsoup.Jsoup;
 import org.jsoup.nodes.Document;

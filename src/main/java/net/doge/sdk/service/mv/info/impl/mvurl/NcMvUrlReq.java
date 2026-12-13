@@ -9,7 +9,7 @@ import net.doge.playback.VideoQuality;
 import net.doge.sdk.common.SdkCommon;
 import net.doge.sdk.provider.nc.NcReqOptEnum;
 import net.doge.sdk.provider.nc.NcReqOptsBuilder;
-import net.doge.util.core.StringUtil;
+import net.doge.util.core.text.StringUtil;
 
 import java.util.Map;
 

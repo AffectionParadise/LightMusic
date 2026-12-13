@@ -3,17 +3,21 @@ package net.doge.ui.catalog.renderer;
 import net.doge.app.GlobalExecutors;
 import net.doge.catalog.model.ArtworkQueue;
 import net.doge.catalog.model.NetMusicInfo;
+import net.doge.catalog.model.base.MusicResource;
+import net.doge.library.metadata.MediaUtil;
+import net.doge.library.model.AudioFile;
 import net.doge.infra.image.ImageFiles;
 import net.doge.infra.image.ImageUtil;
 import net.doge.ui.widget.list.CustomList;
+import net.doge.util.core.collection.MapUtil;
 
-import javax.swing.*;
 import java.awt.image.BufferedImage;
 import java.util.*;
 import java.util.concurrent.ArrayBlockingQueue;
 import java.util.concurrent.RejectedExecutionException;
 import java.util.concurrent.ThreadPoolExecutor;
 import java.util.concurrent.TimeUnit;
+import javax.swing.*;
 
 import static net.doge.infra.image.ScaleUtil.scale;
 
@@ -25,27 +29,30 @@ final class TrackArtwork {
         worker.setDaemon(true);
         return worker;
     });
-    private final Map<String, BufferedImage> cache = new LinkedHashMap<String, BufferedImage>(128, .75f, true) {
-        protected boolean removeEldestEntry(Map.Entry<String, BufferedImage> entry) {
-            return size() > 192;
-        }
-    };
+    private final Map<String, BufferedImage> cache = MapUtil.lruCache(192);
     private final Map<String, Object> pending = new HashMap<>();
     private final Map<String, Object> pendingPreviews = new HashMap<>();
-    private final Map<String, BufferedImage> previews = new LinkedHashMap<String, BufferedImage>(64, .75f, true) {
-        @Override
-        protected boolean removeEldestEntry(Map.Entry<String, BufferedImage> entry) {
-            return size() > 96;
-        }
-    };
+    private final Map<String, BufferedImage> previews = MapUtil.lruCache(96);
     private static final Set<CustomList<?>> DEFERRED = Collections.newSetFromMap(new WeakHashMap<>());
 
-    BufferedImage get(CustomList<?> list, NetMusicInfo info) {
-        String key = info.toAlbumImageFileName();
-        if (cache.containsKey(key)) {
-            BufferedImage local = cache.get(key);
-            return local != null ? local : preview(list, info.getAlbumThumbUrl());
-        }
+    // 本地文件使用绝对路径，网络资源沿用专辑缓存标识，列表绘制期间不访问磁盘。
+    private String key(MusicResource item) {
+        return item instanceof AudioFile ? "file:" + ((AudioFile) item).getAbsolutePath()
+                : ((NetMusicInfo) item).toAlbumImageFileName();
+    }
+
+    BufferedImage get(CustomList<?> list, MusicResource item) {
+        return get(list, item, null);
+    }
+
+    // 播放器的大图只作为缺失封面的补充，同样先在后台生成缩略图。
+    BufferedImage get(CustomList<?> list, MusicResource item, BufferedImage playing) {
+        String key = key(item);
+        NetMusicInfo info = item instanceof NetMusicInfo ? (NetMusicInfo) item : null;
+        BufferedImage cached = cache.get(key);
+        if (cached != null) return cached;
+        if (cache.containsKey(key) && playing == null)
+            return info == null ? null : preview(list, info.getAlbumThumbUrl());
         if (pending.containsKey(key)) return null;
         Object request = new Object();
         pending.put(key, request);
@@ -53,18 +60,18 @@ final class TrackArtwork {
             LOADER.execute(() -> {
                 BufferedImage image = null;
                 try {
-                    if (info.hasAlbumImage()) {
-                        BufferedImage full = info.getAlbumImage();
-                        if (full != null) image = ImageUtil.width(full, scale(48));
-                    }
+                    BufferedImage full = playing;
+                    if (full == null && info != null && info.hasAlbumImage()) full = info.getAlbumImage();
+                    if (full == null && item instanceof AudioFile && ((AudioFile) item).isFile())
+                        full = MediaUtil.getAlbumImage((AudioFile) item);
+                    image = thumbnail(full);
                 } finally {
-                    BufferedImage thumbnail = image;
+                    BufferedImage result = image;
                     SwingUtilities.invokeLater(() -> {
                         if (pending.remove(key, request)) {
-                            cache.put(key, thumbnail);
-                            if (thumbnail != null || info.getAlbumThumbUrl() != null) repaint(list, key);
+                            cache.put(key, result);
+                            if (result != null || info != null && info.getAlbumThumbUrl() != null) repaint(list, key);
                         }
-                        // 快速滚动挤满队列时，等释放槽位再让最新视口补交请求。
                         if (!DEFERRED.isEmpty() && LOADER.getQueue().remainingCapacity() > 0) {
                             for (CustomList<?> waiting : DEFERRED) waiting.repaint();
                             DEFERRED.clear();
@@ -79,8 +86,11 @@ final class TrackArtwork {
         return null;
     }
 
-    // 写入完成后废弃同名文件之前的读取结果，包含仍在队列里的旧请求。
-    // 磁盘未命中后，仅实际绘制的行发起预览请求，同一专辑的多行共享结果。
+    // 与歌曲行的封面尺寸一致，避免直接把数千像素的原图缩到几十像素时产生锐利锯齿。
+    private BufferedImage thumbnail(BufferedImage image) {
+        return image == null ? null : ImageUtil.width(ImageUtil.cropCenterSquare(image), scale(40));
+    }
+
     private BufferedImage preview(CustomList<?> list, String url) {
         if (url == null || !(url.startsWith("https://") || url.startsWith("http://"))) return null;
         if (previews.containsKey(url)) return previews.get(url);
@@ -95,7 +105,7 @@ final class TrackArtwork {
             ArtworkQueue.submit(GlobalExecutors.imageExecutor, ticket, () -> {
                 BufferedImage image = null;
                 try {
-                    image = ImageUtil.width(ImageFiles.readFromUrl(url), scale(48));
+                    image = thumbnail(ImageFiles.readFromUrl(url));
                 } finally {
                     BufferedImage result = image;
                     SwingUtilities.invokeLater(() -> {
@@ -113,15 +123,15 @@ final class TrackArtwork {
         return null;
     }
 
-    void invalidate(CustomList<?> list, NetMusicInfo info) {
-        String key = info.toAlbumImageFileName();
+    void invalidate(CustomList<?> list, MusicResource info) {
+        String key = key(info);
         cache.remove(key);
         pending.remove(key);
         repaint(list, key);
     }
 
     private void repaint(CustomList<?> list, String key) {
-        list.repaintVisibleRows(row -> row instanceof NetMusicInfo && key.equals(((NetMusicInfo) row).toAlbumImageFileName()));
+        list.repaintVisibleRows(row -> row instanceof MusicResource && key.equals(key((MusicResource) row)));
     }
 
     void modelChanged() {

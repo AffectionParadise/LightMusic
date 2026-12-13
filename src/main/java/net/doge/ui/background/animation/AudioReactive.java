@@ -1,6 +1,7 @@
 package net.doge.ui.background.animation;
 
 import net.doge.playback.audio.SpectrumConstants;
+import net.doge.util.core.math.MathUtil;
 
 // 复用播放管线的 dB 频谱，即使频谱视图隐藏也能响应音乐。
 public final class AudioReactive {
@@ -15,7 +16,7 @@ public final class AudioReactive {
             double hz = (i + .5) * rate / (2d * magnitudes.length);
             double db = magnitudes[i];
             if (!Double.isFinite(db)) continue;
-            double power = Math.max(0, Math.min(1, 1 - db / SpectrumConstants.THRESHOLD));
+            double power = MathUtil.clamp(1 - db / SpectrumConstants.THRESHOLD, 0, 1);
             sum += power * power;
             if (hz < 160) next.bass = Math.max(next.bass, power);
             else if (hz < 600) next.lowMid = Math.max(next.lowMid, power);

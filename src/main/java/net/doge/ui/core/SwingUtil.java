@@ -9,8 +9,11 @@ import net.doge.platform.window.WindowClickThroughHelper;
 
 import javax.swing.*;
 import java.awt.*;
-import java.util.LinkedList;
+import java.util.ArrayDeque;
+import java.util.Collections;
+import java.util.IdentityHashMap;
 import java.util.Queue;
+import java.util.Set;
 
 /**
  * @author Doge
@@ -18,6 +21,14 @@ import java.util.Queue;
  * @date 2020/12/15
  */
 public class SwingUtil {
+    // 排除当前显示器四周的任务栏或系统停靠栏，保留副屏原点。
+    public static Rectangle usableBounds(GraphicsConfiguration screen) {
+        Insets insets = Toolkit.getDefaultToolkit().getScreenInsets(screen);
+        Rectangle r = screen.getBounds();
+        return new Rectangle(r.x + insets.left, r.y + insets.top,
+                r.width - insets.left - insets.right, r.height - insets.top - insets.bottom);
+    }
+
     /**
      * 设置组件树透明度
      *
@@ -25,11 +36,13 @@ public class SwingUtil {
      * @param opacity
      */
     public static void setTreeExtendedOpacity(Component component, float opacity) {
-        Queue<Component> queue = new LinkedList<>();
+        if (component == null) return;
+        Set<Component> visited = Collections.newSetFromMap(new IdentityHashMap<>());
+        Queue<Component> queue = new ArrayDeque<>();
         queue.offer(component);
         while (!queue.isEmpty()) {
             Component comp = queue.poll();
-            if (comp == null) continue;
+            if (!visited.add(comp)) continue;
             // 设置组件透明度
             if (comp instanceof ExtendedOpacitySupported) {
                 ((ExtendedOpacitySupported) comp).setExtendedOpacity(opacity);
@@ -44,7 +57,7 @@ public class SwingUtil {
                     ListCellRenderer renderer = list.getCellRenderer();
                     if (renderer instanceof CustomListCellRenderer) {
                         Component com = ((CustomListCellRenderer) renderer).getRootComponent();
-                        queue.offer(com);
+                        if (com != null) queue.offer(com);
                     }
                 }
                 // CustomComboBox 视图需要单独处理 popup 中的组件

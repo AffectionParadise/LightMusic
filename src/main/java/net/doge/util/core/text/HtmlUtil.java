@@ -1,11 +1,12 @@
 package net.doge.util.core.text;
 
-import net.doge.util.core.StringUtil;
 import org.jsoup.Jsoup;
 import org.jsoup.nodes.Element;
 import org.jsoup.nodes.Entities;
 import org.jsoup.nodes.Node;
 import org.jsoup.nodes.TextNode;
+import org.jsoup.select.NodeTraversor;
+import org.jsoup.select.NodeVisitor;
 
 /**
  * @author Doge
@@ -21,18 +22,7 @@ public class HtmlUtil {
      */
     public static String getPrettyText(Element parentElement) {
         if (parentElement == null) return "";
-        StringBuilder sb = new StringBuilder();
-        for (Node child : parentElement.childNodes()) {
-            if (child instanceof TextNode) {
-                sb.append(((TextNode) child).text());
-            } else if (child instanceof Element) {
-                Element childElement = (Element) child;
-                sb.append(getPrettyText(childElement));
-                String s = childElement.tag().getName().toLowerCase();
-                if ("br".equals(s) || "li".equals(s) || "p".equals(s) || "dd".equals(s)) sb.append("\n");
-            }
-        }
-        return sb.toString();
+        return collectText(parentElement, true);
     }
 
     /**
@@ -43,25 +33,29 @@ public class HtmlUtil {
      */
     public static String strip(String html) {
         if (StringUtil.isEmpty(html)) return html;
-        StringBuilder result = new StringBuilder();
-        appendText(Jsoup.parseBodyFragment(html).body(), result);
-        return result.toString();
+        return collectText(Jsoup.parseBodyFragment(html).body(), false);
     }
 
-    private static void appendText(Node node, StringBuilder result) {
-        if (node instanceof TextNode) {
-            // Jsoup 已解码 &amp;、&lt;、&#39; 等实体，另将 &nbsp; 转为普通空格
-            result.append(((TextNode) node).getWholeText().replace('\u00A0', ' '));
-            return;
-        }
-        // 支持 <br>、<br/>、<br />、<BR> 以及带属性的 <br>
-        if (node instanceof Element && "br".equalsIgnoreCase(((Element) node).tagName())) {
-            result.append('\n');
-            return;
-        }
-        for (Node child : node.childNodes()) {
-            appendText(child, result);
-        }
+    // 迭代遍历节点，深层嵌套也只构建一次结果字符串。
+    private static String collectText(Element root, boolean pretty) {
+        StringBuilder result = new StringBuilder();
+        NodeTraversor.traverse(new NodeVisitor() {
+            @Override
+            public void head(Node node, int depth) {
+                if (!(node instanceof TextNode)) return;
+                TextNode text = (TextNode) node;
+                result.append(pretty ? text.text() : text.getWholeText().replace('\u00A0', ' '));
+            }
+
+            @Override
+            public void tail(Node node, int depth) {
+                if (depth == 0 || !(node instanceof Element)) return;
+                String name = ((Element) node).normalName();
+                if ("br".equals(name) || pretty && ("li".equals(name) || "p".equals(name) || "dd".equals(name)))
+                    result.append('\n');
+            }
+        }, root);
+        return result.toString();
     }
 
     /**

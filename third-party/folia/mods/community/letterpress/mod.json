@@ -1,0 +1,11 @@
+{
+  "folium": 1,
+  "id": "letterpress",
+  "name": "活字印刷",
+  "version": "1.1.8",
+  "author": "furry-maimai-fork",
+  "description": "从 Aria 的「活字」提取的 Folium 歌词样式：金属铅字字盘、字模飞印、A/B 双纸页、逐字上墨、巨物压印与 30 种版式。",
+  "client": "client.mjs",
+  "preview": "preview.jpg",
+  "folia": ">=0.8.0"
+}

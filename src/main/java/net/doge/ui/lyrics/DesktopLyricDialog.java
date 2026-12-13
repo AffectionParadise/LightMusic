@@ -1,388 +1,323 @@
 package net.doge.ui.lyrics;
 
-import lombok.Getter;
 import net.doge.i18n.I18n;
-import net.doge.infra.image.GraphicsUtil;
-import net.doge.infra.image.ScaleUtil;
+import net.doge.lyrics.NextLyric;
 import net.doge.lyrics.Statement;
-import net.doge.ui.core.IconSizes;
 import net.doge.ui.core.SwingUtil;
-import net.doge.ui.core.layout.HDFlowLayout;
 import net.doge.ui.shell.MainFrame;
-import net.doge.ui.theme.Colors;
-import net.doge.ui.theme.Theme;
-import net.doge.ui.theme.ThemeIcon;
-import net.doge.ui.theme.ThemeManager;
 import net.doge.ui.typography.Fonts;
-import net.doge.ui.widget.border.HDEmptyBorder;
-import net.doge.ui.widget.button.CustomButton;
+import net.doge.ui.widget.dialog.TipDialog;
 import net.doge.ui.widget.dialog.base.BaseDialog;
-import net.doge.ui.widget.label.CustomLabel;
-import net.doge.ui.widget.panel.CustomPanel;
 
 import javax.swing.*;
 import java.awt.*;
 import java.awt.event.*;
+import java.util.List;
 
-/**
- * @author Doge
- * @description 桌面歌词对话框
- * @date 2021/1/5
- */
+import static net.doge.infra.image.ScaleUtil.scale;
+
+// 桌面窗口只负责显示策略和定位，歌词绘制与工具条各自维护生命周期。
 public class DesktopLyricDialog extends BaseDialog {
-    private int width;
-    private Font font = Fonts.NORMAL_HUGE;
     public static final int MIN_FONT_SIZE = Fonts.DEFAULT_DESKTOP_LYRIC_SIZE - 20;
     public static final int MAX_FONT_SIZE = Fonts.DEFAULT_DESKTOP_LYRIC_SIZE + 20;
-    private Color bgColor;
-    @Getter
-    private Statement statement;
-    @Getter
-    private double ratio;
-    @Getter
-    private HighlightLyric highlightLyric;
-    private boolean rendered;
-
+    public final DesktopLyricOptions options = new DesktopLyricOptions();
     private final MainFrame f;
-    private Color foreColor;
-    private final CustomPanel lyricPanel = new CustomPanel();
-    private final LyricLabel lyricLabel = new LyricLabel();
-    private final CustomLabel tempLabel = new CustomLabel();
-    private final MainPanel mainPanel = new MainPanel();
-    private final CustomPanel buttonPanel = new CustomPanel();
+    private final DesktopLyricView view = new DesktopLyricView(options);
+    private final DesktopLyricToolbar toolbar;
+    private final Drag drag = new Drag();
+    private final Timer screens = new Timer(2000, e -> checkScreen());
+    private final Timer statusDelay = new Timer(500, e -> showStatus());
+    private final Timer statusEnd = new Timer(4000, e -> clearDisplay());
+    private final Statement[] beats = {new Statement("•"), new Statement("• •"), new Statement("• • •")};
+    private int status = Integer.MIN_VALUE;
+    private String track = "";
+    private List<Statement> song;
+    private LyricProgress current;
+    private boolean video, suppressed, through;
+    private Rectangle lastArea;
 
-    private ImageIcon lockIcon = ThemeIcon.load("window.lock");
-    private ImageIcon restoreIcon = ThemeIcon.load("window.recenter");
-    private ImageIcon descendTransIcon = ThemeIcon.load("view.opacityDown");
-    private ImageIcon ascendTransIcon = ThemeIcon.load("view.opacityUp");
-    private ImageIcon decreaseFontIcon = ThemeIcon.load("view.fontSmaller");
-    private ImageIcon increaseFontIcon = ThemeIcon.load("view.fontLarger");
-    private ImageIcon onTopIcon = ThemeIcon.load("window.pin");
-    private ImageIcon cancelOnTopIcon = ThemeIcon.load("window.unpin");
-    private ImageIcon closeIcon = ThemeIcon.load("window.close", IconSizes.TOOLBAR);
-
-    private final CustomButton lock = new CustomButton();
-    private final CustomButton restore = new CustomButton();
-    private final CustomButton descendTrans = new CustomButton();
-    private final CustomButton ascendTrans = new CustomButton();
-    private final CustomButton decreaseFont = new CustomButton();
-    private final CustomButton increaseFont = new CustomButton();
-    private final CustomButton onTop = new CustomButton();
-    private final CustomButton close = new CustomButton();
-
-    private int dx;
-    private int dy;
-
-    /**
-     * 设置背景色
-     *
-     * @param bgColor
-     */
-    public void setBgColor(Color bgColor) {
-        this.bgColor = bgColor;
-        updateLyric(statement, ratio);
-    }
-
-    /**
-     * 设置前景色
-     *
-     * @param foreColor
-     */
-    public void setForeColor(Color foreColor) {
-        this.foreColor = foreColor;
-        updateLyric(statement, ratio);
-    }
-
-    public void updateLyric(Statement stmt, double ratio) {
-        this.statement = stmt;
-        this.ratio = ratio;
-        boolean visible = isShowing();
-        boolean changed = highlightLyric == null || rendered != visible
-                || highlightLyric.getTime() != stmt.getTime()
-                || !highlightLyric.getLyric().equals(stmt.getLyric())
-                || !highlightLyric.getLabelFont().equals(tempLabel.getFont());
-        // 隐藏时只维护时间轴，重新显示时按最新进度生成当前行。
-        if (!visible) {
-            if (changed) highlightLyric = new HighlightLyric(stmt, tempLabel.getFont());
-            if (rendered) lyricLabel.setIcon(null);
-            rendered = false;
-            return;
-        }
-        if (changed || !highlightLyric.getC1().equals(foreColor) || !highlightLyric.getC2().equals(bgColor))
-            highlightLyric = new HighlightLyric(tempLabel, stmt, foreColor, bgColor, ratio, true, width, true);
-        else highlightLyric.setRatio(ratio);
-        rendered = true;
-        if (lyricLabel.getIcon() != highlightLyric.getImgIcon()) lyricLabel.setIcon(highlightLyric.getImgIcon());
-        else lyricLabel.repaint();
-    }
-
-    // 更新大小
-    private void updateSize() {
-        FontMetrics metrics = tempLabel.getFontMetrics(font);
-        Dimension screenSize = Toolkit.getDefaultToolkit().getScreenSize();
-        setSize(new Dimension(width = (int) (screenSize.width * 0.5), metrics.getHeight() + ScaleUtil.scale(100)));
-    }
-
-    // 更新位置
-    private void updateLocation() {
-        Insets insets = Toolkit.getDefaultToolkit().getScreenInsets(getGraphicsConfiguration());
-        Dimension screenSize = Toolkit.getDefaultToolkit().getScreenSize();
-        setLocation(dx = (screenSize.width - getWidth()) / 2, dy = screenSize.height - getHeight() - insets.bottom - ScaleUtil.scale(15));
-    }
-
-    public DesktopLyricDialog(MainFrame f) {
-        this.f = f;
-
-        Theme theme = ThemeManager.displayed();
-        foreColor = theme.getHighlightColor();
-
+    // 仅歌词区参与窗口命中，工具条单独浮动，不挤占阅读空间。
+    public DesktopLyricDialog(MainFrame frame) {
+        f = frame;
         setTitle(I18n.getText("lyrics.desktop.title"));
-        // 将桌面歌词窗口设置为固定大小与固定位置
-        updateSize();
-        updateLocation();
-
-        // 设置主题色
-        bgColor = theme.getLyricColor();
-        tempLabel.setForeground(bgColor);
-        tempLabel.setFont(font);
-        updateLyric(new Statement(" "), 0);
-        addComponentListener(new ComponentAdapter() {
-            @Override
-            public void componentShown(ComponentEvent e) {
-                updateLyric(statement, ratio);
-            }
-
-            @Override
-            public void componentHidden(ComponentEvent e) {
-                updateLyric(statement, ratio);
-            }
-        });
-        lyricLabel.setBorder(new HDEmptyBorder(20, 0, 0, 0));
-
-        HDFlowLayout fl = new HDFlowLayout();
-        fl.setHgap(ScaleUtil.scale(10));
-        buttonPanel.setLayout(fl);
-        buttonPanel.setBorder(new HDEmptyBorder(10, 0, 0, 0));
-        buttonPanel.add(lock);
-        buttonPanel.add(restore);
-        buttonPanel.add(descendTrans);
-        buttonPanel.add(ascendTrans);
-        buttonPanel.add(decreaseFont);
-        buttonPanel.add(increaseFont);
-        buttonPanel.add(onTop);
-        buttonPanel.add(close);
-
-        updateTheme();
-        // 在按钮可见时记录首选尺寸，隐藏后仍为按钮栏保留空间
-        buttonPanel.setPreferredSize(buttonPanel.getPreferredSize());
-        setPaneViewVisible(false);
-
-        lyricPanel.setLayout(new BorderLayout());
-        lyricPanel.add(lyricLabel);
-
-        mainPanel.setLayout(new BorderLayout());
-        mainPanel.add(buttonPanel, BorderLayout.NORTH);
-        mainPanel.add(lyricPanel, BorderLayout.CENTER);
-
-        setContentPane(mainPanel);
-
-        initResponse();
-    }
-
-    // 更新锁定
-    public void updateLock() {
-        boolean locked = f.desktopLyricLocked;
-        if (locked) setPaneViewVisible(false);
-        // 锁定后启用穿透
-        if (isDisplayable()) SwingUtil.setWindowClickThrough(this, locked);
-    }
-
-    // 更新置顶
-    public void updateOnTop() {
-        boolean desktopLyricOnTop = f.desktopLyricOnTop;
-        onTop.setIcon(desktopLyricOnTop ? cancelOnTopIcon : onTopIcon);
-        onTop.setToolTipText(desktopLyricOnTop ? I18n.getText("lyrics.desktop.cancelOnTop") : I18n.getText("lyrics.desktop.onTop"));
-        setAlwaysOnTop(desktopLyricOnTop);
-    }
-
-    // 更新样式
-    public void updateTheme() {
-        Theme st = ThemeManager.displayed();
-        Color iconColor = st.getIconColor();
-
-        lockIcon = ThemeIcon.dye(lockIcon, iconColor);
-        restoreIcon = ThemeIcon.dye(restoreIcon, iconColor);
-        descendTransIcon = ThemeIcon.dye(descendTransIcon, iconColor);
-        ascendTransIcon = ThemeIcon.dye(ascendTransIcon, iconColor);
-        decreaseFontIcon = ThemeIcon.dye(decreaseFontIcon, iconColor);
-        increaseFontIcon = ThemeIcon.dye(increaseFontIcon, iconColor);
-        onTopIcon = ThemeIcon.dye(onTopIcon, iconColor);
-        cancelOnTopIcon = ThemeIcon.dye(cancelOnTopIcon, iconColor);
-        closeIcon = ThemeIcon.dye(closeIcon, iconColor);
-
-        lock.setIcon(lockIcon);
-        restore.setIcon(restoreIcon);
-        descendTrans.setIcon(descendTransIcon);
-        ascendTrans.setIcon(ascendTransIcon);
-        decreaseFont.setIcon(decreaseFontIcon);
-        increaseFont.setIcon(increaseFontIcon);
-        onTop.setIcon(f.desktopLyricOnTop ? cancelOnTopIcon : onTopIcon);
-        close.setIcon(closeIcon);
-    }
-
-    private void setPaneViewVisible(boolean visible) {
-        for (Component component : buttonPanel.getComponents())
-            component.setVisible(visible);
-        mainPanel.setDrawBg(visible);
-    }
-
-    // 初始化响应事件
-    private void initResponse() {
-        // 解决 setUndecorated(true) 后窗口不能拖动的问题
-        Point origin = new Point();
-        mainPanel.addMouseListener(new MouseAdapter() {
-            @Override
-            public void mousePressed(MouseEvent e) {
-                if (f.desktopLyricLocked) return;
-                if (!SwingUtilities.isLeftMouseButton(e)) return;
-                origin.x = e.getX();
-                origin.y = e.getY();
-            }
-        });
-        mainPanel.addMouseMotionListener(new MouseMotionAdapter() {
-            @Override
-            public void mouseDragged(MouseEvent e) {
-                if (f.desktopLyricLocked) return;
-                // mouseDragged 不能正确返回 button 值，需要借助此方法
-                if (!SwingUtilities.isLeftMouseButton(e)) return;
-                Point p = getLocation();
-                int nx = p.x + e.getX() - origin.x, ny = p.y + e.getY() - origin.y;
-                Dimension ss = Toolkit.getDefaultToolkit().getScreenSize();
-                int w = getWidth(), h = getHeight();
-                // 不准将桌面歌词拖出窗口之外
-                if (nx < 0) nx = 0;
-                else if (nx + w > ss.width) nx = ss.width - w;
-                if (ny < 0) ny = 0;
-                else if (ny + h > ss.height) ny = ss.height - h;
-                setLocation(f.desktopLyricX = nx, f.desktopLyricY = ny);
-            }
-        });
-        mainPanel.addMouseListener(new MouseAdapter() {
-            @Override
-            public void mouseEntered(MouseEvent e) {
-                // 屏蔽按下锁定按钮后多余的鼠标进入响应
-                if (f.desktopLyricLocked) return;
-                setPaneViewVisible(true);
-            }
-
-            @Override
-            public void mouseExited(MouseEvent e) {
-                if (mainPanel.contains(e.getPoint())) return;
-                setPaneViewVisible(false);
-            }
-        });
-        addFocusListener(new FocusAdapter() {
-            @Override
-            public void focusLost(FocusEvent e) {
-                setPaneViewVisible(false);
-            }
-        });
-        // 从任务视图关闭桌面歌词窗口时，触发关闭事件
+        setAutoRequestFocus(false);
+        setContentPane(view);
+        toolbar = new DesktopLyricToolbar(this, f, view);
+        statusDelay.setRepeats(false);
+        statusEnd.setRepeats(false);
+        view.addMouseListener(drag);
+        view.addMouseMotionListener(drag);
         addWindowListener(new WindowAdapter() {
             @Override
             public void windowClosing(WindowEvent e) {
-                if (!isShowing()) return;
-                close.doClick();
+                if (f.showDesktopLyric) f.toggleDesktopLyrics();
             }
         });
+    }
 
-        lock.setToolTipText(I18n.getText("lyrics.desktop.lock"));
-        lock.addActionListener(e -> {
-            f.desktopLyricLocked = !f.desktopLyricLocked;
+    // 应用桌面选项时保持底边锚点，避免字号改变时歌词向屏幕外延伸。
+    public void applyOptions() {
+        if (isShowing()) reflow(false);
+        refreshVisibility();
+        if (status == NextLyric.NOT_EXISTS && !statusDelay.isRunning()) {
+            if (options.keepTitle) {
+                statusEnd.stop();
+                showStatus();
+            } else if (current != null && !statusEnd.isRunning()) statusEnd.restart();
+        }
+    }
+
+    // 根据用户开关和两种临时隐藏状态决定最终可见性。
+    public void suppress(boolean hidden) {
+        suppressed = hidden;
+        refreshVisibility();
+    }
+
+    // 全屏视频仅临时隐藏歌词，不改动用户的原始开关。
+    public void videoFullscreen(boolean enabled) {
+        video = enabled;
+        refreshVisibility();
+    }
+
+    // 进入隐藏状态后释放位图，重新显示时直接恢复最近一帧。
+    public void refreshVisibility() {
+        boolean visible = f.showDesktopLyric && !suppressed && !(video && options.hideForVideo);
+        if (visible == isVisible()) return;
+        if (visible) {
+            reflow(true);
+            setVisible(true);
+            if (current != null) view.update(current);
             updateLock();
-        });
-        restore.setToolTipText(I18n.getText("lyrics.desktop.restore"));
-        restore.addActionListener(e -> {
-            f.desktopLyricX = f.desktopLyricY = -1;
-            setLocation(dx, dy);
-            setPaneViewVisible(false);
-        });
-        descendTrans.setToolTipText(I18n.getText("lyrics.desktop.decreaseOpacity"));
-        descendTrans.addActionListener(e -> lyricLabel.decreaseAlpha());
-        ascendTrans.setToolTipText(I18n.getText("lyrics.desktop.increaseOpacity"));
-        ascendTrans.addActionListener(e -> lyricLabel.increaseAlpha());
-        decreaseFont.setToolTipText(I18n.getText("lyrics.desktop.decreaseFont"));
-        decreaseFont.addActionListener(e -> decreaseFont());
-        increaseFont.setToolTipText(I18n.getText("lyrics.desktop.increaseFont"));
-        increaseFont.addActionListener(e -> increaseFont());
-        onTop.addActionListener(e -> {
-            setAlwaysOnTop(f.desktopLyricOnTop = !f.desktopLyricOnTop);
-            updateOnTop();
-        });
-        close.setToolTipText(I18n.getText("lyrics.desktop.close"));
-        close.addActionListener(e -> {
-            f.desktopLyricButton.doClick();
-        });
-    }
-
-    private void decreaseFont() {
-        if (f.desktopLyricFontSize > MIN_FONT_SIZE) updateFontSize(--f.desktopLyricFontSize);
-    }
-
-    private void increaseFont() {
-        if (f.desktopLyricFontSize < MAX_FONT_SIZE) updateFontSize(++f.desktopLyricFontSize);
-    }
-
-    public void updateFontSize(int fontSize) {
-        font = Fonts.NORMAL.deriveFont((float) ScaleUtil.scale(fontSize));
-        tempLabel.setFont(font);
-        updateSize();
-    }
-
-    public void setAlpha(float alpha) {
-        lyricLabel.transitionOpacity(alpha);
-    }
-
-    private class LyricLabel extends CustomLabel {
-        private final float min = 0.2f;
-        private final float max = 1f;
-        private final float step = 0.1f;
-
-        public void decreaseAlpha() {
-            transitionOpacity(opacity - step);
-        }
-
-        public void increaseAlpha() {
-            transitionOpacity(opacity + step);
-        }
-
-        public void transitionOpacity(float opacity) {
-            if (opacity < min) opacity = min;
-            else if (opacity > max) opacity = max;
-            super.transitionOpacity(opacity);
-            f.desktopLyricOpacity = opacity;
+            screens.start();
+        } else {
+            screens.stop();
+            toolbar.dismiss();
+            setVisible(false);
+            view.release();
         }
     }
 
-    private class MainPanel extends CustomPanel {
-        private boolean drawBg;
+    // 系统拒绝穿透时仍禁止拖动，并明确告知可用的解锁入口。
+    public void updateLock() {
+        view.interactive(!f.desktopLyricLocked);
+        if (f.desktopLyricLocked) {
+            drag.origin = null;
+            toolbar.dismiss();
+        }
+        if (!isDisplayable() || through == f.desktopLyricLocked) return;
+        try {
+            SwingUtil.setWindowClickThrough(this, f.desktopLyricLocked);
+            through = f.desktopLyricLocked;
+        } catch (RuntimeException | LinkageError ex) {
+            if (through) {
+                super.dispose();
+                through = false;
+                if (f.showDesktopLyric) refreshVisibility();
+            }
+            new TipDialog(f, I18n.getText("lyrics.desktop.noPass"), true).showDialog();
+        }
+    }
 
-        public void setDrawBg(boolean drawBg) {
-            this.drawBg = drawBg;
-            repaint();
+    // 同步歌词窗口和独立工具条的置顶状态。
+    public void updateOnTop() {
+        setAlwaysOnTop(f.desktopLyricOnTop);
+        toolbar.setAlwaysOnTop(f.desktopLyricOnTop);
+    }
+
+    // 刷新主题图标和文字颜色，不重新测量当前歌词。
+    public void updateTheme() {
+        setTitle(I18n.getText("lyrics.desktop.title"));
+        view.refreshColors();
+        toolbar.refresh();
+    }
+
+    // 保留历史字号范围，并继承热切换后的界面字体。
+    public void updateFontSize(int value) {
+        f.desktopLyricFontSize = Math.max(MIN_FONT_SIZE, Math.min(MAX_FONT_SIZE, value));
+        if (isShowing()) reflow(false);
+    }
+
+    // 根据主窗口所在屏幕恢复默认位置，即使已经锁定也可调用。
+    public void recenter() {
+        options.screen = "";
+        options.x = 5000;
+        options.y = 10000;
+        options.width = 0;
+        f.desktopLyricX = f.desktopLyricY = -1;
+        reflow(true);
+    }
+
+    // 监测拔屏和工作区改变，窗口隐藏后停止轮询。
+    private void checkScreen() {
+        if (drag.origin != null) return;
+        GraphicsConfiguration screen = DesktopLyricPlacement.screen(f, options.screen, getBounds());
+        if (!options.screen.equals(screen.getDevice().getIDstring()) || !SwingUtil.usableBounds(screen).equals(lastArea))
+            reflow(true);
+    }
+
+    // 首次读取兼容旧像素坐标，之后按显示器和相对位置恢复。
+    private void reflow(boolean restore) {
+        Rectangle legacy = options.screen.isEmpty() && (f.desktopLyricX != -1 || f.desktopLyricY != -1)
+                ? new Rectangle(f.desktopLyricX, f.desktopLyricY, scale(420), scale(90)) : null;
+        GraphicsConfiguration screen = DesktopLyricPlacement.screen(f, options.screen, legacy);
+        Rectangle area = SwingUtil.usableBounds(screen);
+        if (!options.screen.isEmpty() && !options.screen.equals(screen.getDevice().getIDstring())) {
+            options.x = 5000;
+            options.y = 10000;
+            restore = true;
+        }
+        int width = DesktopLyricPlacement.width(area, options.width);
+        int height = configure(width);
+        Rectangle bounds = DesktopLyricPlacement.restore(area, options, height);
+        if (legacy != null && area.intersects(legacy)) bounds.setLocation(legacy.getLocation());
+        else if (!restore && getWidth() > 0)
+            bounds.setLocation(getX() + (getWidth() - width) / 2, getY() + getHeight() - height);
+        position(screen, DesktopLyricPlacement.constrain(area, bounds, false));
+        if (current != null && isShowing()) view.update(current);
+    }
+
+    // 每次变更宽度或字体只计算一次全曲需要的行高。
+    private int configure(int width) {
+        int size = f.desktopLyricFontSize > 0 ? f.desktopLyricFontSize : Fonts.DEFAULT_DESKTOP_LYRIC_SIZE;
+        return view.configure(song, width, scale(size), Math.max(.2f, Math.min(1f, f.desktopLyricOpacity)));
+    }
+
+    // 保存屏幕相对坐标的同时兼容旧版本使用的绝对坐标。
+    private void position(GraphicsConfiguration screen, Rectangle bounds) {
+        setBounds(bounds);
+        validate();
+        lastArea = SwingUtil.usableBounds(screen);
+        options.screen = screen.getDevice().getIDstring();
+        DesktopLyricPlacement.remember(lastArea, bounds, options);
+        f.desktopLyricX = bounds.x;
+        f.desktopLyricY = bounds.y;
+        toolbar.place();
+    }
+
+    // 切歌或切换翻译时清除旧提示和缓存。
+    public void setSong(List<Statement> lines) {
+        if (!SwingUtilities.isEventDispatchThread()) {
+            SwingUtilities.invokeLater(() -> setSong(lines));
+            return;
+        }
+        song = lines;
+        cancelStatus();
+        clearDisplay();
+        if (isShowing() && lines != null) reflow(false);
+    }
+
+    // 只保存当前歌曲可读信息，避免无歌词时反复显示占位文字。
+    public void setTrack(String title, String artist) {
+        track = title == null ? "" : title + (artist == null || artist.isEmpty() ? "" : " · " + artist);
+    }
+
+    // 延迟显示消息避免快速加载或切歌时闪烁。
+    public void status(int state) {
+        if (status == state) return;
+        cancelStatus();
+        clearDisplay();
+        status = state;
+        statusDelay.restart();
+    }
+
+    // 纯音乐或无歌词时短暂展示曲名，加载提示保留至请求完成。
+    private void showStatus() {
+        String value = status == NextLyric.LOADING ? I18n.getText("lyrics.loading")
+                : status == NextLyric.BAD_FORMAT ? I18n.getText("lyrics.unsynchronized") : track;
+        if (value.isEmpty() || status == Integer.MIN_VALUE) return;
+        display(new LyricProgress(new Statement(value), null, 1, 1, true));
+        if (status != NextLyric.LOADING && !options.keepTitle) statusEnd.restart();
+    }
+
+    // 进入真实歌词时间轴后立即取消消息，不允许旧定时器擦掉新行。
+    private void cancelStatus() {
+        status = Integer.MIN_VALUE;
+        statusDelay.stop();
+        statusEnd.stop();
+    }
+
+    // 隐藏当前内容，保留已经测量好的窗口大小。
+    private void clearDisplay() {
+        current = null;
+        view.release();
+    }
+
+    // 倒计时只在明确的空白间奏中显示，暂停和定位立即取消。
+    public void update(LyricProgress value, boolean playing) {
+        if (status != Integer.MIN_VALUE) cancelStatus();
+        if (options.countdown && playing && !value.seek) {
+            double remaining = value.elapsed < 0 ? -value.elapsed : value.line.isEmpty() && value.next != null
+                    ? value.next.getTime() - value.line.getTime() - value.elapsed : 0;
+            if (remaining > 0 && remaining <= 3) {
+                display(new LyricProgress(beats[(int) Math.ceil(remaining) - 1], null, 1, 1, false));
+                return;
+            }
+        }
+        display(value);
+    }
+
+    // 隐藏时只保留时间，不进行任何字形绘制。
+    private void display(LyricProgress value) {
+        current = value;
+        if (isShowing()) view.update(value);
+    }
+
+    // 依据指针所在显示器移动或调整宽度，Shift 拖动时保留纵坐标。
+    private final class Drag extends MouseAdapter {
+        private Point origin;
+        private Rectangle initial;
+        private int side;
+        private boolean moved;
+
+        // 仅两侧窄边可调整宽度。
+        private int edge(int x) {
+            return x < scale(14) ? -1 : x >= view.getWidth() - scale(14) ? 1 : 0;
         }
 
         @Override
-        public void paintComponent(Graphics g) {
-            if (drawBg) {
-                Graphics2D g2d = GraphicsUtil.setup(g.create());
-                g2d.setColor(Colors.BLACK);
-                GraphicsUtil.srcOver(g2d, 0.2f);
-                int arc = ScaleUtil.scale(8);
-                g2d.fillRoundRect(0, 0, getWidth(), getHeight(), arc, arc);
-                g2d.dispose();
+        public void mouseMoved(MouseEvent e) {
+            if (f.desktopLyricLocked) return;
+            view.setCursor(Cursor.getPredefinedCursor(edge(e.getX()) == 0 ? Cursor.MOVE_CURSOR : Cursor.E_RESIZE_CURSOR));
+        }
+
+        @Override
+        public void mousePressed(MouseEvent e) {
+            if (f.desktopLyricLocked || !SwingUtilities.isLeftMouseButton(e)) return;
+            origin = e.getLocationOnScreen();
+            initial = getBounds();
+            side = edge(e.getX());
+            moved = false;
+            toolbar.hold(true);
+        }
+
+        @Override
+        public void mouseReleased(MouseEvent e) {
+            if (origin == null) return;
+            origin = null;
+            toolbar.hold(false);
+            if (moved && side != 0) reflow(false);
+        }
+
+        @Override
+        public void mouseDragged(MouseEvent e) {
+            if (origin == null || f.desktopLyricLocked) return;
+            Point p = e.getLocationOnScreen();
+            if (!moved && origin.distance(p) < scale(5)) return;
+            moved = true;
+            GraphicsConfiguration screen = DesktopLyricPlacement.screen(f, "", new Rectangle(p.x, p.y, 1, 1));
+            Rectangle area = SwingUtil.usableBounds(screen);
+            Rectangle target = new Rectangle(initial);
+            int dx = p.x - origin.x;
+            if (side == 0) target.translate(dx, e.isShiftDown() ? 0 : p.y - origin.y);
+            else {
+                Rectangle safe = DesktopLyricPlacement.safe(area);
+                int fixed = side < 0 ? initial.x + initial.width : initial.x;
+                int limit = side < 0 ? fixed - safe.x : safe.x + safe.width - fixed;
+                int width = Math.min(limit, DesktopLyricPlacement.width(area, Math.max(1, initial.width + side * dx)));
+                options.width = target.width = Math.max(1, width);
+                if (side < 0) target.x = fixed - target.width;
             }
-            super.paintComponent(g);
+            position(screen, DesktopLyricPlacement.constrain(area, target, side == 0));
         }
     }
 }

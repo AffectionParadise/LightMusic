@@ -1,0 +1,11 @@
+{
+  "folium": 1,
+  "id": "wenflash",
+  "name": "文闪",
+  "version": "2.0.1",
+  "author": "furry-maimai-fork",
+  "description": "与 Zilux2 同一套渲染引擎的「文闪」：整句链式排版、镜头跟唱、入场闪烁与纯色块/镂空、湿墨与印刷滤镜；Zilux2 文闪设置面板的参数全部搬入。背景默认半透明（露出宿主背景，保留黑边与镜头），可切完全透明；黑边可单独开关。",
+  "client": "client.mjs",
+  "preview": "preview.jpg",
+  "folia": ">=0.8.0"
+}

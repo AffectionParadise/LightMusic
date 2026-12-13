@@ -9,6 +9,7 @@ import net.doge.catalog.source.NetResourceSource;
 import net.doge.infra.http.HttpRequest;
 import net.doge.sdk.common.concurrent.SdkTasks;
 import net.doge.sdk.util.SdkUtil;
+import net.doge.sdk.util.TrackCover;
 import net.doge.util.core.json.JsonUtil;
 import net.doge.util.core.text.HtmlUtil;
 
@@ -117,11 +118,13 @@ public class MePlaylistInfoReq {
             String songId = songJson.getString("id");
             String name = songJson.getString("soundstr");
             Double duration = songJson.getDouble("duration") / 1000;
+            String albumThumbUrl = TrackCover.first(songJson, "front_cover", "cover");
 
             NetMusicInfo musicInfo = new NetMusicInfo();
             musicInfo.setSource(NetResourceSource.ME);
             musicInfo.setId(songId);
             musicInfo.setName(name);
+            musicInfo.setAlbumThumbUrl(albumThumbUrl);
             musicInfo.setDuration(duration);
 
             res.add(musicInfo);

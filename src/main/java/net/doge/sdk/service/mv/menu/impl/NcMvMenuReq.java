@@ -2,6 +2,7 @@ package net.doge.sdk.service.mv.menu.impl;
 
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
+import net.doge.catalog.model.ArtistCredits;
 import net.doge.catalog.model.MvInfoType;
 import net.doge.catalog.model.NetMusicInfo;
 import net.doge.catalog.model.NetMvInfo;
@@ -12,8 +13,8 @@ import net.doge.sdk.common.concurrent.SdkTasks;
 import net.doge.sdk.provider.nc.NcReqOptEnum;
 import net.doge.sdk.provider.nc.NcReqOptsBuilder;
 import net.doge.sdk.util.SdkUtil;
-import net.doge.util.core.RegexUtil;
-import net.doge.util.core.StringUtil;
+import net.doge.util.core.text.RegexUtil;
+import net.doge.util.core.text.StringUtil;
 import net.doge.util.core.time.TimeUtil;
 
 import java.awt.image.BufferedImage;
@@ -130,8 +131,9 @@ public class NcMvMenuReq {
 
                 String mvId = mvJson.getString("vid");
                 String mvName = mvJson.getString("title").trim();
-                String artistName = SdkUtil.parseArtist(mvJson);
-                String creatorId = SdkUtil.parseArtistId(mvJson);
+                ArtistCredits mvJsonCredits = SdkUtil.parseArtists(mvJson);
+                String artistName = mvJsonCredits.names;
+                String creatorId = mvJsonCredits.ids;
                 String coverImgUrl = mvJson.getString("coverUrl");
                 Long playCount = mvJson.getLong("playTime");
                 Double duration = mvJson.getDouble("durationms") / 1000;
@@ -166,8 +168,9 @@ public class NcMvMenuReq {
 
                 String mvId = mvJson.getString("id");
                 String mvName = mvJson.getString("name").trim();
-                String artistName = SdkUtil.parseArtist(mvJson);
-                String creatorId = SdkUtil.parseArtistId(mvJson);
+                ArtistCredits mvJsonCredits = SdkUtil.parseArtists(mvJson);
+                String artistName = mvJsonCredits.names;
+                String creatorId = mvJsonCredits.ids;
                 String coverImgUrl = mvJson.getString("cover");
                 Long playCount = mvJson.getLong("playCount");
                 Double duration = mvJson.getDouble("duration") / 1000;

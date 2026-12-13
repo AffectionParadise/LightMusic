@@ -1,11 +1,14 @@
 package net.doge.util.core.time;
 
 import cn.hutool.core.date.DateUtil;
-import net.doge.infra.log.LogUtil;
+import cn.hutool.core.date.format.FastDateFormat;
 
-import java.text.DateFormat;
 import java.text.ParseException;
-import java.text.SimpleDateFormat;
+import java.time.DateTimeException;
+import java.time.LocalDate;
+import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
+import java.time.format.ResolverStyle;
 import java.util.Date;
 import java.util.concurrent.TimeUnit;
 
@@ -15,11 +18,13 @@ import java.util.concurrent.TimeUnit;
  * @date 2020/12/15
  */
 public class TimeUtil {
-    private static final DateFormat datetimeFormatter = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
-    private static final DateFormat dateShortTimeFormatter = new SimpleDateFormat("yyyy-MM-dd HH:mm");
-    private static final DateFormat dateFormatter = new SimpleDateFormat("yyyy-MM-dd");
-    private static final DateFormat shortDateFormatter = new SimpleDateFormat("MM-dd");
-    private static final DateFormat shortDateShortTimeFormatter = new SimpleDateFormat("MM-dd HH:mm");
+    // 请求线程和界面线程共用不可变的格式配置。
+    private static final DateTimeFormatter STRICT_DATE = DateTimeFormatter.ofPattern("uuuu-M-d").withResolverStyle(ResolverStyle.STRICT);
+    private static final FastDateFormat DATE_WITH_SECONDS = FastDateFormat.getInstance("yyyy-MM-dd HH:mm:ss");
+    private static final FastDateFormat DATE_WITH_MINUTES = FastDateFormat.getInstance("yyyy-MM-dd HH:mm");
+    private static final FastDateFormat DATE = FastDateFormat.getInstance("yyyy-MM-dd");
+    private static final FastDateFormat MONTH_DAY = FastDateFormat.getInstance("MM-dd");
+    private static final FastDateFormat MONTH_DAY_WITH_MINUTES = FastDateFormat.getInstance("MM-dd HH:mm");
 
     /**
      * 转换毫秒为时间短语
@@ -53,16 +58,17 @@ public class TimeUtil {
      * @return
      */
     public static String strToPhrase(String str) {
+        if (str == null) return null;
         try {
             int index = str.indexOf('-');
             if (index < 0) return str;
             // MM-dd 转为 yyyy-MM-dd
             if (index < 3) str = thisYear() + "-" + str;
             // yyyy-MM-dd 或 yyyy-MM-dd HH:mm:ss 或 yyyy-MM-dd HH:mm
-            DateFormat fmt;
-            if (!str.contains(" ")) fmt = dateFormatter;
-            else if (str.split(":").length > 2) fmt = datetimeFormatter;
-            else fmt = dateShortTimeFormatter;
+            FastDateFormat fmt;
+            if (!str.contains(" ")) fmt = DATE;
+            else if (str.split(":").length > 2) fmt = DATE_WITH_SECONDS;
+            else fmt = DATE_WITH_MINUTES;
             Date date = fmt.parse(str);
             return msToPhrase(date.getTime());
         } catch (ParseException e) {
@@ -78,7 +84,7 @@ public class TimeUtil {
      */
     public static String msToDatetime(long ms) {
         if (ms < 0) return null;
-        return datetimeFormatter.format(new Date(ms));
+        return DATE_WITH_SECONDS.format(ms);
     }
 
     /**
@@ -89,7 +95,7 @@ public class TimeUtil {
      */
     public static String msToDateShortTime(long ms) {
         if (ms < 0) return null;
-        return dateShortTimeFormatter.format(new Date(ms));
+        return DATE_WITH_MINUTES.format(ms);
     }
 
     /**
@@ -100,7 +106,7 @@ public class TimeUtil {
      */
     public static String msToDate(long ms) {
         if (ms < 0) return null;
-        return dateFormatter.format(new Date(ms));
+        return DATE.format(ms);
     }
 
     /**
@@ -110,10 +116,10 @@ public class TimeUtil {
      * @return
      */
     public static long dateToMs(String dt) {
+        if (dt == null) return -1;
         try {
-            return dateFormatter.parse(dt).getTime();
-        } catch (Exception e) {
-            LogUtil.error(e);
+            return LocalDate.parse(dt.trim(), STRICT_DATE).atStartOfDay(ZoneId.systemDefault()).toInstant().toEpochMilli();
+        } catch (DateTimeException e) {
             return -1;
         }
     }
@@ -126,7 +132,7 @@ public class TimeUtil {
      */
     public static String msToShortDate(long ms) {
         if (ms < 0) return null;
-        return shortDateFormatter.format(new Date(ms));
+        return MONTH_DAY.format(ms);
     }
 
     /**
@@ -137,7 +143,7 @@ public class TimeUtil {
      */
     public static String msToShortDateShortTime(long ms) {
         if (ms < 0) return null;
-        return shortDateShortTimeFormatter.format(new Date(ms));
+        return MONTH_DAY_WITH_MINUTES.format(ms);
     }
 
     /**
@@ -209,7 +215,7 @@ public class TimeUtil {
      * @return
      */
     public static String getAccAge(long ms) {
-        if (ms < 0) return "";
+        if (ms < 0 || ms > System.currentTimeMillis()) return "";
         long day = msToDay(System.currentTimeMillis() - ms);
         return (day < 365 ? day + " 天" : day / 365 + " 年") + "（" + msToDate(ms) + " 注册）";
     }

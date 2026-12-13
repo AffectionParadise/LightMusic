@@ -5,7 +5,7 @@ import com.alibaba.fastjson2.JSONObject;
 import net.doge.catalog.model.NetMvInfo;
 import net.doge.playback.VideoQuality;
 import net.doge.sdk.common.SdkCommon;
-import net.doge.util.core.array.ArrayUtil;
+import net.doge.util.core.collection.ArrayUtil;
 
 import java.util.Map;
 import java.util.TreeMap;

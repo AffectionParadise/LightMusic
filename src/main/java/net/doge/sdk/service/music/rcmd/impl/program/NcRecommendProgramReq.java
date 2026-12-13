@@ -8,7 +8,8 @@ import net.doge.infra.http.constant.Method;
 import net.doge.sdk.common.SdkCommon;
 import net.doge.sdk.provider.nc.NcReqOptEnum;
 import net.doge.sdk.provider.nc.NcReqOptsBuilder;
-
+import net.doge.sdk.util.SdkUtil;
+import net.doge.sdk.util.TrackCover;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -51,7 +52,7 @@ public class NcRecommendProgramReq {
             JSONObject programJson = programArray.getJSONObject(i);
             JSONObject mainSongJson = programJson.getJSONObject("mainSong");
             JSONObject djJson = programJson.getJSONObject("dj");
-            JSONObject radioJson = programJson.getJSONObject("radio");
+            JSONObject radioJson = SdkUtil.optionalObject(programJson, "radio");
 
             String programId = programJson.getString("id");
             String songId = mainSongJson.getString("id");
@@ -61,6 +62,7 @@ public class NcRecommendProgramReq {
             String albumName = radioJson.getString("name");
             String albumId = radioJson.getString("id");
             Double duration = mainSongJson.getDouble("duration") / 1000;
+            String albumThumbUrl = TrackCover.neteaseProgram(programJson, radioJson);
 
             NetMusicInfo musicInfo = new NetMusicInfo();
             musicInfo.setProgramId(programId);
@@ -70,6 +72,7 @@ public class NcRecommendProgramReq {
             musicInfo.setArtistId(artistId);
             musicInfo.setAlbumName(albumName);
             musicInfo.setAlbumId(albumId);
+            musicInfo.setAlbumThumbUrl(albumThumbUrl);
             musicInfo.setDuration(duration);
 
             r.add(musicInfo);
@@ -94,7 +97,7 @@ public class NcRecommendProgramReq {
             JSONObject programJson = programArray.getJSONObject(i).getJSONObject("program");
             JSONObject mainSongJson = programJson.getJSONObject("mainSong");
             JSONObject djJson = programJson.getJSONObject("dj");
-            JSONObject radioJson = programJson.getJSONObject("radio");
+            JSONObject radioJson = SdkUtil.optionalObject(programJson, "radio");
 
             String programId = programJson.getString("id");
             String songId = mainSongJson.getString("id");
@@ -104,6 +107,7 @@ public class NcRecommendProgramReq {
             String albumName = radioJson.getString("name");
             String albumId = radioJson.getString("id");
             Double duration = mainSongJson.getDouble("duration") / 1000;
+            String albumThumbUrl = TrackCover.neteaseProgram(programJson, radioJson);
 
             NetMusicInfo musicInfo = new NetMusicInfo();
             musicInfo.setProgramId(programId);
@@ -113,6 +117,7 @@ public class NcRecommendProgramReq {
             musicInfo.setArtistId(artistId);
             musicInfo.setAlbumName(albumName);
             musicInfo.setAlbumId(albumId);
+            musicInfo.setAlbumThumbUrl(albumThumbUrl);
             musicInfo.setDuration(duration);
 
             r.add(musicInfo);
@@ -137,7 +142,7 @@ public class NcRecommendProgramReq {
             JSONObject programJson = programArray.getJSONObject(i).getJSONObject("program");
             JSONObject mainSongJson = programJson.getJSONObject("mainSong");
             JSONObject djJson = programJson.getJSONObject("dj");
-            JSONObject radioJson = programJson.getJSONObject("radio");
+            JSONObject radioJson = SdkUtil.optionalObject(programJson, "radio");
 
             String programId = programJson.getString("id");
             String songId = mainSongJson.getString("id");
@@ -147,6 +152,7 @@ public class NcRecommendProgramReq {
             String albumName = radioJson.getString("name");
             String albumId = radioJson.getString("id");
             Double duration = mainSongJson.getDouble("duration") / 1000;
+            String albumThumbUrl = TrackCover.neteaseProgram(programJson, radioJson);
 
             NetMusicInfo musicInfo = new NetMusicInfo();
             musicInfo.setProgramId(programId);
@@ -156,6 +162,7 @@ public class NcRecommendProgramReq {
             musicInfo.setArtistId(artistId);
             musicInfo.setAlbumName(albumName);
             musicInfo.setAlbumId(albumId);
+            musicInfo.setAlbumThumbUrl(albumThumbUrl);
             musicInfo.setDuration(duration);
 
             r.add(musicInfo);
@@ -180,7 +187,7 @@ public class NcRecommendProgramReq {
             JSONObject programJson = programArray.getJSONObject(i).getJSONObject("program");
             JSONObject mainSongJson = programJson.getJSONObject("mainSong");
             JSONObject djJson = programJson.getJSONObject("dj");
-            JSONObject radioJson = programJson.getJSONObject("radio");
+            JSONObject radioJson = SdkUtil.optionalObject(programJson, "radio");
 
             String programId = programJson.getString("id");
             String songId = mainSongJson.getString("id");
@@ -190,6 +197,7 @@ public class NcRecommendProgramReq {
             String albumName = radioJson.getString("name");
             String albumId = radioJson.getString("id");
             Double duration = mainSongJson.getDouble("duration") / 1000;
+            String albumThumbUrl = TrackCover.neteaseProgram(programJson, radioJson);
 
             NetMusicInfo musicInfo = new NetMusicInfo();
             musicInfo.setProgramId(programId);
@@ -199,6 +207,7 @@ public class NcRecommendProgramReq {
             musicInfo.setArtistId(artistId);
             musicInfo.setAlbumName(albumName);
             musicInfo.setAlbumId(albumId);
+            musicInfo.setAlbumThumbUrl(albumThumbUrl);
             musicInfo.setDuration(duration);
 
             r.add(musicInfo);

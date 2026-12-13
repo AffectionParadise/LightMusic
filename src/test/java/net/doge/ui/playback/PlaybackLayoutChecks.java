@@ -26,6 +26,7 @@ public final class PlaybackLayoutChecks {
         List<String> results = new ArrayList<>();
         SwingUtilities.invokeAndWait(() -> {
             layouts();
+            miniPlacement();
             progress();
             queue();
             navigation(results);
@@ -33,9 +34,27 @@ public final class PlaybackLayoutChecks {
         SwingUtilities.invokeAndWait(() -> check(results.equals(Arrays.asList("true", "latest", "false")), results.toString()));
     }
 
+    // 负坐标副屏、屏幕切换和工作区变化后，保持吸附边与相对位置。
+    private static void miniPlacement() {
+        Rectangle area = new Rectangle(-1920, 32, 1920, 1048);
+        Rectangle window = new Rectangle(300, 900, 460, 84);
+        for (int side = MiniPlacement.TOP; side <= MiniPlacement.RIGHT; side++) {
+            window.setLocation(MiniPlacement.locate(area, window, side, 350));
+            check(area.contains(window) && MiniPlacement.nearest(area, window) == side, "edge");
+            check(Math.abs(MiniPlacement.fraction(area, window, side) - 350) <= 1, "fraction");
+        }
+        Rectangle smaller = new Rectangle(0, 0, 960, 600);
+        window.setLocation(MiniPlacement.locate(smaller, window, MiniPlacement.FREE, 0));
+        check(smaller.contains(window), "removed monitor");
+        window.setLocation(200, 230);
+        check(MiniPlacement.nearest(smaller, window) == MiniPlacement.FREE, "free movement");
+    }
+
     private static void layouts() {
-        JPanel cover = new JPanel(), status = new JPanel(), collect = new JPanel(), more = new JPanel();
+        AlbumCoverLabel cover = new AlbumCoverLabel();
+        JPanel status = new JPanel(), collect = new JPanel(), more = new JPanel();
         JPanel spectrum = new JPanel(), slot = new JPanel(), lyrics = new JPanel();
+        status.setVisible(false);
         CustomLabel title = new CustomLabel(), artist = new CustomLabel(), album = new CustomLabel();
         PlaybackMetadata metadata = new PlaybackMetadata(title, artist, album);
         PlaybackSidebar sidebar = new PlaybackSidebar(cover, metadata, status, collect, more, spectrum, slot, () -> scale(146));
@@ -55,9 +74,28 @@ public final class PlaybackLayoutChecks {
                 check(lyrics.getY() >= more.getY() + more.getHeight(), "narrow header");
                 check(lyrics.getY() + lyrics.getHeight() <= spectrum.getY(), "narrow controls");
             } else {
+                for (boolean paused : new boolean[]{false, true, false}) {
+                    if (paused) cover.forceCompress();
+                    else cover.forceRebound();
+                    page.doLayout();
+                    Rectangle art = cover.artworkBounds();
+                    art.translate(cover.getX(), cover.getY());
+                    check(Math.abs(metadata.getX() - art.x) <= 1, "metadata left");
+                    check(Math.abs(more.getX() + more.getWidth() - art.x - art.width) <= 1, "actions right");
+                    check(Math.abs(spectrum.getX() - art.x) <= 1 && spectrum.getWidth() == art.width, "spectrum");
+                    check(Math.abs(slot.getX() - art.x) <= 1 && slot.getWidth() == art.width, "playback bounds");
+                }
                 check(lyrics.getX() >= sidebar.getWidth() && lyrics.getWidth() <= scale(850), "columns");
                 check(Math.abs(height - slot.getY() - slot.getHeight() - cover.getY()) <= 1, "center");
             }
+            check(metadata.getX() + metadata.getWidth() < collect.getX(), "metadata collides with actions");
+            check(title.getHorizontalAlignment() == SwingConstants.LEADING && artist.getX() == 0, "left alignment");
+            check(collect.getY() == more.getY() && collect.getX() < more.getX(), "action row");
+            check(Math.abs(collect.getBounds().getCenterY() - metadata.getBounds().getCenterY()) <= 1, "center actions");
+            status.setVisible(true);
+            page.doLayout();
+            check(Math.abs(more.getBounds().getCenterY() - metadata.getBounds().getCenterY()) <= 1, "status shifts actions");
+            status.setVisible(false);
             int right = more.getX();
             metadata.update("A", "", "");
             page.doLayout();

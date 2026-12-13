@@ -1,5 +1,7 @@
 package net.doge.catalog.query;
 
+import net.doge.util.core.text.StringUtil;
+
 import java.util.ArrayList;
 import java.util.List;
 
@@ -29,7 +31,7 @@ public class CommonResult<E> {
     }
 
     public boolean hasCursor() {
-        return cursor != null && !cursor.isEmpty();
+        return StringUtil.notEmpty(cursor);
     }
 
     // 构造空的请求数据

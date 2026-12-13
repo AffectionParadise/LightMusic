@@ -1,7 +1,8 @@
 package net.doge.ui.background;
 
-import net.doge.config.keys.AppearanceKeys;
 import com.alibaba.fastjson2.JSONObject;
+import net.doge.config.keys.AppearanceKeys;
+import net.doge.util.core.math.MathUtil;
 
 import java.util.EnumMap;
 import java.util.Locale;
@@ -117,9 +118,9 @@ public final class BackgroundSettings {
         int blur = number(config, AppearanceKeys.GS_FACTOR_INDEX, 3);
         int shade = number(config, AppearanceKeys.DARKER_FACTOR_INDEX, 1);
         result.set(BLUR, config.getBooleanValue(AppearanceKeys.GS_ON, true)
-                ? new int[]{10, 20, 40, 60, 80, 100}[Math.max(0, Math.min(5, blur))] : 0);
+                ? new int[]{10, 20, 40, 60, 80, 100}[MathUtil.clamp(blur, 0, 5)] : 0);
         result.set(OVERLAY, config.getBooleanValue(AppearanceKeys.DARKER_ON, true)
-                ? 20 + 5 * Math.max(0, Math.min(5, shade)) : 0);
+                ? 20 + 5 * MathUtil.clamp(shade, 0, 5) : 0);
         result.set(SATURATION, config.getBooleanValue(AppearanceKeys.VIBRANT_ON, true) ? 120 : 100);
         return result.set(ZOOM, 100).set(GRAIN, 0).set(VIGNETTE, 0);
     }

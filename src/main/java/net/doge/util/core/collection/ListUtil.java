@@ -50,10 +50,7 @@ public class ListUtil {
      * @return
      */
     public static <T> int indexOf(List<T> list, Object obj) {
-        for (int i = 0, len = list.size(); i < len; i++) {
-            if (list.get(i).equals(obj)) return i;
-        }
-        return -1;
+        return list == null ? -1 : list.indexOf(obj);
     }
 
     /**
@@ -85,15 +82,17 @@ public class ListUtil {
      * @return
      */
     public static <T> List<T> joinAll(List<List<T>> list) {
-        int max = 0;
-        for (List<T> l : list) max = Math.max(max, l.size());
-        List<T> res = new ArrayList<>();
-        for (int i = 0; i < max; i++)
-            for (List<T> l : list)
-                if (i < l.size()) res.add(l.get(i));
-        // 去重
-        distinct(res);
-        return res;
+        if (!notEmpty(list)) return new ArrayList<>();
+        Deque<Iterator<T>> remaining = new ArrayDeque<>();
+        for (List<T> items : list)
+            if (notEmpty(items)) remaining.addLast(items.iterator());
+        Set<T> unique = new LinkedHashSet<>();
+        while (!remaining.isEmpty()) {
+            Iterator<T> items = remaining.removeFirst();
+            unique.add(items.next());
+            if (items.hasNext()) remaining.addLast(items);
+        }
+        return new ArrayList<>(unique);
     }
 
     /**

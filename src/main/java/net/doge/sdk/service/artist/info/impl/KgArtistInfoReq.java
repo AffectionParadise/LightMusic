@@ -13,6 +13,7 @@ import net.doge.sdk.provider.kg.KgReqBuilder;
 import net.doge.sdk.provider.kg.KgReqOptEnum;
 import net.doge.sdk.provider.kg.KgReqOptsBuilder;
 import net.doge.sdk.util.SdkUtil;
+import net.doge.sdk.util.TrackCover;
 
 import java.awt.image.BufferedImage;
 import java.util.ArrayList;
@@ -226,6 +227,7 @@ public class KgArtistInfoReq {
             else if (songJson.getLong("filesize_flac") != 0) qualityType = AudioQuality.SQ;
             else if (songJson.getLong("filesize_320") != 0) qualityType = AudioQuality.HQ;
             else if (songJson.getLong("filesize_128") != 0) qualityType = AudioQuality.LQ;
+            String albumThumbUrl = TrackCover.kugou(songJson);
 
             NetMusicInfo musicInfo = new NetMusicInfo();
             musicInfo.setSource(NetResourceSource.KG);
@@ -236,6 +238,7 @@ public class KgArtistInfoReq {
             musicInfo.setArtistId(artistId);
             musicInfo.setAlbumName(albumName);
             musicInfo.setAlbumId(albumId);
+            musicInfo.setAlbumThumbUrl(albumThumbUrl);
             musicInfo.setDuration(duration);
             musicInfo.setMvId(mvId);
             musicInfo.setQualityType(qualityType);

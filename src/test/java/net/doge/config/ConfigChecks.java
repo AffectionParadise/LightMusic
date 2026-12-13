@@ -87,6 +87,9 @@ public final class ConfigChecks {
         entries.add("audio/日本語.flac");
         JSONObject track = JSONObject.of(NET_MUSIC_NAME, "测试 & 🎵", NET_MUSIC_ID, "abc", NET_MUSIC_DURATION, 101.32,
                 NET_MUSIC_ARTIST_ID, "312", NET_MUSIC_HASH, "hash", NET_MUSIC_QUALITY_TYPE, 2);
+        require(LibraryConfig.readMusic(track).getAlbumThumbUrl() == null, "legacy track without cover");
+        String preview = "https://example.org/cover.jpg?size=120";
+        track.put(NET_MUSIC_ALBUM_THUMB_URL, preview);
         entries.add(track);
         entries.add(track.toJSONString());
         LocalPlaylist list = new LocalPlaylist("收藏", true);
@@ -99,6 +102,9 @@ public final class ConfigChecks {
         LibraryConfig.savePlaylists(data, false, Collections.singletonList(list));
         LocalPlaylist restored = LibraryConfig.playlists(data, false, file -> {
         }).get(0);
+        NetMusicInfo restoredTrack = (NetMusicInfo) restored.getTracks().get(1);
+        require(preview.equals(restoredTrack.getAlbumThumbUrl()), "playlist cover URL");
+        require(preview.equals(restoredTrack.copyForDownload().getAlbumThumbUrl()), "copy cover URL");
         require(restored.isDefault() && restored.getTracks().size() == 3, "collection import");
         for (LibraryConfig.Favorites<?> codec : Arrays.asList(LibraryConfig.PLAYLIST, LibraryConfig.ALBUM, LibraryConfig.ARTIST,
                 LibraryConfig.RADIO, LibraryConfig.MV, LibraryConfig.RANK, LibraryConfig.USER)) {

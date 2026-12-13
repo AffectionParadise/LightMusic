@@ -7,7 +7,7 @@ import net.doge.catalog.tag.TagTable;
 import net.doge.sdk.common.SdkCommon;
 import net.doge.sdk.provider.kg.KgReqOptEnum;
 import net.doge.sdk.provider.kg.KgReqOptsBuilder;
-import net.doge.util.core.RegexUtil;
+import net.doge.util.core.text.RegexUtil;
 
 import java.util.Map;
 

@@ -8,6 +8,7 @@ import net.doge.infra.io.FileUtil;
 import net.doge.infra.log.LogUtil;
 import net.doge.platform.DesktopUtil;
 import net.doge.platform.TerminalUtil;
+import net.doge.ui.core.SwingUtil;
 import net.doge.ui.core.layout.HDFlowLayout;
 import net.doge.ui.theme.ThemeIcon;
 import net.doge.ui.theme.ThemeManager;
@@ -24,7 +25,6 @@ import net.doge.ui.widget.scrollpane.CustomScrollPane;
 import net.doge.ui.widget.slider.CustomSlider;
 import net.doge.ui.widget.slider.ui.MuteSliderUI;
 
-import javax.swing.*;
 import java.awt.*;
 import java.awt.event.KeyEvent;
 import java.awt.event.WindowAdapter;
@@ -34,6 +34,7 @@ import java.net.UnknownHostException;
 import java.util.concurrent.Callable;
 import java.util.concurrent.ExecutionException;
 import java.util.function.Consumer;
+import javax.swing.*;
 
 import static net.doge.i18n.I18n.getText;
 import static net.doge.infra.image.ScaleUtil.scale;
@@ -60,12 +61,7 @@ final class UpdateDialog extends AbstractTitledDialog<MainFrame> {
         super(owner, getText("app.menu.update"));
         this.onDispose = onDispose;
         this.exit = exit;
-        GraphicsConfiguration gc = owner.getGraphicsConfiguration();
-        screen = gc.getBounds();
-        Insets edges = Toolkit.getDefaultToolkit().getScreenInsets(gc);
-        screen.translate(edges.left, edges.top);
-        screen.width -= edges.left + edges.right;
-        screen.height -= edges.top + edges.bottom;
+        screen = SwingUtil.usableBounds(owner.getGraphicsConfiguration());
         initTitleBar();
         titleLabel.setPreferredSize(null);
         setDefaultCloseOperation(DO_NOTHING_ON_CLOSE);

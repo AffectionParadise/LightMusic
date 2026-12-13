@@ -1,14 +1,14 @@
 package net.doge.sdk.service.music.info.impl.musicinfo;
 
 import com.alibaba.fastjson2.JSONObject;
+import net.doge.catalog.model.ArtistCredits;
 import net.doge.catalog.model.NetMusicInfo;
 import net.doge.infra.http.HttpRequest;
 import net.doge.sdk.common.SdkCommon;
-import net.doge.sdk.common.concurrent.SdkTasks;
 import net.doge.sdk.util.SdkUtil;
-import net.doge.util.core.StringUtil;
+import net.doge.sdk.util.TrackCover;
+import net.doge.util.core.text.StringUtil;
 
-import java.awt.image.BufferedImage;
 import java.util.Map;
 import java.util.TreeMap;
 
@@ -40,18 +40,18 @@ public class QiMusicInfoReq {
                 .executeAsStr();
         JSONObject data = JSONObject.parseObject(songBody).getJSONArray("data").getJSONObject(0);
 
-        if (!musicInfo.hasArtist()) musicInfo.setArtist(SdkUtil.parseArtist(data));
-        if (!musicInfo.hasArtistId()) musicInfo.setArtistId(SdkUtil.parseArtistId(data));
-        if (!musicInfo.hasAlbumName()) musicInfo.setAlbumName(data.getString("albumTitle"));
-        if (!musicInfo.hasAlbumId()) musicInfo.setAlbumId(data.getString("albumAssetCode"));
-        if (!musicInfo.hasDuration()) musicInfo.setDuration(data.getDouble("duration"));
-        if (!musicInfo.hasAlbumImage()) {
-            SdkTasks.loadImage(() -> {
-                BufferedImage albumImage = SdkUtil.getImageFromUrl(data.getString("pic"));
-                musicInfo.cacheAlbumImage(albumImage);
-                musicInfo.callback();
-            });
+        ArtistCredits credits = SdkUtil.parseArtists(data);
+        musicInfo.mergeArtistCredits(credits);
+        String albumName = data.getString("albumTitle");
+        if (!musicInfo.hasAlbumName()) musicInfo.setAlbumName(albumName);
+        String albumId = data.getString("albumAssetCode");
+        if (!musicInfo.hasAlbumId()) musicInfo.setAlbumId(albumId);
+        if (!musicInfo.hasDuration()) {
+            double duration = data.getDoubleValue("duration");
+            musicInfo.setDuration(duration);
         }
+        String albumThumbUrl = TrackCover.first(data, "pic", "albumPic");
+        TrackCover.load(musicInfo, albumThumbUrl);
     }
 
     /**
@@ -66,7 +66,8 @@ public class QiMusicInfoReq {
                 .executeAsStr();
         JSONObject urlJson = JSONObject.parseObject(playUrlBody);
         String lyricUrl = urlJson.getJSONObject("data").getString("lyric");
-        musicInfo.setLyric(StringUtil.notEmpty(lyricUrl) ? HttpRequest.get(lyricUrl).executeAsStr() : "");
+        String lyrics = StringUtil.notEmpty(lyricUrl) ? HttpRequest.get(lyricUrl).executeAsStr() : "";
+        musicInfo.setLyric(lyrics);
         musicInfo.setTrans("");
         musicInfo.setRoma("");
     }

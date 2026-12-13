@@ -1,12 +1,14 @@
 package net.doge.infra.http;
 
 import net.doge.infra.http.listener.DownloadListener;
+import net.doge.infra.io.FileUtil;
 
-import java.io.BufferedInputStream;
 import java.io.BufferedOutputStream;
+import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.nio.file.Files;
+import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.Map;
 
@@ -27,13 +29,10 @@ public class HttpUtil {
     }
 
     public static String getRedirectUrl(String url, Map<String, Object> params) {
-        try {
-            HttpResponse resp = HttpRequest.get(url)
-                    .queryParams(params)
-                    .execute();
-            String finalUrl = resp.getFinalUrl();
-            resp.close();
-            return finalUrl;
+        try (HttpResponse resp = HttpRequest.get(url)
+                .queryParams(params)
+                .execute()) {
+            return resp.getFinalUrl();
         } catch (Exception e) {
             return null;
         }
@@ -71,31 +70,34 @@ public class HttpUtil {
      * @throws Exception
      */
     public static void download(String url, String dest, Map<String, String> headers, DownloadListener listener) throws Exception {
-        HttpResponse resp = HttpRequest.get(url)
-                .headers(headers)
-                // 注意这里是异步执行，否则会等待流中数据全部初始化才继续
-                .execute();
-        try (InputStream in = new BufferedInputStream(resp.bodyStream());
-             OutputStream out = new BufferedOutputStream(Files.newOutputStream(Paths.get(dest)))) {
-            // 以流的形式下载文件
-            byte[] buffer = new byte[1024];
-            // 文件大小
-            long totalSize = resp.contentLength(), finishedSize = 0;
-            boolean hasListener = listener != null;
-            if (hasListener) listener.totalSizeInitialized(totalSize);
-            int read;
-            // 如果没有数据了会返回 -1，如果还有会返回数据的长度
-            while ((read = in.read(buffer)) != -1) {
-                out.write(buffer, 0, read);
-                finishedSize += read;
-                if (hasListener) {
-                    if (listener.canInterrupt()) break;
-                    listener.progress(finishedSize, totalSize);
+        Path target = Paths.get(dest).toAbsolutePath();
+        if (target.getParent() == null) throw new IOException("无效的下载目标");
+        if (listener != null && listener.canInterrupt()) return;
+        try (HttpResponse resp = HttpRequest.get(url).headers(headers).execute()) {
+            if (!resp.isSuccessful()) throw new IOException("下载请求未成功");
+            InputStream body = resp.bodyStream();
+            if (body == null) throw new IOException("下载响应缺少正文");
+            long total = resp.contentLength(), finished = 0;
+            if (listener != null) listener.totalSizeInitialized(total);
+            Path temporary = Files.createTempFile(target.getParent(), "lightmusic-", ".part");
+            try {
+                try (InputStream in = body;
+                     OutputStream out = new BufferedOutputStream(Files.newOutputStream(temporary))) {
+                    byte[] buffer = new byte[8192];
+                    int read;
+                    while ((read = in.read(buffer)) != -1) {
+                        if (listener != null && listener.canInterrupt()) return;
+                        out.write(buffer, 0, read);
+                        finished += read;
+                        if (listener != null) listener.progress(finished, total);
+                    }
                 }
+                if (listener != null && listener.canInterrupt()) return;
+                if (total >= 0 && finished != total) throw new IOException("下载内容长度不匹配");
+                FileUtil.replaceFile(temporary, target);
+            } finally {
+                Files.deleteIfExists(temporary);
             }
-            out.flush();
-        } finally {
-            resp.close();
         }
     }
 }

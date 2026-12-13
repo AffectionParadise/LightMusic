@@ -5,6 +5,7 @@ import net.doge.lyrics.Statement;
 import net.doge.ui.UIPreProcessor;
 import net.doge.ui.theme.ThemeManager;
 import net.doge.ui.typography.Fonts;
+import net.doge.ui.widget.scrollpane.viewport.CustomViewport;
 import net.doge.ui.widget.slider.CustomSlider;
 import net.doge.ui.widget.tooltip.CustomToolTip;
 
@@ -23,6 +24,10 @@ public final class LyricTransitionChecks {
                 timing();
                 frameClock();
                 longLine();
+                seekAnchor();
+                viewportFade();
+                scrollFade();
+                wrappedFade();
                 rowMotion();
                 transition();
                 preview();
@@ -33,7 +38,124 @@ public final class LyricTransitionChecks {
         System.out.println("Lyric transitions, timing and slider preview passed");
     }
 
-    // 歌词按各行延迟启动，模拟一次较长帧后仍能收敛到累积行高对应的位置。
+    // 校验同屏、跨屏、快速反向定位，以及手动滚动和减少动态效果。
+    private static void seekAnchor() {
+        ThemeManager.reduceMotion = false;
+        DefaultListModel<String> model = new DefaultListModel<>();
+        for (int i = 0; i < 60; i++) model.addElement("line " + i);
+        LyricList<String> list = new LyricList<String>(model) {
+            @Override
+            public boolean isShowing() {
+                return true;
+            }
+        };
+        JViewport view = new JViewport();
+        view.setSize(400, 400);
+        list.setFixedCellHeight(50);
+        list.setBorder(BorderFactory.createEmptyBorder(210, 0, 210, 0));
+        view.setView(list);
+        list.setSize(400, 3420);
+        list.addNotify();
+        try {
+            list.setActiveIndex(1, false);
+            int initial = view.getViewPosition().y;
+            list.seekToIndex(3);
+            check(list.getActiveIndex() == 3 && list.activeBounds() == null, "immediate focus, preserve edge fade");
+            list.advance(.032);
+            int first = view.getViewPosition().y;
+            check(first > initial && first < initial + 100, "local seek skipped transition");
+            list.seekToIndex(56);
+            check(list.getActiveIndex() == 56 && view.getViewRect().intersects(list.getCellBounds(56, 56)), "long seek");
+            list.advance(.032);
+            list.seekToIndex(0);
+            for (int i = 0; i < 18; i++) list.advance(.016);
+            check(list.activeBounds() != null && list.activeBounds().getCenterY() - view.getViewPosition().y == 176,
+                    "rapid reverse seek missed anchor");
+            list.seekToIndex(59);
+            list.advance(.032);
+            view.setViewPosition(new Point(0, 350));
+            list.advance(.016);
+            check(view.getViewPosition().y == 350, "manual scroll should interrupt seek");
+            ThemeManager.reduceMotion = true;
+            list.seekToIndex(59);
+            check(list.activeBounds().getCenterY() - view.getViewPosition().y == 176, "reduced motion seek");
+        } finally {
+            list.removeNotify();
+        }
+    }
+
+    // 局部重绘和整页重绘使用同一渐隐区，模拟只更新当前歌词的上下边缘。
+    private static void viewportFade() {
+        CustomViewport viewport = new CustomViewport();
+        viewport.setEdgeFaded(true);
+        viewport.setSize(300, 200);
+        JPanel content = new JPanel();
+        content.setBackground(Color.WHITE);
+        content.setSize(300, 900);
+        viewport.setView(content);
+        viewport.setViewPosition(new Point(0, 200));
+        BufferedImage image = new BufferedImage(300, 200, BufferedImage.TYPE_INT_ARGB);
+        Graphics2D g = image.createGraphics();
+        g.setClip(0, 0, 300, 200);
+        viewport.paint(g);
+        int top = image.getRGB(120, 10) >>> 24;
+        int bottom = image.getRGB(120, 190) >>> 24;
+        check(top > 0 && top < 200 && bottom > 0 && bottom < 200 && image.getRGB(120, 100) >>> 24 == 255,
+                "viewport edge fade");
+        g.setClip(100, 0, 40, 16);
+        g.setComposite(AlphaComposite.Clear);
+        g.fillRect(100, 0, 40, 16);
+        g.setComposite(AlphaComposite.SrcOver);
+        viewport.paint(g);
+        g.dispose();
+        check(image.getRGB(120, 10) >>> 24 == top, "partial viewport repaint");
+    }
+
+    // 桌面长句滚动时两侧渐隐，最左、最右的完整字形不受遮罩影响。
+    private static void scrollFade() {
+        JLabel label = new JLabel();
+        label.setFont(Fonts.NORMAL.deriveFont(30f));
+        Statement line = new Statement("████████████████████");
+        HighlightLyric full = new HighlightLyric(label, line, Color.WHITE, Color.GRAY, 0, true, 4096, false);
+        HighlightLyric part = new HighlightLyric(label, line, Color.WHITE, Color.GRAY, 0, true, 144, false);
+        for (double ratio : new double[]{0, .5, 1}) {
+            full.setRatio(ratio);
+            part.setRatio(ratio);
+            BufferedImage image = part.getImg();
+            int w = image.getWidth(), end = full.getImg().getWidth() - w;
+            int offset = Math.max(0, Math.min((int) Math.round(full.getImg().getWidth() * ratio) - w / 2, end));
+            int changed = 0;
+            for (int y = 0; y < image.getHeight(); y++) {
+                for (int x = 0; x < w; x++) {
+                    int actual = image.getRGB(x, y) >>> 24, reference = full.getImg().getRGB(offset + x, y) >>> 24;
+                    if (x == w / 2 || ratio == 0 && x < w / 2 || ratio == 1 && x > w / 2)
+                        check(actual == reference, "uncropped text faded");
+                    if (ratio == .5 && (x == 0 || x == w - 1)) check(actual < 4, "hard desktop edge");
+                    if (actual > 0 && actual < reference) changed++;
+                }
+            }
+            check(changed > 0, "missing desktop gradient");
+        }
+    }
+
+    // 换行后高亮与未唱部分之间仍有连续过渡。
+    private static void wrappedFade() {
+        LyricTextLayout layout = new LyricTextLayout("████████████████", Fonts.NORMAL.deriveFont(30f));
+        Icon icon = layout.getHighlightedIcon(130, SwingConstants.LEFT, Color.RED, Color.BLUE, .1);
+        BufferedImage image = new BufferedImage(icon.getIconWidth(), icon.getIconHeight(), BufferedImage.TYPE_INT_ARGB);
+        Graphics2D g = image.createGraphics();
+        icon.paintIcon(new JLabel(), g, 0, 0);
+        g.dispose();
+        for (int y = 0; y < image.getHeight(); y++) {
+            for (int x = 0; x < image.getWidth(); x++) {
+                Color c = new Color(image.getRGB(x, y), true);
+                if (c.getRed() > 30 && c.getBlue() > 30) return;
+            }
+        }
+        throw new AssertionError("wrapped lyric lost highlight gradient");
+    }
+
+    // 验证逐行延时和弹簧收敛。
     private static void rowMotion() {
         double[] y = {0, 0}, v = {0, 0}, delay = {0, .03}, prefix = {0, 56, 142};
         int steps = LyricRowMotion.steps(.016);

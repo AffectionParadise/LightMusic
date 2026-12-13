@@ -5,6 +5,7 @@ import com.sun.net.httpserver.HttpExchange;
 import com.sun.net.httpserver.HttpServer;
 import net.doge.ui.typography.Fonts;
 import net.doge.util.core.RandomUtil;
+import net.doge.util.core.math.MathUtil;
 
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
@@ -79,7 +80,7 @@ final class FoliaObsSource implements AutoCloseable {
         int[] values = new int[magnitudes.length];
         for (int i = 0; i < magnitudes.length; i++) {
             double unit = (magnitudes[i] - threshold) / Math.max(1, -30 - threshold);
-            values[i] = (int) Math.round(255 * Math.max(0, Math.min(1, unit)));
+            values[i] = (int) Math.round(255 * MathUtil.clamp(unit, 0, 1));
         }
         double bass = band(values, 20, 150);
         double lowMid = band(values, 150, 400);

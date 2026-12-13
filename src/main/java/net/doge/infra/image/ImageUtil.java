@@ -16,26 +16,15 @@ import java.awt.image.BufferedImage;
  */
 public class ImageUtil {
     // 阴影过滤器
-    private static final ShadowFilter shadowFilter = new ShadowFilter();
-    // 光辉阴影过滤器
-    private static final ShadowFilter glowShadowFilter = new ShadowFilter();
-    // 边框阴影过滤器
-    private static final ShadowFilter borderShadowFilter = new ShadowFilter();
-    // 阴影厚度
     private static final int SHADOW_RADIUS = 30;
 
-    static {
-        shadowFilter.setRadius(20f);
-        shadowFilter.setDistance(0f);
-        shadowFilter.setOpacity(0.65f);
-
-        glowShadowFilter.setRadius(10f);
-        glowShadowFilter.setDistance(0f);
-        glowShadowFilter.setOpacity(1f);
-        glowShadowFilter.setShadowOnly(true);
-
-        borderShadowFilter.setDistance(5f);
-        borderShadowFilter.setOpacity(0.65f);
+    // 滤镜包含可变的颜色、半径等状态，每次绘制使用独立实例。
+    private static ShadowFilter shadowFilter(float radius, float distance, float opacity) {
+        ShadowFilter filter = new ShadowFilter();
+        filter.setRadius(radius);
+        filter.setDistance(distance);
+        filter.setOpacity(opacity);
+        return filter;
     }
 
     /**
@@ -49,11 +38,8 @@ public class ImageUtil {
      * @return
      */
     public static int[] toPixels(BufferedImage img, int x, int y, int w, int h) {
-        int[] pixels = new int[w * h];
-        for (int idx = 0, i = x; i < h; i++)
-            for (int j = y; j < w; j++)
-                pixels[idx++] = img.getRGB(i, j);
-        return pixels;
+        if (w == 0 || h == 0) return new int[0];
+        return img.getRGB(x, y, w, h, null, 0, w);
     }
 
     /**
@@ -103,7 +89,9 @@ public class ImageUtil {
      * @return
      */
     public static BufferedImage dye(Image img, Color color) {
+        if (img == null || color == null) return null;
         int w = img.getWidth(null), h = img.getHeight(null);
+        if (w <= 0 || h <= 0) return null;
         BufferedImage result = createTransparentImage(w, h);
         Graphics2D g2d = GraphicsUtil.setup(result.createGraphics());
         g2d.drawImage(img, 0, 0, null);
@@ -140,6 +128,7 @@ public class ImageUtil {
      * @return
      */
     public static BufferedImage radius(BufferedImage img, double arc) {
+        if (img == null) return null;
         return radius(img, (int) (img.getWidth() * arc));
     }
 
@@ -170,6 +159,7 @@ public class ImageUtil {
      * @return
      */
     public static BufferedImage quality(BufferedImage img, double q) {
+        if (img == null) return null;
         try {
             return Thumbnails.of(img).scale(1).outputQuality(q).asBufferedImage();
         } catch (Exception e) {
@@ -203,6 +193,7 @@ public class ImageUtil {
      * @return
      */
     public static BufferedImage height(BufferedImage img, int height) {
+        if (img == null) return null;
         try {
             return Thumbnails.of(img).height(height).asBufferedImage();
         } catch (Exception e) {
@@ -220,6 +211,7 @@ public class ImageUtil {
      * @return
      */
     public static BufferedImage forceSize(BufferedImage img, int width, int height) {
+        if (img == null) return null;
         try {
             return Thumbnails.of(img).forceSize(width, height).asBufferedImage();
         } catch (Exception e) {
@@ -251,7 +243,7 @@ public class ImageUtil {
      * @return
      */
     public static BufferedImage coverCenter(BufferedImage img, int canvasWidth, int canvasHeight) {
-        if (img == null) return null;
+        if (img == null || canvasWidth <= 0 || canvasHeight <= 0) return null;
         int imageWidth = img.getWidth(), imageHeight = img.getHeight();
         if (imageWidth == canvasWidth && imageHeight == canvasHeight) return img;
 
@@ -299,6 +291,7 @@ public class ImageUtil {
      * @return
      */
     public static BufferedImage scale(BufferedImage img, double scale) {
+        if (img == null) return null;
         try {
             return Thumbnails.of(img).scale(scale).asBufferedImage();
         } catch (Exception e) {
@@ -315,6 +308,7 @@ public class ImageUtil {
      * @return
      */
     public static BufferedImage rotate(BufferedImage img, double angle) {
+        if (img == null) return null;
         try {
             return Thumbnails.of(img).scale(1).rotate(angle).asBufferedImage();
         } catch (Exception e) {
@@ -330,7 +324,9 @@ public class ImageUtil {
      * @return
      */
     public static BufferedImage glowShadow(BufferedImage img, Color color) {
-        if (img == null) return null;
+        if (img == null || color == null) return null;
+        ShadowFilter glowShadowFilter = shadowFilter(10, 0, 1);
+        glowShadowFilter.setShadowOnly(true);
         glowShadowFilter.setShadowColor(color.getRGB());
         return glowShadowFilter.filter(img, null);
     }
@@ -343,7 +339,8 @@ public class ImageUtil {
      * @return
      */
     public static BufferedImage shadow(BufferedImage img, Color color) {
-        if (img == null) return null;
+        if (img == null || color == null) return null;
+        ShadowFilter shadowFilter = shadowFilter(20, 0, 0.65f);
         shadowFilter.setShadowColor(color.getRGB());
         return shadowFilter.filter(img, null);
     }
@@ -367,11 +364,13 @@ public class ImageUtil {
     public static BufferedImage borderShadow(BufferedImage img, int radius) {
         if (img == null) return null;
         int w = img.getWidth(), h = img.getHeight();
+        radius = Math.min(radius, (Math.min(w, h) - 1) / 2);
+        if (radius <= 0) return img;
         BufferedImage result = createTransparentImage(w, h);
         Graphics2D g2d = GraphicsUtil.setup(result.createGraphics());
         g2d.drawImage(img, radius, radius, w - 2 * radius, h - 2 * radius, null);
         g2d.dispose();
-        borderShadowFilter.setRadius(radius);
+        ShadowFilter borderShadowFilter = shadowFilter(radius, 5, 0.65f);
         return borderShadowFilter.filter(result, null);
     }
 

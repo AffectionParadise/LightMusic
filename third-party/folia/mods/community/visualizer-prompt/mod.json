@@ -1,0 +1,16 @@
+{
+  "folium": 2,
+  "folia": ">=0.8.0",
+  "repository": "https://github.com/baixiao0919/folia-visualizer-mods",
+  "bugs": "https://github.com/baixiao0919/folia-visualizer-mods/issues",
+  "id": "visualizer-prompt",
+  "name": "提示词",
+  "version": "1.0.12",
+  "author": "baixiao",
+  "description": "「提示词」歌词样式：一句一个小窗，逐词打字并划下划线，唱到的词带残影飞出，镜头跟着推近、横移。渲染沿用主程序的 Pixi 运行时，装进独立页面，由 Folia 推歌词、主题与时间。歌词字体可在模组设置选本机文件；衬线兜底取自 cdn.jsdmirror.cn。",
+  "client": "client.mjs",
+  "permissions": [
+    "filesystem.data"
+  ],
+  "preview": "preview.jpg"
+}

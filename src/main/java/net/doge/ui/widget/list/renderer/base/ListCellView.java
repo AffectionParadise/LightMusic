@@ -1,6 +1,7 @@
 package net.doge.ui.widget.list.renderer.base;
 
 import lombok.Setter;
+import net.doge.infra.image.GraphicsUtil;
 import net.doge.infra.image.ImageUtil;
 import net.doge.infra.resources.manager.LMIconManager;
 import net.doge.ui.theme.ThemeManager;
@@ -9,19 +10,21 @@ import net.doge.ui.widget.base.ExtendedOpacitySupported;
 import net.doge.ui.widget.list.CustomList;
 import net.doge.ui.widget.list.ListAction;
 import net.doge.ui.widget.list.ListLayoutMetrics;
+import net.doge.util.core.collection.MapUtil;
 
-import javax.swing.*;
 import java.awt.*;
 import java.awt.font.TextLayout;
 import java.awt.geom.RoundRectangle2D;
 import java.awt.image.BufferedImage;
-import java.util.HashMap;
 import java.util.Map;
+import javax.swing.*;
 
 import static net.doge.infra.image.ScaleUtil.scale;
 
 // 渲染器只保存当前绘制参数，选择、悬停和动作的生命周期属于列表
 public abstract class ListCellView extends CustomListCellRenderer implements ExtendedOpacitySupported {
+    private static final Color MALE_LIGHT = new Color(0x67C5FF), MALE_DARK = new Color(0x0867BB);
+    private static final Color FEMALE_LIGHT = new Color(0xFF8EB9), FEMALE_DARK = new Color(0xBE2764);
     @lombok.Getter
     @Setter
     private float extendedOpacity = 1;
@@ -34,11 +37,12 @@ public abstract class ListCellView extends CustomListCellRenderer implements Ext
     protected boolean selected, focused;
     protected float hover;
     private Color rowText;
+    private float selectionProgress;
     protected Point pointer;
     private static final ListArtworkCache ARTWORK = new ListArtworkCache();
     private BufferedImage artworkBuffer;
     private final ListText typography = new ListText();
-    private final Map<String, BufferedImage> icons = new HashMap<>();
+    private final Map<String, BufferedImage> icons = MapUtil.lruCache(192);
 
     public abstract ListLayoutMetrics metrics(CustomList<?> list);
 
@@ -90,11 +94,12 @@ public abstract class ListCellView extends CustomListCellRenderer implements Ext
         Graphics2D g = (Graphics2D) graphics.create();
         try {
             g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-            g.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
+            GraphicsUtil.text(g);
             g.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BILINEAR);
             int pad = scale(2), arc = scale(16);
             int width = getWidth() - 2 * pad, height = getHeight() - 2 * pad;
             float on = owner.selection(row, selected);
+            selectionProgress = on;
             Color selectedText = ThemeManager.colors().selectionText;
             rowText = on <= 0 || textColor.equals(selectedText) ? textColor
                     : on >= 1 ? selectedText : ColorContrast.mix(textColor, selectedText, on);
@@ -118,7 +123,7 @@ public abstract class ListCellView extends CustomListCellRenderer implements Ext
     }
 
     protected void ink(Graphics2D g, Color color, float alpha) {
-        g.setComposite(AlphaComposite.SrcOver.derive(Math.min(1, Math.max(0, alpha * extendedOpacity))));
+        GraphicsUtil.srcOver(g, alpha * extendedOpacity);
         g.setColor(color);
     }
 
@@ -127,12 +132,42 @@ public abstract class ListCellView extends CustomListCellRenderer implements Ext
     }
 
     protected void line(Graphics2D g, String s, int x, int center, int width, Font font, Color color, float alpha, int alignment) {
+        line(g, s, x, center, width, font, color, alpha, alignment, null);
+    }
+
+    // 为行尾图标预留宽度，标题截断与居中都按文字和图标的总宽度计算。
+    protected void line(Graphics2D g, String s, int x, int center, int width, Font font, Color color, float alpha,
+                        int alignment, String suffixIcon) {
+        int size = 15, gap = scale(4);
+        if (suffixIcon != null) width -= scale(size) + gap;
         TextLayout layout = typography.fit(g, s, font, width);
         if (layout == null) return;
         ink(g, color == textColor ? rowText : color, alpha);
         float space = width - layout.getAdvance();
         float left = x + (alignment == RIGHT ? space : alignment == CENTER ? space / 2 : 0);
         layout.draw(g, Math.round(left), Math.round(center + (layout.getAscent() - layout.getDescent()) / 2));
+        if (suffixIcon != null) {
+            Color background = ThemeManager.colors().background;
+            if (hover > 0) background = over(ThemeManager.colors().hover, background, hover);
+            if (selectionProgress > 0)
+                background = over(ThemeManager.colors().selection, background, selectionProgress);
+            icon(g, suffixIcon, size, Math.round(left + layout.getAdvance()) + gap + scale(size) / 2, center, alpha,
+                    suffixColor(suffixIcon, background, rowText));
+        }
+    }
+
+    // 按绘制顺序叠加悬停和选中底色，保留动画中间帧的透明度。
+    private static Color over(Color layer, Color base, float progress) {
+        return ColorContrast.mix(base, layer, progress * layer.getAlpha() / 255d);
+    }
+
+    // 性别标识保留独立色相，其他标题图标继续跟随文字颜色。
+    static Color suffixColor(String key, Color background, Color fallback) {
+        boolean male = "social.male".equals(key);
+        if (!male && !"social.female".equals(key)) return fallback;
+        boolean light = Color.BLACK.equals(ColorContrast.readable(background));
+        Color tint = male ? (light ? MALE_DARK : MALE_LIGHT) : (light ? FEMALE_DARK : FEMALE_LIGHT);
+        return ColorContrast.ensure(tint, background, 3);
     }
 
     // 图标只从外部 SVG 资源加载

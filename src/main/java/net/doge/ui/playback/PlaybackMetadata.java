@@ -1,5 +1,6 @@
 package net.doge.ui.playback;
 
+import net.doge.util.core.text.StringUtil;
 import net.doge.ui.typography.SwingText;
 import com.ibm.icu.text.BreakIterator;
 import net.doge.ui.typography.Fonts;
@@ -24,8 +25,8 @@ public final class PlaybackMetadata extends CustomPanel {
         this.artist = artist;
         this.album = album;
         for (CustomLabel label : new CustomLabel[]{title, artist, separator, album}) {
-            label.setHorizontalAlignment(SwingConstants.CENTER);
-            label.setAlignmentX(CENTER_ALIGNMENT);
+            label.setHorizontalAlignment(label == separator ? SwingConstants.CENTER : SwingConstants.LEADING);
+            label.setAlignmentX(LEFT_ALIGNMENT);
             add(label);
         }
     }
@@ -40,7 +41,7 @@ public final class PlaybackMetadata extends CustomPanel {
     }
 
     private String clean(String text) {
-        return text == null ? "" : text.replaceAll("\\s+", " ").trim();
+        return text == null ? "" : StringUtil.shortenBlank(text).trim();
     }
 
     // 按实际字宽和字素簇断行，省略号也计入末行宽度。
@@ -66,7 +67,11 @@ public final class PlaybackMetadata extends CustomPanel {
         label.setVisible(!text.isEmpty());
         label.getAccessibleContext().setAccessibleName(text);
         String visible = fit(text, label.getFontMetrics(label.getFont()), Math.max(1, width - scale(6)), lines);
-        label.setText(SwingText.renderFontFallback(visible, false, true).replaceFirst("<div ", "<div align=\"center\" "));
+        label.setText(SwingText.renderFontFallback(visible, false, true));
+    }
+
+    boolean measuredFor(int width) {
+        return measured == width;
     }
 
     // 一次测量同时决定点击区、文字截断和父容器需要的高度。
@@ -92,11 +97,11 @@ public final class PlaybackMetadata extends CustomPanel {
         titleHeight = name.isEmpty() ? 0 : title.getPreferredSize().height;
         int line = left + right == 0 ? 0 : Math.max(artist.getPreferredSize().height, album.getPreferredSize().height);
         detailHeight = line == 0 ? 0 : line + scale(5);
-        int x = (width - left - gap - right) / 2, y = titleHeight + scale(5);
+        int y = titleHeight + scale(5);
         title.setBounds(0, 0, width, titleHeight);
-        artist.setBounds(x, y, left, line);
-        separator.setBounds(x + left, y, gap, line);
-        album.setBounds(x + left + gap, y, right, line);
+        artist.setBounds(0, y, left, line);
+        separator.setBounds(left, y, gap, line);
+        album.setBounds(left + gap, y, right, line);
         return titleHeight + detailHeight;
     }
 

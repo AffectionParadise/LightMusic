@@ -4,7 +4,7 @@ import net.doge.catalog.model.NetMusicInfo;
 import net.doge.playback.AudioQuality;
 import net.doge.sdk.service.music.info.impl.musicurl.track.kg.ChkszKgTrackReq;
 import net.doge.sdk.service.music.info.impl.musicurl.track.kg.KgTrackReqV2;
-import net.doge.util.core.StringUtil;
+import net.doge.util.core.text.StringUtil;
 
 public class KgMusicUrlReq {
     private static final class Holder {

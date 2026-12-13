@@ -6,7 +6,8 @@ import net.doge.catalog.model.NetMusicInfo;
 import net.doge.catalog.query.CommonResult;
 import net.doge.catalog.source.NetResourceSource;
 import net.doge.infra.http.HttpRequest;
-import net.doge.util.core.StringUtil;
+import net.doge.sdk.util.TrackCover;
+import net.doge.util.core.text.StringUtil;
 import net.doge.util.core.json.JsonUtil;
 import net.doge.util.core.text.HtmlUtil;
 
@@ -57,16 +58,19 @@ public class FsMusicSearchReq {
 
                     String songId = songJson.getString("songId");
                     String songType = songJson.getString("typeEname");
+                    String id = songType + "_" + songId;
                     String songName = HtmlUtil.strip(songJson.getString("songName"));
                     String artist = HtmlUtil.strip(songJson.getString("singer"));
                     String artistId = songJson.getString("singerId");
+                    String albumThumbUrl = TrackCover.first(songJson, "cover_url", "pictureUrl", "cover");
 
                     NetMusicInfo musicInfo = new NetMusicInfo();
                     musicInfo.setSource(NetResourceSource.FS);
-                    musicInfo.setId(songType + "_" + songId);
+                    musicInfo.setId(id);
                     musicInfo.setName(songName);
                     musicInfo.setArtist(artist);
                     musicInfo.setArtistId(artistId);
+                    musicInfo.setAlbumThumbUrl(albumThumbUrl);
 
                     r.add(musicInfo);
                 }

@@ -20,7 +20,7 @@ public final class PlaybackBarLayout {
     public int compactWidth(Container bar) {
         Insets insets = bar.getInsets();
         int side = Math.max(bar.getComponent(CARD).getMinimumSize().width, preferred(bar, LYRICS).width);
-        int middle = Math.max(centerMinimum(bar), ScaleUtil.scale(226));
+        int middle = Math.max(centerMinimum(bar), ScaleUtil.scale(204));
         return insets.left + insets.right + 2 * (side + gap) + middle;
     }
 
@@ -71,23 +71,20 @@ public final class PlaybackBarLayout {
 
     // 返回每个控件组在封面下方的位置，曲目信息交给封面区展示
     public Rectangle[] sidebarBounds(Container bar, int width) {
-        int padding = ScaleUtil.scale(8);
-        int innerWidth = Math.max(0, width - 2 * padding);
+        width = Math.max(0, width);
         Dimension transport = preferred(bar, TRANSPORT), progress = preferred(bar, PROGRESS);
         Dimension lyrics = preferred(bar, LYRICS), volume = preferred(bar, VOLUME);
         int progressY = ScaleUtil.scale(7);
         int transportY = progressY + progress.height + detailGap;
         int toolsY = transportY + transport.height + detailGap;
-        int toolPadding = Math.min(padding, Math.max(0, (width - lyrics.width - volume.width - detailGap) / 2));
-        int toolWidth = Math.max(0, width - 2 * toolPadding);
-        int lyricsWidth = Math.min(lyrics.width, toolWidth);
-        int volumeWidth = Math.min(volume.width, Math.max(0, toolWidth - lyricsWidth - detailGap));
+        int lyricsWidth = Math.min(lyrics.width, width);
+        int volumeWidth = Math.min(volume.width, Math.max(0, width - lyricsWidth - detailGap));
         return new Rectangle[]{
-                new Rectangle(padding, progressY, 0, 0),
+                new Rectangle(0, progressY, 0, 0),
                 new Rectangle(0, transportY, width, transport.height),
-                new Rectangle(padding, progressY, innerWidth, progress.height),
-                new Rectangle(toolPadding, toolsY, lyricsWidth, lyrics.height),
-                new Rectangle(toolPadding + toolWidth - volumeWidth, toolsY, volumeWidth, lyrics.height)
+                new Rectangle(0, progressY, width, progress.height),
+                new Rectangle(0, toolsY, lyricsWidth, lyrics.height),
+                new Rectangle(width - volumeWidth, toolsY, volumeWidth, lyrics.height)
         };
     }
 

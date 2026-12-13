@@ -2,6 +2,7 @@ package net.doge.sdk.service.playlist.info.impl;
 
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
+import net.doge.catalog.model.ArtistCredits;
 import net.doge.catalog.model.NetMusicInfo;
 import net.doge.catalog.model.NetPlaylistInfo;
 import net.doge.catalog.query.CommonResult;
@@ -10,6 +11,7 @@ import net.doge.infra.http.HttpRequest;
 import net.doge.playback.AudioQuality;
 import net.doge.sdk.common.concurrent.SdkTasks;
 import net.doge.sdk.util.SdkUtil;
+import net.doge.sdk.util.TrackCover;
 import net.doge.util.core.json.JsonUtil;
 
 import java.awt.image.BufferedImage;
@@ -185,8 +187,9 @@ public class KwPlaylistInfoReq {
 
             String songId = songJson.getString("id");
             String name = songJson.getString("name");
-            String artist = songJson.getString("artist").replace("&", "、");
-            String artistId = songJson.getString("artistid");
+            ArtistCredits credits = SdkUtil.parseArtists(songJson);
+            String artist = credits.names.replace("&", "、");
+            String artistId = credits.ids;
             String albumName = songJson.getString("album");
             String albumId = songJson.getString("albumid");
             Double duration = songJson.getDouble("duration");
@@ -197,6 +200,7 @@ public class KwPlaylistInfoReq {
             else if (formats.contains("ALFLAC")) qualityType = AudioQuality.SQ;
             else if (formats.contains("MP3H")) qualityType = AudioQuality.HQ;
             else if (formats.contains("MP3128")) qualityType = AudioQuality.LQ;
+            String albumThumbUrl = TrackCover.kuwo(songJson);
 
             NetMusicInfo musicInfo = new NetMusicInfo();
             musicInfo.setSource(NetResourceSource.KW);
@@ -206,6 +210,7 @@ public class KwPlaylistInfoReq {
             musicInfo.setArtistId(artistId);
             musicInfo.setAlbumName(albumName);
             musicInfo.setAlbumId(albumId);
+            musicInfo.setAlbumThumbUrl(albumThumbUrl);
             musicInfo.setDuration(duration);
             musicInfo.setMvId(mvId);
             musicInfo.setQualityType(qualityType);

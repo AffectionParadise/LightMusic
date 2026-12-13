@@ -2,6 +2,7 @@ package net.doge.sdk.service.album.info.impl;
 
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
+import net.doge.catalog.model.ArtistCredits;
 import net.doge.sdk.common.concurrent.SdkTasks;
 import net.doge.playback.AudioQuality;
 import net.doge.catalog.source.NetResourceSource;
@@ -12,6 +13,7 @@ import net.doge.catalog.query.CommonResult;
 import net.doge.sdk.provider.kg.KgReqOptEnum;
 import net.doge.sdk.provider.kg.KgReqOptsBuilder;
 import net.doge.sdk.util.SdkUtil;
+import net.doge.sdk.util.TrackCover;
 import net.doge.infra.http.HttpRequest;
 import net.doge.util.core.json.JsonUtil;
 
@@ -62,8 +64,9 @@ public class KgAlbumInfoReq {
 
         String albumId = albumJson.getString("albumid");
         String name = albumJson.getString("albumname");
-        String artist = albumJson.getString("singername");
-        String artistId = albumJson.getString("singerid");
+        ArtistCredits albumJsonCredits = SdkUtil.parseArtists(albumJson);
+        String artist = albumJsonCredits.names;
+        String artistId = albumJsonCredits.ids;
         String publishTime = albumJson.getString("publishtime").split(" ")[0];
         String coverImgThumbUrl = albumJson.getString("imgurl").replace("/{size}", "");
 //                Integer songNum = albumJson.getIntValue("songcount");
@@ -166,13 +169,14 @@ public class KgAlbumInfoReq {
             JSONObject songJson = songArray.getJSONObject(i);
             JSONObject audioInfo = songJson.getJSONObject("audio_info");
             JSONObject base = songJson.getJSONObject("base");
-            JSONObject album_info = songJson.getJSONObject("album_info");
+            JSONObject album_info = SdkUtil.optionalObject(songJson, "album_info");
 
             String hash = audioInfo.getString("hash");
             String songId = base.getString("album_audio_id");
             String name = base.getString("audio_name");
-            String artist = SdkUtil.parseArtist(songJson);
-            String artistId = SdkUtil.parseArtistId(songJson);
+            ArtistCredits songJsonCredits = SdkUtil.parseArtists(songJson);
+            String artist = songJsonCredits.names;
+            String artistId = songJsonCredits.ids;
             String albumName = album_info.getString("album_name");
             String albumId = base.getString("album_id");
             Double duration = audioInfo.getDouble("duration") / 1000;
@@ -183,6 +187,8 @@ public class KgAlbumInfoReq {
             else if (audioInfo.getLong("filesize_flac") != 0) qualityType = AudioQuality.SQ;
             else if (audioInfo.getLong("filesize_320") != 0) qualityType = AudioQuality.HQ;
             else if (audioInfo.getLong("filesize_128") != 0) qualityType = AudioQuality.LQ;
+            String albumThumbUrl = TrackCover.kugou(songJson);
+            albumThumbUrl = TrackCover.fallback(albumThumbUrl, albumInfo.getCoverImgThumbUrl(), albumInfo.getCoverImgUrl());
 
             NetMusicInfo musicInfo = new NetMusicInfo();
             musicInfo.setSource(NetResourceSource.KG);
@@ -193,6 +199,7 @@ public class KgAlbumInfoReq {
             musicInfo.setArtistId(artistId);
             musicInfo.setAlbumName(albumName);
             musicInfo.setAlbumId(albumId);
+            musicInfo.setAlbumThumbUrl(albumThumbUrl);
             musicInfo.setDuration(duration);
             musicInfo.setMvId(mvId);
             musicInfo.setQualityType(qualityType);

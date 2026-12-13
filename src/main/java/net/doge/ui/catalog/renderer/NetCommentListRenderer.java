@@ -4,13 +4,12 @@ import net.doge.catalog.model.NetCommentInfo;
 import net.doge.i18n.I18n;
 import net.doge.ui.catalog.CatalogText;
 import net.doge.ui.typography.Fonts;
+import net.doge.ui.typography.SwingText;
 import net.doge.ui.widget.list.CustomList;
 import net.doge.ui.widget.list.ListAction;
 import net.doge.ui.widget.list.ListLayoutMetrics;
 import net.doge.ui.widget.list.renderer.base.ListCellView;
-import net.doge.ui.widget.list.renderer.base.ListText;
 
-import javax.swing.*;
 import java.awt.*;
 import java.awt.font.FontRenderContext;
 import java.awt.font.LineBreakMeasurer;
@@ -18,6 +17,7 @@ import java.awt.font.TextLayout;
 import java.util.ArrayList;
 import java.util.IdentityHashMap;
 import java.util.Map;
+import javax.swing.*;
 
 import static net.doge.infra.image.ScaleUtil.scale;
 
@@ -53,7 +53,7 @@ public class NetCommentListRenderer extends ListCellView {
         String source = body.content == null ? "" : body.content;
         for (String paragraph : source.split("\\r\\n|[\\r\\n]", -1)) {
             if (paragraph.isEmpty()) paragraph = " ";
-            LineBreakMeasurer measurer = new LineBreakMeasurer(ListText.attributed(paragraph, Fonts.NAVIGATION).getIterator(), context);
+            LineBreakMeasurer measurer = new LineBreakMeasurer(SwingText.attributed(paragraph, Fonts.NAVIGATION).getIterator(), context);
             while (measurer.getPosition() < paragraph.length()) body.lines.add(measurer.nextLayout(width));
         }
         return body;

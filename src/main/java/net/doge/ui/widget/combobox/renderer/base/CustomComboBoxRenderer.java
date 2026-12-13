@@ -1,5 +1,6 @@
 package net.doge.ui.widget.combobox.renderer.base;
 
+import net.doge.infra.image.GraphicsUtil;
 import net.doge.infra.image.ScaleUtil;
 import net.doge.ui.theme.ThemeManager;
 import net.doge.ui.widget.border.HDEmptyBorder;
@@ -8,8 +9,8 @@ import net.doge.ui.widget.label.CustomLabel;
 import net.doge.ui.widget.list.CustomList;
 import net.doge.ui.widget.list.renderer.base.CustomListCellRenderer;
 
-import javax.swing.*;
 import java.awt.*;
+import javax.swing.*;
 
 public abstract class CustomComboBoxRenderer extends CustomListCellRenderer {
     private final CustomComboBox<?> comboBox;
@@ -69,7 +70,7 @@ public abstract class CustomComboBoxRenderer extends CustomListCellRenderer {
                 g.setColor(ThemeManager.colors().hover);
                 g.fillRoundRect(0, 0, getWidth(), getHeight(), arc, arc);
             }
-            super.paintComponent(graphics);
+            super.paintComponent(GraphicsUtil.text(graphics));
             if (!current) {
                 g.dispose();
                 return;

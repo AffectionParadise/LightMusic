@@ -2,7 +2,6 @@ package net.doge.ui.widget.button.listener;
 
 import net.doge.ui.widget.button.DialogButton;
 
-import javax.swing.*;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 
@@ -22,15 +21,5 @@ public class DialogButtonMouseAdapter extends MouseAdapter {
     @Override
     public void mouseExited(MouseEvent e) {
         button.transitionHighlightBg(false);
-    }
-
-    @Override
-    public void mousePressed(MouseEvent e) {
-        if (SwingUtilities.isLeftMouseButton(e)) button.setHighlightBg(false);
-    }
-
-    @Override
-    public void mouseReleased(MouseEvent e) {
-        if (SwingUtilities.isLeftMouseButton(e)) button.setHighlightBg(button.contains(e.getPoint()));
     }
 }

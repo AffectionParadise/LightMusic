@@ -6,6 +6,8 @@ import net.doge.catalog.model.NetMusicInfo;
 import net.doge.catalog.model.NetPlaylistInfo;
 import net.doge.catalog.query.CommonResult;
 import net.doge.ui.UIPreProcessor;
+import net.doge.ui.catalog.renderer.ItemRecommendListRenderer;
+import net.doge.ui.core.animation.CoverMotion;
 import net.doge.ui.widget.button.CustomButton;
 import net.doge.ui.widget.button.NavigationButton;
 import net.doge.ui.widget.list.CustomList;
@@ -13,6 +15,7 @@ import net.doge.ui.widget.scrollpane.CustomScrollPane;
 
 import javax.swing.*;
 import java.awt.*;
+import java.awt.image.BufferedImage;
 import java.lang.reflect.Proxy;
 import java.util.Arrays;
 import java.util.Collections;
@@ -35,6 +38,7 @@ public final class ResourceBrowserChecks {
         ResourceBrowserChecks test = new ResourceBrowserChecks();
         try {
             SwingUtilities.invokeAndWait(ResourceBrowserChecks::toolbar);
+            SwingUtilities.invokeAndWait(ResourceBrowserChecks::coverReturn);
             SwingUtilities.invokeAndWait(test::start);
             check(test.started.await(5, TimeUnit.SECONDS), "first page");
             SwingUtilities.invokeAndWait(() -> test.page.goToPage(3));
@@ -57,6 +61,57 @@ public final class ResourceBrowserChecks {
     }
 
     // 在宽、窄两种布局下保留查找框、计数和操作按钮。
+    // 验证详情移除后动画仍挂在窗口浮层，且取消时恢复原卡片。
+    private static void coverReturn() {
+        JPanel host = new JPanel(null);
+        JRootPane root = new JRootPane();
+        host.setSize(960, 650);
+        host.add(root);
+        root.setSize(host.getSize());
+        host.addNotify();
+        JLayeredPane layer = root.getLayeredPane();
+        try {
+            root.doLayout();
+            NetPlaylistInfo playlist = new NetPlaylistInfo();
+            playlist.setName("Cover");
+            playlist.setId("return");
+            playlist.setCoverImgThumb(new BufferedImage(200, 200, BufferedImage.TYPE_INT_RGB));
+            DefaultListModel<NetPlaylistInfo> model = new DefaultListModel<>();
+            model.addElement(playlist);
+            CustomList<NetPlaylistInfo> cards = new CustomList<>(model);
+            cards.setHorizontalCardLayout();
+            cards.setCellRenderer(new ItemRecommendListRenderer());
+            cards.setSelectedIndex(0);
+            ResourcePage detail = new ResourcePage();
+            detail.install(new CustomButton(), new JPopupMenu(), value -> {
+            });
+            root.getContentPane().add(detail);
+            detail.display(playlist, null, () -> {
+            }, false);
+            detail.add(detail.summary(), BorderLayout.NORTH);
+            layoutTree(root.getContentPane());
+            detail.returnCover(cards);
+            root.getContentPane().remove(detail);
+            root.getContentPane().add(cards);
+            layoutTree(root.getContentPane());
+            check(CoverMotion.hidden(cards, playlist), "duplicate artwork during return");
+            check(!CoverMotion.hidden(cards, new NetPlaylistInfo()), "unrelated artwork hidden");
+            Rectangle destination = ResourcePage.coverOrigin(cards, playlist);
+            check(destination != null && !destination.isEmpty(), "missing source cell");
+            check(layer.getComponentsInLayer(JLayeredPane.DRAG_LAYER).length == 1, "missing return overlay");
+            check(CoverMotion.cancel(layer) != null && !CoverMotion.hidden(cards, playlist), "stale overlay");
+        } finally {
+            CoverMotion.cancel(layer);
+            host.removeNotify();
+        }
+    }
+
+    private static void layoutTree(Container parent) {
+        parent.doLayout();
+        for (Component c : parent.getComponents())
+            if (c instanceof Container && c.isVisible()) layoutTree((Container) c);
+    }
+
     private static void toolbar() {
         int[] actions = {0};
         DetailActions bar = new DetailActions(() -> actions[0]++, () -> actions[0] += 10);

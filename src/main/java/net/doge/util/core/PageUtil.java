@@ -14,9 +14,7 @@ public class PageUtil {
      * @return
      */
     public static int totalPage(int total, int limit) {
-        if (limit <= 0) return 0;
-        int pageIntPart = total / limit;
-        return total % limit == 0 ? pageIntPart : pageIntPart + 1;
+        return total <= 0 || limit <= 0 ? 0 : 1 + (total - 1) / limit;
     }
 
     /**

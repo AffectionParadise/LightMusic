@@ -67,7 +67,7 @@ Windows 7 及以上是项目主要支持的平台。macOS 和 Linux 仍在适配
 | 播放与音效 | 支持顺序播放、列表循环、单曲循环、随机播放和播完暂停。底栏可打开音效面板，实时调整速度、音调、均衡、声场和滤波 |
 | 封面动画   | 播放页的专辑封面在暂停和恢复播放时呈现果冻式缩放                                                               |
 | 歌词       | 弹簧式跟随滚动、逐字高亮与光辉效果，支持翻译、罗马音、桌面歌词和时间偏移调整                                   |
-| 歌词样式   | 在普通样式及 40 种 Folia 动效之间切换，包含 52Hz、IronTime 和 21 种 LIZI 效果                                  |
+| 歌词样式   | 普通歌词和 56 种 Folia 动效，包含 52Hz、IronTime、21 种 LIZI 样式和 16 种社区动画                              |
 | MV 与下载  | 播放 MV，设置播放与下载的优先音质或画质，管理音乐、歌词和 MV 下载任务                                          |
 | 界面       | 支持迷你模式、自定义主题、字体、背景效果和频谱显示，可按需要隐藏侧边栏标签页                                   |
 
@@ -83,7 +83,7 @@ Windows 7 及以上是项目主要支持的平台。macOS 和 Linux 仍在适配
 
 ### 搜索与收藏在线歌单
 
-1. 在对应标签页输入歌曲、专辑、歌手或歌单名称，查看所选音源的搜索结果。带有音源选择的标签页可切换音源后再查找。
+1. 在 **音乐馆** 顶部输入关键词，按分类选择音源。切换到已有相同搜索条件和结果的分类时，保留页码、选中项和滚动位置。需要更新时，可再次提交搜索。
 2. 从支持的音源导入公开歌单时，无需登录。可在 **用户** 标签页搜索用户名，在结果中右键选择 **查看用户歌单**，找到歌单后收藏。
 3. 已知歌单 ID 时，可在 **歌单** 标签页启用 **歌单 ID** 搜索并输入该 ID。是否能查询到结果取决于音源支持和歌单的访问权限。
 
@@ -91,16 +91,20 @@ Windows 7 及以上是项目主要支持的平台。macOS 和 Linux 仍在适配
 
 - **普通**样式把封面、歌曲信息和播放控件放在左栏，窄窗将歌词放在顶部信息与下方控件之间。Folia 保持全幅背景和紧凑底栏。
 - 滚轮、拖动或 Page Up、Page Down 可浏览歌词。按 Home 或点击返回按钮可立即回到当前行，停止操作约 5
-  秒后也会自动恢复。双击歌词或点击时间戳可定位，暂停时定位仍保持暂停。
+  秒后也会自动恢复。双击歌词、点击时间戳或选中后按 Enter，播放位置立即跳转，歌词平滑移至锚点。暂停时定位仍保持暂停。
+- 在 **播放栏 → 歌词** 打开桌面歌词。默认透明单行，**设置 → 歌词 → 桌面歌词** 可预览和选择双语或跟唱。双语显示当前句的翻译、罗马音或繁体，跟唱预告下一句。
+- 悬停桌面歌词可调字号、底衬、透明度和时间偏移。拖动文字移动窗口，按住 Shift 水平移动，拖两侧边缘调宽。锁定后可从托盘或播放栏的歌词菜单解锁，也可将窗口移回当前屏幕。
 - 拖动时间条可预览时间和歌词，松开后才提交定位。点击右侧时间可切换总时长和剩余时间。
 - 暂停时，专辑封面向中心缩小并轻微回弹，恢复播放时弹回原尺寸。横向和纵向以不同节奏伸缩，呈现果冻般的形变。
 - **普通**样式随当前行平滑滚动，相邻歌词依次移动并轻微回弹。当前行放大，上一行恢复常规字号。高亮逐字或逐段推进，较长的片段会叠加两侧渐隐的光辉。
-- 在 **设置 → 外观 → 歌词列表样式** 中选择样式，也可以用播放页底部的 **切换歌词样式** 按钮打开三列快捷菜单。选择会随设置保存。
+- 在 **设置 → 歌词 → 歌词列表样式** 中选择样式，也可以用播放页底部的 **切换歌词样式** 按钮打开四列快捷菜单。选择会随设置保存。
   [完整歌词样式清单](third-party/folia/README.md#歌词样式一览)
 - Folia 动效通常需要可滚动的歌词时间轴。歌词缺失或无法滚动时，播放页显示普通歌词视图，已选样式仍会保留。**52Hz**
   可在无歌词时继续播放动效。
 - **52Hz** 随节拍从字形轮廓扩散年轮，纯音乐时从随机位置扩散。**IronTime** 按逐字时间轴呈现锻打、火花、冲击波与冷却碎裂。
   [52Hz 模组](https://folium-compound.cielaniska.top/?c=visualizer#mod-visualizer52hz) · [IronTime](https://github.com/voidkio/iron-time)
+- 另有 [16 种社区动画](third-party/folia/README.md#community-visualizers)，包括随专辑封面变化的黑胶唱片、逐字排版的活字印刷和文字
+  PV。花笺使用本地编排，文字 PV 仅提供播放视图。
 - 内置的 21 种 **LIZI** 样式包括粒子歌词、落日公路、体素街机和纸页快闪。首次使用 Folia 动效时，LightMusic 会按需下载
   Chromium。运行库安装后，内置样式可以离线渲染。
   [LIZI 模组](https://github.com/furry-maimai-fork/lizi-mods) · [来源与构建说明](third-party/folia/README.md#lizi)
@@ -108,8 +112,8 @@ Windows 7 及以上是项目主要支持的平台。macOS 和 Linux 仍在适配
   歌词早于或晚于人声时，可在 **普通** 样式的歌词右键菜单调整偏移量。切回 Folia 样式后，偏移量仍然生效。
 - 为本地歌曲加载歌词时，请将同名的 `.lml` 或 `.lrc` 与音频放在同一目录。例如，`歌曲.mp3` 对应 `歌曲.lml` 或 `歌曲.lrc`
   。读取顺序为 LML、LRC、音频文件中的内嵌歌词。
-- 在 **设置 → 下载与缓存** 中可打开随歌曲下载歌词的选项，并优先保存含逐字时间轴的 LML。歌词实际可用的时间轴精度取决于音源。
-- **播放与历史** 和 **下载与缓存** 分别控制播放与下载的优先音质和画质。下载质量以音源实际提供的版本为准。
+- 在 **设置 → 下载** 中可打开随歌曲下载歌词的选项，并优先保存含逐字时间轴的 LML。歌词实际可用的时间轴精度取决于音源。
+- **播放** 和 **下载** 分别控制播放与下载的优先音质和画质。下载质量以音源实际提供的版本为准。
 
 ### 主题与配色
 
@@ -145,14 +149,18 @@ Windows 7 及以上是项目主要支持的平台。macOS 和 Linux 仍在适配
 在 **设置 → 常规 → 界面语言** 中切换简体中文和 English，在 **设置 → 外观 → 界面字体** 中选择字体。点击 **应用** 或
 **保存** 后立即生效，无需重启。
 
-| 设置页     | 主要选项                                                                                         |
-|------------|--------------------------------------------------------------------------------------------------|
-| 常规       | 启动时检查更新、界面语言、关闭窗口时的操作、播放列表备份与恢复                                   |
-| 外观       | 字体、窗口大小、侧边栏文字和标签页、部分播放按钮、桌面歌词锁定、歌词列表样式、歌词对齐和背景效果 |
-| 主题与配色 | 主题库、明暗模式、封面取色、背景遮罩、主题过渡、Folia、频谱及桌面歌词配色                        |
-| 下载与缓存 | 下载歌词、优先音质与画质、歌曲和 MV 下载路径、缓存目录与大小上限、并发任务数                     |
-| 播放与历史 | 优先音质与画质、播放视频时的界面行为、快进与快退间隔、播放与搜索历史上限                         |
-| 快捷键     | 启用快捷键并修改播放、切歌、快进与快退以及视频全屏的组合键                                       |
+| 设置页     | 主要选项                                                         |
+|------------|------------------------------------------------------------------|
+| 外观       | 字体、窗口大小、导航、音乐馆搜索、播放按钮、封面与背景效果       |
+| 歌词       | 歌词列表样式、对齐方式、桌面歌词布局与底衬、全屏视频时隐藏、锁定 |
+| 主题与配色 | 主题库、明暗模式、封面取色、遮罩和播放页配色                     |
+| 播放       | 音质与画质、进度控制、歌曲过渡和恢复播放                         |
+| 音频输出   | 输出设备、模式、采样率与位深                                     |
+| 下载       | 质量偏好、并发任务数和歌词下载                                   |
+| 常规       | 更新检查、界面语言、关闭窗口时的操作和历史记录                   |
+| 网络与缓存 | 网络参数、缓存容量与清理、歌曲和 MV 下载目录                     |
+| 播放引擎   | GStreamer 运行环境、缓冲、插件与音频管线诊断                     |
+| 快捷键     | 播放、切歌、快进与快退以及视频全屏的组合键                       |
 
 ### 默认快捷键
 
@@ -167,7 +175,7 @@ Windows 7 及以上是项目主要支持的平台。macOS 和 Linux 仍在适配
 
 ## 数据、备份与更新
 
-字体、图标、默认主题、Folia 渲染资源和 Windows 辅助工具随主程序 JAR 分发。应用将本地配置和数据保存到工作目录，使用
+字体、图标、默认主题、Folia 渲染资源和 Windows x64 原生运行库随主程序 JAR 分发。应用将本地配置和数据保存到工作目录，使用
 Windows 发布包时通常是解压后的程序目录。
 
 | 文件或目录                          | 用途                                                           |
@@ -205,9 +213,18 @@ JAR 内是否包含 `folia/app.asar`。
 
 ### GStreamer 运行环境与解码
 
-Windows 上使用与 JDK 架构匹配的 [GStreamer 运行时](https://gstreamer.freedesktop.org/download/#windows)，最低版本为
-1.20，并需要播放插件。LightMusic 会查找发布目录或工作目录下的 `gstreamer/`、安装器配置的目录和常见安装目录，也支持依靠
-`PATH` 查找。使用自定义安装目录时可指定 `-Dlightmusic.gstreamer.home=安装目录`，该目录应包含 `bin/`、`lib/` 和 `libexec/`。
+Windows x64 版 Java 8 可直接使用 [内置 GStreamer](src/main/resources/gstreamer)。IDE 和 JAR 启动时都将运行库按需释放到
+`~/.lightmusic/runtime/gstreamer/<清单指纹>/`，并按 SHA-256 校验、修复缺失或损坏的文件。
+更换运行时后可在退出播放器后清理旧版缓存。其他平台请安装与 JVM
+架构一致的 [GStreamer 1.20+](https://gstreamer.freedesktop.org/download/) 及播放插件。
+
+在 Windows 上，`-Dlightmusic.gstreamer.home=安装目录`、程序旁和工作目录中的 `gstreamer/` 优先于内置版本。
+自备运行时需保留 `bin/`、`lib/` 和 `libexec/` 的目录结构。更新内置文件时同步更新对应的 `runtime.sha256`，每行采用小写
+SHA-256、两个空格和以 `/` 分隔的相对路径。
+
+常规网络请求仍使用 OkHttp。`DesktopUtil.impersonateGet` 通过 JNA 按需调用
+[libcurl-impersonate v2.4.2](https://github.com/lexiforest/curl-impersonate/releases/tag/v2.4.2)，默认使用 `chrome131`。
+Windows x64 版已内置动态库，其他平台仅在使用该方法时需要单独安装兼容库。无需另外打包 Python、curl 或 FFmpeg 可执行文件。
 
 播放器使用运行时提供的解码器直接播放 FLAC 和其他支持的音视频。在线播放还需要 HTTP/TLS
 和相应的流媒体插件。遇到缺少解码器的错误，请检查运行时是否安装了相应插件。
@@ -217,11 +234,12 @@ Windows 上使用与 JDK 架构匹配的 [GStreamer 运行时](https://gstreamer
 底栏的 **音效** 面板包含速度与音调、均衡器、声场、特殊音效和高级五个标签页。速度与底栏速度按钮共用，音效参数也应用于 MV。
 总开关旁路可选音效并保留当前播放倍率。自定义均衡器预设随配置保存。
 内置均衡器预设覆盖常见曲风、人声、对白和频段增减。升级时保留已保存的频段增益和自定义预设。
-频谱显示在歌曲详情页的播放时间条上方，默认高 24 个逻辑像素，并随时间条宽度调整。
+[频谱](docs/spectrum-design.md)显示在普通歌词页的时间条上方。右键点击频谱或底栏更多菜单中的频谱按钮，可预览八种样式、调整配色和响应速度。
+[迷你播放器](docs/mini-player-design.md)可拖动右边缘调整宽度。双击封面进入播放页，更多菜单可开启当前歌词、置顶和贴边自动收起。
 
 独立变调需要当前运行时提供 GStreamer 的 SoundTouch `pitch` 插件，可运行 `gst-inspect-1.0 pitch` 检查。
 缺少可选插件时，面板会标记相关控件。保调变速使用 `scaletempo`，磁带变速随倍率改变音调。
-打包 Windows 便携版时，请随应用分发与 JDK 架构匹配的 `gstreamer/`，并保留其插件目录中的 `gstsoundtouch.dll`。
+自备 Windows 运行时时，请保留插件目录中的 `gstsoundtouch.dll`。
 使用单独的插件目录时，可通过 `-Dlightmusic.gstreamer.plugin.path=目录` 指定。
 [GStreamer SoundTouch 文档](https://gstreamer.freedesktop.org/documentation/soundtouch/pitch.html)
 
@@ -243,7 +261,7 @@ Zenity，KDE 优先使用 KDialog，其他桌面优先使用 Zenity。
 
 ### 如何调整缓存用量
 
-在 **设置 → 下载与缓存** 中查看缓存路径与大小上限。需要清理时可在主菜单选择 **清空播放缓存**。下载文件保存在单独设置的下载目录。
+在 **设置 → 网络与缓存** 中查看缓存路径与大小上限。需要清理时可在主菜单选择 **清空播放缓存**。下载文件保存在单独设置的下载目录。
 
 ## 源码运行与打包
 
@@ -266,8 +284,7 @@ cd LightMusic
 ```
 
 1. 用 IntelliJ IDEA 打开仓库根目录，导入根目录的 [pom.xml](pom.xml)。
-2. 将项目 SDK 和运行配置的 JRE 指向 JDK 8。安装 GStreamer，或将运行时放进项目根目录的 `gstreamer/`。检查 Maven
-   依赖导入完成，并保留仓库中的 `lib/`。
+2. 将项目 SDK 和运行配置的 JRE 指向 JDK 8，Windows x64 推荐使用 64 位 JDK。等待 Maven 导入依赖并保留仓库中的 `lib/`。
 3. 运行主项目的 [net.doge.App](src/main/java/net/doge/App.java)，将工作目录设为仓库根目录，以便读写该目录下的本地配置和数据。
    Maven 和 IDEA 从 `src/main/resources` 加载内置资源。
 4. 更新器是拥有独立 POM 的 Maven 项目，其入口同样叫 `net.doge.App`。开发和调试播放器时，请选择主项目的入口。
@@ -282,6 +299,9 @@ cd LightMusic
 `net.doge.ui.ThemeChecks` 检查预设资源、对比度、配置迁移与主题包导入导出。
 
 ### 维护界面图标
+
+在仓库根目录向 LMDataGenerator 传入 `favicon`，可从 [品牌标记](icon/brand/mark.svg)
+单独生成透明的 [32×32 favicon.ico](favicon.ico)。
 
 图标源文件按用途放在 [icon/](icon) 下。常规图标采用 `24 × 24` 画布、圆形线帽和圆角连接，默认显示尺寸由 SVG 的
 `width` 和 `height` 指定。相同动作可在多个控件中复用同一份 SVG。两张收款码位于 `icon/payment/`，保留原始 PNG 供启动校验。
@@ -298,26 +318,20 @@ cd LightMusic
 2. 单独打开 [LightMusic-Updater](LightMusic-Updater/pom.xml) 项目，构建 `LightMusic-Updater:jar`，输出为
    `LightMusic-Updater/out/artifacts/LightMusic_Updater_jar/LightMusic-Updater.jar`。
 3. 使用 exe4j 或 Launch4j 等工具，将两个 JAR 分别封装成 `LightMusic.exe` 和 `Updater.exe`。设置主程序以可执行文件所在目录为工作目录，并配置
-   Java 8 运行环境。程序会直接查找发布目录下的 `gstreamer/`。
-4. 按下列布局组装发布包。默认资源随 `LightMusic.exe` 内的主程序 JAR 分发，应用按需创建可写目录。启动器如果配置了其他 JRE
-   路径，
-   请按实际配置放置运行环境。
+   x64 Java 8 运行环境。保留 JAR 内的 `gstreamer/` 和 `curl-impersonate/`，无需再复制到发布目录。
+4. 按下列布局组装发布包。默认资源随主程序 JAR 分发，运行环境路径应与启动器配置一致。
 
 ```text
 LightMusic/
 ├── LightMusic.exe
 ├── Updater.exe
-├── jre/
-└── gstreamer/
-    ├── bin/
-    ├── lib/
-    └── libexec/
+└── jre/
 ```
 
 主程序负责检查版本与下载更新，`Updater.exe` 由主程序在安装更新时调用。打包后可将发布包解压到新目录，检查程序能否启动、读取主题、播放本地
-MP3 和 FLAC、播放 MV，并正常打开歌词和设置界面。GStreamer
-的运行时目录应按安装包布局整体复制，随包保留其许可证和归属声明。发布二进制时，在同一发布页提供与构建提交对应的完整源码压缩包及源码入口，
-包括 `third-party/folia/` 中的上游快照、LIZI 和 IronTime 模组源码、适配和构建脚本，以及本次发布使用的启动器配置。保留发行包中的许可证和归属说明。
+MP3 和 FLAC、播放 MV，并正常打开歌词和设置界面。保留运行时和模组的许可证、归属及源码说明。
+发布二进制时，在同一发布页提供与构建提交对应的完整源码压缩包及源码入口，包括 `third-party/folia/` 中的上游快照、
+LIZI、IronTime 和社区模组源码、适配和构建脚本，以及本次发布使用的启动器配置。
 发布前可在新目录验证 **普通**、**52Hz**、**IronTime** 和一个 **LIZI** 样式。内置样式的渲染资源随主程序 JAR 分发，Chromium
 首次使用时按需下载。
 [渲染器源码与构建](third-party/folia/README.md) · [许可证与对应源码](#许可证与对应源码)
@@ -333,31 +347,32 @@ MP3 和 FLAC、播放 MV，并正常打开歌词和设置界面。GStreamer
 
 [包结构与职责](docs/package-architecture.md)和[播放页设计](docs/playback-design.md)说明各模块的协作方式与回归检查。
 
-| 路径                                                                         | 职责                                                      |
-|------------------------------------------------------------------------------|-----------------------------------------------------------|
-| [`net.doge.app`](src/main/java/net/doge/app)                                 | 启动校验、线程池和退出清理                                |
-| [`net.doge.ui.shell`](src/main/java/net/doge/ui/shell)                       | 主窗口及主导航、音乐馆二级导航                            |
-| [`net.doge.ui.playback`](src/main/java/net/doge/ui/playback)                 | 播放页、歌曲信息、底栏、进度条和音效面板                  |
-| [`net.doge.ui.lyrics`](src/main/java/net/doge/ui/lyrics)                     | 普通、桌面和 Folia 歌词视图                               |
-| [`net.doge.ui.catalog`](src/main/java/net/doge/ui/catalog)                   | 在线检索、资源详情和列表渲染                              |
-| [`net.doge.ui.settings`](src/main/java/net/doge/ui/settings)                 | 设置导航、卡片和锚点                                      |
-| [`net.doge.ui.widget`](src/main/java/net/doge/ui/widget)                     | 共用的 Swing 控件和布局                                   |
-| [`net.doge.playback`](src/main/java/net/doge/playback)                       | 播放控制、队列决策、音频处理与 GStreamer 会话             |
-| [`net.doge.lyrics`](src/main/java/net/doge/lyrics)                           | 逐行解析、子歌词匹配、时间轴和转写                        |
-| [`net.doge.library`](src/main/java/net/doge/library)                         | 本地音频、歌单和有序曲目集合                              |
-| [`net.doge.download`](src/main/java/net/doge/download)                       | 下载任务、状态和进度通知                                  |
-| [`net.doge.catalog`](src/main/java/net/doge/catalog)                         | 在线资源模型、查询接口和跨平台换源匹配                    |
-| [`net.doge.sdk`](src/main/java/net/doge/sdk)                                 | 平台适配器、并发请求聚合与平台专属参数                    |
-| [`net.doge.config`](src/main/java/net/doge/config)                           | 配置迁移、校验、备份恢复及数据编解码                      |
-| [`net.doge.infra`](src/main/java/net/doge/infra)                             | HTTP、文件、缓存、日志和资源归档                          |
-| [`net.doge.platform`](src/main/java/net/doge/platform)                       | 系统文件选择器、快捷键和计时器                            |
-| [`net.doge.i18n`](src/main/java/net/doge/i18n)                               | 语言切换和本地化文本                                      |
-| [`src/test/java/net/doge/tools/`](src/test/java/net/doge/tools)              | 资源生成和开发工具，不随播放器 JAR 发布                   |
-| [`src/main/resources/`](src/main/resources)                                  | 启动清单、默认资源包、Windows 辅助工具和 Folia 渲染器     |
-| [`third-party/folia/`](third-party/folia)                                    | Folia 快照、LIZI 和 IronTime 源码、许可及渲染资源构建脚本 |
-| [`lib/`](lib)、[`plugin/curl-impersonate-env/`](plugin/curl-impersonate-env) | Maven 引用的本地 JAR、curl-impersonate 开发脚本           |
-| [`font/`](font)、[`icon/`](icon)、[`theme/`](theme)                          | 生成内置字体、图标和主题资源包使用的原始素材              |
-| [`LightMusic-Updater/`](LightMusic-Updater)                                  | 独立更新器，校验、解压更新包并重新启动主程序              |
+| 路径                                                                                                     | 职责                                                        |
+|----------------------------------------------------------------------------------------------------------|-------------------------------------------------------------|
+| [`net.doge.app`](src/main/java/net/doge/app)                                                             | 启动校验、线程池和退出清理                                  |
+| [`net.doge.ui.shell`](src/main/java/net/doge/ui/shell)                                                   | 主窗口及主导航、音乐馆二级导航                              |
+| [`net.doge.ui.playback`](src/main/java/net/doge/ui/playback)                                             | 播放页、歌曲信息、底栏、进度条和音效面板                    |
+| [`net.doge.ui.lyrics`](src/main/java/net/doge/ui/lyrics)                                                 | 普通、桌面和 Folia 歌词视图                                 |
+| [`net.doge.ui.catalog`](src/main/java/net/doge/ui/catalog)                                               | 在线检索、资源详情和列表渲染                                |
+| [`net.doge.ui.settings`](src/main/java/net/doge/ui/settings)                                             | 设置导航、卡片和锚点                                        |
+| [`net.doge.ui.widget`](src/main/java/net/doge/ui/widget)                                                 | 共用的 Swing 控件和布局                                     |
+| [`net.doge.playback`](src/main/java/net/doge/playback)                                                   | 播放控制、队列决策、音频处理与 GStreamer 会话               |
+| [`net.doge.lyrics`](src/main/java/net/doge/lyrics)                                                       | 逐行解析、子歌词匹配、时间轴和转写                          |
+| [`net.doge.library`](src/main/java/net/doge/library)                                                     | 本地音频、歌单和有序曲目集合                                |
+| [`net.doge.download`](src/main/java/net/doge/download)                                                   | 下载任务、状态和进度通知                                    |
+| [`net.doge.catalog`](src/main/java/net/doge/catalog)                                                     | 在线资源模型、查询接口和跨平台换源匹配                      |
+| [`net.doge.sdk`](src/main/java/net/doge/sdk)                                                             | 平台适配器、并发请求聚合与平台专属参数                      |
+| [`net.doge.config`](src/main/java/net/doge/config)                                                       | 配置迁移、校验、备份恢复及数据编解码                        |
+| [`net.doge.infra`](src/main/java/net/doge/infra)                                                         | HTTP、文件、缓存、日志和资源归档                            |
+| [`net.doge.platform`](src/main/java/net/doge/platform)                                                   | 系统文件选择器、快捷键和计时器                              |
+| [`net.doge.i18n`](src/main/java/net/doge/i18n)                                                           | 语言切换和本地化文本                                        |
+| [`src/test/java/net/doge/tools/`](src/test/java/net/doge/tools)                                          | 资源生成和开发工具，不随播放器 JAR 发布                     |
+| [`src/main/resources/`](src/main/resources)                                                              | 启动清单、默认资源包、Windows x64 原生运行库和 Folia 渲染器 |
+| [`third-party/folia/`](third-party/folia)                                                                | Folia 快照、模组源码、许可及渲染资源构建脚本                |
+| [`lib/`](lib)                                                                                            | Maven 引用的本地 JAR                                        |
+| [`gstreamer/`](src/main/resources/gstreamer)、[`curl-impersonate/`](src/main/resources/curl-impersonate) | Windows x64 原生运行库及校验清单                            |
+| [`font/`](font)、[`icon/`](icon)、[`theme/`](theme)                                                      | 生成内置字体、图标和主题资源包使用的原始素材                |
+| [`LightMusic-Updater/`](LightMusic-Updater)                                                              | 独立更新器，校验、解压更新包并重新启动主程序                |
 
 ### 主要流程与代码入口
 
@@ -383,7 +398,8 @@ MP3 和 FLAC、播放 MV，并正常打开歌词和设置界面。GStreamer
 | GStreamer、gst1-java                 | 音视频播放、均衡器与频谱               |
 | JCEF、Folia                          | 内嵌 Chromium 与歌词动效渲染           |
 | OkHttp、Fastjson2、Jsoup             | HTTP 请求、JSON 数据处理和 HTML 解析   |
-| jaudiotagger、FFmpeg                 | 读取和编辑音频元数据、转换媒体格式     |
+| jaudiotagger                         | 音频元数据读写                         |
+| JNA、libcurl-impersonate             | 原生接口及浏览器配置请求               |
 | JSVG                                 | 按界面缩放比例渲染 SVG 图标            |
 | Thumbnailator、JH Labs、ImageIO 扩展 | 图片缩放、滤镜、WebP 与 JPEG 解码      |
 | Kuromoji、OpenCC4J、ICU4J            | 日语分词、繁简转换及文本处理           |
@@ -404,6 +420,8 @@ MP3 和 FLAC、播放 MV，并正常打开歌词和设置界面。GStreamer
 
 - Folia 维护者与 Folia Mod Samples 提供歌词渲染器及 52Hz
   模组。[Folia](https://github.com/chthollyphile/folia-major) · [Folium Compound](https://github.com/chthollyphile/folium-compound)
+- [Folium Compound 社区](https://folium-compound.cielaniska.top/?c=visualizer)
+  提供更多歌词动画。[作者、源码与许可证](third-party/folia/README.md#community-visualizers)
 - voidkio 提供逐字锻打效果。[IronTime](https://github.com/voidkio/iron-time)
 - furry-maimai-fork 提供 Folium 移植，woshi32s 创作原版 LIZI
   场景。[lizi-mods](https://github.com/furry-maimai-fork/lizi-mods) · [liziair](https://github.com/woshi32s/liziair)
@@ -429,6 +447,7 @@ LightMusic 和 LightMusic Updater 按 GNU Affero General Public License 第 3 �
 
 Folia 渲染器和官方 **52Hz** 模组沿用上游 AGPL 许可，其中 PixiJS 使用 MIT 许可。**IronTime** 使用 MIT 许可。 **LIZI** 模组的
 Folium 桥接代码按 AGPL-3.0 提供，原版场景的来源和授权范围见模组作者的说明，场景内的 three.js 使用 MIT 许可。
+其余社区动画采用 MIT 或 AGPL-3.0，详见[各模组许可](third-party/folia/README.md#community-visualizers)。
 [Folia 源码与构建](third-party/folia/README.md) · [LIZI 授权说明](https://github.com/furry-maimai-fork/lizi-mods#许可) · [随包归属说明](src/main/resources/META-INF/lightmusic/NOTICE.md)
 
 获取发布版本的对应源码时，请选择该发布所用提交的源码压缩包。由 AGPL 第 13 条涵盖的网络部署应为交互用户提供取得所运行版本对应源码的入口。

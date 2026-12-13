@@ -9,7 +9,7 @@ import net.doge.infra.http.HttpRequest;
 import net.doge.sdk.common.concurrent.SdkTasks;
 import net.doge.sdk.util.SdkUtil;
 import net.doge.util.core.PageUtil;
-import net.doge.util.core.RegexUtil;
+import net.doge.util.core.text.RegexUtil;
 import net.doge.util.core.json.JsonUtil;
 import org.jsoup.Jsoup;
 import org.jsoup.nodes.Document;

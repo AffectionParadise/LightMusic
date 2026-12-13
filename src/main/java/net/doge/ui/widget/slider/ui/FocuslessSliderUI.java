@@ -2,6 +2,7 @@ package net.doge.ui.widget.slider.ui;
 
 import net.doge.ui.theme.ThemeIcon;
 import net.doge.infra.image.GraphicsUtil;
+import net.doge.infra.image.ScaleUtil;
 
 import javax.swing.*;
 import javax.swing.plaf.basic.BasicSliderUI;
@@ -16,6 +17,23 @@ public class FocuslessSliderUI extends BasicSliderUI {
 
     public FocuslessSliderUI(JSlider slider) {
         super(slider);
+    }
+
+    // 三层低透明度外晕，无需为每帧分配模糊位图。
+    protected final void paintFilledTrack(Graphics2D canvas, Color color, int x, int y, int width, int height) {
+        if (width <= 0 || height <= 0) return;
+        int arc = Math.min(width, height);
+        canvas.setColor(color);
+        if (slider.isEnabled()) {
+            for (int i = 3; i > 0; i--) {
+                int spread = ScaleUtil.scale(i);
+                GraphicsUtil.srcOver(canvas, .12f / i);
+                canvas.fillRoundRect(x - spread, y - spread, width + spread * 2, height + spread * 2,
+                        arc + spread * 2, arc + spread * 2);
+            }
+        }
+        GraphicsUtil.srcOver(canvas, slider.isEnabled() ? 1f : .32f);
+        canvas.fillRoundRect(x, y, width, height, arc, arc);
     }
 
     // 滑块复用开关的 SVG 圆点，颜色变化时才更新底图

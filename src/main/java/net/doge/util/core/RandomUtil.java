@@ -2,6 +2,8 @@ package net.doge.util.core;
 
 import cn.hutool.core.util.IdUtil;
 
+import java.security.SecureRandom;
+import java.util.Locale;
 import java.util.Random;
 import java.util.UUID;
 
@@ -12,6 +14,7 @@ import java.util.UUID;
  */
 public class RandomUtil {
     private static final Random random = new Random();
+    private static final SecureRandom secureRandom = new SecureRandom();
 
     /**
      * 生成随机 [0, limit) 整数
@@ -46,7 +49,7 @@ public class RandomUtil {
      * @return
      */
     public static String randomIpv4() {
-        return String.format("%d.%d.%d.%d", random.nextInt(256), random.nextInt(256), random.nextInt(256), random.nextInt(256));
+        return String.format(Locale.ROOT, "%d.%d.%d.%d", random.nextInt(256), random.nextInt(256), random.nextInt(256), random.nextInt(256));
     }
 
     /**
@@ -64,7 +67,7 @@ public class RandomUtil {
      * @return
      */
     public static String randomGuid() {
-        return IdUtil.simpleUUID().toUpperCase();
+        return IdUtil.simpleUUID().toUpperCase(Locale.ROOT);
     }
 
     /**
@@ -82,7 +85,7 @@ public class RandomUtil {
      * @param array
      */
     public static <T> T randomChoose(T[] array) {
-        return array[random.nextInt(array.length)];
+        return array == null || array.length == 0 ? null : array[random.nextInt(array.length)];
     }
 
     /**
@@ -93,7 +96,15 @@ public class RandomUtil {
      */
     public static byte[] randomBytes(int len) {
         byte[] bytes = new byte[len];
-        for (int i = 0; i < len; i++) bytes[i] = (byte) random.nextInt(128);
+        secureRandom.nextBytes(bytes);
         return bytes;
+    }
+
+    // 在指定字符表内均匀采样，保证协议要求的字符范围。
+    public static String randomString(int length, String alphabet) {
+        if (alphabet == null || alphabet.isEmpty()) throw new IllegalArgumentException("Empty alphabet");
+        StringBuilder result = new StringBuilder(length);
+        for (int i = 0; i < length; i++) result.append(alphabet.charAt(secureRandom.nextInt(alphabet.length())));
+        return result.toString();
     }
 }

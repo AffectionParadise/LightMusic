@@ -10,6 +10,7 @@ import net.doge.infra.http.HttpRequest;
 import net.doge.sdk.common.SdkCommon;
 import net.doge.sdk.common.concurrent.SdkTasks;
 import net.doge.sdk.util.SdkUtil;
+import net.doge.sdk.util.TrackCover;
 import net.doge.util.core.json.JsonUtil;
 
 import java.awt.image.BufferedImage;
@@ -93,6 +94,7 @@ public class BiUserInfoReq {
                 String artist = songJson.getString("uname");
                 String artistId = songJson.getString("uid");
                 Double duration = songJson.getDouble("duration");
+                String albumThumbUrl = TrackCover.first(songJson, "cover", "pic");
 
                 NetMusicInfo musicInfo = new NetMusicInfo();
                 musicInfo.setSource(NetResourceSource.BI);
@@ -100,6 +102,7 @@ public class BiUserInfoReq {
                 musicInfo.setName(name);
                 musicInfo.setArtist(artist);
                 musicInfo.setArtistId(artistId);
+                musicInfo.setAlbumThumbUrl(albumThumbUrl);
                 musicInfo.setDuration(duration);
                 res.add(musicInfo);
             }

@@ -2,6 +2,7 @@ package net.doge.sdk.service.user.menu.impl;
 
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
+import net.doge.catalog.model.ArtistCredits;
 import net.doge.catalog.model.NetAlbumInfo;
 import net.doge.catalog.model.NetPlaylistInfo;
 import net.doge.catalog.model.NetUserInfo;
@@ -192,8 +193,9 @@ public class QqUserMenuReq {
 
                 String albumId = albumJson.getString("albummid");
                 String albumName = albumJson.getString("albumname");
-                String artist = SdkUtil.parseArtist(albumJson);
-                String artistId = SdkUtil.parseArtistId(albumJson);
+                ArtistCredits albumJsonCredits = SdkUtil.parseArtists(albumJson);
+                String artist = albumJsonCredits.names;
+                String artistId = albumJsonCredits.ids;
                 String publishTime = TimeUtil.msToDate(albumJson.getLong("pubtime") * 1000);
                 Integer songNum = albumJson.getIntValue("songnum");
                 String coverImgThumbUrl = String.format(SdkCommon.SONG_IMG_QQ_API, albumId);

@@ -27,10 +27,10 @@ import net.doge.ui.widget.panel.CustomPanel;
 import net.doge.ui.widget.slider.CustomSlider;
 import net.doge.ui.widget.slider.ui.TrackSliderUI;
 
-import javax.swing.*;
 import java.awt.*;
 import java.awt.event.*;
 import java.util.Hashtable;
+import javax.swing.*;
 
 import static net.doge.playback.PlaybackSpeed.format;
 import static net.doge.playback.audio.AudioEffectSettings.Parameter.*;
@@ -57,7 +57,8 @@ public final class SpeedDialog extends AbstractShadowDialog<MainFrame> {
     private final Hashtable<Integer, JLabel> marks = new Hashtable<>();
 
     public SpeedDialog(MainFrame frame, VideoDialog video, Component anchor) {
-        super(video == null ? frame : video, frame, false);
+        super(video != null ? video : frame.miniDialog != null && frame.miniDialog.isShowing()
+                ? frame.miniDialog : frame, frame, false);
         this.video = video;
         this.anchor = anchor;
         setTitle(I18n.getText("player.speed.title"));
@@ -100,17 +101,6 @@ public final class SpeedDialog extends AbstractShadowDialog<MainFrame> {
         heading.setFont(Fonts.NORMAL_TITLE);
         reset.setFont(Fonts.NORMAL);
         reset.setFocusable(true);
-        reset.addFocusListener(new FocusAdapter() {
-            @Override
-            public void focusGained(FocusEvent e) {
-                reset.transitionHighlightBg(true);
-            }
-
-            @Override
-            public void focusLost(FocusEvent e) {
-                reset.transitionHighlightBg(false);
-            }
-        });
         reset.setThemedIcon(ThemeIcon.load("action.reset", 15));
         reset.addActionListener(e -> slider.setValue(PlaybackSpeed.NORMAL));
         CustomPanel header = new CustomPanel(new BorderLayout());
@@ -289,7 +279,7 @@ public final class SpeedDialog extends AbstractShadowDialog<MainFrame> {
             }
             canvas.dispose();
             if (!circular) InputFocusOutline.paintOutline(g, getWidth(), getHeight(), progress);
-            super.paintComponent(g);
+            super.paintComponent(GraphicsUtil.text(g));
         }
     }
 }

@@ -1,5 +1,6 @@
 package net.doge.ui.playback;
 
+import net.doge.util.core.math.MathUtil;
 import net.doge.infra.image.ScaleUtil;
 import net.doge.playback.PlaybackSpeed;
 import net.doge.playback.audio.AudioEffectSettings;
@@ -328,7 +329,7 @@ public final class AudioEffectsDialog extends AbstractTitledDialog<MainFrame> im
         scroll.setVerticalScrollBarPolicy(ScrollPaneConstants.VERTICAL_SCROLLBAR_NEVER);
         card.onWidth(width -> {
             // 数值列优先保证完整显示，窄到放不下整张表时只滚动表格
-            int spare = Math.max(0, Math.min(width - minimum, ScaleUtil.scale(108)));
+            int spare = MathUtil.clamp(width - minimum, 0, ScaleUtil.scale(108));
             for (int i = 0; i < headings.length; i++) {
                 WrappedLabel heading = headings[i];
                 int cellWidth = widths[i] + (i == 0 ? 0 : spare / 3);

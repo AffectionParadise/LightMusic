@@ -2,6 +2,7 @@ package net.doge.sdk.service.playlist.info.impl;
 
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
+import net.doge.catalog.model.ArtistCredits;
 import net.doge.catalog.model.NetMusicInfo;
 import net.doge.catalog.model.NetPlaylistInfo;
 import net.doge.catalog.query.CommonResult;
@@ -10,6 +11,7 @@ import net.doge.playback.AudioQuality;
 import net.doge.sdk.common.SdkCommon;
 import net.doge.sdk.common.concurrent.SdkTasks;
 import net.doge.sdk.util.SdkUtil;
+import net.doge.sdk.util.TrackCover;
 import net.doge.util.core.json.JsonUtil;
 
 import java.awt.image.BufferedImage;
@@ -118,8 +120,9 @@ public class QiPlaylistInfoReq {
 
             String songId = songJson.getString("TSID");
             String name = songJson.getString("title");
-            String artist = SdkUtil.parseArtist(songJson);
-            String artistId = SdkUtil.parseArtistId(songJson);
+            ArtistCredits songJsonCredits = SdkUtil.parseArtists(songJson);
+            String artist = songJsonCredits.names;
+            String artistId = songJsonCredits.ids;
             String albumName = songJson.getString("albumTitle");
             String albumId = songJson.getString("albumAssetCode");
             Double duration = songJson.getDouble("duration");
@@ -128,6 +131,7 @@ public class QiPlaylistInfoReq {
             if (allRate.contains("3000")) qualityType = AudioQuality.SQ;
             else if (allRate.contains("320")) qualityType = AudioQuality.HQ;
             else if (allRate.contains("128")) qualityType = AudioQuality.LQ;
+            String albumThumbUrl = TrackCover.first(songJson, "pic", "albumPic");
 
             NetMusicInfo musicInfo = new NetMusicInfo();
             musicInfo.setSource(NetResourceSource.QI);
@@ -137,6 +141,7 @@ public class QiPlaylistInfoReq {
             musicInfo.setArtistId(artistId);
             musicInfo.setAlbumName(albumName);
             musicInfo.setAlbumId(albumId);
+            musicInfo.setAlbumThumbUrl(albumThumbUrl);
             musicInfo.setDuration(duration);
             musicInfo.setQualityType(qualityType);
 

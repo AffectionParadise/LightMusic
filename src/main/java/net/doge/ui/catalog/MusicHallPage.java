@@ -16,13 +16,17 @@ import net.doge.ui.widget.scrollpane.CustomScrollPane;
 import net.doge.ui.widget.toolbar.CustomToolBar;
 
 import javax.swing.*;
+import java.util.IdentityHashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.Objects;
 import java.util.concurrent.Callable;
 import java.util.function.Consumer;
 import java.util.function.Function;
 
 // 七种检索共用结果区切换与返回逻辑。列表、分页和滚动位置统一在事件线程提交。
 public final class MusicHallPage {
+    private final Map<DefaultListModel<?>, SearchQuery> displayed = new IdentityHashMap<>();
     private final SearchController controller;
     private final SearchQueries service;
     private final CustomPanel emptyHintPanel;
@@ -39,16 +43,31 @@ public final class MusicHallPage {
     }
 
     // 部分平台返回的总页数偏大，翻到空页时保留当前内容、页码、选中和视口。
-    public <T> void search(SearchQuery query, Callable<CommonResult<T>> request, Consumer<CommonResult<T>> apply) {
+    public <T> void search(DefaultListModel<T> model, SearchQuery query, Callable<CommonResult<T>> request,
+                           Consumer<CommonResult<T>> apply) {
         controller.submit(query, request, result -> {
             if (query.page > 1 && result.data.isEmpty()) onEmptyPage.run();
-            else apply.accept(result);
+            else {
+                apply.accept(result);
+                if (!model.isEmpty()) displayed.put(model, query);
+            }
         });
     }
 
+    // 回切时只复用当前列表对应的成功检索，保留已有页码、游标、选中项和滚动位置。
+    public boolean canRestore(DefaultListModel<?> model, SearchQuery request) {
+        SearchQuery shown = displayed.get(model);
+        if (model.isEmpty() || shown == null || !shown.keyword.equals(request.keyword)
+                || shown.source != request.source || shown.limit != request.limit || shown.type != request.type
+                || shown.byId != request.byId) return false;
+        if (!shown.program()) return true;
+        String tag = shown.tag == null ? TagTable.defaultName() : shown.tag;
+        return Objects.equals(tag, request.tag == null ? TagTable.defaultName() : request.tag);
+    }
+
     // 节目检索需要先准备分类数据。
-    public void tracks(SearchQuery query, Consumer<CommonResult<NetMusicInfo>> apply) {
-        search(query, () -> {
+    public void tracks(DefaultListModel<NetMusicInfo> model, SearchQuery query, Consumer<CommonResult<NetMusicInfo>> apply) {
+        search(model, query, () -> {
             String tag = query.tag;
             if (query.program()) {
                 if (Tags.PROGRAM_SEARCH.needsRefresh()) service.initProgramSearchTag();
@@ -88,6 +107,8 @@ public final class MusicHallPage {
 
     public <T extends Resource> void showResults(List<T> results, CustomList<T> list, DefaultListModel<T> model,
                                                  CustomBox page, CustomScrollPane keywords, CustomScrollPane scroll) {
+        // 关联推荐等入口也会复用列表，旧检索条件随列表内容一起失效。
+        displayed.remove(model);
         list.setModel(new DefaultListModel<>());
         model.clear();
         for (T item : results) {

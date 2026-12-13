@@ -7,7 +7,7 @@ import net.coobird.thumbnailator.Thumbnails;
 import net.doge.infra.http.HttpRequest;
 import net.doge.infra.log.LogUtil;
 import net.doge.platform.Format;
-import net.doge.util.core.StringUtil;
+import net.doge.util.core.text.StringUtil;
 
 import javax.imageio.ImageIO;
 import javax.imageio.ImageReader;

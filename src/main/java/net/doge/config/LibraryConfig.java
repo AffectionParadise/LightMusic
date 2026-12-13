@@ -141,19 +141,34 @@ public final class LibraryConfig {
     }
 
     static NetMusicInfo readMusic(JSONObject data) {
+        int source = data.getIntValue(NET_MUSIC_SOURCE);
+        String hash = data.getString(NET_MUSIC_HASH);
+        String id = data.getString(NET_MUSIC_ID);
+        String programId = data.getString(NET_MUSIC_PROGRAM_ID);
+        String name = data.getString(NET_MUSIC_NAME);
+        String artist = data.getString(NET_MUSIC_ARTIST);
+        String artistId = data.getString(NET_MUSIC_ARTIST_ID);
+        String albumName = data.getString(NET_MUSIC_ALBUM_NAME);
+        String albumId = data.getString(NET_MUSIC_ALBUM_ID);
+        String albumThumbUrl = data.getString(NET_MUSIC_ALBUM_THUMB_URL);
+        double duration = data.getDoubleValue(NET_MUSIC_DURATION);
+        String mvId = data.getString(NET_MUSIC_MV_ID);
+        int qualityType = data.getIntValue(NET_MUSIC_QUALITY_TYPE, AudioQuality.UNKNOWN);
+
         NetMusicInfo item = new NetMusicInfo();
-        item.setSource(data.getIntValue(NET_MUSIC_SOURCE));
-        item.setHash(data.getString(NET_MUSIC_HASH));
-        item.setId(data.getString(NET_MUSIC_ID));
-        item.setProgramId(data.getString(NET_MUSIC_PROGRAM_ID));
-        item.setName(data.getString(NET_MUSIC_NAME));
-        item.setArtist(data.getString(NET_MUSIC_ARTIST));
-        item.setArtistId(data.getString(NET_MUSIC_ARTIST_ID));
-        item.setAlbumName(data.getString(NET_MUSIC_ALBUM_NAME));
-        item.setAlbumId(data.getString(NET_MUSIC_ALBUM_ID));
-        item.setDuration(data.getDoubleValue(NET_MUSIC_DURATION));
-        item.setMvId(data.getString(NET_MUSIC_MV_ID));
-        item.setQualityType(data.getIntValue(NET_MUSIC_QUALITY_TYPE, AudioQuality.UNKNOWN));
+        item.setSource(source);
+        item.setHash(hash);
+        item.setId(id);
+        item.setProgramId(programId);
+        item.setName(name);
+        item.setArtist(artist);
+        item.setArtistId(artistId);
+        item.setAlbumName(albumName);
+        item.setAlbumId(albumId);
+        item.setAlbumThumbUrl(albumThumbUrl);
+        item.setDuration(duration);
+        item.setMvId(mvId);
+        item.setQualityType(qualityType);
         return item;
     }
 
@@ -168,6 +183,7 @@ public final class LibraryConfig {
         data.put(NET_MUSIC_ARTIST_ID, item.getArtistId());
         data.put(NET_MUSIC_ALBUM_NAME, item.getAlbumName());
         data.put(NET_MUSIC_ALBUM_ID, item.getAlbumId());
+        if (item.getAlbumThumbUrl() != null) data.put(NET_MUSIC_ALBUM_THUMB_URL, item.getAlbumThumbUrl());
         data.put(NET_MUSIC_DURATION, item.getDuration());
         data.put(NET_MUSIC_MV_ID, item.getMvId());
         data.put(NET_MUSIC_QUALITY_TYPE, item.getQualityType());

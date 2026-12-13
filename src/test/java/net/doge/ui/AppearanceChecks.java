@@ -1,6 +1,7 @@
 package net.doge.ui;
 
 import net.doge.i18n.I18n;
+import net.doge.infra.image.GraphicsUtil;
 import net.doge.ui.playback.FloatingPlaybackBar;
 import net.doge.ui.shell.CloseWindowOptions;
 import net.doge.ui.typography.Fonts;
@@ -13,9 +14,9 @@ import net.doge.ui.widget.list.renderer.base.ListCellView;
 import net.doge.ui.widget.panel.CustomPanel;
 import net.doge.ui.widget.panel.GlobalPanel;
 
-import javax.swing.*;
 import java.awt.*;
 import java.awt.image.BufferedImage;
+import javax.swing.*;
 
 import static net.doge.infra.image.ScaleUtil.scale;
 
@@ -24,6 +25,7 @@ public final class AppearanceChecks {
     public static void main(String[] args) throws Exception {
         SwingUtilities.invokeAndWait(() -> {
             checkAppearance();
+            checkTextRendering();
             checkBar();
             new CoverProbe().checkEdges();
         });
@@ -31,6 +33,26 @@ public final class AppearanceChecks {
 
     private static void require(boolean condition, String message) {
         if (!condition) throw new AssertionError(message);
+    }
+
+    // 像素字形之外的字符应保留系统回退能力，透明画布使用灰度抗锯齿。
+    private static void checkTextRendering() {
+        int font = Fonts.currFont;
+        Graphics2D canvas = new BufferedImage(120, 40, BufferedImage.TYPE_INT_ARGB).createGraphics();
+        try {
+            Fonts.setCurrentFont(3);
+            require(Fonts.NORMAL.getFamily().contains("Fusion Pixel"), "Pixel face");
+            Font logical = new Font(Font.DIALOG, Font.PLAIN, Fonts.FONT_SIZE);
+            "汉字音樂𠮷🎵✓∑".codePoints().filter(logical::canDisplay).forEach(cp -> {
+                require(Fonts.NORMAL.canDisplay(cp) && Fonts.NORMAL_TINY.canDisplay(cp), "Fallback U+" + Integer.toHexString(cp));
+            });
+            GraphicsUtil.setup(canvas);
+            require(canvas.getRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING) == RenderingHints.VALUE_TEXT_ANTIALIAS_ON,
+                    "Transparent text antialiasing");
+        } finally {
+            canvas.dispose();
+            Fonts.setCurrentFont(font);
+        }
     }
 
     // 相同字面量的用户文字保持原样，已选项的文案切换不触发业务事件

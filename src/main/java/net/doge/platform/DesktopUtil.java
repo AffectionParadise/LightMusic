@@ -2,6 +2,7 @@ package net.doge.platform;
 
 import com.github.houbb.heaven.util.util.OsUtil;
 import net.doge.infra.log.LogUtil;
+import net.doge.infra.http.BrowserRequest;
 
 import java.awt.*;
 import java.io.File;
@@ -21,10 +22,11 @@ public class DesktopUtil {
      * @param file
      */
     public static void open(File file) {
+        if (file == null || !Desktop.isDesktopSupported()) return;
         try {
             Desktop desktop = Desktop.getDesktop();
             desktop.open(file);
-        } catch (IOException e) {
+        } catch (IOException | UnsupportedOperationException | IllegalArgumentException | SecurityException e) {
             LogUtil.error(e);
         }
     }
@@ -36,11 +38,13 @@ public class DesktopUtil {
      * @return
      */
     public static void browse(String url) {
+        if (url == null || !Desktop.isDesktopSupported()) return;
         try {
             Desktop desktop = Desktop.getDesktop();
             URI uri = new URI(url);
             desktop.browse(uri);
-        } catch (IOException | URISyntaxException e) {
+        } catch (IOException | URISyntaxException | UnsupportedOperationException | IllegalArgumentException |
+                 SecurityException e) {
             LogUtil.error(e);
         }
     }
@@ -82,6 +86,6 @@ public class DesktopUtil {
     }
 
     public static String impersonateGet(String url, String impersonate) {
-        return TerminalUtil.execAsStr(BundledTool.CURL_IMPERSONATE.getExecutablePath(), url, impersonate);
+        return BrowserRequest.get(url, impersonate);
     }
 }

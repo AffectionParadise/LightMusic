@@ -1,5 +1,6 @@
 package net.doge.ui.widget.textarea;
 
+import net.doge.ui.UiAppearance;
 import lombok.Data;
 import lombok.Getter;
 import net.doge.infra.image.GraphicsUtil;
@@ -14,7 +15,7 @@ import net.doge.ui.widget.border.HDEmptyBorder;
 import net.doge.ui.widget.border.InputFocusOutline;
 import net.doge.ui.widget.button.ClearTextButton;
 import net.doge.ui.widget.scrollpane.viewport.CustomViewport;
-import net.doge.util.core.StringUtil;
+import net.doge.util.core.text.StringUtil;
 
 import javax.swing.*;
 import javax.swing.event.ChangeListener;
@@ -43,6 +44,7 @@ public class CustomTextArea extends JTextArea implements ExtendedOpacitySupporte
 
     // 解决设置文本后不刷新的问题
     private void init() {
+        UiAppearance.track(this);
         setOpaque(false);
         setBackground(Colors.TRANSPARENT);
         setFocusable(false);

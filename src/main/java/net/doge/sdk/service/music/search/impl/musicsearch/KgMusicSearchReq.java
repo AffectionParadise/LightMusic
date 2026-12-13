@@ -2,6 +2,7 @@ package net.doge.sdk.service.music.search.impl.musicsearch;
 
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
+import net.doge.catalog.model.ArtistCredits;
 import net.doge.catalog.model.NetMusicInfo;
 import net.doge.catalog.query.CommonResult;
 import net.doge.catalog.source.NetResourceSource;
@@ -11,6 +12,7 @@ import net.doge.sdk.common.SdkCommon;
 import net.doge.sdk.provider.kg.KgReqOptEnum;
 import net.doge.sdk.provider.kg.KgReqOptsBuilder;
 import net.doge.sdk.util.SdkUtil;
+import net.doge.sdk.util.TrackCover;
 
 import java.util.*;
 
@@ -103,8 +105,9 @@ public class KgMusicSearchReq {
             String hash = songJson.getString("FileHash");
             String songId = songJson.getString("ID");
             String songName = songJson.getString("SongName");
-            String artist = SdkUtil.parseArtist(songJson);
-            String artistId = SdkUtil.parseArtistId(songJson);
+            ArtistCredits songJsonCredits = SdkUtil.parseArtists(songJson);
+            String artist = songJsonCredits.names;
+            String artistId = songJsonCredits.ids;
             String albumName = songJson.getString("AlbumName");
             String albumId = songJson.getString("AlbumID");
             Double duration = songJson.getDouble("Duration");
@@ -114,6 +117,7 @@ public class KgMusicSearchReq {
             else if (songJson.getLong("SQFileSize") != 0) qualityType = AudioQuality.SQ;
             else if (songJson.getLong("HQFileSize") != 0) qualityType = AudioQuality.HQ;
             else if (songJson.getLong("FileSize") != 0) qualityType = AudioQuality.LQ;
+            String albumThumbUrl = TrackCover.kugou(songJson);
 
             NetMusicInfo musicInfo = new NetMusicInfo();
             musicInfo.setSource(NetResourceSource.KG);
@@ -124,6 +128,7 @@ public class KgMusicSearchReq {
             musicInfo.setArtistId(artistId);
             musicInfo.setAlbumName(albumName);
             musicInfo.setAlbumId(albumId);
+            musicInfo.setAlbumThumbUrl(albumThumbUrl);
             musicInfo.setDuration(duration);
             musicInfo.setMvId(mvId);
             musicInfo.setQualityType(qualityType);
@@ -253,8 +258,9 @@ public class KgMusicSearchReq {
             String hash = songJson.getString("FileHash");
             String songId = songJson.getString("MixSongID");
             String songName = songJson.getString("SongName");
-            String artist = SdkUtil.parseArtist(songJson);
-            String artistId = SdkUtil.parseArtistId(songJson);
+            ArtistCredits songJsonCredits = SdkUtil.parseArtists(songJson);
+            String artist = songJsonCredits.names;
+            String artistId = songJsonCredits.ids;
             String albumName = songJson.getString("AlbumName");
             String albumId = songJson.getString("AlbumID");
             Double duration = songJson.getDouble("TimeLength");
@@ -264,6 +270,7 @@ public class KgMusicSearchReq {
             else if (songJson.getLong("320Size") != 0) qualityType = AudioQuality.HQ;
             else if (songJson.getLong("FileSize") != 0) qualityType = AudioQuality.LQ;
             String lyricMatch = songJson.getString("Lyric");
+            String albumThumbUrl = TrackCover.kugou(songJson);
 
             NetMusicInfo musicInfo = new NetMusicInfo();
             musicInfo.setSource(NetResourceSource.KG);
@@ -274,6 +281,7 @@ public class KgMusicSearchReq {
             musicInfo.setArtistId(artistId);
             musicInfo.setAlbumName(albumName);
             musicInfo.setAlbumId(albumId);
+            musicInfo.setAlbumThumbUrl(albumThumbUrl);
             musicInfo.setDuration(duration);
             musicInfo.setMvId(mvId);
             musicInfo.setQualityType(qualityType);

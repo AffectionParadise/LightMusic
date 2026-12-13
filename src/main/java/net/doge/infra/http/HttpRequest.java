@@ -215,6 +215,13 @@ public class HttpRequest {
         return execute().body();
     }
 
+    // 只返回成功响应的正文，非 2xx 响应也要释放连接。
+    public String executeAsStrIfSuccessful() {
+        try (HttpResponse response = execute()) {
+            return response.isSuccessful() ? response.body() : null;
+        }
+    }
+
     public byte[] executeAsBytes() {
         return execute().bodyBytes();
     }

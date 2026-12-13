@@ -1,0 +1,11 @@
+{
+  "folium": 1,
+  "id": "go-code-lyrics",
+  "name": "Go Code Lyrics",
+  "version": "1.2.4",
+  "author": "Go Code Lyrics contributors",
+  "description": "A cinematic Go editor that types along with Folia's lyric clock.",
+  "client": "client.mjs",
+  "preview": "preview.png",
+  "folia": ">=0.8.2 <0.9.0"
+}

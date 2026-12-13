@@ -39,11 +39,20 @@ public class SpectrumConstants {
     // 频谱带数量
     public static final int NUM_BANDS = 512;
     // 更新频谱时间间隔(s)
-    public static final double UPDATE_INTERVAL = 0.1;
+    public static final double UPDATE_INTERVAL = 0.040;
+    public static final int ANALYSIS_BANDS = 96;
+    public static final String[] STYLE_IDS = {"ground", "above", "line", "curve", "hill", "wave", "mirrorHill", "mirrorWave"};
+
+    // 兼容旧版数字索引与新配置的稳定名称。
+    public static int styleIndex(Object value) {
+        for (int i = 0; i < STYLE_IDS.length; i++)
+            if (STYLE_IDS[i].equals(value) || String.valueOf(i).equals(String.valueOf(value))) return i;
+        return GROUND;
+    }
     // 频谱阈值
     public static final int THRESHOLD = -80;
     // UI 更新频谱 Timer 时间间隔(ms)
-    public static final int TIMER_INTERVAL = 10;
+    public static final int TIMER_INTERVAL = 16;
     // 进度条上方频谱的默认高度
     public static final int VIEW_HEIGHT = ScaleUtil.scale(38);
     // 频谱每条宽度

@@ -9,7 +9,7 @@ import net.doge.infra.image.ImageFiles;
 import net.doge.infra.io.FileUtil;
 import net.doge.platform.Format;
 import net.doge.platform.SimplePath;
-import net.doge.util.core.StringUtil;
+import net.doge.util.core.text.StringUtil;
 
 import java.awt.image.BufferedImage;
 import java.io.File;
@@ -117,6 +117,7 @@ public class NetMusicInfo implements MusicResource, NetResource, Downloadable {
         copy.programId = programId;
         copy.name = name;
         copy.artist = artist;
+        copy.artistId = artistId;
         copy.albumName = albumName;
         copy.albumThumbUrl = albumThumbUrl;
         copy.duration = duration;
@@ -127,7 +128,6 @@ public class NetMusicInfo implements MusicResource, NetResource, Downloadable {
     // 下载元数据单独补齐，不共享地址、质量缓存和界面回调。
     public NetMusicInfo copyForDownload() {
         NetMusicInfo copy = copyForPlaybackUrl();
-        copy.artistId = artistId;
         copy.albumId = albumId;
         copy.mvId = mvId;
         copy.lyric = lyric;
@@ -168,6 +168,13 @@ public class NetMusicInfo implements MusicResource, NetResource, Downloadable {
 
     public boolean hasArtistId() {
         return StringUtil.notEmpty(artistId);
+    }
+
+    // 详情接口可补全旧记录中只有首位歌手的 ID，已有完整署名不被简略信息覆盖。
+    public void mergeArtistCredits(ArtistCredits credits) {
+        ArtistCredits merged = new ArtistCredits(artist, artistId).supplement(credits);
+        if (!merged.names.isEmpty()) setArtist(merged.names);
+        if (!merged.ids.isEmpty()) setArtistId(merged.ids);
     }
 
     public boolean hasAlbumName() {

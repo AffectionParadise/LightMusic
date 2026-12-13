@@ -2,13 +2,15 @@ package net.doge.sdk.service.music.search.impl.musicsearch;
 
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
+import net.doge.catalog.model.ArtistCredits;
 import net.doge.playback.AudioQuality;
 import net.doge.catalog.source.NetResourceSource;
 import net.doge.catalog.model.NetMusicInfo;
 import net.doge.sdk.common.SdkCommon;
 import net.doge.catalog.query.CommonResult;
 import net.doge.sdk.util.SdkUtil;
-import net.doge.util.core.StringUtil;
+import net.doge.sdk.util.TrackCover;
+import net.doge.util.core.text.StringUtil;
 import net.doge.infra.http.HttpRequest;
 import net.doge.util.core.json.JsonUtil;
 
@@ -59,12 +61,13 @@ public class QsMusicSearchReq {
             t = page * limit + (result.getBooleanValue("has_more") ? 1 : 0);
             for (int i = 0, len = songArray.size(); i < len; i++) {
                 JSONObject songJson = songArray.getJSONObject(i).getJSONObject("entity").getJSONObject("track");
-                JSONObject albumJson = songJson.getJSONObject("album");
+                JSONObject albumJson = SdkUtil.optionalObject(songJson, "album");
 
                 String songId = songJson.getString("id");
                 String songName = songJson.getString("name");
-                String artist = SdkUtil.parseArtist(songJson);
-                String artistId = SdkUtil.parseArtistId(songJson);
+                ArtistCredits songJsonCredits = SdkUtil.parseArtists(songJson);
+                String artist = songJsonCredits.names;
+                String artistId = songJsonCredits.ids;
                 String albumName = albumJson.getString("name");
                 String albumId = albumJson.getString("id");
                 Double duration = songJson.getDouble("duration") / 1000;
@@ -80,6 +83,8 @@ public class QsMusicSearchReq {
                     qualityType = AudioQuality.MQ;
                 else if (JsonUtil.hasObject(bitRates, "quality", "medium"))
                     qualityType = AudioQuality.LQ;
+                String albumThumbUrl = TrackCover.qishui(songJson);
+                if (albumThumbUrl == null) albumThumbUrl = TrackCover.qishui(albumJson);
 
                 NetMusicInfo musicInfo = new NetMusicInfo();
                 musicInfo.setSource(NetResourceSource.QS);
@@ -89,6 +94,7 @@ public class QsMusicSearchReq {
                 musicInfo.setArtistId(artistId);
                 musicInfo.setAlbumName(albumName);
                 musicInfo.setAlbumId(albumId);
+                musicInfo.setAlbumThumbUrl(albumThumbUrl);
                 musicInfo.setDuration(duration);
                 musicInfo.setQualityType(qualityType);
 
@@ -125,9 +131,11 @@ public class QsMusicSearchReq {
 
             String songId = songJson.getString("item_id");
             String songName = songJson.getString("title");
-            String artist = SdkUtil.parseArtist(songJson);
-            String artistId = SdkUtil.parseArtistId(songJson);
+            ArtistCredits songJsonCredits = SdkUtil.parseArtists(songJson);
+            String artist = songJsonCredits.names;
+            String artistId = songJsonCredits.ids;
             Double duration = songJson.getDouble("duration");
+            String albumThumbUrl = TrackCover.qishui(songJson);
 
             NetMusicInfo musicInfo = new NetMusicInfo();
             musicInfo.setSource(NetResourceSource.QS);
@@ -135,6 +143,7 @@ public class QsMusicSearchReq {
             musicInfo.setName(songName);
             musicInfo.setArtist(artist);
             musicInfo.setArtistId(artistId);
+            musicInfo.setAlbumThumbUrl(albumThumbUrl);
             musicInfo.setDuration(duration);
 
             r.add(musicInfo);

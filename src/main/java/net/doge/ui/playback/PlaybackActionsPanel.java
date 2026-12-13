@@ -32,7 +32,6 @@ public final class PlaybackActionsPanel extends CustomPanel {
     public PlaybackActionsPanel(FloatingPlaybackBar dock) {
         this.dock = dock;
         this.backdrop = dock.getBackdrop();
-        backdrop.setTools(this);
         toolsLayout = new KeywordFlowLayout();
         toolsLayout.setHgap(ScaleUtil.scale(3));
         toolsLayout.setVgap(ScaleUtil.scale(2));
@@ -74,6 +73,7 @@ public final class PlaybackActionsPanel extends CustomPanel {
         }
         if (dock.isMorphing() || !trigger.isShowing()) return;
         open = true;
+        backdrop.setTools(this);
         Toolkit.getDefaultToolkit().addAWTEventListener(dismissalListener,
                 AWTEvent.MOUSE_EVENT_MASK | AWTEvent.KEY_EVENT_MASK | AWTEvent.WINDOW_FOCUS_EVENT_MASK);
         reveal.transitionTo(true);

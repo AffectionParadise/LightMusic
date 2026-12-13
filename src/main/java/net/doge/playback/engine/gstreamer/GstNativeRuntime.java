@@ -1,7 +1,9 @@
 package net.doge.playback.engine.gstreamer;
 
+import net.doge.util.core.text.StringUtil;
 import com.sun.jna.*;
 import com.sun.jna.win32.StdCallLibrary;
+import net.doge.platform.BundledRuntime;
 import org.freedesktop.gstreamer.ElementFactory;
 import org.freedesktop.gstreamer.PluginFeature;
 import org.freedesktop.gstreamer.lowlevel.GNative;
@@ -66,13 +68,23 @@ final class GstNativeRuntime {
         if (source != null && "file".equals(source.getLocation().getProtocol())) {
             try {
                 Path location = Paths.get(source.getLocation().toURI());
-                Path directory = Files.isDirectory(location) ? location : location.getParent();
+                Path directory = Files.isDirectory(location) ? null : location.getParent();
                 if (directory != null) roots.add(directory.resolve("gstreamer"));
             } catch (URISyntaxException failure) {
                 throw new IllegalStateException("Could not resolve the application's GStreamer directory", failure);
             }
         }
         roots.add(Paths.get("gstreamer"));
+
+        // 便携版的显式覆盖目录优先，JAR 和 IDE 资源共用同一套插件。
+        if (Platform.isIntel() && Platform.is64Bit()) {
+            for (Path root : roots) {
+                Path library = findCore(root);
+                if (library != null) return library;
+            }
+            Path bundled = BundledRuntime.locate("gstreamer");
+            if (bundled != null) roots.add(bundled);
+        }
 
         String arch = Platform.isARM() ? "arm64" : Platform.is64Bit() ? "x86_64" : "x86";
         String msvc = "msvc_" + arch, mingw = "mingw_" + arch;
@@ -96,7 +108,7 @@ final class GstNativeRuntime {
 
     private static void addRoot(Set<Path> roots, String variable) {
         String value = System.getenv(variable);
-        if (value != null && !value.isEmpty()) roots.add(Paths.get(value));
+        if (StringUtil.notEmpty(value)) roots.add(Paths.get(value));
     }
 
     private static Path findCore(Path root) {

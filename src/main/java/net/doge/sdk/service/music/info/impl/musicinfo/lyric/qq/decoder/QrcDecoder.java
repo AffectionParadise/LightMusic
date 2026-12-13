@@ -1,7 +1,7 @@
 package net.doge.sdk.service.music.info.impl.musicinfo.lyric.qq.decoder;
 
 import net.doge.sdk.service.music.info.impl.musicinfo.lyric.qq.decoder.helper.QrcDecodeHelper;
-import net.doge.util.core.array.ArrayUtil;
+import net.doge.util.core.collection.ArrayUtil;
 import net.doge.util.core.crypto.CryptoUtil;
 
 import java.nio.charset.StandardCharsets;

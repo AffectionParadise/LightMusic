@@ -1,7 +1,7 @@
 package net.doge.sdk.service.music.info.impl.musicurl.track.kg;
 
 import net.doge.playback.AudioQuality;
-import net.doge.util.core.StringUtil;
+import net.doge.util.core.text.StringUtil;
 import net.doge.infra.http.HttpUtil;
 import net.doge.infra.log.LogUtil;
 

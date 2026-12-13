@@ -3,7 +3,6 @@ package net.doge.sdk.service.music.search.impl.hotsearch;
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
 import net.doge.infra.http.HttpRequest;
-import net.doge.infra.http.HttpResponse;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -31,9 +30,9 @@ public class MgHotSearchReq {
     public List<String> getHotSearch() {
         List<String> r = new ArrayList<>();
 
-        HttpResponse resp = HttpRequest.get(HOT_SEARCH_MG_API).execute();
-        if (resp.isSuccessful()) {
-            JSONObject data = JSONObject.parseObject(resp.body()).getJSONObject("data");
+        String responseBody = HttpRequest.get(HOT_SEARCH_MG_API).executeAsStrIfSuccessful();
+        if (responseBody != null) {
+            JSONObject data = JSONObject.parseObject(responseBody).getJSONObject("data");
             JSONArray hotkeys = data.getJSONArray("hotwords").getJSONObject(0).getJSONArray("hotwordList");
             for (int i = 0, len = hotkeys.size(); i < len; i++) {
                 r.add(hotkeys.getJSONObject(i).getString("word"));

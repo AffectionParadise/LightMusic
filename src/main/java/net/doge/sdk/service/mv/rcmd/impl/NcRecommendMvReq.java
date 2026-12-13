@@ -2,6 +2,7 @@ package net.doge.sdk.service.mv.rcmd.impl;
 
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
+import net.doge.catalog.model.ArtistCredits;
 import net.doge.sdk.common.concurrent.SdkTasks;
 import net.doge.catalog.tag.TagModule;
 import net.doge.catalog.tag.Tags;
@@ -12,7 +13,7 @@ import net.doge.catalog.query.CommonResult;
 import net.doge.sdk.provider.nc.NcReqOptEnum;
 import net.doge.sdk.provider.nc.NcReqOptsBuilder;
 import net.doge.sdk.util.SdkUtil;
-import net.doge.util.core.StringUtil;
+import net.doge.util.core.text.StringUtil;
 import net.doge.infra.http.constant.Method;
 
 import java.awt.image.BufferedImage;
@@ -66,8 +67,9 @@ public class NcRecommendMvReq {
 
                 String mvId = mvJson.getString("id");
                 String mvName = mvJson.getString("name").trim();
-                String artistName = SdkUtil.parseArtist(mvJson);
-                String creatorId = SdkUtil.parseArtistId(mvJson);
+                ArtistCredits mvJsonCredits = SdkUtil.parseArtists(mvJson);
+                String artistName = mvJsonCredits.names;
+                String creatorId = mvJsonCredits.ids;
                 Long playCount = mvJson.getLong("playCount");
                 Double duration = mv.getJSONArray("videos").getJSONObject(0).getDouble("duration") / 1000;
                 String pubTime = mv.getString("publishTime");
@@ -113,8 +115,9 @@ public class NcRecommendMvReq {
                 JSONObject mvJson = mvArray.getJSONObject(i);
                 String mvId = mvJson.getString("id");
                 String mvName = mvJson.getString("name").trim();
-                String artistName = SdkUtil.parseArtist(mvJson);
-                String creatorId = SdkUtil.parseArtistId(mvJson);
+                ArtistCredits mvJsonCredits = SdkUtil.parseArtists(mvJson);
+                String artistName = mvJsonCredits.names;
+                String creatorId = mvJsonCredits.ids;
                 Long playCount = mvJson.getLong("playCount");
                 String coverImgUrl = mvJson.getString("cover");
 
@@ -159,8 +162,9 @@ public class NcRecommendMvReq {
                 JSONObject mvJson = mvArray.getJSONObject(i);
                 String mvId = mvJson.getString("id");
                 String mvName = mvJson.getString("name").trim();
-                String artistName = SdkUtil.parseArtist(mvJson);
-                String creatorId = SdkUtil.parseArtistId(mvJson);
+                ArtistCredits mvJsonCredits = SdkUtil.parseArtists(mvJson);
+                String artistName = mvJsonCredits.names;
+                String creatorId = mvJsonCredits.ids;
                 Long playCount = mvJson.getLong("playCount");
                 Double duration = mvJson.getDouble("duration") / 1000;
                 String coverImgUrl = mvJson.getString("cover");
@@ -201,8 +205,9 @@ public class NcRecommendMvReq {
             JSONObject mvJson = mvArray.getJSONObject(i);
             String mvId = mvJson.getString("id");
             String mvName = mvJson.getString("name").trim();
-            String artistName = SdkUtil.parseArtist(mvJson);
-            String creatorId = SdkUtil.parseArtistId(mvJson);
+            ArtistCredits mvJsonCredits = SdkUtil.parseArtists(mvJson);
+            String artistName = mvJsonCredits.names;
+            String creatorId = mvJsonCredits.ids;
             Long playCount = mvJson.getLong("playCount");
             Double duration = mvJson.getDouble("duration") / 1000;
             String coverImgUrl = mvJson.getString("picUrl");
@@ -243,8 +248,9 @@ public class NcRecommendMvReq {
             JSONObject mvJson = mvArray.getJSONObject(i);
             String mvId = mvJson.getString("id");
             String mvName = mvJson.getString("name").trim();
-            String artistName = SdkUtil.parseArtist(mvJson);
-            String creatorId = SdkUtil.parseArtistId(mvJson);
+            ArtistCredits mvJsonCredits = SdkUtil.parseArtists(mvJson);
+            String artistName = mvJsonCredits.names;
+            String creatorId = mvJsonCredits.ids;
             Long playCount = mvJson.getLong("playCount");
 //                Double duration = mvJson.getJSONObject("mv").getJSONArray("videos").getJSONObject(0).getDouble("duration") / 1000;
             String coverImgUrl = mvJson.getString("cover");

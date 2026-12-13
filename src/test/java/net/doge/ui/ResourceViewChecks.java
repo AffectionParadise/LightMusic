@@ -10,6 +10,12 @@ import net.doge.catalog.model.NetPlaylistInfo;
 import net.doge.sdk.util.SdkUtil;
 import net.doge.ui.theme.ThemeColors;
 import net.doge.ui.theme.ThemeIcon;
+import net.doge.ui.theme.ThemeManager;
+import net.doge.ui.shell.navigation.ChangePaneButton;
+import net.doge.ui.widget.label.CustomLabel;
+import net.doge.ui.widget.menu.CustomMenuItem;
+import net.doge.ui.widget.textfield.CustomTextField;
+import net.doge.ui.widget.checkbox.CustomCheckBox;
 import net.doge.ui.widget.button.DialogButton;
 import net.doge.ui.widget.dialog.base.AbstractShadowDialog;
 import net.doge.ui.widget.list.CustomList;
@@ -33,6 +39,7 @@ public final class ResourceViewChecks {
             checkGridStability();
             checkCard(false);
             checkCard(true);
+            checkCoverOnly();
             checkHoverTheme();
             if (!GraphicsEnvironment.isHeadless() && GraphicsEnvironment.getLocalGraphicsEnvironment()
                     .getDefaultScreenDevice().isWindowTranslucencySupported(GraphicsDevice.WindowTranslucency.PERPIXEL_TRANSLUCENT))
@@ -173,7 +180,30 @@ public final class ResourceViewChecks {
     }
 
     // 鼠标进入、切换主题、鼠标离开，不能恢复旧主题的文字或悬停图标。
+    // 收起歌曲卡片时只保留封面，展开时恢复最新曲目。
+    private static void checkCoverOnly() {
+        ChangePaneButton card = new ChangePaneButton();
+        card.setBorder(BorderFactory.createEmptyBorder(3, 4, 3, 4));
+        card.setIcon(new ImageIcon(solid(42, 42, Color.BLUE)));
+        card.setTrackText("Title", "Artist", "");
+        card.setCoverOnly(true);
+        card.setTrackText("New title", "Artist", "Loading");
+        require(card.getPreferredSize().width == 50 && card.getMinimumSize().width == 50, "Cover width");
+        for (Component child : card.getComponents()) require(!child.isVisible(), "Compact card text");
+        require(card.getAccessibleContext().getAccessibleName().contains("New title"), "Track name");
+        card.setCoverOnly(false);
+        require(card.getPreferredSize().width > 50, "Expanded card width");
+        for (Component child : card.getComponents()) require(child.isVisible(), "Expanded card text");
+    }
+
     private static void checkHoverTheme() {
+        CustomLabel detail = new CustomLabel("detail");
+        detail.setForeground(ThemeManager.target().secondary);
+        CustomList<String> list = new CustomList<>();
+        CustomMenuItem item = new CustomMenuItem("item");
+        CustomCheckBox check = new CustomCheckBox("check");
+        CustomTextField field = new CustomTextField(8);
+        field.setText("track");
         DialogButton button = new DialogButton("搜索关键词", Color.RED, true);
         button.setSize(140, 40);
         ThemeIcon icon = new ThemeIcon(solid(4, 4, Color.WHITE));
@@ -182,6 +212,10 @@ public final class ResourceViewChecks {
         ThemeColors light = new ThemeColors(Color.WHITE, true, Collections.emptyMap());
         button.dispatchEvent(new MouseEvent(button, MouseEvent.MOUSE_ENTERED, 0, 0, 3, 5, 0, false));
         UiAppearance.applyTheme(light);
+        require(detail.getForeground().equals(light.secondary), "Detached secondary text");
+        for (JComponent widget : new JComponent[]{list, item, check, field})
+            require(widget.getForeground().equals(light.text), "Detached " + widget.getClass().getSimpleName());
+        require(list.getSelectionBackground().equals(light.selection), "Detached list selection");
         button.dispatchEvent(new MouseEvent(button, MouseEvent.MOUSE_EXITED, 0, 0, -1, 5, 0, false));
         button.setHighlightBg(false);
         require(button.getForeground().equals(light.text), "Detached button restored old color");

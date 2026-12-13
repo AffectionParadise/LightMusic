@@ -5,7 +5,7 @@ import com.alibaba.fastjson2.JSONObject;
 import net.doge.catalog.model.NetMvInfo;
 import net.doge.infra.http.HttpRequest;
 import net.doge.playback.VideoQuality;
-import net.doge.util.core.array.ArrayUtil;
+import net.doge.util.core.collection.ArrayUtil;
 
 import java.util.HashMap;
 import java.util.Map;

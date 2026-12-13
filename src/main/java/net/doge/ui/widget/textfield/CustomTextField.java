@@ -1,5 +1,6 @@
 package net.doge.ui.widget.textfield;
 
+import net.doge.ui.UiAppearance;
 import lombok.Getter;
 import net.doge.infra.image.GraphicsUtil;
 import net.doge.infra.image.ScaleUtil;
@@ -7,6 +8,7 @@ import net.doge.ui.core.SwingUtil;
 import net.doge.ui.core.dimension.HDDimension;
 import net.doge.ui.theme.Colors;
 import net.doge.ui.theme.ThemeManager;
+import net.doge.ui.theme.ThemeColors;
 import net.doge.ui.typography.Fonts;
 import net.doge.ui.widget.base.ExtendedOpacitySupported;
 import net.doge.ui.widget.base.TextSelectionTheme;
@@ -14,7 +16,7 @@ import net.doge.ui.widget.border.HDEmptyBorder;
 import net.doge.ui.widget.border.InputFocusOutline;
 import net.doge.ui.widget.button.ClearTextButton;
 import net.doge.ui.widget.textfield.listener.TextFieldHintListener;
-import net.doge.util.core.StringUtil;
+import net.doge.util.core.text.StringUtil;
 
 import javax.swing.*;
 import javax.swing.event.DocumentListener;
@@ -57,6 +59,7 @@ public class CustomTextField extends JTextField implements ExtendedOpacitySuppor
 
     // 解决设置文本后不刷新的问题
     private void init(boolean search) {
+        UiAppearance.track(this);
         setOpaque(false);
         setBackground(Colors.TRANSPARENT);
         setFocusable(false);
@@ -122,11 +125,12 @@ public class CustomTextField extends JTextField implements ExtendedOpacitySuppor
     }
 
     public void updateTheme() {
-        Color textColor = ThemeManager.target().text;
-        if (hintHolding) {
-            Color darkerTextColor = ThemeManager.target().tertiary;
-            setForeground(darkerTextColor);
-        } else setForeground(textColor);
+        updateTheme(ThemeManager.target());
+    }
+
+    // 保留提示文字与已输入文本的层次。
+    public void updateTheme(ThemeColors colors) {
+        setForeground(hintHolding ? colors.tertiary : colors.text);
     }
 
     // 需要焦点时，先设置可聚焦的

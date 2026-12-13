@@ -27,6 +27,7 @@ public class AreaUtil {
             if (id == pid) {
                 p = jo.getString("name");
                 c = cities.getString(String.valueOf(cid));
+                if (c == null || c.isEmpty() || c.equals(p)) return p;
                 return "海外".equals(p) ? c : p + " - " + c;
             }
             // 直辖市 特别行政区

@@ -1,5 +1,7 @@
 package net.doge.ui.widget.box;
 
+import net.doge.ui.core.animation.ComponentChangeFadingAnimation;
+
 import lombok.Getter;
 import net.doge.infra.image.GraphicsUtil;
 import net.doge.ui.UiAppearance;
@@ -46,7 +48,7 @@ public class CustomBox extends Box implements ExtendedOpacitySupported {
     // 提示显示时子项重绘需经过容器，防止悬停或滚动将提示局部擦除。
     @Override
     protected boolean isPaintingOrigin() {
-        return ListLoading.visible(this) || super.isPaintingOrigin();
+        return ComponentChangeFadingAnimation.active(this) || ListLoading.visible(this) || super.isPaintingOrigin();
     }
 
     @Override
@@ -59,5 +61,10 @@ public class CustomBox extends Box implements ExtendedOpacitySupported {
     protected void paintComponent(Graphics g) {
         GraphicsUtil.srcOver(g, extendedOpacity);
         super.paintComponent(g);
+    }
+
+    @Override
+    public void paint(Graphics g) {
+        if (!ComponentChangeFadingAnimation.paintFrame(this, g)) super.paint(g);
     }
 }

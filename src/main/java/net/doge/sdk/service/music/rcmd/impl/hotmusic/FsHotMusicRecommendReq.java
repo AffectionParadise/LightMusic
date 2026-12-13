@@ -4,7 +4,8 @@ import net.doge.catalog.model.NetMusicInfo;
 import net.doge.catalog.query.CommonResult;
 import net.doge.catalog.source.NetResourceSource;
 import net.doge.infra.http.HttpRequest;
-import net.doge.util.core.RegexUtil;
+import net.doge.sdk.util.TrackCover;
+import net.doge.util.core.text.RegexUtil;
 import org.jsoup.Jsoup;
 import org.jsoup.nodes.Document;
 import org.jsoup.nodes.Element;
@@ -61,6 +62,7 @@ public class FsHotMusicRecommendReq {
                 String songName = a.text();
                 String artist = RegexUtil.getGroup1("音乐人：(.*)", pa.text());
                 String artistId = RegexUtil.getGroup1("http://5sing.kugou.com/(\\d+)", pa.attr("href"));
+                String albumThumbUrl = TrackCover.url(song.parent().select("dt img").attr("src"));
 
                 NetMusicInfo musicInfo = new NetMusicInfo();
                 musicInfo.setSource(NetResourceSource.FS);
@@ -68,6 +70,7 @@ public class FsHotMusicRecommendReq {
                 musicInfo.setName(songName);
                 musicInfo.setArtist(artist);
                 musicInfo.setArtistId(artistId);
+                musicInfo.setAlbumThumbUrl(albumThumbUrl);
 
                 r.add(musicInfo);
             }
@@ -98,6 +101,7 @@ public class FsHotMusicRecommendReq {
                 String songName = a.text();
                 String artist = RegexUtil.getGroup1("音乐人：(.*)", pa.text());
                 String artistId = RegexUtil.getGroup1("http://5sing.kugou.com/(\\d+)", pa.attr("href"));
+                String albumThumbUrl = TrackCover.url(song.parent().select("dt img").attr("src"));
 
                 NetMusicInfo musicInfo = new NetMusicInfo();
                 musicInfo.setSource(NetResourceSource.FS);
@@ -105,6 +109,7 @@ public class FsHotMusicRecommendReq {
                 musicInfo.setName(songName);
                 musicInfo.setArtist(artist);
                 musicInfo.setArtistId(artistId);
+                musicInfo.setAlbumThumbUrl(albumThumbUrl);
 
                 r.add(musicInfo);
             }
@@ -135,6 +140,7 @@ public class FsHotMusicRecommendReq {
                 String songName = a.text();
                 String artist = RegexUtil.getGroup1("音乐人：(.*)", pa.text());
                 String artistId = RegexUtil.getGroup1("http://5sing.kugou.com/(\\d+)", pa.attr("href"));
+                String albumThumbUrl = TrackCover.url(song.parent().select("dt img").attr("src"));
 
                 NetMusicInfo musicInfo = new NetMusicInfo();
                 musicInfo.setSource(NetResourceSource.FS);
@@ -142,6 +148,7 @@ public class FsHotMusicRecommendReq {
                 musicInfo.setName(songName);
                 musicInfo.setArtist(artist);
                 musicInfo.setArtistId(artistId);
+                musicInfo.setAlbumThumbUrl(albumThumbUrl);
 
                 r.add(musicInfo);
             }
@@ -172,6 +179,7 @@ public class FsHotMusicRecommendReq {
                 String songName = a.text();
                 String artist = RegexUtil.getGroup1("音乐人：(.*)", pa.text());
                 String artistId = RegexUtil.getGroup1("http://5sing.kugou.com/(\\d+)", pa.attr("href"));
+                String albumThumbUrl = TrackCover.url(song.parent().select("dt img").attr("src"));
 
                 NetMusicInfo musicInfo = new NetMusicInfo();
                 musicInfo.setSource(NetResourceSource.FS);
@@ -179,6 +187,7 @@ public class FsHotMusicRecommendReq {
                 musicInfo.setName(songName);
                 musicInfo.setArtist(artist);
                 musicInfo.setArtistId(artistId);
+                musicInfo.setAlbumThumbUrl(albumThumbUrl);
 
                 r.add(musicInfo);
             }

@@ -12,7 +12,11 @@ public final class TextSelectionTheme {
     }
 
     public static void apply(JTextComponent field) {
-        ThemeColors colors = ThemeManager.target();
+        apply(field, ThemeManager.target());
+    }
+
+    // 使用本次刷新传入的目标色，避免取到过渡中的旧选区色。
+    public static void apply(JTextComponent field, ThemeColors colors) {
         field.setSelectionColor(colors.textSelection);
         field.setSelectedTextColor(colors.selectedText);
     }

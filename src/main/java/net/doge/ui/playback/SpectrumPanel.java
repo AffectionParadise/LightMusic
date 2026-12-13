@@ -1,280 +1,293 @@
 package net.doge.ui.playback;
 
-import net.doge.ui.theme.*;
-import net.doge.ui.theme.color.ColorContrast;
-
-import lombok.Getter;
-import net.doge.playback.audio.SpectrumConstants;
-import net.doge.playback.MusicPlayer;
+import com.alibaba.fastjson2.JSONObject;
+import net.doge.config.ConfigValues;
+import net.doge.config.keys.PlaybackKeys;
+import net.doge.infra.image.GraphicsUtil;
+import net.doge.playback.audio.SpectrumFrame;
+import net.doge.playback.audio.VisualSpectrumProcessor;
+import net.doge.playback.engine.gstreamer.GstMediaSession;
+import net.doge.ui.core.SwingUtil;
 import net.doge.ui.shell.MainFrame;
+import net.doge.ui.theme.ThemeManager;
+import net.doge.ui.theme.color.ColorContrast;
 import net.doge.ui.widget.base.ExtendedOpacitySupported;
 import net.doge.ui.widget.base.OpacityTransition;
 import net.doge.ui.widget.panel.base.BasePanel;
-import net.doge.infra.image.ColorUtil;
-import net.doge.infra.image.GraphicsUtil;
-import net.doge.infra.image.ScaleUtil;
-import net.doge.ui.core.SwingUtil;
 
+import javax.swing.*;
 import java.awt.*;
-import java.awt.geom.GeneralPath;
+import java.awt.event.HierarchyEvent;
+import java.util.Arrays;
+import java.util.concurrent.*;
 
-public class SpectrumPanel extends BasePanel implements ExtendedOpacitySupported {
-    private final Stroke STROKE = new BasicStroke(ScaleUtil.scale(2));
+import static net.doge.playback.audio.SpectrumConstants.*;
 
-    @Getter
-    private float extendedOpacity = 1f;
-    @Getter
-    private boolean drawSpectrum;
-
+// 显示和布局只在事件线程更新。分析线程最多保留一份尚未处理的采样。
+public final class SpectrumPanel extends BasePanel implements ExtendedOpacitySupported {
     private final MainFrame f;
-    private final Runnable onVisibilityChanged;
+    private final Runnable layoutChanged;
+    private final SpectrumPainter painter = new SpectrumPainter(), oldPainter = new SpectrumPainter();
     private final OpacityTransition reveal = new OpacityTransition(this, this::updateReveal);
-    private boolean revealed;
-    private int expandedHeight;
+    private final Timer clock = new Timer(TIMER_INTERVAL, e -> tick());
+    private final ThreadPoolExecutor worker = new ThreadPoolExecutor(0, 1, 5, TimeUnit.SECONDS,
+            new ArrayBlockingQueue<>(1), task -> {
+        Thread thread = new Thread(task, "spectrum-analysis");
+        thread.setDaemon(true);
+        return thread;
+    }, new ThreadPoolExecutor.DiscardOldestPolicy());
+    private final double[] from = new double[ANALYSIS_BANDS], display = new double[ANALYSIS_BANDS];
+    private final double[] sampled = new double[ANALYSIS_BANDS], resized = new double[ANALYSIS_BANDS];
+    private final double[] last = new double[ANALYSIS_BANDS], peaks = new double[ANALYSIS_BANDS];
+    private final long[] peakUntil = new long[ANALYSIS_BANDS];
+    private final SpectrumPainter peakPainter = new SpectrumPainter();
+    private volatile Analysis latest;
+    private Analysis shown;
+    private long serial, arrival, resizedAt, switchedAt, shadeAt, lastPaint;
+    private int count, style, previousStyle;
+    private GstMediaSession source;
+    private long generation;
+    private boolean requested, revealed;
+    private float extendedOpacity = 1;
+    private Color shade, prior;
+    int response = 1, density = 1, range = 1;
+    boolean hold, saving;
+    int preview = -1;
+    private static final int[] LIMITS = {6000, 10000, 16000};
 
-    public SpectrumPanel(MainFrame f, Runnable onVisibilityChanged) {
+    // 以下历史只属于分析线程。
+    private VisualSpectrumProcessor processor;
+    private long processedSerial = -1, processedAt;
+
+    private static final class Analysis {
+        final long serial, time;
+        final double[] levels;
+
+        Analysis(long serial, long time, double[] levels) {
+            this.serial = serial;
+            this.time = time;
+            this.levels = levels;
+        }
+    }
+
+    public SpectrumPanel(MainFrame f, Runnable layoutChanged) {
         this.f = f;
-        this.onVisibilityChanged = onVisibilityChanged;
+        this.layoutChanged = layoutChanged;
         setPreferredSize(new Dimension());
         setMinimumSize(new Dimension());
         setVisible(false);
+        addHierarchyListener(e -> {
+            if ((e.getChangeFlags() & HierarchyEvent.SHOWING_CHANGED) != 0 && !isShowing()) reset();
+        });
     }
 
-    // 同步过渡频谱的布局高度和绘制透明度
-    public void setRevealed(boolean revealed, boolean animate) {
-        this.revealed = revealed;
-        if (revealed && !isVisible()) {
-            setVisible(true);
+    public void load(JSONObject data) {
+        response = ConfigValues.index(data, PlaybackKeys.SPEC_RESPONSE, 1, 3);
+        density = ConfigValues.index(data, PlaybackKeys.SPEC_DENSITY, 1, 3);
+        range = ConfigValues.index(data, PlaybackKeys.SPEC_RANGE, 1, 3);
+        hold = ConfigValues.flag(data, PlaybackKeys.SPEC_HOLD, false);
+        saving = ConfigValues.flag(data, PlaybackKeys.SPEC_SAVING, false);
+        style = f.currSpecStyle = styleIndex(data.get(PlaybackKeys.SPECTRUM_STYLE));
+    }
+
+    public void save(JSONObject data) {
+        data.put(PlaybackKeys.SPECTRUM_STYLE, STYLE_IDS[f.currSpecStyle]);
+        data.put(PlaybackKeys.SPEC_RESPONSE, response);
+        data.put(PlaybackKeys.SPEC_DENSITY, density);
+        data.put(PlaybackKeys.SPEC_RANGE, range);
+        data.put(PlaybackKeys.SPEC_HOLD, hold);
+        data.put(PlaybackKeys.SPEC_SAVING, saving);
+    }
+
+    public void setRevealed(boolean active, boolean animate) {
+        requested = active;
+        if (!active) {
+            showBars(false, animate);
+            clock.stop();
+            worker.getQueue().clear();
+        } else if (f.player != null) {
+            GstMediaSession current = f.player.getSession();
+            SpectrumFrame frame = current == null ? null : current.lastSpectrum();
+            if (current == null || !current.supportsSpectrum() || current != source && frame == null) {
+                reset();
+                showBars(false, animate);
+            } else if (frame != null && frame.receivedNanos != arrival) accept(current, frame, frame.magnitudes());
         }
-        if (animate && !ThemeManager.reduceMotion) reveal.transitionTo(revealed);
-        else reveal.jumpTo(revealed);
+    }
+
+    private void showBars(boolean active, boolean animate) {
+        if (revealed == active && animate) return;
+        revealed = active;
+        if (active) setVisible(true);
+        if (animate && !ThemeManager.reduceMotion) reveal.transitionTo(active);
+        else reveal.jumpTo(active);
         updateReveal();
     }
 
     private void updateReveal() {
         float progress = reveal.getProgress();
-        int height = Math.round(SpectrumConstants.VIEW_HEIGHT * progress);
-        boolean visible = revealed || progress > 0f;
-        if (expandedHeight != height || isVisible() != visible) {
-            if (expandedHeight != height) {
-                expandedHeight = height;
-                Dimension size = new Dimension(0, height);
-                setMinimumSize(size);
-                setPreferredSize(size);
+        int height = Math.round(VIEW_HEIGHT * progress);
+        if (getPreferredSize().height != height || isVisible() != (revealed || progress > 0)) {
+            setPreferredSize(new Dimension(0, height));
+            setMinimumSize(getPreferredSize());
+            setVisible(revealed || progress > 0);
+            layoutChanged.run();
+        }
+        repaint();
+    }
+
+    public void reset() {
+        serial++;
+        clock.stop();
+        worker.getQueue().clear();
+        shown = latest = null;
+        source = null;
+        count = 0;
+        Arrays.fill(display, 0);
+        Arrays.fill(peaks, 0);
+        Arrays.fill(peakUntil, 0);
+        Arrays.fill(from, 0);
+        repaint();
+    }
+
+    // 背景和 Folia 的分发独立于这个入口。
+    public void accept(GstMediaSession session, SpectrumFrame frame, float[] raw) {
+        if (!requested || worker.isShutdown() || !f.isShowing() || (f.getExtendedState() & Frame.ICONIFIED) != 0
+                || !session.isPlaying() || frame.generation != session.spectrumGeneration()
+                || frame.rate <= 0 || System.nanoTime() - frame.receivedNanos > 300_000_000L) return;
+        if (source != session || generation != frame.generation) {
+            reset();
+            source = session;
+            generation = frame.generation;
+        }
+        showBars(true, true);
+        long ticket = serial, time = frame.receivedNanos;
+        int mode = response, hz = LIMITS[range];
+        boolean reduced = ThemeManager.reduceMotion;
+        float[] data = raw.clone();
+        worker.execute(() -> {
+            if (processor == null || processedSerial != ticket || frame.rate != processor.getSampleRate()
+                    || time - processedAt > 350_000_000L) {
+                processor = new VisualSpectrumProcessor(ANALYSIS_BANDS, 1, frame.rate);
+                processedSerial = ticket;
+                processedAt = 0;
             }
-            setVisible(visible);
-            onVisibilityChanged.run();
+            processor.configure(mode, reduced, hz);
+            double seconds = processedAt == 0 ? UPDATE_INTERVAL : (time - processedAt) / 1e9;
+            processedAt = time;
+            latest = new Analysis(ticket, time, processor.process(data, seconds));
+        });
+        arrival = time;
+        int interval = reduced ? 80 : saving ? 33 : TIMER_INTERVAL;
+        clock.setDelay(interval);
+        clock.setInitialDelay(interval);
+        if (!clock.isRunning()) clock.start();
+    }
+
+    private void tick() {
+        GstMediaSession current = f.player.getSession();
+        if (!isShowing() || !requested || (f.getExtendedState() & Frame.ICONIFIED) != 0
+                || source == null || source != current || (source.isPlayRequested() && generation != source.spectrumGeneration())) {
+            reset();
+            return;
+        }
+        long now = System.nanoTime();
+        Analysis next = latest;
+        if (next != null && next.serial == serial && next != shown) {
+            System.arraycopy(display, 0, from, 0, ANALYSIS_BANDS);
+            shown = next;
+        }
+        long age = now - arrival;
+        double fade = Math.max(0, Math.min(1, (250_000_000L - age) / 195_000_000d));
+        if (shown != null) {
+            double mix = ThemeManager.reduceMotion ? 1 : Math.min(1, (now - shown.time) / 36_000_000d);
+            for (int i = 0; i < ANALYSIS_BANDS; i++) {
+                display[i] = (from[i] + mix * (shown.levels[i] - from[i])) * fade;
+                if (!hold || ThemeManager.reduceMotion) continue;
+                if (display[i] >= peaks[i]) {
+                    peaks[i] = display[i];
+                    peakUntil[i] = now + 120_000_000L;
+                } else if (now > peakUntil[i]) {
+                    peaks[i] = Math.max(display[i], peaks[i] - (now - lastPaint) / 480_000_000d);
+                }
+                peaks[i] = Math.min(peaks[i], fade);
+            }
+        }
+        lastPaint = now;
+        if (fade == 0) {
+            reset();
+            if (current.isPlaying()) showBars(false, true);
         }
         repaint();
     }
 
-    // 频段数量随时间条宽度变化，并与频谱处理器使用同一个值
-    public int getBarCount() {
-        int count = (getWidth() + SpectrumConstants.BAR_GAP) / (SpectrumConstants.BAR_WIDTH + SpectrumConstants.BAR_GAP);
-        return Math.min(count, SpectrumConstants.NUM_BANDS);
-    }
-
-    public void setDrawSpectrum(boolean drawSpectrum) {
-        this.drawSpectrum = drawSpectrum;
-        repaint();
-    }
-
     @Override
-    public void setExtendedOpacity(float extendedOpacity) {
-        this.extendedOpacity = extendedOpacity;
-        repaint();
-    }
-
-    @Override
-    public void setTreeExtendedOpacity(float extendedOpacity) {
-        SwingUtil.setTreeExtendedOpacity(this, extendedOpacity);
-    }
-
-    @Override
-    protected void paintComponent(Graphics g) {
-        float progress = reveal.getProgress();
-        if (!drawSpectrum || progress <= 0f || getHeight() == 0) return;
-        Graphics2D canvas = GraphicsUtil.setup(g.create());
+    protected void paintComponent(Graphics graphics) {
+        if (reveal.getProgress() <= 0 || getHeight() < 1) return;
+        Rectangle track = f.spectrumTrack(this);
+        int width = track.width;
+        int n = Math.min(ANALYSIS_BANDS, (int) ((width + BAR_GAP) / ((BAR_WIDTH + BAR_GAP) * (density == 0 ? 1.5 : density == 2 ? .75 : 1))));
+        if (n < 2) return;
+        long now = System.nanoTime();
+        boolean reduced = ThemeManager.reduceMotion;
+        if (count != n) {
+            if (count > 0) SpectrumPainter.resample(last, count, resized, n);
+            resizedAt = count == 0 || reduced ? 0 : now;
+            count = n;
+        }
+        SpectrumPainter.resample(display, ANALYSIS_BANDS, sampled, n);
+        double mix = Math.min(1, (now - resizedAt) / 120_000_000d);
+        for (int i = 0; i < n; i++) last[i] = sampled[i] * mix + resized[i] * (1 - mix);
+        int choice = reduced ? GROUND : preview >= 0 ? preview : f.currSpecStyle;
+        if (style != choice) {
+            previousStyle = style;
+            style = choice;
+            switchedAt = reduced ? 0 : now;
+        }
+        Color current = SpectrumPainter.primary();
+        if (!current.equals(shade)) {
+            prior = shade;
+            shade = current;
+            shadeAt = now;
+        }
+        double tint = Math.min(1, (now - shadeAt) / 240_000_000d);
+        Color color = prior == null || reduced || tint == 1 ? shade : ColorContrast.mix(prior, shade, tint);
+        float alpha = extendedOpacity * reveal.getProgress() * f.specOpacity;
+        float blend = Math.min(1, (now - switchedAt) / 140_000_000f);
+        Graphics2D g = GraphicsUtil.setup(graphics.create());
         try {
-            canvas.scale(1, getHeight() / (double) SpectrumConstants.VIEW_HEIGHT);
-            paintSpectrum(canvas, progress);
+            g.translate(track.x, 0);
+            g.scale(1, getHeight() / (double) VIEW_HEIGHT);
+            if (blend < 1)
+                oldPainter.draw(g, last, n, width, VIEW_HEIGHT, previousStyle, color, f.specGradient, alpha * (1 - blend));
+            painter.draw(g, last, n, width, VIEW_HEIGHT, style, color, f.specGradient, alpha * blend);
+            if (hold && !reduced) {
+                SpectrumPainter.resample(peaks, ANALYSIS_BANDS, sampled, n);
+                peakPainter.draw(g, sampled, n, width, VIEW_HEIGHT, CURVE, color, false, alpha * .45f);
+            }
         } finally {
-            canvas.dispose();
+            g.dispose();
         }
     }
 
-    private void paintSpectrum(Graphics2D g2d, float progress) {
-        MusicPlayer player = f.player;
-        double[] barHeights = player.getBarHeights();
-        int pw = getWidth(), ph = SpectrumConstants.VIEW_HEIGHT;
-        if (pw == 0 || ph == 0) return;
-        int barNum = getBarCount(), barWidth = SpectrumConstants.BAR_WIDTH, barGap = SpectrumConstants.BAR_GAP;
-        int viewX = (pw - barWidth * barNum - barGap * (barNum - 1)) / 2;
-        GraphicsUtil.srcOver(g2d, extendedOpacity * f.specOpacity * progress);
-        ThemeColors colors = ThemeManager.colors();
-        Color spectrumColor = colors.spectrum;
-        if (ThemeManager.spectrum == 1 && ThemeManager.albumColor() != null)
-            spectrumColor = ColorContrast.ensure(ThemeManager.albumColor(), colors.background, 3);
-        else if (ThemeManager.spectrum == 3) spectrumColor = colors.text;
-        Paint spectrumPaint = ThemeManager.spectrum == 2
-                ? new GradientPaint(0, 0, spectrumColor, pw, 0, colors.favorite) : spectrumColor;
-        boolean gradient = f.specGradient && ThemeManager.spectrum < 2;
+    @Override
+    public float getExtendedOpacity() {
+        return extendedOpacity;
+    }
 
-        // 频谱渐变
-        Color transparentColor = ColorUtil.deriveAlpha(spectrumColor, 0);
-        GradientPaint groundGP = new GradientPaint(0, 0, spectrumColor, 0, ph, transparentColor);
-        LinearGradientPaint aboveGP = new LinearGradientPaint(0, 0, 0, ph, new float[]{0, 0.5f, 1f},
-                new Color[]{spectrumColor, transparentColor, ColorUtil.deriveAlpha(spectrumColor, 0.3f)});
+    @Override
+    public void setExtendedOpacity(float value) {
+        extendedOpacity = value;
+    }
 
-        switch (f.currSpecStyle) {
-            case SpectrumConstants.GROUND:
-                if (gradient) g2d.setPaint(groundGP);
-                else g2d.setPaint(spectrumPaint);
-                for (int i = 0; i < barNum; i++) {
-                    // 得到频谱高度并绘制
-                    int barHeight = (int) Math.round(barHeights[i]), arc = ScaleUtil.scale(4);
-                    g2d.fillRoundRect(viewX + i * (barWidth + barGap), ph - barHeight,
-                            barWidth, barHeight, arc, arc);
-                }
-                break;
-            case SpectrumConstants.ABOVE:
-                if (gradient) g2d.setPaint(aboveGP);
-                else g2d.setPaint(spectrumPaint);
-                for (int i = 0; i < barNum; i++) {
-                    // 得到频谱高度并绘制
-                    int barHeight = (int) Math.round(barHeights[i]), arc = ScaleUtil.scale(4);
-                    g2d.fillRoundRect(viewX + i * (barWidth + barGap), (ph - barHeight) / 2,
-                            barWidth, barHeight, arc, arc);
-                }
-                break;
-            case SpectrumConstants.LINE:
-                // 设置画笔粗细，画线段时需要
-                g2d.setStroke(STROKE);
-                if (gradient) g2d.setPaint(groundGP);
-                else g2d.setPaint(spectrumPaint);
-                for (int i = 0; i < barNum; i++) {
-                    // 得到频谱高度并绘制
-                    int barHeight = (int) Math.round(barHeights[i]);
-                    if (i + 1 >= barNum) return;
-                    int x1 = viewX + barWidth / 2 + i * (barWidth + barGap);
-                    int y1 = ph - barHeight;
-                    int x2 = x1 + barWidth + barGap;
-                    int y2 = ph - (int) Math.round(barHeights[i + 1]);
-                    if (y1 == ph && y2 == ph) continue;
-                    g2d.drawLine(x1, y1, x2, y2);
-                }
-                break;
-            case SpectrumConstants.CURVE:
-                // 设置画笔粗细，画线段时需要
-                g2d.setStroke(STROKE);
-                if (gradient) g2d.setPaint(groundGP);
-                else g2d.setPaint(spectrumPaint);
-                for (int i = 0; i < barNum; i++) {
-                    // 得到频谱高度并绘制
-                    int barHeight = (int) Math.round(barHeights[i]);
-                    if (i + 1 >= barNum) return;
-                    int p1x = viewX + barWidth / 2 + i * (barWidth + barGap);
-                    int p1y = ph - barHeight;
-                    int p2x = p1x + barWidth + barGap;
-                    int p2y = ph - (int) Math.round(barHeights[i + 1]);
-                    int p3x = (p1x + p2x) / 2;
-                    if (p1y == ph && p2y == ph) continue;
-                    GeneralPath path = new GeneralPath();
-                    path.moveTo(p1x, p1y);
-                    path.curveTo(p3x, p1y, p3x, p2y, p2x, p2y);
-                    g2d.draw(path);
-                }
-                break;
-            case SpectrumConstants.HILL:
-                if (gradient) g2d.setPaint(groundGP);
-                else g2d.setPaint(spectrumPaint);
-                for (int i = 0; i < barNum; i++) {
-                    // 得到频谱高度并绘制
-                    int barHeight = (int) Math.round(barHeights[i]);
-                    if (i + 1 >= barNum) return;
-                    int p1x = viewX + barWidth / 2 + i * (barWidth + barGap);
-                    int p1y = ph - barHeight;
-                    int p2x = p1x + barWidth + barGap;
-                    int p2y = ph - (int) Math.round(barHeights[i + 1]);
-                    Polygon polygon = new Polygon(new int[]{p1x, p1x, p2x, p2x}, new int[]{p1y, ph, ph, p2y}, 4);
-                    g2d.fill(polygon);
-                }
-                break;
-            case SpectrumConstants.WAVE:
-                if (gradient) g2d.setPaint(groundGP);
-                else g2d.setPaint(spectrumPaint);
-                for (int i = 0; i < barNum; i++) {
-                    // 得到频谱高度并绘制
-                    int barHeight = (int) Math.round(barHeights[i]);
-                    if (i + 1 >= barNum) return;
-                    int p1x = viewX + barWidth / 2 + i * (barWidth + barGap);
-                    int p1y = ph - barHeight;
-                    int p2x = p1x + barWidth + barGap;
-                    int p2y = ph - (int) Math.round(barHeights[i + 1]);
-                    int p3x = (p1x + p2x) / 2;
-                    GeneralPath path = new GeneralPath();
-                    path.moveTo(p1x, p1y);
-                    path.curveTo(p3x, p1y, p3x, p2y, p2x, p2y);
-                    path.lineTo(p2x, ph);
-                    path.lineTo(p1x, ph);
-                    path.closePath();
-                    g2d.fill(path);
-                }
-                break;
-            case SpectrumConstants.SYM_HILL:
-                if (gradient) g2d.setPaint(aboveGP);
-                else g2d.setPaint(spectrumPaint);
-                for (int i = 0; i < barNum; i++) {
-                    // 得到频谱高度并绘制
-                    int barHeight = (int) Math.round(barHeights[i]);
-                    if (i + 1 >= barNum) return;
-                    // 上半部分
-                    int p1x = viewX + barWidth / 2 + i * (barWidth + barGap);
-                    int p1y = (ph - barHeight) / 2;
-                    int p2x = p1x + barWidth + barGap;
-                    int p2y = (ph - (int) Math.round(barHeights[i + 1])) / 2;
-                    Polygon polygon = new Polygon(new int[]{p1x, p1x, p2x, p2x}, new int[]{p1y, ph / 2, ph / 2, p2y}, 4);
-                    g2d.fill(polygon);
-                    // 下半部分
-                    p1y = (ph + barHeight) / 2;
-                    p2y = (ph + (int) Math.round(barHeights[i + 1])) / 2;
-                    polygon = new Polygon(new int[]{p1x, p1x, p2x, p2x}, new int[]{p1y, ph / 2, ph / 2, p2y}, 4);
-                    g2d.fill(polygon);
-                }
-                break;
-            case SpectrumConstants.SYM_WAVE:
-                if (gradient) g2d.setPaint(aboveGP);
-                else g2d.setPaint(spectrumPaint);
-                for (int i = 0; i < barNum; i++) {
-                    // 得到频谱高度并绘制
-                    int barHeight = (int) Math.round(barHeights[i]);
-                    if (i + 1 >= barNum) return;
-                    // 上半部分
-                    int p1x = viewX + barWidth / 2 + i * (barWidth + barGap);
-                    int p1y = (ph - barHeight) / 2;
-                    int p2x = p1x + barWidth + barGap;
-                    int p2y = (ph - (int) Math.round(barHeights[i + 1])) / 2;
-                    int p3x = (p1x + p2x) / 2;
-                    GeneralPath path = new GeneralPath();
-                    path.moveTo(p1x, p1y);
-                    path.curveTo(p3x, p1y, p3x, p2y, p2x, p2y);
-                    path.lineTo(p2x, ph / 2);
-                    path.lineTo(p1x, ph / 2);
-                    path.closePath();
-                    g2d.fill(path);
-                    // 下半部分
-                    p1y = (ph + barHeight) / 2;
-                    p2y = (ph + (int) Math.round(barHeights[i + 1])) / 2;
-                    p3x = (p1x + p2x) / 2;
-                    path.reset();
-                    path.moveTo(p1x, p1y);
-                    path.curveTo(p3x, p1y, p3x, p2y, p2x, p2y);
-                    path.lineTo(p2x, ph / 2);
-                    path.lineTo(p1x, ph / 2);
-                    path.closePath();
-                    g2d.fill(path);
-                }
-                break;
-        }
+    @Override
+    public void setTreeExtendedOpacity(float value) {
+        SwingUtil.setTreeExtendedOpacity(this, value);
+    }
+
+    public void shutdown() {
+        requested = false;
+        reset();
+        worker.shutdownNow();
     }
 }

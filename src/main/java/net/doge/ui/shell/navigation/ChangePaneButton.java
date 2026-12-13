@@ -21,6 +21,7 @@ public class ChangePaneButton extends BaseButton {
     private final int statusGap = ScaleUtil.scale(6);
     private final int lineGap = ScaleUtil.scale(2);
     private String title = "", artist = "", status = "", displayedStatus = "";
+    private boolean coverOnly;
     private int titleWidth, artistWidth, statusWidth, titleHeight, artistHeight;
 
     public ChangePaneButton() {
@@ -92,16 +93,37 @@ public class ChangePaneButton extends BaseButton {
         return text.isEmpty() ? 0 : label.getPreferredSize().width;
     }
 
+    // 收缩时只展示可交互的封面，保留曲目信息用于提示、读屏和恢复完整布局。
+    public void setCoverOnly(boolean value) {
+        if (coverOnly == value) return;
+        coverOnly = value;
+        titleLabel.setVisible(!value);
+        artistLabel.setVisible(!value);
+        statusLabel.setVisible(!value);
+        refreshCard();
+    }
+
     private void refreshCard() {
         Insets insets = getInsets();
         Icon cover = getIcon();
         int baseWidth = insets.left + insets.right + (cover == null ? 0 : cover.getIconWidth() + getIconTextGap());
+        if (coverOnly) {
+            Dimension size = new Dimension(insets.left + insets.right + (cover == null ? 0 : cover.getIconWidth()),
+                    Math.max(minimumHeight, insets.top + insets.bottom + (cover == null ? 0 : cover.getIconHeight())));
+            updateCardSize(size, size);
+            return;
+        }
         int reserve = statusSpace(maximumWidth - baseWidth);
         int width = Math.min(maximumWidth, baseWidth + Math.max(titleWidth + reserve, artistWidth));
         int textHeight = titleHeight + artistHeight + (artistHeight == 0 ? 0 : lineGap);
         Dimension size = new Dimension(width, Math.max(minimumHeight, textHeight + insets.top + insets.bottom));
         int minimumText = Math.min(ScaleUtil.scale(52), Math.max(titleWidth, artistWidth));
         Dimension compactSize = new Dimension(Math.min(baseWidth + minimumText, width), size.height);
+        updateCardSize(compactSize, size);
+    }
+
+    // 同步 BoxLayout 使用的三种尺寸，防止曲名变化撑宽已收起的卡片。
+    private void updateCardSize(Dimension compactSize, Dimension size) {
         if (!compactSize.equals(getMinimumSize())) setMinimumSize(compactSize);
         if (!size.equals(getPreferredSize())) {
             setMaximumSize(size);
@@ -130,6 +152,7 @@ public class ChangePaneButton extends BaseButton {
 
     @Override
     public void doLayout() {
+        if (coverOnly) return;
         Insets insets = getInsets();
         Icon cover = getIcon();
         int x = insets.left + (cover == null ? 0 : cover.getIconWidth() + getIconTextGap());
@@ -159,7 +182,16 @@ public class ChangePaneButton extends BaseButton {
         label.setText(SwingText.renderFontFallback(text, true, true));
     }
 
+    // 和按钮 UI 使用相同的左边距及垂直居中规则。
+    public Rectangle artworkBounds() {
+        Icon icon = getIcon();
+        if (icon == null) return new Rectangle();
+        return new Rectangle(getInsets().left, (getHeight() - icon.getIconHeight()) / 2,
+                icon.getIconWidth(), icon.getIconHeight());
+    }
+
     public void transitionDrawMask(boolean drawMaskIncreasing) {
-        ((ChangePaneButtonUI) getUI()).transitionDrawMask(drawMaskIncreasing);
+        if (getUI() instanceof ChangePaneButtonUI)
+            ((ChangePaneButtonUI) getUI()).transitionDrawMask(drawMaskIncreasing);
     }
 }

@@ -167,7 +167,12 @@ public class HighlightLyric {
 
     // 隐藏的桌面歌词只提供逐字时间轴，普通歌词连字形测量也可以跳过。
     HighlightLyric(Statement stmt, Font font) {
-        initTiming(stmt, font, null, true);
+        this(stmt, font, null);
+    }
+
+    // 独立视图复用已排版的文本，只提取时间和字宽，不生成整行图片。
+    HighlightLyric(Statement stmt, Font font, LyricTextLayout layout) {
+        initTiming(stmt, font, layout, true);
     }
 
     // 计时和绘制使用同一份字素边界与实际字宽。
@@ -521,8 +526,23 @@ public class HighlightLyric {
         }
         // 绘制 imgR 右半部分
         paintWords(g2d, imgR, Math.max(viewStart, t), viewStart + viewWidth);
+        if (isDesktopLyric && width > viewWidth) {
+            // 在镜像坐标内一次遮罩已唱、未唱与光辉层，首尾完整露出。
+            int end = viewStart + viewWidth;
+            int fade = Math.min(fadeWidth, viewWidth / 2);
+            paintScrollFade(g2d, viewStart, Math.min(fade, viewStart));
+            paintScrollFade(g2d, end - 1, -Math.min(fade, width - end));
+        }
         g2d.dispose();
 
         this.ratio = ratio;
+    }
+
+    // 按裁掉的距离渐入遮罩，正值表示左边缘，负值表示右边缘。
+    private void paintScrollFade(Graphics2D g, int edge, int distance) {
+        if (distance == 0) return;
+        g.setComposite(AlphaComposite.DstIn);
+        g.setPaint(new GradientPaint(edge, 0, Colors.TRANSPARENT, edge + distance, 0, Colors.BLACK));
+        g.fillRect(distance > 0 ? edge : edge + distance + 1, 0, Math.abs(distance), iconHeight);
     }
 }

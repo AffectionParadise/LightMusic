@@ -196,7 +196,7 @@ public class FbmHelper {
     }
 
     private static int toSrgb(double linear) {
-        return SRGB[MathUtil.clamp((int) Math.round(Math.max(0, Math.min(1, linear)) * 4096), 0, 4096)];
+        return SRGB[MathUtil.clamp((int) Math.round(MathUtil.clamp(linear, 0, 1) * 4096), 0, 4096)];
     }
 
     private static double toLinear(int channel) {

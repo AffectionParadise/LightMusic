@@ -1,5 +1,6 @@
 package net.doge.ui.widget.spinner;
 
+import net.doge.ui.UiAppearance;
 import net.doge.infra.image.ColorUtil;
 import net.doge.infra.image.GraphicsUtil;
 import net.doge.infra.image.ScaleUtil;
@@ -25,6 +26,7 @@ public final class CustomSpinner extends JSpinner {
 
     public CustomSpinner(int value, int min, int max, int step) {
         super(new SpinnerNumberModel(value, min, max, step));
+        UiAppearance.track(this);
         setOpaque(false);
         setBorder(new HDEmptyBorder(2, 4, 2, 2));
         NumberEditor editor = new NumberEditor(this, "0");

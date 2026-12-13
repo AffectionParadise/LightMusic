@@ -9,10 +9,9 @@ import net.doge.catalog.tag.TagModule;
 import net.doge.catalog.tag.TagTable;
 import net.doge.catalog.tag.Tags;
 import net.doge.infra.http.HttpRequest;
-import net.doge.infra.http.HttpResponse;
 import net.doge.sdk.common.concurrent.SdkTasks;
 import net.doge.sdk.util.SdkUtil;
-import net.doge.util.core.StringUtil;
+import net.doge.util.core.text.StringUtil;
 import net.doge.util.core.time.TimeUtil;
 
 import java.awt.image.BufferedImage;
@@ -51,10 +50,9 @@ public class DtNewAlbumReq {
         params.put("start", (page - 1) * limit);
         params.put("limit", limit);
         params.put("_", System.currentTimeMillis());
-        HttpResponse resp = HttpRequest.get(REC_ALBUM_DT_API)
+        String albumInfoBody = HttpRequest.get(REC_ALBUM_DT_API)
                 .queryParams(params)
-                .execute();
-        String albumInfoBody = resp.body();
+                .executeAsStr();
         JSONObject albumInfoJson = JSONObject.parseObject(albumInfoBody);
         JSONObject data = albumInfoJson.getJSONObject("data");
         t = data.getIntValue("total");
@@ -106,10 +104,9 @@ public class DtNewAlbumReq {
             params.put("start", (page - 1) * limit);
             params.put("limit", limit);
             params.put("_", System.currentTimeMillis());
-            HttpResponse resp = HttpRequest.get(CAT_ALBUM_DT_API)
+            String albumInfoBody = HttpRequest.get(CAT_ALBUM_DT_API)
                     .queryParams(params)
-                    .execute();
-            String albumInfoBody = resp.body();
+                    .executeAsStr();
             JSONObject albumInfoJson = JSONObject.parseObject(albumInfoBody);
             JSONObject data = albumInfoJson.getJSONObject("data");
             t = data.getIntValue("total");

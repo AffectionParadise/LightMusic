@@ -1,5 +1,6 @@
 package net.doge.catalog.match;
 
+import net.doge.util.core.text.StringUtil;
 import net.doge.catalog.model.NetMusicInfo;
 import net.doge.util.core.text.LangUtil;
 
@@ -57,7 +58,7 @@ public class MusicSourceMatcher {
     public String getAlternativeSearchKeywords() {
         String searchTitle = title.japaneseSearchTitle != null ? title.japaneseSearchTitle : title.soundtrackSearchTitle;
         if (searchTitle == null) return original.toKeywords();
-        String keywords = WAVE_DASH.matcher(searchTitle).replaceAll(" ").trim().replaceAll("\\s+", " ");
+        String keywords = StringUtil.shortenBlank(WAVE_DASH.matcher(searchTitle).replaceAll(" ")).trim();
         return keywords + (original.hasArtist() ? " " + original.getArtist().replace('、', ' ') : "");
     }
 

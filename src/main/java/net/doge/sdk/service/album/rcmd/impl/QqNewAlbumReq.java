@@ -2,6 +2,7 @@ package net.doge.sdk.service.album.rcmd.impl;
 
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
+import net.doge.catalog.model.ArtistCredits;
 import net.doge.catalog.model.NetAlbumInfo;
 import net.doge.catalog.query.CommonResult;
 import net.doge.catalog.source.NetResourceSource;
@@ -12,7 +13,7 @@ import net.doge.infra.http.HttpRequest;
 import net.doge.sdk.common.SdkCommon;
 import net.doge.sdk.common.concurrent.SdkTasks;
 import net.doge.sdk.util.SdkUtil;
-import net.doge.util.core.StringUtil;
+import net.doge.util.core.text.StringUtil;
 
 import java.awt.image.BufferedImage;
 import java.util.ArrayList;
@@ -52,8 +53,9 @@ public class QqNewAlbumReq {
 
                 String albumId = albumJson.getString("mid");
                 String albumName = albumJson.getString("name");
-                String artist = SdkUtil.parseArtist(albumJson);
-                String artistId = SdkUtil.parseArtistId(albumJson);
+                ArtistCredits albumJsonCredits = SdkUtil.parseArtists(albumJson);
+                String artist = albumJsonCredits.names;
+                String artistId = albumJsonCredits.ids;
                 String publishTime = albumJson.getString("release_time");
 //            Integer songNum = albumJson.getJSONObject("ex").getIntValue("track_nums");
                 String coverImgThumbUrl = String.format(SdkCommon.SONG_IMG_QQ_API, albumId);

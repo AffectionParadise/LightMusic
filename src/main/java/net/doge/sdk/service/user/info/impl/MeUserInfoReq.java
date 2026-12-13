@@ -10,7 +10,8 @@ import net.doge.infra.http.HttpRequest;
 import net.doge.sdk.common.concurrent.MultiRunnableExecutor;
 import net.doge.sdk.common.concurrent.SdkTasks;
 import net.doge.sdk.util.SdkUtil;
-import net.doge.util.core.RegexUtil;
+import net.doge.sdk.util.TrackCover;
+import net.doge.util.core.text.RegexUtil;
 import org.jsoup.Jsoup;
 import org.jsoup.nodes.Document;
 import org.jsoup.nodes.Element;
@@ -109,6 +110,7 @@ public class MeUserInfoReq {
             String artist = userInfo.getName();
             String artistId = userInfo.getId();
             Double duration = songJson.getDouble("duration") / 1000;
+            String albumThumbUrl = TrackCover.first(songJson, "front_cover", "cover");
 
             NetMusicInfo musicInfo = new NetMusicInfo();
             musicInfo.setSource(NetResourceSource.ME);
@@ -116,6 +118,7 @@ public class MeUserInfoReq {
             musicInfo.setName(name);
             musicInfo.setArtist(artist);
             musicInfo.setArtistId(artistId);
+            musicInfo.setAlbumThumbUrl(albumThumbUrl);
             musicInfo.setDuration(duration);
             res.add(musicInfo);
         }

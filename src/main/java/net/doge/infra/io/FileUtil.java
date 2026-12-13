@@ -3,13 +3,17 @@ package net.doge.infra.io;
 import info.monitorenter.cpdetector.io.*;
 import net.doge.infra.log.LogUtil;
 
+import java.io.BufferedReader;
 import java.io.File;
-import java.io.FileReader;
 import java.io.IOException;
 import java.nio.charset.Charset;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.AtomicMoveNotSupportedException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
 import java.nio.file.attribute.BasicFileAttributes;
+import java.util.Locale;
 
 /**
  * @author Doge
@@ -17,6 +21,7 @@ import java.nio.file.attribute.BasicFileAttributes;
  * @date 2020/12/21
  */
 public class FileUtil {
+    private static final String SIZE_UNITS = "BKMGTPE";
     /**
      * 获得不带后缀的文件路径
      */
@@ -88,8 +93,12 @@ public class FileUtil {
      * 替换文件扩展名
      */
     public static File replaceSuffix(File file, String suffix) {
-        String basePath = getPathWithoutSuffix(file);
-        return basePath.equals(file.getPath()) ? file : new File(basePath + "." + suffix);
+        if (suffix == null) throw new IllegalArgumentException("Missing suffix");
+        String extension = suffix.startsWith(".") ? suffix.substring(1) : suffix;
+        if (extension.indexOf('/') >= 0 || extension.indexOf('\\') >= 0)
+            throw new IllegalArgumentException("Expected a file extension");
+        String base = getPathWithoutSuffix(file);
+        return new File(extension.isEmpty() ? base : base + "." + extension);
     }
 
     /**
@@ -98,7 +107,7 @@ public class FileUtil {
      * @param path 文件路径
      */
     public static void delete(String path) {
-        delete(new File(path));
+        if (path != null) delete(new File(path));
     }
 
     /**
@@ -108,9 +117,26 @@ public class FileUtil {
      */
     public static void delete(File f) {
         try {
+            if (!canRemove(f)) return;
             cn.hutool.core.io.FileUtil.del(f);
         } catch (Exception e) {
             LogUtil.error(e);
+        }
+    }
+
+    // 不接受空路径、文件系统根目录和包含当前工作目录的路径。
+    private static boolean canRemove(File file) {
+        if (file == null || file.getPath().trim().isEmpty()) return false;
+        Path target = file.toPath().toAbsolutePath().normalize();
+        return target.getParent() != null && !new File("").toPath().toAbsolutePath().normalize().startsWith(target);
+    }
+
+    // 将已写完并关闭的同目录临时文件替换到目标位置。
+    public static void replaceFile(Path temporary, Path target) throws IOException {
+        try {
+            Files.move(temporary, target, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING);
+        } catch (AtomicMoveNotSupportedException unsupported) {
+            Files.move(temporary, target, StandardCopyOption.REPLACE_EXISTING);
         }
     }
 
@@ -119,11 +145,14 @@ public class FileUtil {
      *
      * @param file
      * @return
-     * @throws IOException
      */
     public static boolean startsWithLeftBrace(File file) {
-        try (FileReader fileReader = new FileReader(file)) {
-            return fileReader.read() == '{';
+        if (file == null || !file.isFile()) return false;
+        try (BufferedReader reader = Files.newBufferedReader(file.toPath(), StandardCharsets.UTF_8)) {
+            int first = reader.read();
+            if (first == '\uFEFF') first = reader.read();
+            while (Character.isWhitespace(first)) first = reader.read();
+            return first == '{';
         } catch (IOException e) {
             return false;
         }
@@ -173,26 +202,22 @@ public class FileUtil {
     }
 
     /**
-     * 转换大小单位，返回字符串，例如 1 B，1 K，1 M，1 G，1 T，1 P
+     * 转换大小单位，返回字符串，例如 1 B，1 K，1 M，1 G，1 T，1 P，1 E
      *
      * @param size
      * @return
      */
     public static String getUnitString(long size) {
-        String us;
-        if (size < 1024)
-            us = String.format("%d B", size);
-        else if (size < 1024 * 1024)
-            us = String.format("%.1f K", (double) size / 1024);
-        else if (size < 1024 * 1024 * 1024)
-            us = String.format("%.1f M", (double) size / 1024 / 1024);
-        else if (size < 1024L * 1024 * 1024 * 1024)
-            us = String.format("%.1f G", (double) size / 1024 / 1024 / 1024);
-        else if (size < 1024L * 1024 * 1024 * 1024 * 1024)
-            us = String.format("%.1f T", (double) size / 1024 / 1024 / 1024 / 1024);
-        else
-            us = String.format("%.1f P", (double) size / 1024 / 1024 / 1024 / 1024 / 1024);
-        return us.replace(".0", "");
+        if (size < 1024) return size + " B";
+        int unit = 0;
+        double value = size;
+        do {
+            value /= 1024;
+            unit++;
+        } while (value >= 1024 && unit < SIZE_UNITS.length() - 1);
+        String amount = String.format(Locale.ROOT, "%.1f", value);
+        if (amount.endsWith(".0")) amount = amount.substring(0, amount.length() - 2);
+        return amount + " " + SIZE_UNITS.charAt(unit);
     }
 
     /**
@@ -201,8 +226,11 @@ public class FileUtil {
      * @param dirPath 文件夹路径
      */
     public static void clean(String dirPath) {
+        if (dirPath == null) return;
+        File directory = new File(dirPath);
         try {
-            cn.hutool.core.io.FileUtil.clean(new File(dirPath));
+            if (!canRemove(directory) || Files.isSymbolicLink(directory.toPath())) return;
+            cn.hutool.core.io.FileUtil.clean(directory);
         } catch (Exception e) {
             LogUtil.error(e);
         }
@@ -295,21 +323,29 @@ public class FileUtil {
      * @return
      */
     public static String getCharsetName(File file) {
-        String charsetName = "UTF-8";
+        if (file == null || !file.isFile()) return StandardCharsets.UTF_8.name();
         try {
-            CodepageDetectorProxy detector = CodepageDetectorProxy.getInstance();
-            detector.add(new ParsingDetector(false));
-            detector.add(JChardetFacade.getInstance());
-            detector.add(ASCIIDetector.getInstance());
-            detector.add(UnicodeDetector.getInstance());
-            Charset charset = detector.detectCodepage(file.toURI().toURL());
-            if (charset != null) charsetName = charset.name();
-            if ("windows-1252".equals(charsetName)) charsetName = "UTF-16";
-            else if ("Big5".equals(charsetName)) charsetName = "GBK";
-            return charsetName;
+            Charset charset = Detector.detect(file);
+            if (charset != null && Charset.isSupported(charset.name())) return charset.name();
         } catch (Exception e) {
             LogUtil.error(e);
-            return charsetName;
+        }
+        return StandardCharsets.UTF_8.name();
+    }
+
+    // 探测器共享内部状态，首次使用时注册一次，并串行检测不同的歌词文件。
+    private static final class Detector {
+        private static final CodepageDetectorProxy INSTANCE = CodepageDetectorProxy.getInstance();
+
+        static {
+            INSTANCE.add(new ParsingDetector(false));
+            INSTANCE.add(JChardetFacade.getInstance());
+            INSTANCE.add(ASCIIDetector.getInstance());
+            INSTANCE.add(UnicodeDetector.getInstance());
+        }
+
+        private static synchronized Charset detect(File file) throws IOException {
+            return INSTANCE.detectCodepage(file.toURI().toURL());
         }
     }
 }

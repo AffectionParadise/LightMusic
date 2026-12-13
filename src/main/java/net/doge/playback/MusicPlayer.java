@@ -10,14 +10,12 @@ import net.doge.library.metadata.MediaUtil;
 import net.doge.library.model.AudioFile;
 import net.doge.platform.Format;
 import net.doge.playback.audio.AudioEffectSettings;
-import net.doge.playback.audio.SpectrumConstants;
-import net.doge.playback.audio.VisualSpectrumProcessor;
 import net.doge.playback.cache.PlaybackCache;
 import net.doge.playback.engine.AudioOutputSettings;
 import net.doge.playback.engine.MediaNetworkSettings;
 import net.doge.playback.engine.PlaybackPolicy;
 import net.doge.playback.engine.gstreamer.GstMediaSession;
-import net.doge.util.core.StringUtil;
+import net.doge.util.core.text.StringUtil;
 import net.doge.util.media.DurationUtil;
 
 import java.awt.image.BufferedImage;
@@ -47,13 +45,6 @@ public class MusicPlayer {
     // 播放会话错误计数
     private int sessionErrorCount, networkErrorCount;
     private final int MAX_ERROR_COUNT = 5;
-
-    // 频谱柱状图高度数据
-    public final double[] barHeights = new double[SpectrumConstants.NUM_BANDS];
-    public final double[] barHeightsOrigin = new double[SpectrumConstants.NUM_BANDS];
-    public final double[] barHeightsGap = new double[SpectrumConstants.NUM_BANDS];
-    // 频谱可视化处理类
-    private VisualSpectrumProcessor processor;
 
     private final SourceResolver sources;
     private final Executor requests;
@@ -100,21 +91,11 @@ public class MusicPlayer {
         metaMusicInfo.setAlbumImage(null);
         audioFile = null;
         musicInfo = null;
-        clearBarHeightsData();
         sessionErrorCount = 0;
         networkErrorCount = 0;
     }
 
     // 清除频谱数据
-    private void clearBarHeightsData() {
-        if (processor != null) processor.reset();
-        for (int i = 0, len = barHeightsOrigin.length; i < len; i++) {
-            barHeightsOrigin[i] = 0;
-            barHeightsGap[i] = barHeights[i];
-        }
-    }
-
-    // 卸载当前文件
     public synchronized GstMediaSession unload(boolean fade) {
         GstMediaSession outgoing = session;
         session = null;
@@ -443,26 +424,6 @@ public class MusicPlayer {
     public void setSpeed(double speed) {
         GstMediaSession current = session;
         if (current != null) current.setSpeed(speed);
-    }
-
-    //处理频谱数据
-    public void processMagnitudes(float[] magnitudes, double duration, int barNum, int sampleRate) {
-        int maxBarHeight = SpectrumConstants.VIEW_HEIGHT;
-
-        if (barNum <= 0 || maxBarHeight <= 0) return;
-
-        int rate = sampleRate > 0 ? sampleRate : 44100;
-        if (processor == null || barNum != processor.getBarCount() || maxBarHeight != processor.getMaxHeight()
-                || rate != processor.getSampleRate())
-            processor = new VisualSpectrumProcessor(barNum, maxBarHeight, rate);
-        double[] heights = processor.process(magnitudes, duration);
-
-        // 同步处理后的高度数组
-        for (int i = 0; i < barNum; i++) {
-            double h = heights[i];
-            barHeightsOrigin[i] = h;
-            barHeightsGap[i] = Math.abs(h - barHeights[i]);
-        }
     }
 
     // 获取缓冲完成的时间

@@ -1,5 +1,6 @@
 package net.doge.ui.widget.scrollpane;
 
+import net.doge.util.core.math.MathUtil;
 import net.doge.infra.image.ScaleUtil;
 import net.doge.ui.theme.ThemeManager;
 
@@ -56,7 +57,7 @@ final class ScrollMotion {
     }
 
     private double clamp(double value) {
-        return Math.max(bar.getMinimum(), Math.min(value, bar.getMaximum() - bar.getVisibleAmount()));
+        return MathUtil.clamp(value, bar.getMinimum(), bar.getMaximum() - bar.getVisibleAmount());
     }
 
     // 长帧按经过时间直接追上进度，不补发多次滚动和重绘事件。

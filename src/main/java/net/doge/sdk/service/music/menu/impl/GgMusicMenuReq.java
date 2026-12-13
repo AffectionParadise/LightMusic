@@ -4,7 +4,7 @@ import net.doge.catalog.model.NetMusicInfo;
 import net.doge.catalog.query.CommonResult;
 import net.doge.catalog.source.NetResourceSource;
 import net.doge.infra.http.HttpRequest;
-import net.doge.util.core.RegexUtil;
+import net.doge.util.core.text.RegexUtil;
 import org.jsoup.Jsoup;
 import org.jsoup.nodes.Document;
 import org.jsoup.nodes.Element;

@@ -2,6 +2,7 @@ package net.doge.sdk.service.mv.info.impl.mvinfo;
 
 import com.alibaba.fastjson2.JSONObject;
 import net.doge.sdk.common.concurrent.SdkTasks;
+import net.doge.catalog.model.ArtistCredits;
 import net.doge.catalog.model.NetMvInfo;
 import net.doge.sdk.util.SdkUtil;
 import net.doge.infra.http.HttpRequest;
@@ -38,15 +39,18 @@ public class KgMvInfoReq {
                 .queryParams(params)
                 .executeAsStr();
         JSONObject mvJson = JSONObject.parseObject(mvBody);
-        JSONObject data = mvJson.getJSONObject("data").getJSONObject("info");
-        String[] s = data.getString("filename").split(" - ");
-        String name = s[1];
-        String artist = s[0];
-        String creatorId = SdkUtil.parseArtistId(mvJson);
-        Long playCount = data.getLong("history_heat");
-        Double duration = data.getDouble("mv_timelength") / 1000;
-        String pubTime = data.getString("update");
-        String coverImgUrl = data.getString("imgurl").replace("/{size}", "");
+        JSONObject data = mvJson.getJSONObject("data");
+        JSONObject info = data.getJSONObject("info");
+        String[] parts = info.getString("filename").split(" - ", 2);
+        String name = parts[parts.length - 1];
+        ArtistCredits credits = SdkUtil.parseArtists(info).supplement(SdkUtil.parseArtists(data))
+                .supplement(SdkUtil.parseArtists(mvJson));
+        String artist = credits.names.isEmpty() && parts.length == 2 ? parts[0] : credits.names;
+        String creatorId = credits.ids;
+        Long playCount = info.getLong("history_heat");
+        Double duration = info.getDouble("mv_timelength") / 1000;
+        String pubTime = info.getString("update");
+        String coverImgUrl = info.getString("imgurl").replace("/{size}", "");
 
         mvInfo.setName(name);
         mvInfo.setArtist(artist);

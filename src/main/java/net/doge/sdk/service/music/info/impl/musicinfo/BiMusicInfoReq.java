@@ -4,10 +4,8 @@ import com.alibaba.fastjson2.JSONObject;
 import net.doge.catalog.model.NetMusicInfo;
 import net.doge.infra.http.HttpRequest;
 import net.doge.sdk.common.SdkCommon;
-import net.doge.sdk.common.concurrent.SdkTasks;
-import net.doge.sdk.util.SdkUtil;
+import net.doge.sdk.util.TrackCover;
 
-import java.awt.image.BufferedImage;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -41,16 +39,16 @@ public class BiMusicInfoReq {
                 .executeAsStr();
         JSONObject data = JSONObject.parseObject(songBody).getJSONObject("data");
         // 时长是毫秒，转为秒
-        if (!musicInfo.hasDuration()) musicInfo.setDuration(data.getDouble("duration"));
-        if (!musicInfo.hasArtist()) musicInfo.setArtist(data.getString("uname"));
-        if (!musicInfo.hasArtistId()) musicInfo.setArtistId(data.getString("uid"));
-        if (!musicInfo.hasAlbumImage()) {
-            SdkTasks.loadImage(() -> {
-                BufferedImage albumImage = SdkUtil.getImageFromUrl(data.getString("cover"));
-                musicInfo.cacheAlbumImage(albumImage);
-                musicInfo.callback();
-            });
+        if (!musicInfo.hasDuration()) {
+            double duration = data.getDoubleValue("duration");
+            musicInfo.setDuration(duration);
         }
+        String artist = data.getString("uname");
+        if (!musicInfo.hasArtist()) musicInfo.setArtist(artist);
+        String artistId = data.getString("uid");
+        if (!musicInfo.hasArtistId()) musicInfo.setArtistId(artistId);
+        String albumThumbUrl = TrackCover.first(data, "cover", "pic");
+        TrackCover.load(musicInfo, albumThumbUrl);
     }
 
     /**
@@ -66,7 +64,8 @@ public class BiMusicInfoReq {
                 .cookie(SdkCommon.BI_COOKIE)
                 .executeAsStr();
         JSONObject lyricJson = JSONObject.parseObject(lyricBody);
-        musicInfo.setLyric(lyricJson.getString("data"));
+        String lyrics = lyricJson.getString("data");
+        musicInfo.setLyric(lyrics);
         musicInfo.setTrans("");
         musicInfo.setRoma("");
     }

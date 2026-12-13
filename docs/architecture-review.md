@@ -111,7 +111,7 @@ ID。可播放文件再加入音质、版本和有效期，封面缓存加入尺
 | `PaletteHelper`、`GaussianBlurHelper`、`FbmHelper`、`FluidHelper` | 无 UI 依赖的图像算法归 `infra.image`，场景组合归 `ui.background`                                 | 像素容量限制、后台计算、切换主题后旧帧失效                     |
 | `util.ui`、`HtmlUtil`                                             | 将弹层定位、Swing 布局、字体回退归界面。纯转义、语言识别、字符串处理保持无 UI 依赖               | HTML 特殊字符、组合字素、日文、Emoji 和双语换行                |
 | `MediaUtil`、`DurationUtil`、`NameComparator`                     | 元数据探测归 `library.metadata`，时长格式化与自然排序保留为纯函数                                | 未知时长、文件缺失、数字曲名和本地语言排序                     |
-| `SimplePath`、`FileUtil`、`BundledTool`                           | 分离只读类路径、用户可写目录和操作系统工具。通过明确的根目录解析相对路径                         | 中文路径、空格、跨盘符、资源打包和工作目录改变                 |
+| `SimplePath`、`FileUtil`、`BundledRuntime`                        | 分离只读类路径、用户可写目录和原生运行库。通过明确的根目录解析相对路径                           | 中文路径、空格、跨盘符、资源打包和工作目录改变                 |
 | `platform.chooser.platform`、`platform.window.nativeimpl`         | 统一按能力组织，在能力包下放各系统实现。共享入口仅返回选择结果或能力状态                         | 取消选择、无图形环境、系统不支持窗口穿透、定时器成对释放       |
 | `SoftInfo` 与独立更新器                                           | 保留两个独立入口。构建时从单一版本来源生成双方需要的元数据                                       | 更新器不依赖播放器的 Swing、媒体插件或用户配置初始化           |
 

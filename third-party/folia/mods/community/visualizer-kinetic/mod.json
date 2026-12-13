@@ -1,0 +1,19 @@
+{
+  "folium": 2,
+  "folia": ">=0.8.0",
+  "repository": "https://github.com/baixiao0919/folia-visualizer-mods",
+  "bugs": "https://github.com/baixiao0919/folia-visualizer-mods/issues",
+  "id": "visualizer-kinetic",
+  "name": "文字PV",
+  "version": "1.1.10",
+  "author": "baixiao",
+  "description": "JIZURA 原版文字 PV 引擎：逐字排版，十二套风格（noir / crimson / hud / mint / transit / blueprint 等）。引擎升到 0.13，演出部件 1,715 个（新增 855 个，编辑台里打开「使用新增特效 2」才参与抽选）。样式设置面板里打开整页编辑台调风格与逐句镜头，也可按上次勾选一键重出。歌词字体跟随 Folia 主题；衬线兜底取自 cdn.jsdmirror.cn。打开操作台时自动从播放器取当前歌曲的音频，导出的 MP4 自带音轨；导出时先选保存位置再开始渲染，编完直接落盘；PNG 序列 / WAV 走系统保存框。编辑台「导出」区可勾「全局导出设置」：比例、分辨率、fps、背景、留中记住并跨歌沿用，导出范围仍每首自选。播放条「一键导出」点一下直接按当前设置导出，按钮上走 1%→100% 进度；首次导出先弹保存框，之后沿用上次目录。取不到当前音频时会明确提示，不会静默导出无声片。",
+  "client": "client.mjs",
+  "main": "index.cjs",
+  "preview": "preview.jpg",
+  "permissions": [
+    "playback.control",
+    "filesystem.data"
+  ]
+}
+

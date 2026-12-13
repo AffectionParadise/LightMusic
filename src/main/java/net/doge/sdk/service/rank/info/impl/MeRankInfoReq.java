@@ -9,6 +9,7 @@ import net.doge.catalog.source.NetResourceSource;
 import net.doge.infra.http.HttpRequest;
 import net.doge.sdk.common.concurrent.SdkTasks;
 import net.doge.sdk.util.SdkUtil;
+import net.doge.sdk.util.TrackCover;
 import net.doge.util.core.text.HtmlUtil;
 
 import java.util.ArrayList;
@@ -68,6 +69,7 @@ public class MeRankInfoReq {
             String artist = songJson.getString("username");
             String artistId = songJson.getString("user_id");
             Double duration = songJson.getDouble("duration") / 1000;
+            String albumThumbUrl = TrackCover.first(songJson, "front_cover", "cover");
 
             NetMusicInfo musicInfo = new NetMusicInfo();
             musicInfo.setSource(NetResourceSource.ME);
@@ -75,6 +77,7 @@ public class MeRankInfoReq {
             musicInfo.setName(name);
             musicInfo.setArtist(artist);
             musicInfo.setArtistId(artistId);
+            musicInfo.setAlbumThumbUrl(albumThumbUrl);
             musicInfo.setDuration(duration);
 
             res.add(musicInfo);

@@ -1,5 +1,8 @@
 package net.doge.ui.playback;
 
+import net.doge.util.core.math.MathUtil;
+import net.doge.ui.core.animation.ComponentChangeFadingAnimation;
+
 import net.doge.ui.widget.panel.CustomPanel;
 
 import javax.swing.*;
@@ -64,8 +67,18 @@ public final class PlaybackPage extends CustomPanel {
         } else {
             int pad = scale(width >= scale(1440) ? 40 : width >= scale(1100) ? 28 : 16);
             int right = Math.max(0, width - left);
-            int column = Math.max(0, Math.min(scale(760 + 90), right - 2 * pad));
+            int column = MathUtil.clamp(right - 2 * pad, 0, scale(760 + 90));
             lyrics.setBounds(left + (right - column) / 2, 0, column, height);
         }
+    }
+
+    @Override
+    public void paint(Graphics g) {
+        if (!ComponentChangeFadingAnimation.paintFrame(this, g)) super.paint(g);
+    }
+
+    @Override
+    protected boolean isPaintingOrigin() {
+        return ComponentChangeFadingAnimation.active(this) || super.isPaintingOrigin();
     }
 }

@@ -2,6 +2,7 @@ package net.doge.sdk.service.playlist.info.impl;
 
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
+import net.doge.catalog.model.ArtistCredits;
 import net.doge.catalog.model.NetMusicInfo;
 import net.doge.catalog.model.NetPlaylistInfo;
 import net.doge.catalog.query.CommonResult;
@@ -10,6 +11,7 @@ import net.doge.infra.http.HttpRequest;
 import net.doge.playback.AudioQuality;
 import net.doge.sdk.common.concurrent.SdkTasks;
 import net.doge.sdk.util.SdkUtil;
+import net.doge.sdk.util.TrackCover;
 import net.doge.util.core.json.JsonUtil;
 
 import java.awt.image.BufferedImage;
@@ -118,8 +120,9 @@ public class QqPlaylistInfoReq {
 
                 String songId = songJson.getString("songmid");
                 String name = songJson.getString("songname");
-                String artist = SdkUtil.parseArtist(songJson);
-                String artistId = SdkUtil.parseArtistId(songJson);
+                ArtistCredits songJsonCredits = SdkUtil.parseArtists(songJson);
+                String artist = songJsonCredits.names;
+                String artistId = songJsonCredits.ids;
                 String albumName = songJson.getString("albumname");
                 String albumId = songJson.getString("albummid");
                 Double duration = songJson.getDouble("interval");
@@ -129,6 +132,7 @@ public class QqPlaylistInfoReq {
                 else if (songJson.getLong("sizeflac") != 0) qualityType = AudioQuality.SQ;
                 else if (songJson.getLong("size320") != 0) qualityType = AudioQuality.HQ;
                 else if (songJson.getLong("size128") != 0) qualityType = AudioQuality.LQ;
+                String albumThumbUrl = TrackCover.qq(songJson, albumId);
 
                 NetMusicInfo musicInfo = new NetMusicInfo();
                 musicInfo.setSource(NetResourceSource.QQ);
@@ -138,6 +142,7 @@ public class QqPlaylistInfoReq {
                 musicInfo.setArtistId(artistId);
                 musicInfo.setAlbumName(albumName);
                 musicInfo.setAlbumId(albumId);
+                musicInfo.setAlbumThumbUrl(albumThumbUrl);
                 musicInfo.setDuration(duration);
                 musicInfo.setMvId(mvId);
                 musicInfo.setQualityType(qualityType);

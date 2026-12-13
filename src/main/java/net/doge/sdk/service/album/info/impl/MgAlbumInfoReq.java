@@ -2,6 +2,7 @@ package net.doge.sdk.service.album.info.impl;
 
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
+import net.doge.catalog.model.ArtistCredits;
 import net.doge.catalog.model.NetAlbumInfo;
 import net.doge.catalog.model.NetMusicInfo;
 import net.doge.catalog.query.CommonResult;
@@ -10,6 +11,7 @@ import net.doge.infra.http.HttpRequest;
 import net.doge.playback.AudioQuality;
 import net.doge.sdk.common.concurrent.SdkTasks;
 import net.doge.sdk.util.SdkUtil;
+import net.doge.sdk.util.TrackCover;
 import net.doge.util.core.json.JsonUtil;
 import net.doge.util.media.DurationUtil;
 
@@ -89,8 +91,9 @@ public class MgAlbumInfoReq {
         JSONObject data = JSONObject.parseObject(albumInfoBody).getJSONArray("resource").getJSONObject(0);
 
         String name = data.getString("title");
-        String artist = data.getString("singer");
-        String artistId = data.getString("singerId");
+        ArtistCredits dataCredits = SdkUtil.parseArtists(data);
+        String artist = dataCredits.names;
+        String artistId = dataCredits.ids;
         String publishTime = data.getString("publishTime");
         JSONArray imgItems = data.getJSONArray("imgItem");
         String coverImgThumbUrl = JsonUtil.isEmpty(imgItems) ? null : JsonUtil.findObject(imgItems, "imgSizeType", "03").getString("img");
@@ -209,8 +212,9 @@ public class MgAlbumInfoReq {
 
             String songId = songJson.getString("copyrightId");
             String name = songJson.getString("songName");
-            String artist = SdkUtil.parseArtist(songJson);
-            String artistId = SdkUtil.parseArtistId(songJson);
+            ArtistCredits songJsonCredits = SdkUtil.parseArtists(songJson);
+            String artist = songJsonCredits.names;
+            String artistId = songJsonCredits.ids;
             String albumName = songJson.getString("album");
             String albumId = songJson.getString("albumId");
             Double duration = DurationUtil.toSeconds(songJson.getString("length"));
@@ -225,6 +229,9 @@ public class MgAlbumInfoReq {
                 else if ("PQ".equals(formatType)) qualityType = AudioQuality.MQ;
                 if (qualityType != AudioQuality.UNKNOWN) break;
             }
+            String albumThumbUrl = TrackCover.migu(songJson);
+            if (albumThumbUrl == null) albumThumbUrl = TrackCover.migu(data);
+            albumThumbUrl = TrackCover.fallback(albumThumbUrl, albumInfo.getCoverImgThumbUrl(), albumInfo.getCoverImgUrl());
 
             NetMusicInfo musicInfo = new NetMusicInfo();
             musicInfo.setSource(NetResourceSource.MG);
@@ -234,6 +241,7 @@ public class MgAlbumInfoReq {
             musicInfo.setArtistId(artistId);
             musicInfo.setAlbumName(albumName);
             musicInfo.setAlbumId(albumId);
+            musicInfo.setAlbumThumbUrl(albumThumbUrl);
             musicInfo.setDuration(duration);
             musicInfo.setQualityType(qualityType);
             musicInfo.setMvId(mvId);

@@ -1,17 +1,15 @@
 package net.doge.ui.widget.list;
 
+import net.doge.ui.UiAppearance;
 import net.doge.catalog.model.ArtworkUpdates;
 import net.doge.i18n.I18n;
+import net.doge.infra.image.GraphicsUtil;
 import net.doge.ui.theme.ThemeManager;
 import net.doge.ui.typography.Fonts;
 import net.doge.ui.widget.list.renderer.base.ListCellView;
 import net.doge.ui.widget.list.transferhandler.ListItemTransferHandler;
 import net.doge.ui.widget.scrollpane.CustomScrollPane;
 
-import javax.swing.*;
-import javax.swing.border.Border;
-import javax.swing.border.CompoundBorder;
-import javax.swing.border.EmptyBorder;
 import java.awt.*;
 import java.awt.event.KeyEvent;
 import java.awt.event.MouseEvent;
@@ -20,6 +18,10 @@ import java.util.EnumMap;
 import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
 import java.util.function.IntUnaryOperator;
+import javax.swing.*;
+import javax.swing.border.Border;
+import javax.swing.border.CompoundBorder;
+import javax.swing.border.EmptyBorder;
 
 public class CustomList<E> extends JList<E> {
     private static boolean reduceMotion;
@@ -66,6 +68,8 @@ public class CustomList<E> extends JList<E> {
     }
 
     private void init() {
+        UiAppearance.track(this);
+        UiAppearance.applyListTheme(this, ThemeManager.target());
         setOpaque(false);
         setVisibleRowCount(0);
         enableEvents(AWTEvent.MOUSE_MOTION_EVENT_MASK | AWTEvent.MOUSE_EVENT_MASK);
@@ -235,6 +239,7 @@ public class CustomList<E> extends JList<E> {
         view = next;
         if (isDisplayable()) watchArtwork(view != null);
         super.setCellRenderer(renderer);
+        if (next != null) UiAppearance.applyListTheme(this, ThemeManager.target());
         refreshMetrics();
     }
 
@@ -400,9 +405,9 @@ public class CustomList<E> extends JList<E> {
 
     @Override
     protected void paintComponent(Graphics g) {
-        super.paintComponent(g);
+        super.paintComponent(GraphicsUtil.text(g));
         if (view == null || getModel().getSize() != 0 || ThemeManager.displayed() == null) return;
-        Graphics2D canvas = (Graphics2D) g.create();
+        Graphics2D canvas = GraphicsUtil.text(g.create());
         canvas.setFont(Fonts.NORMAL_TINY);
         canvas.setColor(ThemeManager.target().text);
         canvas.setComposite(AlphaComposite.SrcOver.derive(.6f));

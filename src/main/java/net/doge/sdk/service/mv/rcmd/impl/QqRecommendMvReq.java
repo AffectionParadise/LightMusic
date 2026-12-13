@@ -2,6 +2,7 @@ package net.doge.sdk.service.mv.rcmd.impl;
 
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
+import net.doge.catalog.model.ArtistCredits;
 import net.doge.catalog.model.NetMvInfo;
 import net.doge.catalog.query.CommonResult;
 import net.doge.catalog.source.NetResourceSource;
@@ -12,7 +13,7 @@ import net.doge.infra.http.HttpRequest;
 import net.doge.sdk.common.SdkCommon;
 import net.doge.sdk.common.concurrent.SdkTasks;
 import net.doge.sdk.util.SdkUtil;
-import net.doge.util.core.StringUtil;
+import net.doge.util.core.text.StringUtil;
 import net.doge.util.core.time.TimeUtil;
 
 import java.awt.image.BufferedImage;
@@ -60,8 +61,9 @@ public class QqRecommendMvReq {
 
                 String mvId = mvJson.getString("vid");
                 String mvName = mvJson.getString("title").trim();
-                String artistName = SdkUtil.parseArtist(mvJson);
-                String creatorId = SdkUtil.parseArtistId(mvJson);
+                ArtistCredits mvJsonCredits = SdkUtil.parseArtists(mvJson);
+                String artistName = mvJsonCredits.names;
+                String creatorId = mvJsonCredits.ids;
                 Long playCount = mvJson.getLong("playcnt");
                 Double duration = mvJson.getDouble("duration");
                 String pubTime = TimeUtil.msToDate(mvJson.getLong("pubdate") * 1000);
@@ -113,8 +115,9 @@ public class QqRecommendMvReq {
 
                 String mvId = mvJson.getString("vid");
                 String mvName = mvJson.getString("mvtitle").trim();
-                String artistName = SdkUtil.parseArtist(mvJson);
-                String creatorId = SdkUtil.parseArtistId(mvJson);
+                ArtistCredits mvJsonCredits = SdkUtil.parseArtists(mvJson);
+                String artistName = mvJsonCredits.names;
+                String creatorId = mvJsonCredits.ids;
                 Long playCount = mvJson.getLong("listennum");
                 String pubTime = mvJson.getString("pub_date");
                 String coverImgUrl = mvJson.getString("picurl");

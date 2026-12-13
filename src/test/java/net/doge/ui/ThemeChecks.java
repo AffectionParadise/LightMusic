@@ -72,6 +72,9 @@ public final class ThemeChecks {
                 }
         }
         require(ids.size() == 19, "presets");
+        ThemeDefinition custom = new ThemeDefinition("custom", "", "", ThemeMode.DARK, Color.BLACK,
+                Collections.singletonMap("textPrimary", Color.YELLOW), 1);
+        require(custom.resolve(false, Color.ORANGE, 1).text.equals(Color.YELLOW), "Album accent lost text color");
         BufferedImage album = ImageUtil.dyeRect(64, 32, new Color(0xd55c42));
         require(AlbumColorExtractor.extract(album).equals(new Color(0xd55c42)), "album");
         require(AlbumColorExtractor.extract(ImageUtil.dyeRect(2, 2, Color.GRAY)) == null, "neutral");

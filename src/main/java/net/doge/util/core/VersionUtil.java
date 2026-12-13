@@ -1,12 +1,15 @@
 package net.doge.util.core;
 
+import java.math.BigInteger;
+import java.util.regex.Pattern;
+
 /**
  * @author Doge
  * @description 版本工具类
  * @date 2020/12/15
  */
 public class VersionUtil {
-    private static final String DELIMITER = "\\.";
+    private static final Pattern VERSION = Pattern.compile("\\d+(?:\\.\\d+)*");
 
     /**
      * 判断 v1 版本号是否大于 v2
@@ -16,12 +19,14 @@ public class VersionUtil {
      * @return
      */
     public static boolean isGreaterVersion(String v1, String v2) {
-        String[] sp1 = v1.split(DELIMITER), sp2 = v2.split(DELIMITER);
-        int len1 = sp1.length, len2 = sp2.length;
-        for (int i = 0, l = Math.max(len1, len2); i < l; i++) {
-            int n1 = i >= len1 ? 0 : Integer.parseInt(sp1[i]), n2 = i >= len2 ? 0 : Integer.parseInt(sp2[i]);
-            if (n1 == n2) continue;
-            return n1 > n2;
+        if (v1 == null || v2 == null || !VERSION.matcher(v1).matches() || !VERSION.matcher(v2).matches())
+            return false;
+        String[] first = v1.split("\\."), second = v2.split("\\.");
+        for (int i = 0; i < Math.max(first.length, second.length); i++) {
+            BigInteger a = i < first.length ? new BigInteger(first[i]) : BigInteger.ZERO;
+            BigInteger b = i < second.length ? new BigInteger(second[i]) : BigInteger.ZERO;
+            int order = a.compareTo(b);
+            if (order != 0) return order > 0;
         }
         return false;
     }

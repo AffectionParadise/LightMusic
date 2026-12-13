@@ -3,7 +3,7 @@ package net.doge.sdk.service.music.info.impl.musicurl.track.qs;
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
 import net.doge.playback.AudioQuality;
-import net.doge.util.core.StringUtil;
+import net.doge.util.core.text.StringUtil;
 import net.doge.infra.http.HttpRequest;
 import net.doge.util.core.json.JsonUtil;
 

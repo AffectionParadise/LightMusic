@@ -1,90 +1,117 @@
 package net.doge.sdk.util;
 
-import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
+import net.doge.catalog.model.ArtistCredits;
 import net.doge.infra.image.ImageConstants;
 import net.doge.infra.image.ImageFiles;
 import net.doge.infra.image.ImageUtil;
 import net.doge.infra.image.ScaleUtil;
-import net.doge.util.core.json.JsonUtil;
 
 import java.awt.image.BufferedImage;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.StringJoiner;
 
 public class SdkUtil {
+    private static final String[] ARTIST_KEYS = {"artists", "artist", "ar", "authors", "singers", "Singers",
+            "artistList", "artist_list", "singer_list", "singerList", "singer", "singerinfo", "singerInfo",
+            "author_info", "authorInfo", "actors", "creator"};
+    private static final String[] ARTIST_NAMES = {"name", "singer_name", "author_name", "singername", "userName",
+            "artistName", "artist_name", "singerName", "nickname", "nickName", "AuthorName", "SingerName"};
+    private static final String[] ARTIST_IDS = {"singermid", "singer_mid", "singerMID", "singerMid", "artistMid", "mid",
+            "singerid", "singerId", "singer_id", "artistCode", "artistId", "artist_id", "artistid",
+            "author_id", "authorId", "userId", "user_id", "id", "AuthorId", "SingerId"};
+
     // 图片圆角
     private static final double ARC = ScaleUtil.scale(0.1);
 
-    /**
-     * 获取艺术家数组
-     *
-     * @param json
-     * @return
-     */
-    private static JSONArray getArtistArray(JSONObject json) {
-        String[] artistKeys = {"artists", "artist", "ar", "authors", "singers", "Singers", "singer_list", "singerList", "singer", "singerinfo", "creator", "actors", "author_info"};
-        JSONArray artistArray = null;
-        for (String key : artistKeys) {
-            if (!json.containsKey(key)) continue;
-            artistArray = json.getJSONArray(key);
-            break;
-        }
-        return artistArray;
+    // 允许无专辑或无电台信息的单曲继续读取自身的封面和其他字段。
+    public static JSONObject optionalObject(JSONObject parent, String key) {
+        Object value = parent == null ? null : parent.get(key);
+        return value instanceof JSONObject ? (JSONObject) value : new JSONObject();
     }
 
-    /**
-     * 解析歌曲艺术家名称
-     *
-     * @param json
-     * @return
-     */
-    public static String parseArtist(JSONObject json) {
-        JSONArray artistArray = getArtistArray(json);
-        if (JsonUtil.isEmpty(artistArray)) return "";
-
-        // 获取艺术家名称 key
-        JSONObject first = artistArray.getJSONObject(0);
-        // 酷狗部分接口套了一层 base
-        if (first.containsKey("base")) first = first.getJSONObject("base");
-        String[] nameKeys = {"name", "singer_name", "author_name", "singername", "userName"};
-        String nameKey = null;
-        for (String key : nameKeys) {
-            if (!first.containsKey(key)) continue;
-            nameKey = key;
-            break;
+    // 分别检查每位歌手及其 base，避免将首个对象的字段结构套用到整首歌。
+    public static ArtistCredits parseArtists(JSONObject json) {
+        if (json == null) return new ArtistCredits("", "");
+        ArtistCredits fallback = null;
+        for (String key : ARTIST_KEYS) {
+            Object raw = json.get(key);
+            if (!(raw instanceof List) && !(raw instanceof JSONObject)) continue;
+            if (fallback != null && "creator".equals(key)) continue;
+            List<ArtistCredits> values = new ArrayList<>();
+            if (raw instanceof List) {
+                for (Object item : (List<?>) raw) addArtist(values, item);
+            } else addArtist(values, raw);
+            if (values.isEmpty()) continue;
+            ArtistCredits result = ArtistCredits.join(values);
+            fallback = fallback == null ? result : fallback.supplement(result);
         }
-
-        StringJoiner sj = new StringJoiner("、");
-        for (int i = 0, len = artistArray.size(); i < len; i++) {
-            JSONObject obj = artistArray.getJSONObject(i);
-            if (obj.containsKey("base")) obj = obj.getJSONObject("base");
-            String name = obj.getString(nameKey);
-            sj.add(name);
+        // 标量接口只能读取明确属于歌手的字段，歌曲本身的 id、mid 和 name 不参与回退。
+        String names = field(json, false, "artist", "ARTIST", "singer", "singername", "singerName", "artistName",
+                "artist_name", "singer_name", "author_name");
+        String ids = field(json, true, "artistIds", "singerIds", "artistid", "ARTISTID", "singerId", "singerid",
+                "artistId", "artist_id", "singer_id", "singermid", "singer_mid", "author_id");
+        if (fallback != null) {
+            if (names.isEmpty()) {
+                if (ids.isEmpty()) return fallback;
+                // 单个冗余 ID 不能覆盖数组中缺失的其他歌手，防止同一个 ID 被配给两个人。
+                if (fallback.idCount() > 0 && new ArtistCredits("", ids).idCount() == 1) return fallback;
+                names = fallback.names;
+            }
+            if (ids.isEmpty() && fallback.names.isEmpty()) ids = fallback.ids;
         }
-        return sj.toString();
+        ArtistCredits scalar = new ArtistCredits(names.replace('|', '、'), ids);
+        if (fallback == null) return ArtistCredits.join(scalar.entries());
+        if (ids.isEmpty() && names.equals(fallback.names)) return fallback;
+        return fallback.supplement(scalar);
     }
 
-    /**
-     * 解析歌曲艺术家 id
-     *
-     * @param json
-     * @return
-     */
-    public static String parseArtistId(JSONObject json) {
-        JSONArray artistArray = getArtistArray(json);
-        if (JsonUtil.isEmpty(artistArray)) return "";
-
-        // 获取艺术家 id
-        JSONObject first = artistArray.getJSONObject(0);
-        // 酷狗部分接口套了一层 base
-        if (first.containsKey("base")) first = first.getJSONObject("base");
-        String[] idKeys = {"singermid", "singer_mid", "mid", "singerid", "artistCode", "artistId", "author_id", "userId", "user_id", "id"};
-        for (String key : idKeys) {
-            if (!first.containsKey(key)) continue;
-            return first.getString(key);
+    // 支持字符串署名、内嵌对象以及名称和 ID 分属内外两层的记录。
+    private static void addArtist(List<ArtistCredits> result, Object item) {
+        if (item instanceof String) {
+            result.add(new ArtistCredits((String) item, ""));
+        } else if (item instanceof JSONObject) {
+            JSONObject artist = (JSONObject) item;
+            JSONObject base = artist.get("base") instanceof JSONObject ? artist.getJSONObject("base") : artist;
+            String name = field(base, false, ARTIST_NAMES);
+            String id = field(base, true, ARTIST_IDS);
+            if (base != artist && name.isEmpty()) name = field(artist, false, ARTIST_NAMES);
+            if (base != artist && id.isEmpty()) id = field(artist, true, ARTIST_IDS);
+            if (!name.isEmpty() || !id.isEmpty()) result.add(new ArtistCredits(name, id));
         }
+    }
 
+    // 跳过空别名、无效编号和非标量字段，继续尝试同一条记录的其他键。
+    private static String field(JSONObject item, boolean id, String... keys) {
+        for (String key : keys) {
+            Object value = item.get(key);
+            if (id && value instanceof List) {
+                StringJoiner ids = new StringJoiner("、");
+                boolean found = false;
+                for (Object element : (List<?>) value) {
+                    String keyId = element instanceof Number || element instanceof String ? element.toString().trim() : "";
+                    boolean valid = ArtistCredits.validId(keyId);
+                    ids.add(valid ? keyId : "");
+                    found |= valid;
+                }
+                if (found) return ids.toString();
+                continue;
+            }
+            if (!(value instanceof String || value instanceof Number)) continue;
+            String text = value.toString().trim();
+            if (text.isEmpty() || "null".equalsIgnoreCase(text) || id && !ArtistCredits.validId(text)) continue;
+            return text;
+        }
         return "";
+    }
+
+    public static String parseArtist(JSONObject json) {
+        return parseArtists(json).names;
+    }
+
+    public static String parseArtistId(JSONObject json) {
+        return parseArtists(json).ids;
     }
 
     /**
@@ -109,12 +136,14 @@ public class SdkUtil {
 
     // QQ 歌单有两种封面结构，优先使用大图，缺少大图地址时沿用小图。
     public static String qqPlaylistCover(JSONObject playlist) {
-        JSONObject cover = playlist.get("cover") instanceof JSONObject ? playlist.getJSONObject("cover") : null;
-        String large = playlist.getString("cover_url_big");
-        if (large == null || large.trim().isEmpty()) large = cover == null ? null : cover.getString("big_url");
-        if (large != null && !large.trim().isEmpty()) return large;
-        String small = playlist.getString("cover_url_small");
-        return small != null || cover == null ? small : cover.getString("small_url");
+        if (playlist == null) return null;
+        JSONObject cover = optionalObject(playlist, "cover");
+        String large = field(playlist, false, "cover_url_big");
+        if (large.isEmpty()) large = field(cover, false, "big_url");
+        if (!large.isEmpty()) return artworkUrl(large);
+        String small = field(playlist, false, "cover_url_small");
+        if (small.isEmpty()) small = field(cover, false, "small_url");
+        return small.isEmpty() ? null : artworkUrl(small);
     }
 
     // 仅为省略协议的封面地址补全 HTTPS。
@@ -152,17 +181,8 @@ public class SdkUtil {
      * @return
      */
     public static String parseQsCoverImgUrl(JSONObject entityJson) {
-        String[] keys = {"url_cover", "url_avatar"};
-        for (String key : keys) {
-            if (!entityJson.containsKey(key)) continue;
-            JSONObject coverJson = entityJson.getJSONObject(key);
-            String uri = coverJson.getString("uri");
-            String url = coverJson.getJSONArray("urls").getString(0);
-            String templatePrefix = coverJson.getString("template_prefix");
-            String coverImgUrl = String.format("%s%s~%s-resize:960:960.jpg", url, uri, templatePrefix);
-            return coverImgUrl;
-        }
-        return null;
+        String cover = TrackCover.qishuiImage(TrackCover.object(entityJson, "url_cover"), 960);
+        return cover != null ? cover : TrackCover.qishuiImage(TrackCover.object(entityJson, "url_avatar"), 960);
     }
 
     /**
@@ -170,38 +190,18 @@ public class SdkUtil {
      */
     public static String parseTag(JSONObject json) {
         // 获取标签数组
-        String[] tagKeys = {"tags", "tagList"};
-        JSONArray tagArray = null;
-        for (String key : tagKeys) {
-            if (!json.containsKey(key)) continue;
-            tagArray = json.getJSONArray(key);
-            break;
-        }
-        if (JsonUtil.isEmpty(tagArray)) return "";
-
-        // 获取标签名称 key
-        Object first = tagArray.get(0);
-        String nameKey = null;
-        if (first instanceof JSONObject) {
-            JSONObject firstJson = (JSONObject) first;
-            String[] nameKeys = {"name", "tagName", "tagname"};
-            for (String key : nameKeys) {
-                if (!firstJson.containsKey(key)) continue;
-                nameKey = key;
-                break;
+        if (json == null) return "";
+        for (String key : new String[]{"tags", "tagList"}) {
+            Object tags = json.get(key);
+            if (!(tags instanceof List)) continue;
+            StringJoiner names = new StringJoiner("、");
+            for (Object tag : (List<?>) tags) {
+                String name = tag instanceof JSONObject ? field((JSONObject) tag, false, "name", "tagName", "tagname")
+                        : tag instanceof String ? ((String) tag).trim() : "";
+                if (!name.isEmpty()) names.add(name);
             }
+            if (names.length() > 0) return names.toString();
         }
-
-        StringJoiner sj = new StringJoiner("、");
-        for (int i = 0, len = tagArray.size(); i < len; i++) {
-            Object obj = tagArray.get(i);
-            if (obj instanceof String) sj.add(tagArray.getString(i));
-            else if (obj instanceof JSONObject) {
-                JSONObject tagJson = (JSONObject) obj;
-                String name = tagJson.getString(nameKey);
-                sj.add(name);
-            }
-        }
-        return sj.toString();
+        return "";
     }
 }

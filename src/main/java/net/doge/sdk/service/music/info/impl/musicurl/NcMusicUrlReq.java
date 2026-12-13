@@ -6,7 +6,7 @@ import net.doge.sdk.service.music.info.impl.musicurl.track.nc.JfjtNcTrackReq;
 import net.doge.sdk.service.music.info.impl.musicurl.track.nc.KangqiovoNcTrackReq;
 import net.doge.sdk.service.music.info.impl.musicurl.track.nc.NcTrackReq;
 import net.doge.sdk.service.music.info.impl.musicurl.track.nc.ZnnuNcTrackReq;
-import net.doge.util.core.StringUtil;
+import net.doge.util.core.text.StringUtil;
 
 public class NcMusicUrlReq {
     private static final class Holder {

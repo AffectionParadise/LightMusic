@@ -15,7 +15,7 @@ public final class ArtworkUpdates {
         listeners.remove(listener);
     }
 
-    static void publish(Object item) {
+    public static void publish(Object item) {
         for (Consumer<Object> listener : listeners) listener.accept(item);
     }
 }

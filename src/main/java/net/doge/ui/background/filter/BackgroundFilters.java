@@ -1,9 +1,10 @@
 package net.doge.ui.background.filter;
 
+import net.doge.infra.image.GaussianBlurHelper;
 import net.doge.ui.background.BackgroundSettings;
 import net.doge.ui.theme.ThemeColors;
 import net.doge.ui.theme.background.BackgroundReadability;
-import net.doge.infra.image.GaussianBlurHelper;
+import net.doge.util.core.math.MathUtil;
 
 import java.awt.image.BufferedImage;
 import java.awt.image.DataBufferInt;
@@ -60,6 +61,6 @@ public final class BackgroundFilters implements BackgroundFilter {
     }
 
     private static int channel(double value) {
-        return Math.max(0, Math.min(255, (int) (value + .5)));
+        return MathUtil.clamp((int) (value + .5), 0, 255);
     }
 }

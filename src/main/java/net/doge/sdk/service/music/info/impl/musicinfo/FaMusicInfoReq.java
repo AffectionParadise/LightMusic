@@ -5,13 +5,11 @@ import com.alibaba.fastjson2.JSONObject;
 import net.doge.catalog.model.NetMusicInfo;
 import net.doge.infra.http.HttpRequest;
 import net.doge.sdk.common.SdkCommon;
-import net.doge.sdk.common.concurrent.SdkTasks;
-import net.doge.sdk.util.SdkUtil;
+import net.doge.sdk.util.TrackCover;
 import org.jsoup.Jsoup;
 import org.jsoup.nodes.Document;
 import org.jsoup.select.Elements;
 
-import java.awt.image.BufferedImage;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -57,14 +55,10 @@ public class FaMusicInfoReq {
         for (int i = 0, s = songArray.size(); i < s; i++) {
             JSONObject songJson = songArray.getJSONObject(i);
             if (!id.equals(songJson.getString("id"))) continue;
-            if (!musicInfo.hasArtist()) musicInfo.setArtist(songJson.getString("author"));
-            if (!musicInfo.hasAlbumImage()) {
-                SdkTasks.loadImage(() -> {
-                    BufferedImage albumImage = SdkUtil.getImageFromUrl(songJson.getString("pic"));
-                    musicInfo.cacheAlbumImage(albumImage);
-                    musicInfo.callback();
-                });
-            }
+            String artist = songJson.getString("author");
+            if (!musicInfo.hasArtist()) musicInfo.setArtist(artist);
+            String albumThumbUrl = TrackCover.first(songJson, "pic");
+            TrackCover.load(musicInfo, albumThumbUrl);
             break;
         }
     }

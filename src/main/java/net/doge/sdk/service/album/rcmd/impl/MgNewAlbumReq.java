@@ -2,6 +2,7 @@ package net.doge.sdk.service.album.rcmd.impl;
 
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
+import net.doge.catalog.model.ArtistCredits;
 import net.doge.catalog.model.NetAlbumInfo;
 import net.doge.catalog.query.CommonResult;
 import net.doge.catalog.source.NetResourceSource;
@@ -94,8 +95,9 @@ public class MgNewAlbumReq {
 
             String albumId = albumJson.getString("albumId");
             String albumName = albumJson.getString("title");
-            String artist = albumJson.getString("singer").replace("|", "、");
-            String artistId = albumJson.getString("singerId").split("\\|")[0];
+            ArtistCredits albumJsonCredits = SdkUtil.parseArtists(albumJson);
+            String artist = albumJsonCredits.names;
+            String artistId = albumJsonCredits.ids;
             String publishTime = albumJson.getString("publishDate");
             Integer songNum = albumJson.getIntValue("totalCount");
             JSONArray imgItems = albumJson.getJSONArray("imgItems");
@@ -142,8 +144,9 @@ public class MgNewAlbumReq {
 
                 String albumId = albumJson.getString("albumId");
                 String albumName = albumJson.getString("title");
-                String artist = albumJson.getString("singer").replace("|", "、");
-                String artistId = albumJson.getString("singerId").split("\\|")[0];
+                ArtistCredits albumJsonCredits = SdkUtil.parseArtists(albumJson);
+                String artist = albumJsonCredits.names;
+                String artistId = albumJsonCredits.ids;
                 String publishTime = albumJson.getString("publishTime");
                 Integer songNum = albumJson.getIntValue("totalCount");
                 JSONArray imgItems = albumJson.getJSONArray("imgItems");

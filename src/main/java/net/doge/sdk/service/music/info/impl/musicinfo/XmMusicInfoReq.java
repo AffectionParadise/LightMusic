@@ -3,10 +3,9 @@ package net.doge.sdk.service.music.info.impl.musicinfo;
 import com.alibaba.fastjson2.JSONObject;
 import net.doge.catalog.model.NetMusicInfo;
 import net.doge.infra.http.HttpRequest;
-import net.doge.sdk.common.concurrent.SdkTasks;
 import net.doge.sdk.util.SdkUtil;
+import net.doge.sdk.util.TrackCover;
 
-import java.awt.image.BufferedImage;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -37,19 +36,21 @@ public class XmMusicInfoReq {
                 .executeAsStr();
         JSONObject data = JSONObject.parseObject(songBody).getJSONObject("data");
         JSONObject trackInfo = data.getJSONObject("trackInfo");
-        JSONObject albumInfo = data.getJSONObject("albumInfo");
+        JSONObject albumInfo = SdkUtil.optionalObject(data, "albumInfo");
 
-        if (!musicInfo.hasArtistId()) musicInfo.setArtistId(trackInfo.getString("anchorUid"));
-        if (!musicInfo.hasAlbumName()) musicInfo.setAlbumName(albumInfo.getString("title"));
-        if (!musicInfo.hasAlbumId()) musicInfo.setAlbumId(albumInfo.getString("albumId"));
-        if (!musicInfo.hasDuration()) musicInfo.setDuration(trackInfo.getDouble("duration"));
-        if (!musicInfo.hasAlbumImage()) {
-            SdkTasks.loadImage(() -> {
-                BufferedImage albumImage = SdkUtil.getImageFromUrl("https:" + trackInfo.getString("coverPath"));
-                musicInfo.cacheAlbumImage(albumImage);
-                musicInfo.callback();
-            });
+        String artistId = trackInfo.getString("anchorUid");
+        if (!musicInfo.hasArtistId()) musicInfo.setArtistId(artistId);
+        String albumName = albumInfo.getString("title");
+        if (!musicInfo.hasAlbumName()) musicInfo.setAlbumName(albumName);
+        String albumId = albumInfo.getString("albumId");
+        if (!musicInfo.hasAlbumId()) musicInfo.setAlbumId(albumId);
+        if (!musicInfo.hasDuration()) {
+            double duration = trackInfo.getDoubleValue("duration");
+            musicInfo.setDuration(duration);
         }
+        String albumThumbUrl = TrackCover.first(trackInfo, "coverPath", "cover", "albumCoverPath");
+        if (albumThumbUrl == null) albumThumbUrl = TrackCover.first(albumInfo, "coverPath", "cover");
+        TrackCover.load(musicInfo, albumThumbUrl);
         musicInfo.setLyric("");
     }
 }

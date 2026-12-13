@@ -1,8 +1,8 @@
 package net.doge.playback.engine.gstreamer;
 
-import net.doge.infra.log.LogRedactor;
-
 import com.sun.jna.Platform;
+import net.doge.infra.log.LogRedactor;
+import net.doge.util.core.text.StringUtil;
 import org.freedesktop.gstreamer.*;
 
 import java.time.LocalDateTime;
@@ -99,7 +99,7 @@ public final class GstDiagnostics {
             Plugin plugin = Plugin.loadByName(name);
             if (plugin == null || !plugin.isLoaded()) return "";
             String version = plugin.getVersion();
-            return version == null || version.isEmpty() ? name : name + " " + version;
+            return StringUtil.isEmpty(version) ? name : name + " " + version;
         } catch (RuntimeException | LinkageError failure) {
             return "";
         }

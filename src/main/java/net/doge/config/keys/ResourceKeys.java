@@ -21,6 +21,7 @@ public final class ResourceKeys {
     public static final String NET_MUSIC_ALBUM_NAME = "albumName";
     // 在线音乐专辑 id
     public static final String NET_MUSIC_ALBUM_ID = "albumId";
+    public static final String NET_MUSIC_ALBUM_THUMB_URL = "albumThumbUrl";
     // 在线音乐 MV ID
     public static final String NET_MUSIC_MV_ID = "mvId";
     // 在线音乐音质类型

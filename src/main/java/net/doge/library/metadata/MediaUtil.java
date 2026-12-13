@@ -6,9 +6,7 @@ import net.doge.infra.image.ImageFiles;
 import net.doge.infra.io.FileUtil;
 import net.doge.infra.log.LogUtil;
 import net.doge.library.model.AudioFile;
-import net.doge.platform.BundledTool;
-import net.doge.platform.TerminalUtil;
-import net.doge.util.core.StringUtil;
+import net.doge.util.core.text.StringUtil;
 import org.jaudiotagger.audio.AudioFileIO;
 import org.jaudiotagger.audio.AudioHeader;
 import org.jaudiotagger.audio.flac.metadatablock.MetadataBlockDataPicture;
@@ -289,15 +287,5 @@ public class MediaUtil {
             LogUtil.error(e);
             return "";
         }
-    }
-
-    /**
-     * 将音频/视频文件转成指定格式
-     *
-     * @param source
-     * @return
-     */
-    public static void convert(File source, File dest) {
-        TerminalUtil.exec(BundledTool.FFMPEG.getExecutablePath(), "-i", source.getAbsolutePath(), dest.getAbsolutePath());
     }
 }

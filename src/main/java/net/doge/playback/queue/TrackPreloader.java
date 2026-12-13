@@ -13,7 +13,7 @@ import net.doge.playback.PlaybackEnvironment;
 import net.doge.playback.PlaybackPreferences;
 import net.doge.playback.engine.AudioOutputSettings;
 import net.doge.playback.engine.gstreamer.GstMediaSession;
-import net.doge.util.core.StringUtil;
+import net.doge.util.core.text.StringUtil;
 
 import java.util.concurrent.*;
 import java.util.function.Consumer;

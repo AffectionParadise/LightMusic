@@ -4,6 +4,7 @@ import net.doge.infra.image.GraphicsUtil;
 import net.doge.infra.image.ImageUtil;
 import net.doge.infra.resources.manager.LMIconManager;
 import net.doge.ui.theme.ThemeManager;
+import net.doge.ui.core.animation.CoverMotion;
 
 import javax.swing.*;
 import javax.swing.plaf.basic.BasicButtonUI;
@@ -49,6 +50,7 @@ public class ChangePaneButtonUI extends BasicButtonUI {
 
     @Override
     protected void paintIcon(Graphics g, JComponent c, Rectangle iconRect) {
+        if (CoverMotion.hidden(c, c)) return;
         super.paintIcon(g, c, iconRect);
         // 画遮罩
         if (drawMask) {

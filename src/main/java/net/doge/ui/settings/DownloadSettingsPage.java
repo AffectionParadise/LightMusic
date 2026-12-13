@@ -8,6 +8,7 @@ import net.doge.playback.VideoQuality;
 import net.doge.ui.widget.box.CustomBox;
 import net.doge.ui.widget.checkbox.CustomCheckBox;
 import net.doge.ui.widget.combobox.CustomComboBox;
+import net.doge.ui.widget.panel.SegmentedControl;
 import net.doge.ui.widget.label.CustomLabel;
 import net.doge.ui.widget.panel.CustomPanel;
 import net.doge.ui.widget.textfield.CustomTextField;
@@ -24,7 +25,7 @@ final class DownloadSettingsPage {
     private final CustomComboBox<String> audioDownQualityComboBox = new CustomComboBox<>();
     private final CustomPanel videoDownQualityPanel = new CustomPanel();
     private final CustomLabel videoDownQualityLabel = new CustomLabel(I18n.getText("settings.videoDownloadQuality"));
-    private final CustomComboBox<String> videoDownQualityComboBox = new CustomComboBox<>();
+    private final SegmentedControl videoDownQualityOptions = new SegmentedControl(VideoQuality.NAMES);
     private final int maxConcurrentTaskCountLimit = ConfigValues.MAX_TASKS;
     private final CustomPanel maxConcurrentTaskCountPanel = new CustomPanel();
     private final CustomLabel maxConcurrentTaskCountLabel = CustomLabel.formatted("settings.maxConcurrentTaskCount", maxConcurrentTaskCountLimit);
@@ -34,7 +35,7 @@ final class DownloadSettingsPage {
     void build(SettingDialog dialog, SettingsPage page) {
         CustomBox quality = dialog.addCard(page, "settings.mediaQuality").rows;
         dialog.addComboRow(quality, audioDownQualityPanel, audioDownQualityLabel, audioDownQualityComboBox, AudioQuality.NAMES);
-        dialog.addComboRow(quality, videoDownQualityPanel, videoDownQualityLabel, videoDownQualityComboBox, VideoQuality.NAMES);
+        dialog.addSettingRow(quality, videoDownQualityPanel, videoDownQualityLabel, videoDownQualityOptions);
         maxConcurrentTaskCountTextField.setDocumentFilter(new LimitedDocumentFilter(1, maxConcurrentTaskCountLimit));
         dialog.addSettingRow(dialog.addCard(page, "settings.downloadTasks").rows, maxConcurrentTaskCountPanel,
                 maxConcurrentTaskCountLabel, maxConcurrentTaskCountTextField);
@@ -47,7 +48,7 @@ final class DownloadSettingsPage {
         autoDownloadLyricCheckBox.setSelected(downloadLyric);
         verbatimTimelineCheckBox.setSelected(verbatim);
         audioDownQualityComboBox.setSelectedIndex(AudioQuality.downQuality);
-        videoDownQualityComboBox.setSelectedIndex(VideoQuality.downQuality);
+        videoDownQualityOptions.setSelectedIndex(VideoQuality.downQuality);
         maxConcurrentTaskCountTextField.setText(String.valueOf(GlobalExecutors.downloadExecutor.getCorePoolSize()));
     }
 
@@ -65,7 +66,7 @@ final class DownloadSettingsPage {
 
     void apply(int concurrency) {
         AudioQuality.downQuality = audioDownQualityComboBox.getSelectedIndex();
-        VideoQuality.downQuality = videoDownQualityComboBox.getSelectedIndex();
+        VideoQuality.downQuality = videoDownQualityOptions.getSelectedIndex();
         GlobalExecutors.configureDownloads(concurrency);
     }
 }

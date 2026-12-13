@@ -3,7 +3,6 @@ package net.doge.sdk.service.music.search.impl.hotsearch;
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
 import net.doge.infra.http.HttpRequest;
-import net.doge.infra.http.HttpResponse;
 import net.doge.sdk.common.SdkCommon;
 
 import java.util.ArrayList;
@@ -48,11 +47,11 @@ public class KwHotSearchReq {
         params.put("rformat", "json");
         params.put("encoding", "utf8");
         params.put("tabid", 1);
-        HttpResponse resp = HttpRequest.get(HOT_SEARCH_KW_API)
+        String responseBody = HttpRequest.get(HOT_SEARCH_KW_API)
                 .queryParams(params)
-                .execute();
-        if (resp.isSuccessful()) {
-            JSONArray hotkeys = JSONObject.parseObject(resp.body()).getJSONArray("tagvalue");
+                .executeAsStrIfSuccessful();
+        if (responseBody != null) {
+            JSONArray hotkeys = JSONObject.parseObject(responseBody).getJSONArray("tagvalue");
             for (int i = 0, len = hotkeys.size(); i < len; i++) {
                 r.add(hotkeys.getJSONObject(i).getString("key"));
             }
@@ -71,11 +70,11 @@ public class KwHotSearchReq {
         Map<String, Object> params = new HashMap<>();
         params.put("key", "");
         params.put("httpsStatus", 1);
-        HttpResponse resp = SdkCommon.kwRequest(HOT_SEARCH_KW_WEB_API)
+        String responseBody = SdkCommon.kwRequest(HOT_SEARCH_KW_WEB_API)
                 .queryParams(params)
-                .execute();
-        if (resp.isSuccessful()) {
-            JSONArray hotkeys = JSONObject.parseObject(resp.body()).getJSONArray("data");
+                .executeAsStrIfSuccessful();
+        if (responseBody != null) {
+            JSONArray hotkeys = JSONObject.parseObject(responseBody).getJSONArray("data");
             for (int i = 0, len = hotkeys.size(); i < len; i++) {
                 r.add(hotkeys.getString(i));
             }

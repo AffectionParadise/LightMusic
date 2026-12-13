@@ -3,7 +3,7 @@ package net.doge.library.model;
 import lombok.Data;
 import net.doge.platform.Format;
 import net.doge.catalog.model.base.MusicResource;
-import net.doge.util.core.StringUtil;
+import net.doge.util.core.text.StringUtil;
 import net.doge.infra.io.FileUtil;
 
 import java.io.File;
@@ -90,7 +90,7 @@ public class AudioFile extends File implements MusicResource {
     }
 
     public String toLyricPath() {
-        return FileUtil.getPathWithoutSuffix(this) + "." + Format.LRC;
+        return FileUtil.replaceSuffix(this, Format.LRC).getPath();
     }
 
     public File toLmlFile() {
@@ -98,6 +98,6 @@ public class AudioFile extends File implements MusicResource {
     }
 
     public String toLmlPath() {
-        return FileUtil.getPathWithoutSuffix(this) + "." + Format.LML;
+        return FileUtil.replaceSuffix(this, Format.LML).getPath();
     }
 }

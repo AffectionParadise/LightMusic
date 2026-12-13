@@ -12,10 +12,11 @@ import net.doge.ui.widget.list.CustomList;
 import net.doge.ui.widget.list.ListAction;
 import net.doge.ui.widget.list.ListLayoutMetrics;
 import net.doge.ui.widget.list.renderer.base.ListCellView;
+import net.doge.util.core.math.MathUtil;
 
-import javax.accessibility.AccessibleContext;
 import java.awt.*;
 import java.io.File;
+import javax.accessibility.AccessibleContext;
 
 import static net.doge.infra.image.ScaleUtil.scale;
 
@@ -66,7 +67,7 @@ public class DownloadListRenderer extends ListCellView {
         int y = getHeight() / 2, top = c.stacked ? y - scale(13) : y, bottom = c.stacked ? y + scale(13) : y;
         NetResource source = task.getResource() instanceof NetResource ? (NetResource) task.getResource() : null;
         String state = TaskStatus.NAMES[task.getStatus()];
-        double value = task.isFinished() ? 100 : Math.max(0, Math.min(100, task.getPercent()));
+        double value = task.isFinished() ? 100 : MathUtil.clamp(task.getPercent(), 0, 100);
         button(g, c.icon, task.isFinished() && hover > .1f ? "player.play" : task.isMv() ? "media.video" : "media.track", 1);
         text(g, task.getName(), c.title.x, top, c.title.width, Fonts.NORMAL, 1);
         ThemeColors colors = ThemeManager.colors();
@@ -96,7 +97,7 @@ public class DownloadListRenderer extends ListCellView {
         ink(g, status, .92f);
         g.fillRoundRect(c.progress.x, bottom - h / 2, (int) (c.progress.width * value / 100), h, h, h);
         text(g, task.getTotal() > 0 || task.isFinished() ? Math.round(value) + "%" : "—", c.percent.x, bottom, c.percent.width, Fonts.NORMAL_TINY, .8f);
-        button(g, c.primary, task.isProcessing() ? "action.cancelTask" : task.isFinished() ? "action.locateFile" : "action.refresh", .75f + .25f * hover);
+        button(g, c.primary, task.isProcessing() ? "action.cancelTask" : task.isFinished() ? "action.locateFile" : "action.retryDownload", .75f + .25f * hover);
         button(g, c.more, "player.more", .64f + .36f * hover);
     }
 }

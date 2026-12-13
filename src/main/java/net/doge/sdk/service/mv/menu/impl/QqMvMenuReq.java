@@ -2,6 +2,7 @@ package net.doge.sdk.service.mv.menu.impl;
 
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
+import net.doge.catalog.model.ArtistCredits;
 import net.doge.catalog.model.NetMusicInfo;
 import net.doge.catalog.model.NetMvInfo;
 import net.doge.catalog.query.CommonResult;
@@ -58,8 +59,9 @@ public class QqMvMenuReq {
 
             String mvId = mvJson.getString("vid");
             String mvName = mvJson.getString("title").trim();
-            String artistName = SdkUtil.parseArtist(mvJson);
-            String creatorId = SdkUtil.parseArtistId(mvJson);
+            ArtistCredits mvJsonCredits = SdkUtil.parseArtists(mvJson);
+            String artistName = mvJsonCredits.names;
+            String creatorId = mvJsonCredits.ids;
             String coverImgUrl = mvJson.getString("picurl");
             Long playCount = mvJson.getLong("playcnt");
 

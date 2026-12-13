@@ -9,8 +9,9 @@ import java.io.InputStream;
 /**
  * HTTP 响应封装
  */
-public class HttpResponse {
+public class HttpResponse implements AutoCloseable {
     private final Response response;
+    private boolean closed;
 
     // 私有构造
     private HttpResponse(Response response) {
@@ -37,7 +38,10 @@ public class HttpResponse {
     }
 
     // 关闭
-    public void close() {
+    @Override
+    public synchronized void close() {
+        if (closed) return;
+        closed = true;
         response.close();
     }
 

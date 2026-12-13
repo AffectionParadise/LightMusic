@@ -114,7 +114,9 @@ public final class NavigationButton extends BaseButton implements ExtendedOpacit
                 canvas.setColor(getBackground());
                 int radius = ScaleUtil.scale(8);
                 int gap = ScaleUtil.scale(2);
-                canvas.fillRoundRect(0, gap, getWidth(), getHeight() - 2 * gap, radius, radius);
+                if (Math.abs(getWidth() - getHeight()) <= 1)
+                    CustomButton.paintMask(canvas, getWidth(), getHeight(), radius);
+                else canvas.fillRoundRect(0, gap, getWidth(), getHeight() - 2 * gap, radius, radius);
             }
         }
         float brightness = underline ? Math.max(progress, 0.35f * hoverProgress) : progress;

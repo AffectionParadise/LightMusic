@@ -9,6 +9,7 @@ import net.doge.catalog.source.NetResourceSource;
 import net.doge.infra.http.HttpRequest;
 import net.doge.sdk.common.concurrent.SdkTasks;
 import net.doge.sdk.util.SdkUtil;
+import net.doge.sdk.util.TrackCover;
 
 import java.awt.image.BufferedImage;
 import java.util.ArrayList;
@@ -57,11 +58,13 @@ public class MeMusicMenuReq {
 
             String songId = songJson.getString("id");
             String songName = songJson.getString("soundstr");
+            String albumThumbUrl = TrackCover.first(songJson, "front_cover", "cover");
 
             NetMusicInfo musicInfo = new NetMusicInfo();
             musicInfo.setSource(NetResourceSource.ME);
             musicInfo.setId(songId);
             musicInfo.setName(songName);
+            musicInfo.setAlbumThumbUrl(albumThumbUrl);
 
             res.add(musicInfo);
         }

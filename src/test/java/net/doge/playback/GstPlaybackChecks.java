@@ -1,5 +1,7 @@
 package net.doge.playback;
 
+import net.doge.playback.audio.SpectrumConstants;
+import net.doge.playback.audio.SpectrumFrame;
 import net.doge.playback.engine.gstreamer.GstMediaSession;
 
 import javax.sound.sampled.AudioFileFormat;
@@ -51,7 +53,20 @@ public final class GstPlaybackChecks {
             double rate = (session.getPositionSeconds() - position) * 1e9 / (System.nanoTime() - start);
             System.out.printf("Speed %.2f, measured %.2f%n", speed, rate);
             if (!Double.isFinite(rate) || Math.abs(rate - speed) > .25) throw new AssertionError("Incorrect speed");
+            if (session.supportsSpectrum()) {
+                until(() -> session.lastSpectrum() != null, "spectrum frame");
+                SpectrumFrame frame = session.lastSpectrum();
+                if (frame.rate <= 0 || frame.magnitudes().length != SpectrumConstants.NUM_BANDS
+                        || frame.generation != session.spectrumGeneration())
+                    throw new AssertionError("Invalid spectrum frame");
+                binding.seek(3);
+                until(() -> frame.generation != session.spectrumGeneration(), "spectrum generation after seek");
+                until(() -> session.lastSpectrum() != null && session.lastSpectrum().generation != frame.generation,
+                        "new spectrum after seek");
+                System.out.printf("Spectrum sample rate %d Hz%n", frame.rate);
+            }
             session.pause();
+            if (session.lastSpectrum() != null) throw new AssertionError("Stale spectrum after pause");
             until(() -> !session.isPlaying(), "pause");
         }
     }

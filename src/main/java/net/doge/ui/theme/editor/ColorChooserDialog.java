@@ -1,15 +1,15 @@
 package net.doge.ui.theme.editor;
 
-import net.doge.ui.theme.ThemeIcon;
-
 import lombok.Getter;
-import net.doge.ui.typography.Fonts;
-import net.doge.ui.shell.MainFrame;
+import net.doge.infra.image.GraphicsUtil;
 import net.doge.ui.core.dimension.HDDimension;
 import net.doge.ui.core.layout.HDFlowLayout;
+import net.doge.ui.shell.MainFrame;
 import net.doge.ui.theme.*;
+import net.doge.ui.theme.ThemeIcon;
 import net.doge.ui.theme.color.ColorContrast;
 import net.doge.ui.theme.color.ColorSelection;
+import net.doge.ui.typography.Fonts;
 import net.doge.ui.widget.border.HDEmptyBorder;
 import net.doge.ui.widget.button.DialogButton;
 import net.doge.ui.widget.dialog.base.AbstractTitledDialog;
@@ -21,12 +21,13 @@ import net.doge.ui.widget.slider.CustomSlider;
 import net.doge.ui.widget.slider.ui.ColorSliderUI;
 import net.doge.ui.widget.textfield.CustomTextField;
 import net.doge.ui.widget.textfield.filter.LimitedDocumentFilter;
+import net.doge.util.core.math.MathUtil;
 
+import java.awt.*;
+import java.awt.event.*;
 import javax.swing.*;
 import javax.swing.event.DocumentEvent;
 import javax.swing.event.DocumentListener;
-import java.awt.*;
-import java.awt.event.*;
 
 import static net.doge.i18n.I18n.getText;
 import static net.doge.infra.image.ScaleUtil.scale;
@@ -326,7 +327,7 @@ public class ColorChooserDialog extends AbstractTitledDialog<MainFrame> implemen
         }
 
         private void moveTo(float s, float v) {
-            selection.setHsv(selection.hue(), Math.max(0, Math.min(100, s)), Math.max(0, Math.min(100, v)));
+            selection.setHsv(selection.hue(), MathUtil.clamp(s, 0, 100), MathUtil.clamp(v, 0, 100));
             sync(null);
         }
 
@@ -372,7 +373,7 @@ public class ColorChooserDialog extends AbstractTitledDialog<MainFrame> implemen
 
         @Override
         public void paintComponent(Graphics graphics) {
-            Graphics2D g = (Graphics2D) graphics.create();
+            Graphics2D g = GraphicsUtil.text(graphics.create());
             try {
                 int w = getWidth(), h = getHeight(), arc = scale(12);
                 g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);

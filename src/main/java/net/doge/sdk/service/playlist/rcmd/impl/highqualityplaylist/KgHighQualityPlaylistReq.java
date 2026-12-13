@@ -15,7 +15,7 @@ import net.doge.sdk.provider.kg.KgReqBuilder;
 import net.doge.sdk.provider.kg.KgReqOptEnum;
 import net.doge.sdk.provider.kg.KgReqOptsBuilder;
 import net.doge.sdk.util.SdkUtil;
-import net.doge.util.core.StringUtil;
+import net.doge.util.core.text.StringUtil;
 import net.doge.util.core.json.JsonUtil;
 import net.doge.util.core.text.LangUtil;
 

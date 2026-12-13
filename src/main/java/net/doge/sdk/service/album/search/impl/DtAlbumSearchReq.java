@@ -6,7 +6,6 @@ import net.doge.catalog.model.NetAlbumInfo;
 import net.doge.catalog.query.CommonResult;
 import net.doge.catalog.source.NetResourceSource;
 import net.doge.infra.http.HttpRequest;
-import net.doge.infra.http.HttpResponse;
 import net.doge.sdk.common.concurrent.SdkTasks;
 import net.doge.sdk.util.SdkUtil;
 import net.doge.util.core.time.TimeUtil;
@@ -51,10 +50,9 @@ public class DtAlbumSearchReq {
         params.put("type", "album");
         params.put("_type", "");
         params.put("_", System.currentTimeMillis());
-        HttpResponse resp = HttpRequest.get(SEARCH_ALBUM_DT_API)
+        String albumInfoBody = HttpRequest.get(SEARCH_ALBUM_DT_API)
                 .queryParams(params)
-                .execute();
-        String albumInfoBody = resp.body();
+                .executeAsStr();
         JSONObject albumInfoJson = JSONObject.parseObject(albumInfoBody);
         JSONObject data = albumInfoJson.getJSONObject("data");
         t = data.getIntValue("total");
@@ -104,10 +102,9 @@ public class DtAlbumSearchReq {
         params.put("type", "feed");
         params.put("_type", "");
         params.put("_", System.currentTimeMillis());
-        HttpResponse resp = HttpRequest.get(SEARCH_ALBUM_DT_API_2)
+        String albumInfoBody = HttpRequest.get(SEARCH_ALBUM_DT_API_2)
                 .queryParams(params)
-                .execute();
-        String albumInfoBody = resp.body();
+                .executeAsStr();
         JSONObject albumInfoJson = JSONObject.parseObject(albumInfoBody);
         JSONObject data = albumInfoJson.getJSONObject("data");
         t = data.getIntValue("total");

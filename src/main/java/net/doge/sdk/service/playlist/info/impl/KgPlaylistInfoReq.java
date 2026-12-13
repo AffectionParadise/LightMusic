@@ -2,6 +2,7 @@ package net.doge.sdk.service.playlist.info.impl;
 
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
+import net.doge.catalog.model.ArtistCredits;
 import net.doge.catalog.model.NetMusicInfo;
 import net.doge.catalog.model.NetPlaylistInfo;
 import net.doge.catalog.query.CommonResult;
@@ -12,6 +13,7 @@ import net.doge.sdk.common.concurrent.SdkTasks;
 import net.doge.sdk.provider.kg.KgReqOptEnum;
 import net.doge.sdk.provider.kg.KgReqOptsBuilder;
 import net.doge.sdk.util.SdkUtil;
+import net.doge.sdk.util.TrackCover;
 import net.doge.util.core.json.JsonUtil;
 
 import java.awt.image.BufferedImage;
@@ -133,14 +135,15 @@ public class KgPlaylistInfoReq {
         JSONArray songArray = data.getJSONArray("info");
         for (int i = 0, len = songArray.size(); i < len; i++) {
             JSONObject songJson = songArray.getJSONObject(i);
-            JSONObject albumJson = songJson.getJSONObject("albuminfo");
+            JSONObject albumJson = SdkUtil.optionalObject(songJson, "albuminfo");
             JSONArray relateGoods = songJson.getJSONArray("relate_goods");
 
             String hash = songJson.getString("hash");
             String songId = songJson.getString("mixsongid");
             String name = songJson.getString("name");
-            String artist = SdkUtil.parseArtist(songJson);
-            String artistId = SdkUtil.parseArtistId(songJson);
+            ArtistCredits songJsonCredits = SdkUtil.parseArtists(songJson);
+            String artist = songJsonCredits.names;
+            String artistId = songJsonCredits.ids;
             String albumName = albumJson.getString("name");
             String albumId = albumJson.getString("id");
             Double duration = songJson.getDouble("timelen") / 1000;
@@ -150,6 +153,7 @@ public class KgPlaylistInfoReq {
             else if (JsonUtil.hasObject(relateGoods, "level", 5)) qualityType = AudioQuality.SQ;
             else if (JsonUtil.hasObject(relateGoods, "level", 4)) qualityType = AudioQuality.HQ;
             else if (JsonUtil.hasObject(relateGoods, "level", 2)) qualityType = AudioQuality.LQ;
+            String albumThumbUrl = TrackCover.kugou(songJson);
 
             NetMusicInfo musicInfo = new NetMusicInfo();
             musicInfo.setSource(NetResourceSource.KG);
@@ -160,6 +164,7 @@ public class KgPlaylistInfoReq {
             musicInfo.setArtistId(artistId);
             musicInfo.setAlbumName(albumName);
             musicInfo.setAlbumId(albumId);
+            musicInfo.setAlbumThumbUrl(albumThumbUrl);
             musicInfo.setDuration(duration);
             musicInfo.setMvId(mvId);
             musicInfo.setQualityType(qualityType);

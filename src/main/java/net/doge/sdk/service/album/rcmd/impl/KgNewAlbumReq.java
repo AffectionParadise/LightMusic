@@ -2,6 +2,7 @@ package net.doge.sdk.service.album.rcmd.impl;
 
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
+import net.doge.catalog.model.ArtistCredits;
 import net.doge.sdk.common.concurrent.SdkTasks;
 import net.doge.catalog.source.NetResourceSource;
 import net.doge.catalog.tag.TagModule;
@@ -14,7 +15,7 @@ import net.doge.catalog.query.CommonResult;
 import net.doge.sdk.provider.kg.KgReqOptEnum;
 import net.doge.sdk.provider.kg.KgReqOptsBuilder;
 import net.doge.sdk.util.SdkUtil;
-import net.doge.util.core.StringUtil;
+import net.doge.util.core.text.StringUtil;
 
 import java.awt.image.BufferedImage;
 import java.util.ArrayList;
@@ -61,8 +62,9 @@ public class KgNewAlbumReq {
 
                 String albumId = albumJson.getString("albumid");
                 String albumName = albumJson.getString("albumname");
-                String artist = albumJson.getString("singername");
-                String artistId = albumJson.getString("singerid");
+                ArtistCredits albumJsonCredits = SdkUtil.parseArtists(albumJson);
+                String artist = albumJsonCredits.names;
+                String artistId = albumJsonCredits.ids;
                 String publishTime = albumJson.getString("publishtime").split(" ")[0];
                 Integer songNum = albumJson.getIntValue("songcount");
                 String coverImgThumbUrl = albumJson.getString("imgurl").replace("/{size}", "");
@@ -110,7 +112,9 @@ public class KgNewAlbumReq {
 
                 String albumId = base.getString("album_id");
                 String albumName = base.getString("album_name");
-                String artist = base.getString("author_name");
+                ArtistCredits credits = SdkUtil.parseArtists(base);
+                String artist = credits.names.isEmpty() ? base.getString("author_name") : credits.names;
+                String artistId = credits.ids;
                 String publishTime = base.getString("publish_date");
                 String coverImgThumbUrl = base.getString("cover").replace("/{size}", "");
 
@@ -119,6 +123,7 @@ public class KgNewAlbumReq {
                 albumInfo.setId(albumId);
                 albumInfo.setName(albumName);
                 albumInfo.setArtist(artist);
+                albumInfo.setArtistId(artistId);
                 albumInfo.setCoverImgThumbUrl(coverImgThumbUrl);
                 albumInfo.setPublishTime(publishTime);
                 SdkTasks.loadImage(() -> {

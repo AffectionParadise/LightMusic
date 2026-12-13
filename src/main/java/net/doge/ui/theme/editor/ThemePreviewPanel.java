@@ -1,5 +1,6 @@
 package net.doge.ui.theme.editor;
 
+import net.doge.infra.image.GraphicsUtil;
 import net.doge.infra.image.ScaleUtil;
 import net.doge.ui.theme.ThemeColors;
 import net.doge.ui.theme.color.ColorContrast;
@@ -26,7 +27,7 @@ public final class ThemePreviewPanel extends CustomPanel {
     @Override
     public void paintComponent(Graphics graphics) {
         if (colors == null) return;
-        Graphics2D g = (Graphics2D) graphics.create();
+        Graphics2D g = GraphicsUtil.text(graphics.create());
         try {
             g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
             g.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BILINEAR);

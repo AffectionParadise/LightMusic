@@ -21,5 +21,6 @@ public final class LyricKeys {
     // 桌面歌词字体大小
     public static final String DESKTOP_LYRIC_FONT_SIZE = "desktopLyricFontSize";
     // 歌词类型
+    public static final String DESKTOP_VIEW = "desktopLyricView";
     public static final String LYRIC_TYPE = "lyricType";
 }

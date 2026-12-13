@@ -2,7 +2,7 @@ package net.doge.sdk.service.music.search;
 
 import net.doge.sdk.common.concurrent.MultiListCallableExecutor;
 import net.doge.sdk.service.music.search.impl.searchsuggestion.*;
-import net.doge.util.core.StringUtil;
+import net.doge.util.core.text.StringUtil;
 
 import java.util.LinkedHashSet;
 import java.util.Set;

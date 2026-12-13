@@ -2,12 +2,13 @@ package net.doge.ui.catalog.detail;
 
 import net.doge.catalog.model.NetMusicInfo;
 import net.doge.catalog.model.base.NetResource;
+import net.doge.util.core.text.StringUtil;
 
-import javax.swing.*;
 import java.awt.*;
 import java.util.*;
 import java.util.List;
 import java.util.Queue;
+import javax.swing.*;
 
 // 各入口独立保留浏览记录。历史只保存资源、结果快照和定位数据，不持有窗口或 Swing 模型。
 final class ResourceHistory {
@@ -86,7 +87,7 @@ final class ResourceHistory {
         // 资源 ID 缺失时只能用同一实例恢复，避免把无关项目配对。
         private static Object key(NetResource item, Map<NetResource, Object> anonymous) {
             String id = item.getId();
-            return id == null || id.isEmpty() ? anonymous.computeIfAbsent(item, k -> new Object()) : Arrays.asList(item.getClass(), item.getSource(), id);
+            return StringUtil.isEmpty(id) ? anonymous.computeIfAbsent(item, k -> new Object()) : Arrays.asList(item.getClass(), item.getSource(), id);
         }
 
         private static int[] indices(List<? extends NetResource> before, List<? extends NetResource> after) {
@@ -137,7 +138,7 @@ final class ResourceHistory {
         final EnumMap<Section, State> sections = new EnumMap<>(Section.class);
         Section section = Section.SONGS;
         int order;
-        boolean expanded;
+        boolean expanded, fromCard;
         volatile boolean metadataLoaded;
 
         Entry(NetResource item, int order) {

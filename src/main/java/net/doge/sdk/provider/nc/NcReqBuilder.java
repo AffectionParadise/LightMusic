@@ -1,7 +1,7 @@
 package net.doge.sdk.provider.nc;
 
 import net.doge.util.core.RandomUtil;
-import net.doge.util.core.array.ArrayUtil;
+import net.doge.util.core.collection.ArrayUtil;
 import net.doge.util.core.crypto.CryptoUtil;
 import net.doge.infra.http.HttpRequest;
 import net.doge.infra.http.constant.Header;

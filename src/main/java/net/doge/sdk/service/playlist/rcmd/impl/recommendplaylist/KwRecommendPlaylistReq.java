@@ -6,7 +6,6 @@ import net.doge.catalog.model.NetPlaylistInfo;
 import net.doge.catalog.query.CommonResult;
 import net.doge.catalog.source.NetResourceSource;
 import net.doge.infra.http.HttpRequest;
-import net.doge.infra.http.HttpResponse;
 import net.doge.sdk.common.SdkCommon;
 import net.doge.sdk.common.concurrent.SdkTasks;
 import net.doge.sdk.util.SdkUtil;
@@ -44,11 +43,10 @@ public class KwRecommendPlaylistReq {
         Map<String, Object> params = new HashMap<>();
         params.put("loginUid", 0);
         params.put("httpsStatus", 1);
-        HttpResponse resp = SdkCommon.kwRequest(RECOMMEND_PLAYLIST_KW_API)
+        String playlistInfoBody = SdkCommon.kwRequest(RECOMMEND_PLAYLIST_KW_API)
                 .queryParams(params)
-                .execute();
-        if (resp.isSuccessful()) {
-            String playlistInfoBody = resp.body();
+                .executeAsStrIfSuccessful();
+        if (playlistInfoBody != null) {
             JSONObject playlistInfoJson = JSONObject.parseObject(playlistInfoBody);
             JSONArray playlistArray = playlistInfoJson.getJSONObject("data").getJSONArray("list");
             t = playlistArray.size();
@@ -92,11 +90,10 @@ public class KwRecommendPlaylistReq {
         params.put("pn", page);
         params.put("rn", limit);
         params.put("order", "new");
-        HttpResponse resp = HttpRequest.get(NEW_PLAYLIST_KW_API)
+        String playlistInfoBody = HttpRequest.get(NEW_PLAYLIST_KW_API)
                 .queryParams(params)
-                .execute();
-        if (resp.isSuccessful()) {
-            String playlistInfoBody = resp.body();
+                .executeAsStrIfSuccessful();
+        if (playlistInfoBody != null) {
             JSONObject playlistInfoJson = JSONObject.parseObject(playlistInfoBody);
             JSONObject data = playlistInfoJson.getJSONObject("data");
             t = data.getIntValue("total");

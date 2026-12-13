@@ -8,11 +8,10 @@ import net.doge.catalog.source.NetResourceSource;
 import net.doge.catalog.tag.TagModule;
 import net.doge.catalog.tag.TagTable;
 import net.doge.catalog.tag.Tags;
-import net.doge.infra.http.HttpResponse;
 import net.doge.sdk.common.SdkCommon;
 import net.doge.sdk.common.concurrent.SdkTasks;
 import net.doge.sdk.util.SdkUtil;
-import net.doge.util.core.StringUtil;
+import net.doge.util.core.text.StringUtil;
 import net.doge.util.core.json.JsonUtil;
 
 import java.awt.image.BufferedImage;
@@ -48,9 +47,8 @@ public class QiArtistListReq {
         Map<String, Object> params = new TreeMap<>();
         params.put("pageSize", 12);
         params.put("type", "song");
-        HttpResponse resp = SdkCommon.qiRequest(REC_ARTISTS_LIST_QI_API, params)
-                .execute();
-        String artistInfoBody = resp.body();
+        String artistInfoBody = SdkCommon.qiRequest(REC_ARTISTS_LIST_QI_API, params)
+                .executeAsStr();
         JSONObject artistInfoJson = JSONObject.parseObject(artistInfoBody);
         JSONArray dataArray = artistInfoJson.getJSONArray("data");
         JSONObject data = JsonUtil.findObject(dataArray, "type", "artist");

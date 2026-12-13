@@ -5,9 +5,9 @@ import net.doge.catalog.model.NetMusicInfo;
 import net.doge.infra.http.HttpRequest;
 import net.doge.lyrics.LyricPattern;
 import net.doge.sdk.service.music.info.impl.musicinfo.lyric.mg.decoder.MrcDecoder;
-import net.doge.util.core.RegexUtil;
-import net.doge.util.core.StringUtil;
-import net.doge.util.core.array.ArrayUtil;
+import net.doge.util.core.text.RegexUtil;
+import net.doge.util.core.text.StringUtil;
+import net.doge.util.core.collection.ArrayUtil;
 import net.doge.util.media.DurationUtil;
 
 import java.util.HashMap;

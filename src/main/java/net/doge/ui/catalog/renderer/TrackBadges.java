@@ -10,6 +10,7 @@ import net.doge.library.model.AudioFile;
 import net.doge.platform.Format;
 import net.doge.playback.AudioQuality;
 import net.doge.ui.theme.ThemeManager;
+import net.doge.util.core.text.StringUtil;
 
 import java.awt.*;
 import java.awt.image.BufferedImage;
@@ -65,7 +66,7 @@ public final class TrackBadges {
     // 标签尚未读取时使用本地文件后缀。音质始终由独立的质量字段提供。
     static String fileFormat(AudioFile file) {
         String format = file.getFormat();
-        return format == null || format.isEmpty() ? FileUtil.getSuffix(file) : format;
+        return StringUtil.isEmpty(format) ? FileUtil.getSuffix(file) : format;
     }
 
     // 只允许资源清单中的键，历史任务的未知格式使用通用标记。
@@ -81,6 +82,11 @@ public final class TrackBadges {
     }
 
     // 紧凑行与双行共用相同的顺序，空间不足时整枚隐藏。
+    // 窄列表的歌手热点从最后一个徽标之后开始，与实际绘制共用宽度规则。
+    static int detailStart(NetMusicInfo track, int left, int width) {
+        return paint(null, track, null, left, 0, width);
+    }
+
     static int paint(Graphics2D g, NetMusicInfo track, AudioFile file, int left, int center, int width) {
         int right = left + width;
         int x = badge(g, source(track), left, center, right);
@@ -111,7 +117,7 @@ public final class TrackBadges {
         if (key == null || x >= right) return x;
         BufferedImage image = image(key);
         if (x + image.getWidth() > right) return x;
-        g.drawImage(image, x, center - image.getHeight() / 2, null);
+        if (g != null) g.drawImage(image, x, center - image.getHeight() / 2, null);
         return x + image.getWidth() + scale(5);
     }
 }

@@ -1,13 +1,13 @@
 package net.doge.sdk.service.music.info.impl.musicinfo;
 
 import com.alibaba.fastjson2.JSONObject;
+import net.doge.catalog.model.ArtistCredits;
 import net.doge.catalog.model.NetMusicInfo;
 import net.doge.infra.http.HttpRequest;
-import net.doge.sdk.common.concurrent.SdkTasks;
 import net.doge.sdk.service.music.info.impl.musicinfo.lyric.qs.QsLyricReq;
 import net.doge.sdk.util.SdkUtil;
+import net.doge.sdk.util.TrackCover;
 
-import java.awt.image.BufferedImage;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -38,21 +38,21 @@ public class QsMusicInfoReq {
                 .queryParams(params)
                 .executeAsStr();
         JSONObject songJson = JSONObject.parseObject(songBody).getJSONObject("seo_track").getJSONObject("track");
-        JSONObject albumJson = songJson.getJSONObject("album");
+        JSONObject albumJson = SdkUtil.optionalObject(songJson, "album");
 
-        if (!musicInfo.hasDuration()) musicInfo.setDuration(songJson.getDouble("duration") / 1000);
-        if (!musicInfo.hasArtist()) musicInfo.setArtist(SdkUtil.parseArtist(songJson));
-        if (!musicInfo.hasArtistId()) musicInfo.setArtistId(SdkUtil.parseArtistId(songJson));
-        if (!musicInfo.hasAlbumName()) musicInfo.setAlbumName(albumJson.getString("name"));
-        if (!musicInfo.hasAlbumId()) musicInfo.setAlbumId(albumJson.getString("id"));
-        if (!musicInfo.hasAlbumImage()) {
-            SdkTasks.loadImage(() -> {
-                String coverImgUrl = SdkUtil.parseQsCoverImgUrl(albumJson);
-                BufferedImage albumImage = SdkUtil.getImageFromUrl(coverImgUrl);
-                musicInfo.cacheAlbumImage(albumImage);
-                musicInfo.callback();
-            });
+        if (!musicInfo.hasDuration()) {
+            double duration = songJson.getDoubleValue("duration") / 1000;
+            musicInfo.setDuration(duration);
         }
+        ArtistCredits credits = SdkUtil.parseArtists(songJson);
+        musicInfo.mergeArtistCredits(credits);
+        String albumName = albumJson.getString("name");
+        if (!musicInfo.hasAlbumName()) musicInfo.setAlbumName(albumName);
+        String albumId = albumJson.getString("id");
+        if (!musicInfo.hasAlbumId()) musicInfo.setAlbumId(albumId);
+        String albumThumbUrl = TrackCover.qishui(albumJson);
+        if (albumThumbUrl == null) albumThumbUrl = TrackCover.qishui(songJson);
+        TrackCover.load(musicInfo, albumThumbUrl, SdkUtil.parseQsCoverImgUrl(albumJson));
     }
 
     /**

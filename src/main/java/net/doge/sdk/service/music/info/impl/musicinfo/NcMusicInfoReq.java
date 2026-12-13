@@ -2,17 +2,17 @@ package net.doge.sdk.service.music.info.impl.musicinfo;
 
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
+import net.doge.catalog.model.ArtistCredits;
 import net.doge.catalog.model.NetMusicInfo;
 import net.doge.infra.http.constant.Method;
 import net.doge.sdk.common.SdkCommon;
-import net.doge.sdk.common.concurrent.SdkTasks;
 import net.doge.sdk.provider.nc.NcReqOptEnum;
 import net.doge.sdk.provider.nc.NcReqOptsBuilder;
 import net.doge.sdk.service.music.info.impl.musicinfo.lyric.nc.NcLyricReq;
 import net.doge.sdk.util.SdkUtil;
+import net.doge.sdk.util.TrackCover;
 import net.doge.util.core.json.JsonUtil;
 
-import java.awt.image.BufferedImage;
 import java.util.Map;
 
 public class NcMusicInfoReq {
@@ -43,21 +43,23 @@ public class NcMusicInfoReq {
             String songBody = SdkCommon.ncRequest(Method.POST, PROGRAM_DETAIL_NC_API, String.format("{\"id\":\"%s\"}", musicInfo.getProgramId()), options)
                     .executeAsStr();
             JSONObject songJson = JSONObject.parseObject(songBody).getJSONObject("program");
-            JSONObject dj = songJson.getJSONObject("dj");
+            JSONObject dj = SdkUtil.optionalObject(songJson, "dj");
+            JSONObject radioJson = SdkUtil.optionalObject(songJson, "radio");
 
-            if (!musicInfo.hasDuration()) musicInfo.setDuration(songJson.getDouble("duration") / 1000);
-            if (!musicInfo.hasArtist()) musicInfo.setArtist(dj.getString("nickname"));
-            if (!musicInfo.hasArtistId()) musicInfo.setArtistId(dj.getString("userId"));
-            if (!musicInfo.hasAlbumName())
-                musicInfo.setAlbumName(songJson.getJSONObject("radio").getString("name"));
-            if (!musicInfo.hasAlbumId()) musicInfo.setAlbumId(songJson.getJSONObject("radio").getString("id"));
-            if (!musicInfo.hasAlbumImage()) {
-                SdkTasks.loadImage(() -> {
-                    BufferedImage albumImage = SdkUtil.getImageFromUrl(songJson.getString("coverUrl"));
-                    musicInfo.cacheAlbumImage(albumImage);
-                    musicInfo.callback();
-                });
+            if (!musicInfo.hasDuration()) {
+                double duration = songJson.getDoubleValue("duration") / 1000;
+                musicInfo.setDuration(duration);
             }
+            String artist = dj.getString("nickname");
+            if (!musicInfo.hasArtist()) musicInfo.setArtist(artist);
+            String artistId = dj.getString("userId");
+            if (!musicInfo.hasArtistId()) musicInfo.setArtistId(artistId);
+            String albumName = radioJson.getString("name");
+            if (!musicInfo.hasAlbumName()) musicInfo.setAlbumName(albumName);
+            String albumId = radioJson.getString("id");
+            if (!musicInfo.hasAlbumId()) musicInfo.setAlbumId(albumId);
+            String albumThumbUrl = TrackCover.neteaseProgram(songJson, radioJson);
+            TrackCover.load(musicInfo, albumThumbUrl);
         } else {
             Map<NcReqOptEnum, String> options = NcReqOptsBuilder.weapi();
             String songBody = SdkCommon.ncRequest(Method.POST, SONG_DETAIL_NC_API, String.format("{\"c\":\"[{'id':'%s'}]\"}", id), options)
@@ -65,20 +67,20 @@ public class NcMusicInfoReq {
             JSONArray array = JSONObject.parseObject(songBody).getJSONArray("songs");
             if (JsonUtil.isEmpty(array)) return;
             JSONObject songJson = array.getJSONObject(0);
-            JSONObject albumJson = songJson.getJSONObject("al");
+            JSONObject albumJson = SdkUtil.optionalObject(songJson, "al");
 
-            if (!musicInfo.hasDuration()) musicInfo.setDuration(songJson.getDouble("dt") / 1000);
-            if (!musicInfo.hasArtist()) musicInfo.setArtist(SdkUtil.parseArtist(songJson));
-            if (!musicInfo.hasArtistId()) musicInfo.setArtistId(SdkUtil.parseArtistId(songJson));
-            if (!musicInfo.hasAlbumName()) musicInfo.setAlbumName(albumJson.getString("name"));
-            if (!musicInfo.hasAlbumId()) musicInfo.setAlbumId(albumJson.getString("id"));
-            if (!musicInfo.hasAlbumImage()) {
-                SdkTasks.loadImage(() -> {
-                    BufferedImage albumImage = SdkUtil.getImageFromUrl(albumJson.getString("picUrl"));
-                    musicInfo.cacheAlbumImage(albumImage);
-                    musicInfo.callback();
-                });
+            if (!musicInfo.hasDuration()) {
+                double duration = songJson.getDoubleValue("dt") / 1000;
+                musicInfo.setDuration(duration);
             }
+            ArtistCredits credits = SdkUtil.parseArtists(songJson);
+            musicInfo.mergeArtistCredits(credits);
+            String albumName = albumJson.getString("name");
+            if (!musicInfo.hasAlbumName()) musicInfo.setAlbumName(albumName);
+            String albumId = albumJson.getString("id");
+            if (!musicInfo.hasAlbumId()) musicInfo.setAlbumId(albumId);
+            String albumThumbUrl = TrackCover.netease(songJson, albumJson);
+            TrackCover.load(musicInfo, albumThumbUrl);
         }
     }
 

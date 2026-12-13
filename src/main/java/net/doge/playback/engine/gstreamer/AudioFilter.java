@@ -80,7 +80,10 @@ final class AudioFilter implements AutoCloseable {
     private boolean tape;
     private double speed = 1;
 
+    final boolean hasSpectrum;
+
     AudioFilter(boolean spectrum, AudioOutputSettings output) {
+        hasSpectrum = spectrum && isAvailable("spectrum");
         bypassEffects = output.bypass;
         EnumSet<Feature> supported = EnumSet.noneOf(Feature.class);
         if (!bypassEffects) for (Feature feature : Feature.values()) {
@@ -94,7 +97,7 @@ final class AudioFilter implements AutoCloseable {
             effectsGraph(processing, supported);
             route(graph, "effects", processing.toString(), "active");
         }
-        if (spectrum) graph.append(" ! spectrum bands=").append(SpectrumConstants.NUM_BANDS)
+        if (hasSpectrum) graph.append(" ! spectrum bands=").append(SpectrumConstants.NUM_BANDS)
                 .append(" threshold=").append(SpectrumConstants.THRESHOLD)
                 .append(" interval=").append(Math.round(SpectrumConstants.UPDATE_INTERVAL * SECOND));
         bin = Gst.parseBinFromDescription(graph.toString(), true);

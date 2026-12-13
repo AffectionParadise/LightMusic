@@ -93,7 +93,7 @@ public class CryptoUtil {
      */
     public static String hmacSha256Base64Url(String data, String key) {
         byte[] hmac = hmacSha256(data.getBytes(StandardCharsets.UTF_8), key.getBytes(StandardCharsets.UTF_8));
-        return Base64.encodeUrlSafe(hmac);
+        return hmac == null ? null : Base64.encodeUrlSafe(hmac);
     }
 
     /**
@@ -268,6 +268,7 @@ public class CryptoUtil {
      * @param key
      */
     public static void xorCipher(byte[] data, byte[] key) {
+        if (key == null || key.length == 0) throw new IllegalArgumentException("Empty XOR key");
         for (int i = 0, dataLen = data.length, keyLen = key.length; i < dataLen; i++)
             data[i] ^= key[i % keyLen];
     }
@@ -304,6 +305,7 @@ public class CryptoUtil {
      * @return
      */
     public static byte[] decompress(byte[] data) {
+        if (data == null) return null;
         Inflater inflater = new Inflater();
         inflater.setInput(data);
         byte[] buffer = new byte[1024];

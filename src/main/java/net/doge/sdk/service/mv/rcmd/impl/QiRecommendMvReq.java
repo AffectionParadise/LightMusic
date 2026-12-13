@@ -2,6 +2,7 @@ package net.doge.sdk.service.mv.rcmd.impl;
 
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
+import net.doge.catalog.model.ArtistCredits;
 import net.doge.catalog.model.NetMvInfo;
 import net.doge.catalog.query.CommonResult;
 import net.doge.catalog.source.NetResourceSource;
@@ -51,8 +52,9 @@ public class QiRecommendMvReq {
 
             String mvId = mvJson.getString("assetCode");
             String mvName = mvJson.getString("title").trim();
-            String artistName = SdkUtil.parseArtist(mvJson);
-            String creatorId = SdkUtil.parseArtistId(mvJson);
+            ArtistCredits mvJsonCredits = SdkUtil.parseArtists(mvJson);
+            String artistName = mvJsonCredits.names;
+            String creatorId = mvJsonCredits.ids;
             Long playCount = mvJson.getLong("playnum");
             String coverImgUrl = mvJson.getString("pic");
             Double duration = mvJson.getDouble("duration") / 1000;

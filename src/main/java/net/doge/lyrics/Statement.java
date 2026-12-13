@@ -1,7 +1,7 @@
 package net.doge.lyrics;
 
 import lombok.Data;
-import net.doge.util.core.StringUtil;
+import net.doge.util.core.text.StringUtil;
 import org.jetbrains.annotations.NotNull;
 
 /**

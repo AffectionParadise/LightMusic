@@ -32,7 +32,7 @@ public class GaussianBlurHelper {
         int width = source.getWidth();
         int height = source.getHeight();
         boolean hasAlpha = source.getColorModel().hasAlpha();
-        int[] sourcePixels = source.getRGB(0, 0, width, height, null, 0, width);
+        int[] sourcePixels = ImageUtil.toPixels(source, 0, 0, width, height);
 
         //零半径调用仍然不会修改原图，并返回一个脱离原图的独立图像
         if (radius == 0 || width == 1 && height == 1) {

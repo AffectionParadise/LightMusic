@@ -2,7 +2,7 @@ package net.doge.sdk.service.motto;
 
 import com.alibaba.fastjson2.JSONObject;
 import net.doge.infra.http.HttpRequest;
-import net.doge.util.core.StringUtil;
+import net.doge.util.core.text.StringUtil;
 
 import java.util.Arrays;
 import java.util.HashMap;

@@ -6,7 +6,7 @@ import net.doge.playback.AudioQuality;
 import net.doge.sdk.common.SdkCommon;
 import net.doge.sdk.provider.fs.FsReqOptEnum;
 import net.doge.sdk.provider.fs.FsReqOptsBuilder;
-import net.doge.util.core.StringUtil;
+import net.doge.util.core.text.StringUtil;
 
 import java.util.Map;
 import java.util.TreeMap;

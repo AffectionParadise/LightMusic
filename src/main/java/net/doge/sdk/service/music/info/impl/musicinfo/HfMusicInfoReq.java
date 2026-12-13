@@ -4,10 +4,9 @@ import com.alibaba.fastjson2.JSONObject;
 import net.doge.catalog.model.NetMusicInfo;
 import net.doge.infra.http.HttpRequest;
 import net.doge.sdk.common.SdkCommon;
-import net.doge.sdk.common.concurrent.SdkTasks;
-import net.doge.sdk.util.SdkUtil;
-import net.doge.util.core.RegexUtil;
-import net.doge.util.core.StringUtil;
+import net.doge.sdk.util.TrackCover;
+import net.doge.util.core.text.RegexUtil;
+import net.doge.util.core.text.StringUtil;
 import org.jsoup.Jsoup;
 import org.jsoup.nodes.Document;
 import org.jsoup.nodes.Element;
@@ -15,7 +14,6 @@ import org.jsoup.nodes.Node;
 import org.jsoup.nodes.TextNode;
 import org.jsoup.select.Elements;
 
-import java.awt.image.BufferedImage;
 import java.util.List;
 
 public class HfMusicInfoReq {
@@ -49,22 +47,16 @@ public class HfMusicInfoReq {
 
         Elements a = doc.select(".m-3.text-center h5 a");
 
-        if (!musicInfo.hasArtist()) musicInfo.setArtist(a.text());
-        if (!musicInfo.hasArtistId())
-            musicInfo.setArtistId(RegexUtil.getGroup1("user-(\\d+)\\.htm", a.attr("href")));
-        if (!musicInfo.hasAlbumImage()) {
-            SdkTasks.loadImage(() -> {
-                String picUrl = data.getString("cover");
-                if (picUrl.contains("music.126.net"))
-                    picUrl = picUrl.replaceFirst("param=\\d+y\\d+", "param=500y500");
-                else if (picUrl.contains("y.gtimg.cn"))
-                    picUrl = picUrl.replaceFirst("300x300", "500x500");
-                if (!picUrl.startsWith("http")) picUrl = "https://www.hifiti.net/" + picUrl;
-                BufferedImage albumImage = SdkUtil.getImageFromUrl(picUrl);
-                musicInfo.cacheAlbumImage(albumImage);
-                musicInfo.callback();
-            });
+        if (!musicInfo.hasArtist()) {
+            String artist = a.text();
+            musicInfo.setArtist(artist);
         }
+        if (!musicInfo.hasArtistId()) {
+            String artistId = RegexUtil.getGroup1("user-(\\d+)\\.htm", a.attr("href"));
+            musicInfo.setArtistId(artistId);
+        }
+        String albumThumbUrl = TrackCover.embedded(data, "https://www.hifiti.net/");
+        TrackCover.load(musicInfo, albumThumbUrl, TrackCover.original(albumThumbUrl));
     }
 
     /**
@@ -89,7 +81,8 @@ public class HfMusicInfoReq {
                 sb.append('\n');
             }
         }
-        musicInfo.setLyric(sb.toString());
+        String lyrics = sb.toString();
+        musicInfo.setLyric(lyrics);
         musicInfo.setTrans("");
         musicInfo.setRoma("");
     }

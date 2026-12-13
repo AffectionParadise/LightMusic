@@ -4,15 +4,17 @@ import com.ibm.icu.lang.UCharacter;
 import com.ibm.icu.lang.UProperty;
 import com.ibm.icu.text.BreakIterator;
 import net.doge.util.core.text.HtmlUtil;
-import net.doge.util.core.StringUtil;
+import net.doge.util.core.text.StringUtil;
 import org.jsoup.nodes.Entities;
 
-import javax.swing.*;
 import java.awt.*;
+import java.awt.font.TextAttribute;
+import java.text.AttributedString;
 import java.util.HashMap;
 import java.util.Locale;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
+import javax.swing.*;
 
 /**
  * @author Doge
@@ -103,6 +105,33 @@ public final class SwingText {
         return family;
     }
 
+    // 为画布文本按完整字素分配字体，避免拆散组合字符和表情。
+    public static AttributedString attributed(String text, Font font) {
+        AttributedString result = new AttributedString(text);
+        if (text.isEmpty()) return result;
+        result.addAttribute(TextAttribute.FONT, font);
+        if (font.canDisplayUpTo(text) < 0) return result;
+        BreakIterator it = BreakIterator.getCharacterInstance(Locale.ROOT);
+        it.setText(text);
+        Font current = Fonts.NORMAL;
+        for (int start = it.first(), end = it.next(); end != BreakIterator.DONE; start = end, end = it.next()) {
+            current = findDisplayFont(text, start, end, current);
+            if (current != Fonts.NORMAL)
+                result.addAttribute(TextAttribute.FONT, current.deriveFont(font.getStyle(), font.getSize2D()), start, end);
+        }
+        return result;
+    }
+
+    // 确认字体覆盖区间内所有需要绘制的码点。
+    public static boolean canDisplay(Font font, String text, int start, int end) {
+        for (int i = start; i < end; ) {
+            int codePoint = text.codePointAt(i);
+            if (needsGlyph(codePoint) && !font.canDisplay(codePoint)) return false;
+            i += Character.charCount(codePoint);
+        }
+        return true;
+    }
+
     // 优先使用能覆盖整个字符簇的字体，找不到时保留基字符的字体
     public static Font findDisplayFont(String text, int start, int end, Font currentFont) {
         int first = start;
@@ -119,13 +148,7 @@ public final class SwingText {
         for (Font font : Fonts.TYPES) {
             if (font == null || !font.canDisplay(base)) continue;
             if (baseFont == null) baseFont = font;
-            int offset = remaining;
-            while (offset < end) {
-                int codePoint = text.codePointAt(offset);
-                if (needsGlyph(codePoint) && !font.canDisplay(codePoint)) break;
-                offset += Character.charCount(codePoint);
-            }
-            if (offset == end) return font;
+            if (canDisplay(font, text, remaining, end)) return font;
         }
         return baseFont != null ? baseFont : (Fonts.NORMAL != null ? Fonts.NORMAL : LOGICAL_FONT);
     }

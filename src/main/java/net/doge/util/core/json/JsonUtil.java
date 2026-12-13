@@ -8,6 +8,8 @@ import net.doge.infra.io.FileUtil;
 import net.doge.infra.log.LogUtil;
 
 import java.io.File;
+import java.util.Map;
+import java.util.Objects;
 import java.util.StringJoiner;
 
 /**
@@ -148,9 +150,12 @@ public class JsonUtil {
      * @return
      */
     public static JSONObject findObject(JSONArray array, String key, Object value) {
-        for (int i = 0, s = array.size(); i < s; i++) {
+        if (isEmpty(array) || key == null) return null;
+        for (int i = 0; i < array.size(); i++) {
+            Object entry = array.get(i);
+            if (!(entry instanceof Map) && !(entry instanceof String && isValidObject((String) entry))) continue;
             JSONObject obj = array.getJSONObject(i);
-            if (obj.containsKey(key) && obj.get(key).equals(value)) return obj;
+            if (obj != null && obj.containsKey(key) && Objects.equals(obj.get(key), value)) return obj;
         }
         return null;
     }
@@ -164,11 +169,7 @@ public class JsonUtil {
      * @return
      */
     public static boolean hasObject(JSONArray array, String key, Object value) {
-        for (int i = 0, s = array.size(); i < s; i++) {
-            JSONObject obj = array.getJSONObject(i);
-            if (obj.containsKey(key) && obj.get(key).equals(value)) return true;
-        }
-        return false;
+        return findObject(array, key, value) != null;
     }
 
     /**
@@ -189,8 +190,12 @@ public class JsonUtil {
      * @return
      */
     public static String joinString(JSONArray array, String delimiter) {
+        if (isEmpty(array)) return "";
         StringJoiner sj = new StringJoiner(delimiter);
-        for (int i = 0, len = array.size(); i < len; i++) sj.add(array.getString(i));
+        for (int i = 0, len = array.size(); i < len; i++) {
+            String part = array.getString(i);
+            if (part != null && !part.isEmpty()) sj.add(part);
+        }
         return sj.toString();
     }
 }

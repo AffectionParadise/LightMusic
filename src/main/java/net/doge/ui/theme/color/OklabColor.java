@@ -1,5 +1,7 @@
 package net.doge.ui.theme.color;
 
+import net.doge.util.core.math.MathUtil;
+
 import java.awt.*;
 
 import static net.doge.ui.theme.color.ColorContrast.linear;
@@ -42,7 +44,7 @@ public final class OklabColor {
     }
 
     private static int channel(double value) {
-        double x = Math.max(0, Math.min(1, value));
+        double x = MathUtil.clamp(value, 0, 1);
         return (int) Math.round(255 * (x <= .0031308 ? x * 12.92 : 1.055 * Math.pow(x, 1 / 2.4) - .055));
     }
 }

@@ -2,6 +2,7 @@ package net.doge.sdk.service.rank.info.impl;
 
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
+import net.doge.catalog.model.ArtistCredits;
 import net.doge.catalog.model.NetMusicInfo;
 import net.doge.catalog.model.NetRankInfo;
 import net.doge.catalog.query.CommonResult;
@@ -10,7 +11,8 @@ import net.doge.infra.http.HttpRequest;
 import net.doge.playback.AudioQuality;
 import net.doge.sdk.common.concurrent.SdkTasks;
 import net.doge.sdk.util.SdkUtil;
-import net.doge.util.core.StringUtil;
+import net.doge.sdk.util.TrackCover;
+import net.doge.util.core.text.StringUtil;
 import net.doge.util.media.DurationUtil;
 
 import java.util.ArrayList;
@@ -78,8 +80,9 @@ public class MgRankInfoReq {
             // 过滤掉不是歌曲的 objectInfo
             if (StringUtil.isEmpty(songId)) continue;
             String name = songJson.getString("songName");
-            String artist = songJson.getString("singer");
-            String artistId = songJson.getString("singerId");
+            ArtistCredits songJsonCredits = SdkUtil.parseArtists(songJson);
+            String artist = songJsonCredits.names;
+            String artistId = songJsonCredits.ids;
             String albumName = songJson.getString("album");
             String albumId = songJson.getString("albumId");
             Double duration = DurationUtil.toSeconds(songJson.getString("length"));
@@ -93,6 +96,7 @@ public class MgRankInfoReq {
                 else if ("PQ".equals(formatType)) qualityType = AudioQuality.MQ;
                 if (qualityType != AudioQuality.UNKNOWN) break;
             }
+            String albumThumbUrl = TrackCover.migu(songJson);
 
             NetMusicInfo musicInfo = new NetMusicInfo();
             musicInfo.setSource(NetResourceSource.MG);
@@ -102,6 +106,7 @@ public class MgRankInfoReq {
             musicInfo.setArtistId(artistId);
             musicInfo.setAlbumName(albumName);
             musicInfo.setAlbumId(albumId);
+            musicInfo.setAlbumThumbUrl(albumThumbUrl);
             musicInfo.setDuration(duration);
             musicInfo.setQualityType(qualityType);
 

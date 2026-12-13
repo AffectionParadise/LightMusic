@@ -1,6 +1,6 @@
 package net.doge.ui.widget.textfield.filter;
 
-import net.doge.util.core.StringUtil;
+import net.doge.util.core.text.StringUtil;
 
 import javax.swing.text.AttributeSet;
 import javax.swing.text.BadLocationException;

@@ -5,7 +5,6 @@ import com.alibaba.fastjson2.JSONObject;
 import net.doge.catalog.model.NetArtistInfo;
 import net.doge.catalog.query.CommonResult;
 import net.doge.catalog.source.NetResourceSource;
-import net.doge.infra.http.HttpResponse;
 import net.doge.sdk.common.SdkCommon;
 import net.doge.sdk.common.concurrent.SdkTasks;
 import net.doge.sdk.util.SdkUtil;
@@ -43,12 +42,11 @@ public class KwArtistSearchReq {
         params.put("pn", page);
         params.put("rn", limit);
         params.put("httpsStatus", 1);
-        HttpResponse resp = SdkCommon.kwRequest(SEARCH_ARTIST_KW_API)
+        String artistInfoBody = SdkCommon.kwRequest(SEARCH_ARTIST_KW_API)
                 .queryParams(params)
-                .execute();
+                .executeAsStrIfSuccessful();
         // 酷我有时候会崩，先验证是否请求成功
-        if (resp.isSuccessful()) {
-            String artistInfoBody = resp.body();
+        if (artistInfoBody != null) {
             JSONObject artistInfoJson = JSONObject.parseObject(artistInfoBody);
             JSONObject data = artistInfoJson.getJSONObject("data");
             t = data.getIntValue("total");

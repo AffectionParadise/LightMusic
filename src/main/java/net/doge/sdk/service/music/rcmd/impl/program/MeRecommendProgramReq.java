@@ -9,8 +9,9 @@ import net.doge.catalog.tag.TagModule;
 import net.doge.catalog.tag.TagTable;
 import net.doge.catalog.tag.Tags;
 import net.doge.infra.http.HttpRequest;
-import net.doge.util.core.RegexUtil;
-import net.doge.util.core.StringUtil;
+import net.doge.sdk.util.TrackCover;
+import net.doge.util.core.text.RegexUtil;
+import net.doge.util.core.text.StringUtil;
 import net.doge.util.media.DurationUtil;
 import org.jsoup.Jsoup;
 import org.jsoup.nodes.Document;
@@ -62,11 +63,13 @@ public class MeRecommendProgramReq {
 
             String id = RegexUtil.getGroup1("/sound/(\\d+)", programJson.getString("url"));
             String name = programJson.getString("title");
+            String albumThumbUrl = TrackCover.first(programJson, "front_cover", "cover", "image", "pic");
 
             NetMusicInfo musicInfo = new NetMusicInfo();
             musicInfo.setSource(NetResourceSource.ME);
             musicInfo.setId(id);
             musicInfo.setName(name);
+            musicInfo.setAlbumThumbUrl(albumThumbUrl);
 
             r.add(musicInfo);
         }
@@ -79,11 +82,13 @@ public class MeRecommendProgramReq {
             String id = programJson.getString("id");
             String name = programJson.getString("soundstr");
             Double duration = programJson.getDouble("duration") / 1000;
+            String albumThumbUrl = TrackCover.first(programJson, "front_cover", "cover", "image", "pic");
 
             NetMusicInfo musicInfo = new NetMusicInfo();
             musicInfo.setSource(NetResourceSource.ME);
             musicInfo.setId(id);
             musicInfo.setName(name);
+            musicInfo.setAlbumThumbUrl(albumThumbUrl);
             musicInfo.setDuration(duration);
 
             r.add(musicInfo);
@@ -120,6 +125,7 @@ public class MeRecommendProgramReq {
                 String artist = a.text();
                 String artistId = a.attr("href").replaceFirst("/", "");
                 Double duration = DurationUtil.chineseToSeconds(box.select("span.video-duration").get(1).text());
+                String albumThumbUrl = TrackCover.url(box.select("img").attr("src"));
 
                 NetMusicInfo musicInfo = new NetMusicInfo();
                 musicInfo.setSource(NetResourceSource.ME);
@@ -127,6 +133,7 @@ public class MeRecommendProgramReq {
                 musicInfo.setName(name);
                 musicInfo.setArtist(artist);
                 musicInfo.setArtistId(artistId);
+                musicInfo.setAlbumThumbUrl(albumThumbUrl);
                 musicInfo.setDuration(duration);
 
                 r.add(musicInfo);
@@ -157,11 +164,13 @@ public class MeRecommendProgramReq {
                 String id = box.attr("href").replaceFirst("/sound/", "");
                 String name = box.attr("title");
                 Double duration = DurationUtil.toSeconds(box.select(".vw-frontsound-time.fc-hoverheight").first().text().trim());
+                String albumThumbUrl = TrackCover.url(box.select("img").attr("src"));
 
                 NetMusicInfo musicInfo = new NetMusicInfo();
                 musicInfo.setSource(NetResourceSource.ME);
                 musicInfo.setId(id);
                 musicInfo.setName(name);
+                musicInfo.setAlbumThumbUrl(albumThumbUrl);
                 musicInfo.setDuration(duration);
 
                 r.add(musicInfo);
@@ -198,11 +207,13 @@ public class MeRecommendProgramReq {
                 String id = box.attr("href").replaceFirst("/sound/", "");
                 String name = box.attr("title");
                 Double duration = DurationUtil.toSeconds(box.select(".vw-frontsound-time.fc-hoverheight").first().text().trim());
+                String albumThumbUrl = TrackCover.url(box.select("img").attr("src"));
 
                 NetMusicInfo musicInfo = new NetMusicInfo();
                 musicInfo.setSource(NetResourceSource.ME);
                 musicInfo.setId(id);
                 musicInfo.setName(name);
+                musicInfo.setAlbumThumbUrl(albumThumbUrl);
                 musicInfo.setDuration(duration);
 
                 r.add(musicInfo);
@@ -232,11 +243,13 @@ public class MeRecommendProgramReq {
 
                 String id = box.attr("href").replaceFirst("/sound/", "");
                 String name = box.childNodeSize() > 1 ? box.select(".vw-rank-title.floatleft").text().trim() : box.text().trim();
+                String albumThumbUrl = TrackCover.url(box.select("img").attr("src"));
 
                 NetMusicInfo musicInfo = new NetMusicInfo();
                 musicInfo.setSource(NetResourceSource.ME);
                 musicInfo.setId(id);
                 musicInfo.setName(name);
+                musicInfo.setAlbumThumbUrl(albumThumbUrl);
 
                 r.add(musicInfo);
             }

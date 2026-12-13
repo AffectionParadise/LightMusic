@@ -49,7 +49,23 @@ public enum LyricListStyle {
     LIZI_OVERPASS("mod:lizi-621-overpass:stage", "lyrics.style.liziOverpass"),
     LIZI_PAPER_FLASH("mod:lizi-628-paperflash:stage", "lyrics.style.liziPaperFlash"),
     LIZI_MOTION_PATH("mod:lizi-629-motionpath:stage", "lyrics.style.liziMotionPath"),
-    LIZI_STAR_TRACK("mod:lizi-631-startrack:stage", "lyrics.style.liziStarTrack");
+    LIZI_STAR_TRACK("mod:lizi-631-startrack:stage", "lyrics.style.liziStarTrack"),
+    GO_CODE("mod:go-code-lyrics:editor", "lyrics.style.goCode"),
+    MISIDE_DROP("mod:miside-drop:miside-drop", "lyrics.style.misideDrop"),
+    WAVE_LIGHT("mod:wave-light:wave-light", "lyrics.style.waveLight"),
+    WORD_TIDE("mod:zichao:zichao", "lyrics.style.wordTide"),
+    CINERAMA("mod:cinerama:cinerama-screen", "lyrics.style.cinerama"),
+    DELIVERED("mod:lizi-imessage-504:delivered", "lyrics.style.delivered"),
+    ROOM("mod:room:room", "lyrics.style.room"),
+    PROMPT("mod:visualizer-prompt:prompt", "lyrics.style.prompt"),
+    KINETIC("mod:visualizer-kinetic:kinetic", "lyrics.style.kinetic"),
+    WENFLASH("mod:wenflash:wenflash", "lyrics.style.wenflash"),
+    STARDRIFT("mod:stardrift:stardrift", "lyrics.style.stardrift"),
+    LETTERPRESS("mod:letterpress:letterpress", "lyrics.style.letterpress"),
+    SWEET_LYRICS("mod:sweet-lyrics:sweet-lyrics", "lyrics.style.sweetLyrics"),
+    HUAJIAN("mod:huajian:stage", "lyrics.style.huajian"),
+    VINYL_DISC("mod:vinyl-disc:disc", "lyrics.style.vinylDisc"),
+    HOPSCOTCH("mod:visualizer-jump:jump-course", "lyrics.style.hopscotch");
 
     // 获取配置中用于保存样式的固定标识
     @Getter
@@ -68,6 +84,11 @@ public enum LyricListStyle {
     }
 
     // 判断该样式是否使用 Folia 渲染器
+    // 只为需要封面或调色板的场景传输图片。
+    public boolean usesCover() {
+        return this == MONET || this == WAVE_LIGHT || this == DELIVERED || this == WENFLASH || this == VINYL_DISC;
+    }
+
     public boolean isFolia() {
         return this != NORMAL;
     }

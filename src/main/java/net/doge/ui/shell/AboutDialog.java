@@ -25,6 +25,7 @@ public final class AboutDialog extends InformationDialog {
                 break;
             case 1:
                 links(article(articles, "about.folia"), link("about.foliaSource", SoftInfo.FOLIA_SOURCE));
+                links(article(articles, "about.folium"), link("about.foliumSource", SoftInfo.FOLIUM_MARKET));
                 links(article(articles, "about.lizi"), link("about.liziSource", SoftInfo.LIZI_SOURCE));
                 article(articles, "about.notices");
                 break;

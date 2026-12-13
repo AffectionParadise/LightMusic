@@ -2,6 +2,7 @@ package net.doge.sdk.service.album.info.impl;
 
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
+import net.doge.catalog.model.ArtistCredits;
 import net.doge.catalog.model.NetAlbumInfo;
 import net.doge.catalog.model.NetMusicInfo;
 import net.doge.catalog.query.CommonResult;
@@ -10,6 +11,7 @@ import net.doge.playback.AudioQuality;
 import net.doge.sdk.common.SdkCommon;
 import net.doge.sdk.common.concurrent.SdkTasks;
 import net.doge.sdk.util.SdkUtil;
+import net.doge.sdk.util.TrackCover;
 import net.doge.util.core.json.JsonUtil;
 
 import java.awt.image.BufferedImage;
@@ -49,8 +51,9 @@ public class QiAlbumInfoReq {
 
         String albumId = albumJson.getString("albumAssetCode");
         String name = albumJson.getString("title");
-        String artist = SdkUtil.parseArtist(albumJson);
-        String artistId = SdkUtil.parseArtistId(albumJson);
+        ArtistCredits albumJsonCredits = SdkUtil.parseArtists(albumJson);
+        String artist = albumJsonCredits.names;
+        String artistId = albumJsonCredits.ids;
         String publishTime = albumJson.getString("releaseDate").split("T")[0];
         String coverImgThumbUrl = albumJson.getString("pic");
         Integer songNum = albumJson.getJSONArray("trackList").size();
@@ -122,8 +125,9 @@ public class QiAlbumInfoReq {
 
             String songId = songJson.getString("assetId");
             String name = songJson.getString("title");
-            String artist = SdkUtil.parseArtist(songJson);
-            String artistId = SdkUtil.parseArtistId(songJson);
+            ArtistCredits songJsonCredits = SdkUtil.parseArtists(songJson);
+            String artist = songJsonCredits.names;
+            String artistId = songJsonCredits.ids;
             String albumName = data.getString("title");
             String albumId = data.getString("albumAssetCode");
             Double duration = songJson.getDouble("duration");
@@ -132,6 +136,9 @@ public class QiAlbumInfoReq {
             if (rateFileInfo.containsKey("3000")) qualityType = AudioQuality.SQ;
             else if (rateFileInfo.containsKey("320")) qualityType = AudioQuality.HQ;
             else if (rateFileInfo.containsKey("128")) qualityType = AudioQuality.LQ;
+            String albumThumbUrl = TrackCover.first(songJson, "pic", "albumPic");
+            if (albumThumbUrl == null) albumThumbUrl = TrackCover.first(data, "pic");
+            albumThumbUrl = TrackCover.fallback(albumThumbUrl, albumInfo.getCoverImgThumbUrl(), albumInfo.getCoverImgUrl());
 
             NetMusicInfo musicInfo = new NetMusicInfo();
             musicInfo.setSource(NetResourceSource.QI);
@@ -141,6 +148,7 @@ public class QiAlbumInfoReq {
             musicInfo.setArtistId(artistId);
             musicInfo.setAlbumName(albumName);
             musicInfo.setAlbumId(albumId);
+            musicInfo.setAlbumThumbUrl(albumThumbUrl);
             musicInfo.setDuration(duration);
             musicInfo.setQualityType(qualityType);
 

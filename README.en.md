@@ -69,7 +69,7 @@ The theme, layout, and playback content shown here may differ from the version y
 | Playback and audio         | Play in order, repeat a track or playlist, shuffle, or pause when a track ends. Open Audio Effects from the player bar to adjust speed, pitch, EQ, stereo, and filters live. |
 | Album cover animation      | The cover in the now-playing view scales with a jelly-like bounce when you pause or resume playback                                                                          |
 | Lyrics                     | Follow the current line with spring animations and word-by-word highlights with a soft glow. View translations, romanization, or desktop lyrics, and adjust timing           |
-| Lyric styles               | Switch between Normal and 40 Folia animations, including 52Hz, IronTime, and 21 LIZI effects                                                                                 |
+| Lyric styles               | Normal lyrics and 56 Folia animations, including 52Hz, IronTime, 21 LIZI stages, and 16 additional community effects                                                         |
 | Music videos and downloads | Play music videos, set separate quality preferences for playback and downloads, and manage track, lyric, and video downloads                                                 |
 | Interface                  | Use mini mode, customize themes, fonts, background effects, and the spectrum display, or hide individual sidebar tabs                                                        |
 
@@ -88,8 +88,8 @@ list, the context menu lets you queue tracks, add them to favorites, or locate t
 
 ### Search and save online playlists
 
-1. Open the relevant tab and search for a track, album, artist, or playlist. If the tab has a source selector, choose
-   the source you want to search.
+1. Search with the shared field in **Music Hall** and select a source for each category. Returning to a category
+   with results for the same query keeps the page, selection, and scroll position. Submit again to refresh.
 2. You can save public playlists from supported sources without signing in to those services. Search for the username
    under **Users**, right-click a result, choose **View playlists**, and save the playlist you want.
 3. If you know the playlist ID, enable **Playlist ID** search under **Playlists** and enter the ID. Results depend on
@@ -100,16 +100,22 @@ list, the context menu lets you queue tracks, add them to favorites, or locate t
 - In **Normal** mode, the cover, track details, and controls share the left column. Narrow layouts place lyrics between
   the header and controls. Folia keeps the compact bar over the full background.
 - Scroll, drag, or use Page Up and Page Down to browse lyrics. Press Home to return, or wait about five seconds.
-  Double-click a line or click its timestamp to seek without changing the pause state.
+  Double-click a line, click its timestamp, or press Enter on the selected line. Playback seeks immediately while the
+  line slides into position. Paused tracks remain paused.
+- Turn on **Desktop lyrics** in the playback bar’s lyrics menu. The default is one line on a transparent background.
+  Preview other layouts under **Settings → Lyrics → Desktop lyrics**. Bilingual shows the current line’s translation,
+  romanization, or Traditional Chinese text. Sing along previews the next line.
+- Hover over the lyrics to change the font size, backdrop, opacity, or timing. Drag the text to move it, hold Shift to
+  move horizontally, or drag either side to resize. Use the tray or playback bar’s lyrics menu to unlock the window or
+  bring it back to the current screen.
 - Drag the progress bar to preview a position and release to seek. Click the time on the right to switch between total
   and remaining time.
 - When you pause, the album cover shrinks toward its center and settles with a bounce. It springs back to full size
   when playback resumes. The width and height animate at different rates, giving the cover a jelly-like motion.
 - **Normal** follows the current line with smooth scrolling and a slight bounce. The current line grows as the previous
   line returns to its regular size. Highlights follow the lyric timing, and longer segments gain a soft glow.
-- Select a style under **Settings → Appearance → Lyric list style** or open the three-column menu with **Switch lyric
-  style**
-  at the bottom of the playback view. LightMusic remembers your selection.
+- Choose **Settings → Lyrics → Lyrics style** or use **Switch lyric style** at the bottom of the playback view
+  to open the four-column menu. LightMusic remembers your selection.
   [Complete lyric style catalog](third-party/folia/README.md#歌词样式一览)
 - Most Folia styles need a scrollable lyric timeline. If the track has no lyrics or the lyrics cannot scroll, the
   playback
@@ -117,6 +123,8 @@ list, the context menu lets you queue tracks, add them to favorites, or locate t
 - **52Hz** sends rings out from the glyphs on each beat. On instrumental tracks, rings start from random points.
   **IronTime** times hammer strikes, sparks, shockwaves, and cooling fragments to the lyrics.
   [52Hz mod](https://folium-compound.cielaniska.top/?c=visualizer#mod-visualizer52hz) · [IronTime](https://github.com/voidkio/iron-time)
+- Explore [16 more community styles](third-party/folia/README.md#community-visualizers), from spinning vinyl with album
+  art to animated letterpress. Huajian uses local choreography and Kinetic offers playback only.
 - The 21 bundled **LIZI** styles include Particle Lyrics, Sunset Highway, Voxel Arcade, and Paper Flash. LightMusic
   downloads Chromium the first time you use a Folia style. The bundled styles render offline once the runtime is
   installed.
@@ -128,9 +136,9 @@ list, the context menu lets you queue tracks, add them to favorites, or locate t
   Folia styles use the same offset.
 - For a local track, put a lyric file with the same base name in the same folder. For example, `track.mp3` can use
   `track.lml` or `track.lrc`. LightMusic checks LML first, then LRC, then lyrics embedded in the audio file.
-- Under **Settings → Download & Cache**, you can download lyrics with tracks and prefer LML files with word-level
+- Under **Settings → Downloads**, you can download lyrics with tracks and prefer LML files with word-level
   timestamps when the source provides them.
-- Set audio and video quality preferences separately under **Playback & History** and **Download & Cache**. Downloads
+- Set audio and video quality preferences separately under **Playback** and **Downloads**. Downloads
   use the versions available from the selected source.
 
 ### Themes and colors
@@ -180,14 +188,18 @@ To switch to English, open **设置 → 常规**, choose **English** under **界
 **保存** (Save). You can also change the font under **Settings → Appearance → UI font**. Both changes take effect
 immediately.
 
-| Settings tab       | Main options                                                                                                                                         |
-|--------------------|------------------------------------------------------------------------------------------------------------------------------------------------------|
-| General            | Check for updates on startup, change the interface language and window close behavior, and back up or restore playlists                              |
-| Appearance         | Font, window size, sidebar labels and tabs, playback buttons, desktop lyric lock, lyric list style, lyric alignment, and background effects          |
-| Themes & colors    | Library, appearance, album colors, tint, transitions, Folia, spectrum and desktop lyric colors                                                       |
-| Download & Cache   | Lyric downloads, preferred audio and video quality, track and music video download folders, cache location and size limit, and concurrent task count |
-| Playback & History | Preferred audio and video quality, main window behavior during video playback, seek interval, and playback and search history limits                 |
-| Hotkey             | Turn shortcuts on or off and change the keys for playback, track navigation, seeking, and video fullscreen                                           |
+| Settings tab       | Main options                                                                                    |
+|--------------------|-------------------------------------------------------------------------------------------------|
+| Appearance         | Font, window size, navigation, search, playback buttons, cover and background effects           |
+| Lyrics             | Lyric style and alignment, desktop layout and backdrop, full-screen video behavior, and locking |
+| Themes & colors    | Theme library, appearance, album colors, tint, and playback colors                              |
+| Playback           | Audio and video quality, seeking, track transitions, and resume behavior                        |
+| Audio output       | Device, mode, sample rate, and bit depth                                                        |
+| Downloads          | Quality, concurrent tasks, and lyric downloads                                                  |
+| General            | Updates, language, window close behavior, and history                                           |
+| Network & cache    | Network options, cache limits and cleanup, music and video download directories                 |
+| Playback engine    | GStreamer runtime, buffering, plugins, and audio pipeline diagnostics                           |
+| Keyboard shortcuts | Playback, navigation, seeking, and fullscreen controls                                          |
 
 ### Default keyboard shortcuts
 
@@ -202,7 +214,8 @@ These shortcuts work within the app. You can change them in Settings.
 
 ## Data, backups, and updates
 
-The main JAR bundles fonts, icons, default themes, Folia renderer assets, and Windows helper tools. LightMusic saves its
+The main JAR bundles fonts, icons, default themes, Folia renderer assets, and Windows x64 native libraries. LightMusic
+saves its
 local configuration and data in the working directory. For the Windows release, this is usually the executable folder.
 
 | File or folder                       | Purpose                                                                                                   |
@@ -241,11 +254,22 @@ similarly named track, switch sources manually and check the artist and album.
 
 ### GStreamer runtime and codecs
 
-On Windows, use the [GStreamer runtime](https://gstreamer.freedesktop.org/download/#windows) matching the JDK
-architecture, with version 1.20 or later and the playback plugins. LightMusic looks for `gstreamer/` beside the app or
-in the working directory, installer-configured and common installation locations, and the process `PATH`. For a custom
-location, use `-Dlightmusic.gstreamer.home=<install directory>` and point it to the directory containing `bin/`, `lib/`,
-and `libexec/`.
+On Windows with an x64 Java 8 runtime, LightMusic includes [GStreamer](src/main/resources/gstreamer).
+Both IDE and packaged builds extract libraries on demand to
+`~/.lightmusic/runtime/gstreamer/<manifest hash>/` and use SHA-256 to detect and repair missing or corrupt files.
+Close the app before removing caches of older versions. On other platforms install
+[GStreamer 1.20+](https://gstreamer.freedesktop.org/download/) and playback plugins matching the JVM architecture.
+
+On Windows, `-Dlightmusic.gstreamer.home=<directory>`, then `gstreamer/` beside the app or in the working directory,
+take precedence over the embedded runtime. Keep `bin/`, `lib/`, and `libexec/` together. After changing bundled
+binaries,
+update their `runtime.sha256` files. Use a lowercase SHA-256 digest, two spaces and a relative path with forward
+slashes.
+
+Regular API calls use OkHttp. `DesktopUtil.impersonateGet` loads
+[libcurl-impersonate v2.4.2](https://github.com/lexiforest/curl-impersonate/releases/tag/v2.4.2) via JNA on demand,
+using `chrome131` by default. Windows x64 includes the library. Other platforms require a compatible installation only
+when calling this helper. The package needs no Python, curl or FFmpeg executables.
 
 FLAC and other supported formats play directly through the installed decoders. Online playback also needs HTTP/TLS and
 the applicable streaming plugins. If playback reports a missing decoder, check the installed plugin set.
@@ -256,15 +280,19 @@ the applicable streaming plugins. If playback reports a missing decoder, check t
 The speed control shares its value with the player bar, and effects also apply to music videos. The master switch
 bypasses optional effects and keeps the current playback speed. Custom EQ presets are saved with the app configuration.
 Built-in presets cover common genres, vocals, dialogue, and frequency boosts and cuts. Upgrades preserve saved band
-gains and custom presets. The song details page shows the spectrum above the seek bar at 24 logical pixels high.
+gains and custom presets. In the normal lyrics view, right-click the [spectrum](docs/spectrum-design.md) above the seek
+bar or its button in the More menu to preview eight styles and adjust colors and responsiveness.
+
+Drag the right edge of the [mini player](docs/mini-player-design.md) to resize it. Double-click the cover to open Now
+Playing. The More menu lets you show the current lyric, keep the window on top, or hide it at the screen edge. Both
+linked design guides are in Chinese.
 
 Independent pitch control requires GStreamer's SoundTouch `pitch` element. Run `gst-inspect-1.0 pitch` to check the
 current
 runtime. The panel marks controls whose plugins are missing. Standard speed control preserves pitch with `scaletempo`,
 while tape mode changes pitch along with speed.
-When packaging the portable Windows build, include a JDK-compatible `gstreamer/` runtime and keep `gstsoundtouch.dll` in
-its
-plugin directory. Use `-Dlightmusic.gstreamer.plugin.path=<directory>` to load plugins from a separate location.
+For a custom Windows runtime, keep `gstsoundtouch.dll` in its plugin directory.
+Use `-Dlightmusic.gstreamer.plugin.path=<directory>` to load plugins from a separate location.
 [GStreamer SoundTouch documentation](https://gstreamer.freedesktop.org/documentation/soundtouch/pitch.html)
 
 ### Playback transitions and audio output
@@ -296,7 +324,7 @@ KDialog or Zenity available on `PATH`. LightMusic prefers KDialog on KDE and Zen
 
 ### How to manage cache usage
 
-Check the cache location and size limit in **Settings → Download & Cache**. To remove cached playback data, choose
+Check the cache location and size limit in **Settings → Network & cache**. To remove cached playback data, choose
 **Clear cache** from the main menu. Downloads are stored in their own configured folders.
 
 ## Building from source
@@ -321,7 +349,7 @@ cd LightMusic
 
 1. Open the repository root in IntelliJ IDEA and import the root [pom.xml](pom.xml).
 2. Set the project SDK and run configuration JRE to JDK 8. Let Maven resolve the dependencies and keep the
-   repository's `lib/` directory. Install GStreamer or place the runtime in `gstreamer/` at the project root.
+   repository's `lib/` directory. Use a 64-bit JDK on Windows x64 for the bundled runtime.
 3. Run the player entry point [net.doge.App](src/main/java/net/doge/App.java) with the repository root as the working
    directory for local settings and data. Maven and IDEA load the bundled assets from `src/main/resources`.
 4. The updater is a separate Maven project with its own entry point also named `net.doge.App`. Select the entry point
@@ -338,6 +366,9 @@ sources and both archives together. Run `net.doge.ui.ThemeChecks` to check asset
 round trips.
 
 ### Maintain the UI icons
+
+Run LMDataGenerator with `favicon` at the repository root to export the [brand mark](icon/brand/mark.svg) as a
+transparent [32×32 favicon.ico](favicon.ico).
 
 The [icon/](icon) directory groups SVGs by function. Most icons use a 24 × 24 view box with round caps and joins.
 The SVG width and height set the default logical size. Reuse one SVG for the same action across controls.
@@ -359,8 +390,8 @@ The two payment codes in `icon/payment/` retain their original PNG bytes for the
 2. Open the [LightMusic-Updater](LightMusic-Updater/pom.xml) project separately and build `LightMusic-Updater:jar`. The
    output is `LightMusic-Updater/out/artifacts/LightMusic_Updater_jar/LightMusic-Updater.jar`.
 3. Use a launcher tool such as exe4j or Launch4j to wrap the JARs as `LightMusic.exe` and `Updater.exe`. Configure the
-   player to use its executable folder as its working directory and a Java 8 runtime. The app looks for `gstreamer/` in
-   the release folder.
+   player to use its executable folder as its working directory and an x64 Java 8 runtime. Keep `gstreamer/` and
+   `curl-impersonate/` inside the main JAR. No additional runtime folders are required beside the executable.
 4. Assemble the release using the layout below. The player JAR inside `LightMusic.exe` contains the bundled assets, and
    the app creates writable directories as needed. Place the JRE at the location configured in the launcher.
 
@@ -368,20 +399,14 @@ The two payment codes in `icon/payment/` retain their original PNG bytes for the
 LightMusic/
 ├── LightMusic.exe
 ├── Updater.exe
-├── jre/
-└── gstreamer/
-    ├── bin/
-    ├── lib/
-    └── libexec/
+└── jre/
 ```
 
 The player checks for and downloads updates. It launches `Updater.exe` to install them. To test the package, extract it
 to a clean folder and verify that the app starts, loads themes, plays local MP3 and FLAC files and an MV, and opens the
-lyrics
-and
-settings screens. On the same release page as the binaries, provide a complete source archive from the exact build
-commit.
-Include the upstream snapshot, LIZI and IronTime sources, adaptations, and build scripts in `third-party/folia/`, plus
+lyrics and settings screens. On the same release page as the binaries, provide a complete source archive from the
+exact build commit. Include the upstream snapshot, LIZI, IronTime and community mod sources, adaptations and build
+scripts in `third-party/folia/`, plus
 the launcher configuration used for that release. Retain the license and attribution notices. Verify **Normal**,
 **52Hz**, **IronTime**, and a **LIZI** style in a clean release folder. The main JAR contains the style assets, and
 Chromium is
@@ -402,31 +427,32 @@ selection, keyboard controls and recovery from failed requests (in Chinese).
 See the [package guide](docs/package-architecture.md) and [playback design notes](docs/playback-design.md) for
 implementation details and checks (in Chinese).
 
-| Path                                                                         | Responsibility                                                                        |
-|------------------------------------------------------------------------------|---------------------------------------------------------------------------------------|
-| [`net.doge.app`](src/main/java/net/doge/app)                                 | Startup checks, executors, and shutdown                                               |
-| [`net.doge.ui.shell`](src/main/java/net/doge/ui/shell)                       | Main window and two-level navigation                                                  |
-| [`net.doge.ui.playback`](src/main/java/net/doge/ui/playback)                 | Playback layout, metadata, transport, seek bar, and effects                           |
-| [`net.doge.ui.lyrics`](src/main/java/net/doge/ui/lyrics)                     | Normal, desktop, and Folia lyric views                                                |
-| [`net.doge.ui.catalog`](src/main/java/net/doge/ui/catalog)                   | Search requests, resource details, and list renderers                                 |
-| [`net.doge.ui.settings`](src/main/java/net/doge/ui/settings)                 | Settings pages, cards, and anchors                                                    |
-| [`net.doge.ui.widget`](src/main/java/net/doge/ui/widget)                     | Shared Swing widgets and layouts                                                      |
-| [`net.doge.playback`](src/main/java/net/doge/playback)                       | Playback commands, queue order, audio processing, and GStreamer sessions              |
-| [`net.doge.lyrics`](src/main/java/net/doge/lyrics)                           | Lyric parsing, alignment, timing, and transliteration                                 |
-| [`net.doge.library`](src/main/java/net/doge/library)                         | Local tracks and ordered playlists                                                    |
-| [`net.doge.download`](src/main/java/net/doge/download)                       | Download jobs, state, and progress notifications                                      |
-| [`net.doge.catalog`](src/main/java/net/doge/catalog)                         | Resource models and cross-provider track matching                                     |
-| [`net.doge.sdk`](src/main/java/net/doge/sdk)                                 | Provider adapters, request aggregation, and platform-specific parameters              |
-| [`net.doge.config`](src/main/java/net/doge/config)                           | Configuration migration, validation, recovery, and codecs                             |
-| [`net.doge.infra`](src/main/java/net/doge/infra)                             | HTTP, files, cache, logging, and bundled data                                         |
-| [`net.doge.platform`](src/main/java/net/doge/platform)                       | Native file pickers, keyboard shortcuts, and timers                                   |
-| [`net.doge.i18n`](src/main/java/net/doge/i18n)                               | Language switching and localized strings                                              |
-| [`src/test/java/net/doge/tools/`](src/test/java/net/doge/tools)              | Resource generators and developer tools, excluded from the player JAR                 |
-| [`src/main/resources/`](src/main/resources)                                  | JAR manifest, default assets, Windows helper tools, and the Folia renderer            |
-| [`third-party/folia/`](third-party/folia)                                    | Folia snapshot, LIZI and IronTime sources, licenses, and renderer build scripts       |
-| [`lib/`](lib), [`plugin/curl-impersonate-env/`](plugin/curl-impersonate-env) | Local JARs referenced by Maven and scripts for building curl-impersonate              |
-| [`font/`](font), [`icon/`](icon), [`theme/`](theme)                          | Source assets used to generate the bundled fonts, icons, and themes                   |
-| [`LightMusic-Updater/`](LightMusic-Updater)                                  | Standalone updater that verifies and extracts update packages and restarts the player |
+| Path                                                                                                     | Responsibility                                                                        |
+|----------------------------------------------------------------------------------------------------------|---------------------------------------------------------------------------------------|
+| [`net.doge.app`](src/main/java/net/doge/app)                                                             | Startup checks, executors, and shutdown                                               |
+| [`net.doge.ui.shell`](src/main/java/net/doge/ui/shell)                                                   | Main window and two-level navigation                                                  |
+| [`net.doge.ui.playback`](src/main/java/net/doge/ui/playback)                                             | Playback layout, metadata, transport, seek bar, and effects                           |
+| [`net.doge.ui.lyrics`](src/main/java/net/doge/ui/lyrics)                                                 | Normal, desktop, and Folia lyric views                                                |
+| [`net.doge.ui.catalog`](src/main/java/net/doge/ui/catalog)                                               | Search requests, resource details, and list renderers                                 |
+| [`net.doge.ui.settings`](src/main/java/net/doge/ui/settings)                                             | Settings pages, cards, and anchors                                                    |
+| [`net.doge.ui.widget`](src/main/java/net/doge/ui/widget)                                                 | Shared Swing widgets and layouts                                                      |
+| [`net.doge.playback`](src/main/java/net/doge/playback)                                                   | Playback commands, queue order, audio processing, and GStreamer sessions              |
+| [`net.doge.lyrics`](src/main/java/net/doge/lyrics)                                                       | Lyric parsing, alignment, timing, and transliteration                                 |
+| [`net.doge.library`](src/main/java/net/doge/library)                                                     | Local tracks and ordered playlists                                                    |
+| [`net.doge.download`](src/main/java/net/doge/download)                                                   | Download jobs, state, and progress notifications                                      |
+| [`net.doge.catalog`](src/main/java/net/doge/catalog)                                                     | Resource models and cross-provider track matching                                     |
+| [`net.doge.sdk`](src/main/java/net/doge/sdk)                                                             | Provider adapters, request aggregation, and platform-specific parameters              |
+| [`net.doge.config`](src/main/java/net/doge/config)                                                       | Configuration migration, validation, recovery, and codecs                             |
+| [`net.doge.infra`](src/main/java/net/doge/infra)                                                         | HTTP, files, cache, logging, and bundled data                                         |
+| [`net.doge.platform`](src/main/java/net/doge/platform)                                                   | Native file pickers, keyboard shortcuts, and timers                                   |
+| [`net.doge.i18n`](src/main/java/net/doge/i18n)                                                           | Language switching and localized strings                                              |
+| [`src/test/java/net/doge/tools/`](src/test/java/net/doge/tools)                                          | Resource generators and developer tools, excluded from the player JAR                 |
+| [`src/main/resources/`](src/main/resources)                                                              | JAR manifest, default assets, Windows x64 native libraries, and the Folia renderer    |
+| [`third-party/folia/`](third-party/folia)                                                                | Folia snapshot, mod sources, licenses, and renderer build scripts                     |
+| [`lib/`](lib)                                                                                            | Local JARs referenced by Maven                                                        |
+| [`gstreamer/`](src/main/resources/gstreamer), [`curl-impersonate/`](src/main/resources/curl-impersonate) | Windows x64 native libraries and checksum manifests                                   |
+| [`font/`](font), [`icon/`](icon), [`theme/`](theme)                                                      | Source assets used to generate the bundled fonts, icons, and themes                   |
+| [`LightMusic-Updater/`](LightMusic-Updater)                                                              | Standalone updater that verifies and extracts update packages and restarts the player |
 
 ### Code entry points
 
@@ -456,7 +482,8 @@ implementation details and checks (in Chinese).
 | GStreamer, gst1-java                       | Audio and video playback, equalizer, and spectrum                                         |
 | JCEF, Folia                                | Embedded Chromium and lyric animation rendering                                           |
 | OkHttp, Fastjson2, Jsoup                   | HTTP requests, JSON processing, and HTML parsing                                          |
-| jaudiotagger, FFmpeg                       | Audio metadata editing and media format conversion                                        |
+| jaudiotagger                               | Audio metadata reading and editing                                                        |
+| JNA, libcurl-impersonate                   | Native bindings and browser profile requests                                              |
 | JSVG                                       | Renders SVG icons at the display scale                                                    |
 | Thumbnailator, JH Labs, ImageIO extensions | Image resizing, filters, and WebP and JPEG decoding                                       |
 | Kuromoji, OpenCC4J, ICU4J                  | Japanese tokenization, Simplified and Traditional Chinese conversion, and text processing |
@@ -481,6 +508,8 @@ changes. [Pull requests](https://github.com/AffectionParadise/LightMusic/pulls)
 
 - The Folia maintainers and Folia Mod Samples provide the lyric renderer and 52Hz
   mod. [Folia](https://github.com/chthollyphile/folia-major) · [Folium Compound](https://github.com/chthollyphile/folium-compound)
+- The [Folium Compound community](https://folium-compound.cielaniska.top/?c=visualizer) contributed additional
+  animations. [Authors, sources and licenses](third-party/folia/README.md#community-visualizers)
 - voidkio created the hammer-strike lyric effect. [IronTime](https://github.com/voidkio/iron-time)
 - furry-maimai-fork ported the LIZI stages to Folium, and woshi32s created the original
   stages. [lizi-mods](https://github.com/furry-maimai-fork/lizi-mods) · [liziair](https://github.com/woshi32s/liziair)
@@ -508,6 +537,8 @@ LightMusic and LightMusic Updater are distributed under the GNU Affero General P
 The Folia renderer and official **52Hz** mod retain their upstream AGPL license. PixiJS in 52Hz and **IronTime** use the
 MIT license. The **LIZI** Folium bridge uses AGPL-3.0. The mod authors document the source and authorization for the
 original stages, and three.js in those stages uses the MIT license.
+Other community visualizers use MIT or AGPL-3.0. See
+the [individual licenses](third-party/folia/README.md#community-visualizers).
 [Folia source and build](third-party/folia/README.md) · [LIZI authorization](https://github.com/furry-maimai-fork/lizi-mods#许可) · [Bundled notices](src/main/resources/META-INF/lightmusic/NOTICE.md)
 
 For a published binary, use the source archive from its exact build commit. Network deployments covered by AGPL section

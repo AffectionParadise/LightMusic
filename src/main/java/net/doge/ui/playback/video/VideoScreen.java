@@ -1,6 +1,8 @@
 package net.doge.ui.playback.video;
 
-import net.doge.ui.shell.WindowSize;
+import net.doge.ui.core.SwingUtil;
+import net.doge.util.core.math.MathUtil;
+
 
 import java.awt.*;
 
@@ -18,13 +20,13 @@ final class VideoScreen {
             }
         }
         int width = Math.min(original.width, best.width), height = Math.min(original.height, best.height);
-        int x = Math.max(best.x, Math.min(best.x + best.width - width, original.x));
-        int y = Math.max(best.y, Math.min(best.y + best.height - height, original.y));
+        int x = MathUtil.clamp(original.x, best.x, best.x + best.width - width);
+        int y = MathUtil.clamp(original.y, best.y, best.y + best.height - height);
         return new Rectangle(x, y, width, height);
     }
 
     static Rectangle usable(GraphicsConfiguration screen) {
-        return WindowSize.usable(screen);
+        return SwingUtil.usableBounds(screen);
     }
 
     static Rectangle restore(Rectangle original, GraphicsConfiguration fallback) {

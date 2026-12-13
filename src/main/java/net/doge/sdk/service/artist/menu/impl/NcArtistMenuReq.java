@@ -2,6 +2,7 @@ package net.doge.sdk.service.artist.menu.impl;
 
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
+import net.doge.catalog.model.ArtistCredits;
 import net.doge.catalog.model.NetAlbumInfo;
 import net.doge.catalog.model.NetArtistInfo;
 import net.doge.catalog.model.NetMvInfo;
@@ -68,8 +69,9 @@ public class NcArtistMenuReq {
 
             String albumId = albumJson.getString("id");
             String name = albumJson.getString("name");
-            String artist = SdkUtil.parseArtist(albumJson);
-            String artistId = SdkUtil.parseArtistId(albumJson);
+            ArtistCredits albumJsonCredits = SdkUtil.parseArtists(albumJson);
+            String artist = albumJsonCredits.names;
+            String artistId = albumJsonCredits.ids;
             String publishTime = TimeUtil.msToDate(albumJson.getLong("publishTime"));
             Integer songNum = albumJson.getIntValue("size");
             String coverImgThumbUrl = albumJson.getString("picUrl");
@@ -114,8 +116,9 @@ public class NcArtistMenuReq {
 
             String mvId = mvJson.getString("id");
             String mvName = mvJson.getString("name").trim();
-            String artistName = mvJson.getString("artistName");
-            String creatorId = mvJson.getJSONObject("artist").getString("id");
+            ArtistCredits mvCredits = SdkUtil.parseArtists(mvJson);
+            String artistName = mvCredits.names;
+            String creatorId = mvCredits.ids;
             Long playCount = mvJson.getLong("playCount");
             Double duration = mvJson.getDouble("duration") / 1000;
             String coverImgUrl = mvJson.getString("imgurl");

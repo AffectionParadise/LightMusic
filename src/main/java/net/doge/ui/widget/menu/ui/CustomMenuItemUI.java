@@ -1,6 +1,7 @@
 package net.doge.ui.widget.menu.ui;
 
 import net.doge.ui.theme.ThemeManager;
+import net.doge.ui.theme.ThemeColors;
 
 import javax.swing.*;
 import javax.swing.plaf.basic.BasicMenuItemUI;
@@ -19,10 +20,15 @@ public class CustomMenuItemUI extends BasicMenuItemUI {
     }
 
     public void refreshColors() {
-        selectionForeground = ThemeManager.target().text;
-        disabledForeground = ThemeManager.target().disabled;
-        acceleratorForeground = ThemeManager.target().secondary;
-        acceleratorSelectionForeground = ThemeManager.target().accent;
+        refreshColors(ThemeManager.target());
+    }
+
+    // 同步普通、禁用、选中和快捷键提示的颜色。
+    public void refreshColors(ThemeColors colors) {
+        selectionForeground = colors.text;
+        disabledForeground = colors.disabled;
+        acceleratorForeground = colors.secondary;
+        acceleratorSelectionForeground = colors.accent;
     }
 
     // 圆角底色由 CustomMenuItem 绘制，禁止 Swing 再叠加瞬时矩形。

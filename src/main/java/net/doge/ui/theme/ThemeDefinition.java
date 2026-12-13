@@ -1,5 +1,6 @@
 package net.doge.ui.theme;
 
+import net.doge.util.core.math.MathUtil;
 import java.awt.*;
 import java.util.*;
 
@@ -22,7 +23,7 @@ public class ThemeDefinition {
         this.mode = mode;
         this.background = bg;
         this.colors = Collections.unmodifiableMap(new LinkedHashMap<>(colors));
-        this.opacity = Math.max(.1, Math.min(.9, opacity));
+        this.opacity = MathUtil.clamp(opacity, .1, .9);
     }
 
     public ThemeColors resolve(boolean light, Color album, int source) {
@@ -33,7 +34,6 @@ public class ThemeDefinition {
             Color accent = new OklabColor(album).accent(light);
             if (source == 1) {
                 bg = mix(light ? Color.WHITE : new Color(0x10131A), album, light ? .12 : .18);
-                roles.clear();
             } else accent = new OklabColor(roles.getOrDefault("accent", accent)).blend(new OklabColor(accent), .75);
             roles.put("accent", accent);
             roles.put("lyricHighlight", accent);

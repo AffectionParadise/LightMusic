@@ -46,14 +46,14 @@ public final class ListHeader extends CustomPanel {
             labels[0].setHorizontalAlignment(SwingConstants.CENTER);
             labels[4].setHorizontalAlignment(SwingConstants.RIGHT);
         }
-        compact = download ? null : button("player.queue", "list.density", density);
+        compact = download ? null : button("view.density", "list.density", density);
         option(ListAction.NEXT, "player.playNext", "menu.playNext");
         option(ListAction.FAVORITE, "action.favorite", "menu.addFavorite");
         option(ListAction.DOWNLOAD, "action.download", "menu.download");
         option(ListAction.CANCEL, "action.cancelTask", "menu.cancelTask");
         option(ListAction.RETRY, "action.refresh", "menu.restartTask");
         option(ListAction.REMOVE, "action.remove", "menu.remove");
-        button("action.clear", "list.clearSelection", list::clearSelection);
+        button("action.clearSelection", "list.clearSelection", list::clearSelection);
         list.addPropertyChangeListener("fixedCellHeight", e -> {
             revalidate();
             repaint();

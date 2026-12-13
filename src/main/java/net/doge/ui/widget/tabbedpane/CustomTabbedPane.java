@@ -1,5 +1,7 @@
 package net.doge.ui.widget.tabbedpane;
 
+import net.doge.ui.core.animation.ComponentChangeFadingAnimation;
+
 import lombok.Getter;
 import net.doge.infra.image.GraphicsUtil;
 import net.doge.ui.core.SwingUtil;
@@ -10,10 +12,10 @@ import net.doge.ui.widget.button.NavigationButton;
 import net.doge.ui.widget.label.CustomLabel;
 import net.doge.ui.widget.panel.CustomPanel;
 
-import javax.swing.*;
 import java.awt.*;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
+import javax.swing.*;
 
 /**
  * @author Doge
@@ -108,7 +110,7 @@ public class CustomTabbedPane extends JTabbedPane implements ExtendedOpacitySupp
     @Override
     protected void paintComponent(Graphics g) {
         GraphicsUtil.srcOver(g, extendedOpacity);
-        super.paintComponent(g);
+        super.paintComponent(GraphicsUtil.text(g));
     }
 
     @Override
@@ -119,6 +121,11 @@ public class CustomTabbedPane extends JTabbedPane implements ExtendedOpacitySupp
 
     @Override
     protected boolean isPaintingOrigin() {
-        return underline != null && getTabPlacement() == TOP;
+        return ComponentChangeFadingAnimation.active(this) || underline != null && getTabPlacement() == TOP;
+    }
+
+    @Override
+    public void paint(Graphics g) {
+        if (!ComponentChangeFadingAnimation.paintFrame(this, g)) super.paint(g);
     }
 }

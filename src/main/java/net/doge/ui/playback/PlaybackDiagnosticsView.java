@@ -1,5 +1,6 @@
 package net.doge.ui.playback;
 
+import net.doge.playback.audio.SpectrumFrame;
 import net.doge.playback.engine.gstreamer.GstDiagnostics;
 import net.doge.playback.engine.gstreamer.GstMediaSession;
 import net.doge.ui.core.dimension.HDDimension;
@@ -151,7 +152,11 @@ public final class PlaybackDiagnosticsView {
                 ? getText("diagnostics.buffering") : snapshot.state.toString();
         String context = state + "  ·  " + String.format(Locale.ROOT, "%.2f s", snapshot.position);
         pipelineState.setText(context);
-        updateText(pipeline, snapshot.pipeline);
+        SpectrumFrame sample = lastSession == null ? null : lastSession.lastSpectrum();
+        String spectrumState = lastSession == null || !lastSession.supportsSpectrum() ? getText("diagnostics.pluginMissing")
+                : sample == null || sample.rate <= 0 ? getText("common.unknown") : sample.rate + " Hz · "
+                + Math.max(0, (System.nanoTime() - sample.receivedNanos) / 1_000_000) + " ms";
+        updateText(pipeline, snapshot.pipeline + "\n" + getText("theme.role.spectrum") + " · " + spectrumState);
         if (!snapshot.prepared) {
             updateText(effects, getText("diagnostics.noNegotiatedAudio"));
             return;

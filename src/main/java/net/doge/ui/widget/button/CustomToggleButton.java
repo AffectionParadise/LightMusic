@@ -1,5 +1,6 @@
 package net.doge.ui.widget.button;
 
+import net.doge.ui.UiAppearance;
 import net.doge.ui.theme.ThemeManager;
 import net.doge.ui.typography.Fonts;
 import net.doge.ui.widget.tooltip.CustomToolTip;
@@ -18,6 +19,7 @@ public class CustomToggleButton extends JToggleButton {
 
     public CustomToggleButton(String text) {
         super(text);
+        UiAppearance.track(this);
         setFont(Fonts.NORMAL);
         setForeground(ThemeManager.target().text);
         setOpaque(false);

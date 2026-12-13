@@ -2,7 +2,7 @@ package net.doge.ui.widget.textfield.listener;
 
 import net.doge.i18n.I18n;
 import net.doge.ui.widget.textfield.CustomTextField;
-import net.doge.util.core.StringUtil;
+import net.doge.util.core.text.StringUtil;
 
 import java.awt.event.FocusEvent;
 import java.awt.event.FocusListener;

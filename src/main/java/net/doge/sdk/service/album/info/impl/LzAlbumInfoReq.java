@@ -9,6 +9,7 @@ import net.doge.catalog.source.NetResourceSource;
 import net.doge.infra.http.HttpRequest;
 import net.doge.sdk.common.concurrent.SdkTasks;
 import net.doge.sdk.util.SdkUtil;
+import net.doge.sdk.util.TrackCover;
 import org.jsoup.Jsoup;
 import org.jsoup.nodes.Document;
 import org.jsoup.select.Elements;
@@ -62,6 +63,8 @@ public class LzAlbumInfoReq {
             String artist = "李志";
             String albumName = songJson.getString("album");
             String albumId = songJson.getString("album_id");
+            String albumThumbUrl = TrackCover.first(songJson, "cover_url");
+            albumThumbUrl = TrackCover.fallback(albumThumbUrl, albumInfo.getCoverImgThumbUrl(), albumInfo.getCoverImgUrl());
 
             NetMusicInfo musicInfo = new NetMusicInfo();
             musicInfo.setSource(NetResourceSource.LZ);
@@ -70,6 +73,7 @@ public class LzAlbumInfoReq {
             musicInfo.setArtist(artist);
             musicInfo.setAlbumName(albumName);
             musicInfo.setAlbumId(albumId);
+            musicInfo.setAlbumThumbUrl(albumThumbUrl);
 
             res.add(musicInfo);
         }

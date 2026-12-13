@@ -3,7 +3,7 @@ package net.doge.sdk.service.radio.tag.impl;
 import net.doge.catalog.tag.TagModule;
 import net.doge.catalog.tag.TagTable;
 import net.doge.infra.http.HttpRequest;
-import net.doge.util.core.RegexUtil;
+import net.doge.util.core.text.RegexUtil;
 import org.jsoup.Jsoup;
 import org.jsoup.nodes.Document;
 import org.jsoup.nodes.Element;

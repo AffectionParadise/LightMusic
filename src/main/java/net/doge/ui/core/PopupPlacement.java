@@ -9,6 +9,17 @@ import java.awt.*;
  * 根据触发位置和屏幕工作区计算弹出位置。
  */
 public final class PopupPlacement {
+    // 让菜单阴影部分重叠，避免指针跨过父子菜单间隙时关闭。
+    public static Point submenu(Rectangle anchor, Dimension size, Rectangle area, Insets shadow) {
+        int right = anchor.x + anchor.width - shadow.left;
+        int left = anchor.x - size.width + shadow.right;
+        int overflowRight = Math.max(0, right + size.width - area.x - area.width);
+        int overflowLeft = Math.max(0, area.x - left);
+        int x = overflowRight <= overflowLeft ? right : left;
+        return new Point(clamp(x, area.x, area.width, size.width),
+                clamp(anchor.y - shadow.top, area.y, area.height, size.height));
+    }
+
     // 按钮菜单优先留在所属窗口内，空间不足时使用所在屏幕的工作区
     public static Point forButton(Component button, Dimension size) {
         Rectangle anchor = new Rectangle(button.getLocationOnScreen(), button.getSize());
@@ -82,10 +93,7 @@ public final class PopupPlacement {
             }
         }
         if (screen == null) screen = environment.getDefaultScreenDevice().getDefaultConfiguration();
-        Rectangle area = screen.getBounds();
-        Insets insets = Toolkit.getDefaultToolkit().getScreenInsets(screen);
-        return new Rectangle(area.x + insets.left, area.y + insets.top,
-                area.width - insets.left - insets.right, area.height - insets.top - insets.bottom);
+        return SwingUtil.usableBounds(screen);
     }
 
     private static Rectangle ownerArea(Component invoker, Rectangle screen) {

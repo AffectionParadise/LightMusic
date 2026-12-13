@@ -1,28 +1,12 @@
 // Modified for LightMusic on 2026-12-08. See README.md and the retained Folia license.
-import {readdir, readFile} from 'node:fs/promises';
+import {clients, notices, adaptVisualizer, liziPath} from './visualizers.mjs';
 import {join} from 'node:path';
-import {fileURLToPath, pathToFileURL} from 'node:url';
+import {pathToFileURL} from 'node:url';
 
 const source = process.cwd();
 const outDir = process.argv[2];
 const vite = await import(pathToFileURL(join(source, 'node_modules/vite/dist/node/index.js')).href);
 const nebbiaStrokesDisabled = ['off', '0', 'false'].includes((process.env.FOLIA_NEBBIA_STROKES ?? '').toLowerCase());
-const pixi52HzLicense = await readFile(join(source, 'mods/visualizer52hz/vendor/PIXI-LICENSE'));
-const ironTimeClient = fileURLToPath(new URL('./iron-time/client.mjs', import.meta.url));
-const ironTimeLicense = await readFile(new URL('./iron-time/LICENSE', import.meta.url));
-const liziDirectory = fileURLToPath(new URL('./lizi-mods/', import.meta.url));
-const liziPath = liziDirectory.replaceAll('\\', '/');
-const liziLicense = await readFile(join(liziDirectory, 'LICENSE'));
-const liziThreeLicense = await readFile(join(liziDirectory, 'THREE-LICENSE.txt'));
-const liziFolders = (await readdir(liziDirectory, {withFileTypes: true}))
-    .filter(entry => entry.isDirectory()).map(entry => entry.name).sort();
-const liziClients = new Map(await Promise.all(liziFolders.map(async folder => {
-    const directory = join(liziDirectory, folder);
-    const {id, client} = JSON.parse(await readFile(join(directory, 'mod.json'), 'utf8'));
-    if (id !== folder || client !== 'client.mjs') throw new Error(`Invalid LIZI mod manifest in ${folder}`);
-    return [id, join(directory, client)];
-})));
-
 // 上游实现变化时让构建报错，以免丢失与播放器的适配
 function replaceRendererSource(code, target, replacement) {
     if (!code.includes(target)) throw new Error(`Folia renderer changed around ${target}`);
@@ -34,6 +18,12 @@ function patchLiziParticles(code) {
     const marker = 'export default ';
     const start = code.indexOf(marker) + marker.length;
     let html = JSON.parse(code.slice(start).trimEnd().replace(/;$/, '')).replaceAll('\r\n', '\n');
+    // 画布宽度决定字形采样范围，变更尺寸后在下一帧一并重排当前句和预备句。
+    html = replaceRendererSource(html, 'function resize() {', `let layoutChanged = false;
+function resize() {
+  if (W !== innerWidth || H !== innerHeight) layoutChanged = true;`);
+    html = replaceRendererSource(html, "addEventListener('resize', () => { resize(); buildAnchors(); });",
+        "addEventListener('resize', resize);");
     html = replaceRendererSource(html, 'const anchors = [];', `// 只采用已经完成字形布局的镜头落点。
 function focusAnchor(anchor, immediate = false) {
   if (![anchor.x, anchor.y, anchor.z].every(Number.isFinite) || anchor.z <= 0) return;
@@ -47,7 +37,8 @@ const anchors = [];`);
     html = replaceRendererSource(html, '    cam.tx = a.x; cam.ty = a.y; cam.tz = a.z;', '    focusAnchor(a);');
     html = replaceRendererSource(html,
         "    if (T < lastT - 0.6) { curIdx = -1; brewIdx = -1; phase = 'idle'; }", `    const seeking = lastT >= 0
-      && (Math.abs(T - lastT) > 0.6 || (curIdx >= 0 && T < lines[curIdx].t));
+      && (layoutChanged || Math.abs(T - lastT) > 0.6 || (curIdx >= 0 && T < lines[curIdx].t));
+    layoutChanged = false;
     if (seeking) {
       mode.fill(0);
       shocks.length = 0;
@@ -89,20 +80,18 @@ await vite.build({
         enforce: 'pre',
         // 将仓库内的模组入口提供给固定的 Folia 上游快照
         resolveId(id) {
-            if (id === 'lightmusic:iron-time') return ironTimeClient;
-            if (id.startsWith('lightmusic:')) return liziClients.get(id.slice('lightmusic:'.length));
+            if (id.startsWith('lightmusic:')) return clients.get(id.slice('lightmusic:'.length))?.entry;
         },
         // 保留内置模组的许可，离线雾笺使用 Folia 自带的字体骨架笔画
         generateBundle() {
+            for (const [file, source] of notices)
+                this.emitFile({type: 'asset', fileName: 'licenses/' + file, source});
             if (nebbiaStrokesDisabled) this.emitFile({type: 'asset', fileName: 'nebbia-strokes.json', source: 'null'});
-            this.emitFile({type: 'asset', fileName: 'licenses/pixi-52hz.txt', source: pixi52HzLicense});
-            this.emitFile({type: 'asset', fileName: 'licenses/iron-time.txt', source: ironTimeLicense});
-            this.emitFile({type: 'asset', fileName: 'licenses/lizi-mods.txt', source: liziLicense});
-            this.emitFile({type: 'asset', fileName: 'licenses/lizi-three.txt', source: liziThreeLicense});
         },
         // 适配 Folia 的歌词渲染和透明背景
         transform(code, id) {
             const path = id.replaceAll('\\', '/');
+            if (path.includes('/folia/mods/community/') && path.endsWith('.mjs')) return adaptVisualizer(path, code);
             if (path.endsWith('/obs/ObsBrowserSourceApp.tsx')) {
                 // 通过 Folium 原生注册表按需加载随包提供的歌词模组
                 let obs = replaceRendererSource(code, "import VisualizerRenderer from '../visualizer/VisualizerRenderer';",
@@ -123,11 +112,29 @@ const loadBundledRenderer = (modId: string, load: () => Promise<{ default: (api:
         import('../../mods/folium/registries/visualizers'),
         import('../../mods/folium/sharedHelpers'),
     ]);
-    activate({
+    // 每个场景只读默认选项，播放期间的数据局限在当前模组的内存中。
+    const values = new Map<string, unknown>();
+    const noop = () => {};
+    await activate({
         env: { context: 'export' },
+        log: console,
+        events: { on: () => noop },
+        storage: {
+            get: async (key: string) => values.get(key),
+            set: async (key: string, value: unknown) => { values.set(key, value); },
+            delete: async (key: string) => { values.delete(key); },
+        },
         registries: {
             visualizers: {
-                register: definition => { visualizersRegistry.register(modId, definition); },
+                register: definition => visualizersRegistry.register(modId, definition),
+            },
+            commands: { register: () => noop },
+            settingsSections: {
+                register: ({settings}) => {
+                    const defaults = Object.fromEntries(settings.map(item => [item.key, item.defaultValue]));
+                    if (modId === 'huajian') Object.assign(defaults, {ai: false, prefetch: false});
+                    return { settings: {get: () => defaults, onChange: () => noop} };
+                },
             },
         },
         theme: FOLIUM_THEME_HELPERS,
@@ -137,11 +144,10 @@ const loadBundledRenderer = (modId: string, load: () => Promise<{ default: (api:
 });
 
 const bundledRenderers = new Map([
-    ['mod:visualizer52hz:rings', loadBundledRenderer('visualizer52hz', () => import('../../../mods/visualizer52hz/client.mjs'))],
-    ['mod:iron-time:iron-time', loadBundledRenderer('iron-time', () => import('lightmusic:iron-time'))],
-${Array.from(liziClients.keys(), id =>
-                        `    [${JSON.stringify(`mod:${id}:stage`)}, loadBundledRenderer(${JSON.stringify(id)}, () => import(${JSON.stringify(`lightmusic:${id}`)}))],`
+${Array.from(clients, ([id, {stage}]) =>
+                        `    [${JSON.stringify(`mod:${id}:${stage}`)}, loadBundledRenderer(${JSON.stringify(id)}, () => import(${JSON.stringify(`lightmusic:${id}`)}))],`
                     ).join('\n')}
+
 ]);
 
 const VisualizerRenderer: typeof BaseVisualizerRenderer = (props) => {
@@ -199,12 +205,32 @@ const ObsBrowserSourceApp: React.FC = () => {`);
         if (!data || data.__c100 !== 1) return;
         if (data.type === 'ready') start();
     };
-    window.addEventListener('message', onMessage);`, `    frame.addEventListener('load', () => send('init', initPayload()), { once: true });
-    frame.srcdoc = html;
-    root.appendChild(frame);
-    container.appendChild(root);`);
+    window.addEventListener('message', onMessage);`, `    container.appendChild(root);
+    // 初次挂载和切换样式时，等宿主有可用尺寸再初始化舞台。
+    const mountStage = new ResizeObserver(() => {
+        if (!root.isConnected || !root.clientWidth || !root.clientHeight) return;
+        mountStage.disconnect();
+        frame.addEventListener('load', () => send('init', initPayload()), { once: true });
+        frame.srcdoc = html;
+        root.appendChild(frame);
+    });
+    mountStage.observe(root);`);
+                // 重建纹理期间让旧画面随视口伸缩，避免上一帧的像素尺寸留下空白。
+                if (/\/lizi-(510|542|628)-[^/]+\/client\.mjs$/.test(path)) {
+                    client = replaceRendererSource(client, 'html,body{background:transparent!important}',
+                        'html,body{background:transparent!important}#cv,#bolt{width:100%!important;height:100%!important}');
+                }
                 return replaceRendererSource(client,
-                    "        clearTimeout(fallbackStart);\n        window.removeEventListener('message', onMessage);\n", '');
+                    "        clearTimeout(fallbackStart);\n        window.removeEventListener('message', onMessage);\n",
+                    "        mountStage.disconnect();\n");
+            }
+            if (path === liziPath + 'lizi-510-blockwall/stage.mjs') {
+                // 积木字墙的正面全景按水平视角留出边距，保留其他机位的构图。
+                const position = 'var a = cam.angle, rad = cam.radius, hy = cam.height;';
+                return replaceRendererSource(code, position, position
+                    + " if (P.camMode === 'lock' && P.shot === 'front') {"
+                    + " var span = Math.max(wallW, wall && wall.rowW[S.idx] || 0);"
+                    + " rad = Math.max(rad, span / (2 * Math.tan(cam.fov * Math.PI / 360) * aspect * 0.88) + rowH * 0.5); }");
             }
             if (path.startsWith(liziPath + 'lizi-0') && path.endsWith('/stage.mjs')) {
                 // 场景在布局完成或窗口恢复前可能拿到零尺寸，暂缓字形采样。
@@ -213,11 +239,21 @@ const ObsBrowserSourceApp: React.FC = () => {`);
                     frame + '\\n  if (innerWidth < 1 || innerHeight < 1) { requestAnimationFrame(frame); return; }'
                     + '\\n  if (W !== innerWidth || H !== innerHeight) resize();');
                 if (path.endsWith('/lizi-001-particles/stage.mjs')) return patchLiziParticles(stage);
+                if (path.endsWith('/lizi-031-cube/stage.mjs')) {
+                    // 跳转时取消旧句尚未结束的翻面，暂停时让当前歌词面朝镜头。
+                    let cube = replaceRendererSource(stage, 'if (T < lastT - 0.6) {',
+                        'const seeking = lastT >= 0 && (Math.abs(T - lastT) > 0.6 || (curIdx >= 0 && T < lines[curIdx].t)); if (seeking) {');
+                    cube = replaceRendererSource(cube, 'if (!spin) startSpin(fi, 0.6);',
+                        'if (seeking || !playing) { spin = null; fadeFace = -1; rotX = FACES[fi].tx; rotY = FACES[fi].ty; } else if (!spin) startSpin(fi, 0.6);');
+                    cube = replaceRendererSource(cube, 'if (nx < lines.length && brewIdx !== nx)',
+                        'if (playing && nx < lines.length && brewIdx !== nx)');
+                    return replaceRendererSource(cube, 'if (spin) {', 'if (spin && playing) {');
+                }
                 // 电蚀刻痕的状态探针引用了不存在的镜头属性。
                 return path.endsWith('/lizi-067-etch/stage.mjs')
                     ? replaceRendererSource(stage, ', rot: +cam.rot.toFixed(3)', '') : stage;
             }
-            if (path === ironTimeClient.replaceAll('\\', '/')) {
+            if (path === clients.get('iron-time').entry.replaceAll('\\', '/')) {
                 // 暂停拖动进度时按新时间重绘，保留正常暂停时的画面
                 let iron = replaceRendererSource(code,
                     '    function resolveLineIndex() {\n        const hostIdx = ctx.getLineIndex();',
@@ -227,6 +263,16 @@ const ObsBrowserSourceApp: React.FC = () => {`);
                     '    function buildCurrent(withEntry = true, idx = ctx.staticMode && ctx.staticLineIndex != null ? ctx.staticLineIndex : resolveLineIndex()) {');
                 iron = replaceRendererSource(iron, '    let pausedAt = 0;',
                     '    let pausedAt = 0;\n    let pausedLyricTime = 0;');
+                // 缩放会重建文字节点，暂停时需要主动补绘一次。
+                iron = replaceRendererSource(iron, '        if (!disposed) resize(false);',
+                    `        if (disposed) return;
+        const paused = !ctx.staticMode && ctx.isPaused?.();
+        if (paused) lyricTime = readT() ?? lyricTime;
+        resize(false);
+        if (paused) paintLyric(lyricTime, pausedAt || performance.now(), 0.016);`);
+                iron = replaceRendererSource(iron, 'ctx.staticLineIndex : resolveLineIndex();\n        finishing = false;',
+                    'ctx.staticLineIndex : resolveLineIndex(ctx.isPaused?.() ? -1 : ctx.getLineIndex());\n        finishing = false;');
+                iron = replaceRendererSource(iron, 'buildCurrent(!!withEntry);', 'buildCurrent(!!withEntry, lineIdx);');
                 return replaceRendererSource(iron, `                _lastShake = 'translate3d(0,0,0)';
             }
             return;

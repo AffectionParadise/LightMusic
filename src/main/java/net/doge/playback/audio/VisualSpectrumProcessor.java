@@ -18,8 +18,12 @@ public class VisualSpectrumProcessor {
     private static final double MIN_DB = -80.0;
     private static final double MEL_MIN_HZ = 55.0;
     private static final double MEL_MAX_HZ = 10000.0;
-    private static final double ATTACK_SECONDS = 0.045;
-    private static final double RELEASE_SECONDS = 0.200;
+    private static final double[] ATTACK = {.075, .045, .025};
+    private static final double[] RELEASE = {.320, .200, .140};
+    private final double[] band, signal, transients, scratch;
+    private int responseMode = 1;
+    private boolean reduced;
+    private double upperLimit = MEL_MAX_HZ;
     private static final double LONG_TERM_SECONDS = 6.0;
     private static final double SOFT_CEILING = 0.996;
     private static final double SOFT_DRIVE = 2.90;
@@ -53,16 +57,31 @@ public class VisualSpectrumProcessor {
     private long lastTimestamp = 0;
 
     public VisualSpectrumProcessor(int barCount, double maxHeight, double sampleRate) {
-        if (barCount < 2 || maxHeight <= 0 || sampleRate <= 0) {
+        if (barCount < 2 || maxHeight <= 0 || !Double.isFinite(maxHeight) || sampleRate <= 0 || !Double.isFinite(sampleRate)) {
             throw new IllegalArgumentException("Invalid spectrum settings");
         }
         this.barCount = barCount;
         this.maxHeight = maxHeight;
         this.sampleRate = sampleRate;
         this.smoothed = new double[barCount];
+        band = new double[barCount];
+        signal = new double[barCount];
+        transients = new double[barCount];
+        scratch = new double[barCount];
         this.longTerm = new double[barCount];
         this.previousBands = new double[barCount];
         Arrays.fill(longTerm, 0.28);
+    }
+
+    // 只调整显示响应，频率范围改变时才重建滤波权重。
+    public synchronized void configure(int mode, boolean reduceMotion, double maximumHz) {
+        responseMode = MathUtil.clamp(mode, 0, 2);
+        reduced = reduceMotion;
+        double frequency = Double.isFinite(maximumHz) ? MathUtil.clamp(maximumHz, 1000, 20000) : MEL_MAX_HZ;
+        if (frequency != upperLimit) {
+            upperLimit = frequency;
+            inputBandCount = -1;
+        }
     }
 
     public VisualSpectrumProcessor() {
@@ -78,18 +97,17 @@ public class VisualSpectrumProcessor {
             return new double[barCount];
         }
         final double dt = Double.isFinite(durationSeconds) && durationSeconds > 0
-                ? Math.max(0.005, Math.min(0.100, durationSeconds)) : 0.04;
+                ? MathUtil.clamp(durationSeconds, 0.005, 0.100) : 0.04;
 
         int len = magnitudes.length;
         ensureFilters(len);
         for (int i = 0; i < len; i++) {
             // 保留 dB 余量：不要在 -15dB 处进行硬削波
-            double level = MathUtil.clamp((magnitudes[i] - MIN_DB) / -MIN_DB, 0, 1);
+            double level = Float.isFinite(magnitudes[i]) ? MathUtil.clamp((magnitudes[i] - MIN_DB) / -MIN_DB, 0, 1) : 0;
             inputLevels[i] = Math.pow(level, 1.12);
         }
 
         // 将线性频率 bin 聚合为 Mel 刻度条形
-        double[] band = new double[barCount];
         for (int b = 0; b < barCount; b++) {
             double energy = 0;
             for (int j = 0, l = filterIndices[b].length; j < l; j++) {
@@ -99,8 +117,21 @@ public class VisualSpectrumProcessor {
         }
 
         // 基于第 75% 的全局 AGC，有意放慢其上升速度
-        double[] sorted = band.clone();
+        double[] sorted = scratch;
+        System.arraycopy(band, 0, sorted, 0, barCount);
         Arrays.sort(sorted);
+        if (sorted[barCount - 1] <= 0.018) {
+            double[] quiet = new double[barCount];
+            Arrays.fill(previousBands, 0);
+            beatPulse = lastBass = 0;
+            double decay = Math.exp(-dt / RELEASE[responseMode]);
+            for (int i = 0; i < barCount; i++) {
+                smoothed[i] *= decay;
+                if (smoothed[i] < .001) smoothed[i] = 0;
+                quiet[i] = maxHeight * smoothed[i];
+            }
+            return quiet;
+        }
         double rank = (barCount - 1) * 0.75;
         int lo = (int) Math.floor(rank);
         int hi = Math.min(barCount - 1, lo + 1);
@@ -118,7 +149,7 @@ public class VisualSpectrumProcessor {
         double rise = Math.max(0, bass - lastBass);
         avgBassRise = avgBassRise * 0.91 + rise * 0.09;
         beatCooldown += dt;
-        if (bass > 0.30 && rise > Math.max(0.065, avgBassRise * 1.9)
+        if (!reduced && bass > 0.30 && rise > Math.max(0.065, avgBassRise * 1.9)
                 && beatCooldown > 0.18) {
             beatPulse = 1.0;
             beatCooldown = 0;
@@ -129,8 +160,6 @@ public class VisualSpectrumProcessor {
         // 长期逐频段电平调整 + 静态高频补偿
         // 在选定共同的峰值增益之前，先计算每个频段的原始视觉信号
         double averageAlpha = response(dt, LONG_TERM_SECONDS);
-        double[] signal = new double[barCount];
-        double[] transients = new double[barCount];
         for (int b = 0; b < barCount; b++) {
             longTerm[b] += (band[b] - longTerm[b]) * averageAlpha;
 
@@ -145,12 +174,13 @@ public class VisualSpectrumProcessor {
             previousBands[b] = band[b];
             transients[b] = positiveFlux;
             signal[b] = Math.max(0, compensated - 0.018)
-                    * (1.0 + beatPulse * 0.065)
+                    * (1.0 + beatPulse * 0.065 * (1 - position))
                     + positiveFlux * 0.15;
         }
 
         // 在数秒尺度上跟踪上频段能量，而不是每一帧的瞬时最大值。这样可以在歌曲级别上提供余量，而不会强迫安静帧填满整个图表
-        double[] sortedSignal = signal.clone();
+        double[] sortedSignal = scratch;
+        System.arraycopy(signal, 0, sortedSignal, 0, barCount);
         Arrays.sort(sortedSignal);
         double p = (barCount - 1) * 0.95;
         int p0 = (int) Math.floor(p);
@@ -178,9 +208,9 @@ public class VisualSpectrumProcessor {
             // 将短瞬态提升至接近上限，不要抬高安静的频段
             double transientStrength = MathUtil.clamp(
                     (transients[b] - 0.04) / 0.21, 0, 1);
-            target += (SOFT_CEILING - target) * 0.33 * transientStrength;
+            if (!reduced) target += (SOFT_CEILING - target) * 0.33 * transientStrength;
 
-            double tau = target > smoothed[b] ? ATTACK_SECONDS : RELEASE_SECONDS;
+            double tau = target > smoothed[b] ? ATTACK[responseMode] : RELEASE[responseMode];
             smoothed[b] += (target - smoothed[b]) * response(dt, tau);
             heights[b] = maxHeight * smoothed[b];
         }
@@ -222,7 +252,7 @@ public class VisualSpectrumProcessor {
         filterWeights = new double[barCount][];
 
         double nyquist = sampleRate / 2.0;
-        double maxHz = Math.min(MEL_MAX_HZ, nyquist * 0.95);
+        double maxHz = Math.min(upperLimit, nyquist * 0.95);
         double minHz = Math.min(MEL_MIN_HZ, maxHz * 0.25);
         double melMin = hzToMel(minHz);
         double melMax = hzToMel(maxHz);

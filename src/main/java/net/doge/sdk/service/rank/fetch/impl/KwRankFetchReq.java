@@ -6,7 +6,6 @@ import net.doge.catalog.model.NetRankInfo;
 import net.doge.catalog.query.CommonResult;
 import net.doge.catalog.source.NetResourceSource;
 import net.doge.infra.http.HttpRequest;
-import net.doge.infra.http.HttpResponse;
 import net.doge.sdk.common.SdkCommon;
 import net.doge.sdk.common.concurrent.SdkTasks;
 import net.doge.sdk.util.SdkUtil;
@@ -44,11 +43,10 @@ public class KwRankFetchReq {
 
         Map<String, Object> params = new HashMap<>();
         params.put("httpsStatus", 1);
-        HttpResponse resp = SdkCommon.kwRequest(GET_RANK_KW_API)
+        String rankInfoBody = SdkCommon.kwRequest(GET_RANK_KW_API)
                 .queryParams(params)
-                .execute();
-        if (resp.isSuccessful()) {
-            String rankInfoBody = resp.body();
+                .executeAsStrIfSuccessful();
+        if (rankInfoBody != null) {
             JSONObject rankInfoJson = JSONObject.parseObject(rankInfoBody);
             JSONArray data = rankInfoJson.getJSONArray("data");
             for (int i = 0, len = data.size(); i < len; i++) {
@@ -96,11 +94,10 @@ public class KwRankFetchReq {
         params.put("rn", 1000);
         params.put("fmt", "json");
         params.put("level", 2);
-        HttpResponse resp = HttpRequest.get(GET_RANK_KW_API_V2)
+        String rankInfoBody = HttpRequest.get(GET_RANK_KW_API_V2)
                 .queryParams(params)
-                .execute();
-        if (resp.isSuccessful()) {
-            String rankInfoBody = resp.body();
+                .executeAsStrIfSuccessful();
+        if (rankInfoBody != null) {
             JSONObject rankInfoJson = JSONObject.parseObject(rankInfoBody);
             JSONArray data = rankInfoJson.getJSONArray("child");
             for (int i = 0, len = data.size(); i < len; i++) {

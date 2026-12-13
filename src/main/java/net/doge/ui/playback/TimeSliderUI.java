@@ -11,13 +11,14 @@ import net.doge.ui.theme.ThemeManager;
 import net.doge.ui.typography.SwingText;
 import net.doge.ui.widget.dialog.TipDialog;
 import net.doge.ui.widget.slider.ui.FocuslessSliderUI;
+import net.doge.util.core.math.MathUtil;
 import net.doge.util.media.DurationUtil;
 
-import javax.swing.*;
 import java.awt.*;
 import java.awt.event.MouseEvent;
 import java.util.function.DoubleFunction;
 import java.util.function.Supplier;
+import javax.swing.*;
 
 /**
  * @author Doge
@@ -28,6 +29,7 @@ public class TimeSliderUI extends FocuslessSliderUI {
     private static final long BUFFER_ANIMATION_NANOS = 220_000_000L;
 
     private final boolean isTimeBar;
+    private final boolean miniTimeline;
     private final Supplier<? extends PlaybackClock> clock;
     private final DoubleFunction<String> lyricAt;
     private final TipDialog dialog;
@@ -46,6 +48,7 @@ public class TimeSliderUI extends FocuslessSliderUI {
                          DoubleFunction<String> lyricAt, boolean onTop) {
         super(slider);
         this.clock = clock;
+        miniTimeline = owner instanceof MiniDialog && clock != null;
         this.lyricAt = lyricAt;
         isTimeBar = clock != null;
         dialog = createReadout(owner);
@@ -54,6 +57,10 @@ public class TimeSliderUI extends FocuslessSliderUI {
     }
 
     // 歌词预览只在音乐时间条启用。
+    public Rectangle trackBounds() {
+        return new Rectangle(trackRect);
+    }
+
     public static TimeSliderUI music(JSlider slider, Window owner, Supplier<? extends PlaybackClock> clock,
                                      DoubleFunction<String> lyricAt) {
         return new TimeSliderUI(slider, owner, clock, lyricAt, false);
@@ -99,30 +106,29 @@ public class TimeSliderUI extends FocuslessSliderUI {
      */
     @Override
     public void paintTrack(Graphics g) {
-        Graphics2D g2d = GraphicsUtil.setup(g);
-
-        ThemeColors colors = ThemeManager.colors();
-        g2d.setColor(colors.track);
-        GraphicsUtil.srcOver(g2d);
-        int thx = Math.max(thumbRect.x, trackRect.x);
-        int height = ScaleUtil.scale(drawThumb || slider.getValueIsAdjusting() ? 6 : 4);
-        int thy = trackRect.y + (trackRect.height - height) / 2, arc = height;
-        // 画未填充部分
-        g2d.fillRoundRect(thx, thy, trackRect.width - thx + trackRect.x, height, arc, arc);
-        // 在时间条画出缓冲完成的部分
-        if (isTimeBar) {
-            int end = trackRect.x + (int) Math.round(animatedBufferedEnd() * trackRect.width);
-            int start = Math.max(thx, trackRect.x + (int) Math.round(bufferStart * trackRect.width));
-            if (end > start) {
-                g2d.setColor(colors.buffered);
-                g2d.fillRoundRect(start, thy, end - start, height, arc, arc);
+        Graphics2D canvas = GraphicsUtil.setup(g.create());
+        try {
+            ThemeColors colors = ThemeManager.colors();
+            int x = trackRect.x, width = trackRect.width;
+            int height = ScaleUtil.scale((drawThumb || slider.getValueIsAdjusting() ? 6 : 4) - (miniTimeline ? 1 : 0));
+            int y = trackRect.y + (trackRect.height - height) / 2;
+            int filled = MathUtil.clamp(thumbRect.x + thumbRect.width / 2 - x, 0, width);
+            GraphicsUtil.srcOver(canvas, .66f);
+            canvas.setColor(colors.track);
+            canvas.fillRoundRect(x, y, width, height, height, height);
+            if (isTimeBar) {
+                int end = (int) Math.round(animatedBufferedEnd() * width);
+                int start = Math.max(filled, (int) Math.round(bufferStart * width));
+                if (end > start) {
+                    GraphicsUtil.srcOver(canvas, .85f);
+                    canvas.setColor(colors.buffered);
+                    canvas.fillRoundRect(x + start, y, end - start, height, height, height);
+                }
             }
+            paintFilledTrack(canvas, isTimeBar ? colors.played : colors.slider, x, y, filled, height);
+        } finally {
+            canvas.dispose();
         }
-        // 画已填充部分
-        g2d.setColor(isTimeBar ? colors.played : colors.slider);
-        GraphicsUtil.srcOver(g2d);
-        g2d.fillRoundRect(trackRect.x, thy,
-                thumbRect.x - trackRect.x + thumbRect.width / 2, height, arc, arc);
     }
 
     // 从当前绘制位置转向新目标，切歌和跳到不相连的缓存区间时从新位置开始
@@ -182,7 +188,7 @@ public class TimeSliderUI extends FocuslessSliderUI {
             public void mouseMoved(MouseEvent e) {
                 if (lyricAt == null || !slider.isEnabled() || slider.getValueIsAdjusting() || trackRect.width <= 0)
                     return;
-                double seconds = duration() * Math.max(0, Math.min(1, (e.getX() - trackRect.x) / (double) trackRect.width));
+                double seconds = duration() * MathUtil.clamp((e.getX() - trackRect.x) / (double) trackRect.width, 0, 1);
                 String lyric = lyricAt.apply(seconds);
                 slider.setToolTipText(DurationUtil.format(seconds) + (lyric.isEmpty() ? "" : "\n" + lyric));
             }

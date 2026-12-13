@@ -4,14 +4,12 @@ import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
 import net.doge.catalog.model.NetMusicInfo;
 import net.doge.infra.http.HttpRequest;
-import net.doge.sdk.common.concurrent.SdkTasks;
-import net.doge.sdk.util.SdkUtil;
+import net.doge.sdk.util.TrackCover;
 import net.doge.util.core.json.JsonUtil;
 import org.jsoup.Jsoup;
 import org.jsoup.nodes.Document;
 import org.jsoup.select.Elements;
 
-import java.awt.image.BufferedImage;
 
 public class LzMusicInfoReq {
     private static final class Holder {
@@ -42,13 +40,8 @@ public class LzMusicInfoReq {
         String albumSongJsonStr = article.attr("data-tracks");
         JSONArray songArray = JSONArray.parseArray(albumSongJsonStr);
         JSONObject songJson = JsonUtil.findObject(songArray, "track_id", id);
-        if (!musicInfo.hasAlbumImage()) {
-            SdkTasks.loadImage(() -> {
-                BufferedImage albumImage = SdkUtil.getImageFromUrl(songJson.getString("cover_url"));
-                musicInfo.cacheAlbumImage(albumImage);
-                musicInfo.callback();
-            });
-        }
+        String albumThumbUrl = TrackCover.first(songJson, "cover_url");
+        TrackCover.load(musicInfo, albumThumbUrl);
     }
 
     /**

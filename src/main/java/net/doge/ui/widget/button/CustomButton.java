@@ -1,19 +1,19 @@
 package net.doge.ui.widget.button;
 
 import lombok.Getter;
+import net.doge.i18n.I18n;
 import net.doge.infra.image.GraphicsUtil;
-import net.doge.infra.image.ImageUtil;
 import net.doge.infra.image.ScaleUtil;
-import net.doge.infra.resources.manager.LMIconManager;
 import net.doge.ui.core.SwingUtil;
+import net.doge.ui.core.dimension.HDDimension;
+import net.doge.ui.theme.ThemeIcon;
 import net.doge.ui.theme.ThemeManager;
 import net.doge.ui.widget.base.ExtendedOpacitySupported;
 import net.doge.ui.widget.button.base.BaseButton;
 import net.doge.ui.widget.button.listener.CustomButtonMouseAdapter;
 
-import javax.swing.*;
 import java.awt.*;
-import java.awt.image.BufferedImage;
+import javax.swing.*;
 
 public class CustomButton extends BaseButton implements ExtendedOpacitySupported {
     private boolean drawBg;
@@ -24,8 +24,16 @@ public class CustomButton extends BaseButton implements ExtendedOpacitySupported
     @Getter
     private float extendedOpacity = 1f;
 
-    private Color maskColor;
-    private BufferedImage cachedMaskImg;
+
+    // 创建带本地化说明和无障碍名称的方形图标按钮。
+    public static CustomButton icon(String icon, String label, int size) {
+        CustomButton button = new CustomButton(ThemeIcon.load(icon));
+        button.setPreferredSize(new HDDimension(size, size));
+        String name = I18n.getText(label);
+        button.setToolTipText(name);
+        button.getAccessibleContext().setAccessibleName(name);
+        return button;
+    }
 
     public CustomButton() {
         this(null, null);
@@ -83,6 +91,14 @@ public class CustomButton extends BaseButton implements ExtendedOpacitySupported
         SwingUtil.setTreeExtendedOpacity(this, extendedOpacity);
     }
 
+    // 允许布局与缩放产生一像素舍入误差，长按钮仍使用圆角矩形。
+    static void paintMask(Graphics2D canvas, int width, int height, int radius) {
+        if (width <= 0 || height <= 0) return;
+        int edge = Math.min(width, height);
+        if (Math.abs(width - height) <= 1) canvas.fillOval((width - edge) / 2, (height - edge) / 2, edge, edge);
+        else canvas.fillRoundRect(0, 0, width, height, Math.min(radius, edge), Math.min(radius, edge));
+    }
+
     @Override
     public void paintComponent(Graphics g) {
         // 画背景
@@ -91,18 +107,8 @@ public class CustomButton extends BaseButton implements ExtendedOpacitySupported
             int w = getWidth(), h = getHeight();
             GraphicsUtil.srcOver(g2d, extendedOpacity * bgAlpha);
             Color hoverColor = getModel().isPressed() ? ThemeManager.colors().pressedAccent : ThemeManager.colors().hoverAccent;
-            if (w != h) {
-                g2d.setColor(hoverColor);
-                int arc = Math.min(ScaleUtil.scale(12), Math.min(w, h));
-                g2d.fillRoundRect(0, 0, w, h, arc, arc);
-            } else {
-                // 各按钮独立缓存悬停遮罩，切换主题或尺寸时重新着色
-                if (cachedMaskImg == null || cachedMaskImg.getWidth() != w || !hoverColor.equals(maskColor)) {
-                    maskColor = hoverColor;
-                    cachedMaskImg = ImageUtil.dye(ImageUtil.width(LMIconManager.getImage("form.circle"), w), maskColor);
-                }
-                g2d.drawImage(cachedMaskImg, 0, 0, null);
-            }
+            g2d.setColor(hoverColor);
+            paintMask(g2d, w, h, ScaleUtil.scale(12));
         }
         GraphicsUtil.srcOver(g, extendedOpacity);
         super.paintComponent(g);

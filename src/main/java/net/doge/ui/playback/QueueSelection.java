@@ -1,5 +1,6 @@
 package net.doge.ui.playback;
 
+import net.doge.util.core.math.MathUtil;
 import net.doge.catalog.model.base.MusicResource;
 
 import javax.swing.*;
@@ -25,7 +26,7 @@ public final class QueueSelection {
         if (insert) {
             index = model.indexOf(item);
             if (index < 0) {
-                index = Math.max(0, Math.min(current + 1, model.size()));
+                index = MathUtil.clamp(current + 1, 0, model.size());
                 model.add(index, item);
             }
         } else if (source != model && !sameOrder(source, model)) {

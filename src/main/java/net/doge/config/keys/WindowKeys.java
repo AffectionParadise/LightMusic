@@ -16,6 +16,12 @@ public final class WindowKeys {
     // 是否启用专辑封面悬停倾斜
     public static final String ALBUM_COVER_TILT_ENABLED = "albumCoverTiltEnabled";
     // 迷你窗口 x
+    public static final String MINI_WIDTH = "miniWidth";
+    public static final String MINI_PIN = "miniPin";
+    public static final String MINI_HIDE = "miniHide";
+    public static final String MINI_LYRIC = "miniLyric";
+    public static final String MINI_EDGE = "miniEdge";
+    public static final String MINI_POSITION = "miniPosition";
     public static final String MINIX = "miniX";
     // 迷你窗口 y
     public static final String MINIY = "miniY";

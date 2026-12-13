@@ -8,7 +8,7 @@ import net.doge.infra.http.HttpRequest;
 import net.doge.sdk.common.SdkCommon;
 import net.doge.sdk.common.concurrent.SdkTasks;
 import net.doge.sdk.util.SdkUtil;
-import net.doge.util.core.RegexUtil;
+import net.doge.util.core.text.RegexUtil;
 
 import java.awt.image.BufferedImage;
 import java.util.ArrayList;

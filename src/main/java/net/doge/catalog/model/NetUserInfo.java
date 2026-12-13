@@ -3,7 +3,7 @@ package net.doge.catalog.model;
 import lombok.Data;
 import net.doge.catalog.source.NetResourceSource;
 import net.doge.catalog.model.base.NetResource;
-import net.doge.util.core.StringUtil;
+import net.doge.util.core.text.StringUtil;
 import net.doge.util.core.time.TimeUtil;
 
 import java.awt.image.BufferedImage;

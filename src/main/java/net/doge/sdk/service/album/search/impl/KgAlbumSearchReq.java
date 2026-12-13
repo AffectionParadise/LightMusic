@@ -2,6 +2,7 @@ package net.doge.sdk.service.album.search.impl;
 
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
+import net.doge.catalog.model.ArtistCredits;
 import net.doge.catalog.model.NetAlbumInfo;
 import net.doge.catalog.query.CommonResult;
 import net.doge.catalog.source.NetResourceSource;
@@ -93,8 +94,9 @@ public class KgAlbumSearchReq {
 
             String albumId = albumJson.getString("albumid");
             String albumName = albumJson.getString("albumname");
-            String artist = SdkUtil.parseArtist(albumJson);
-            String artistId = SdkUtil.parseArtistId(albumJson);
+            ArtistCredits albumJsonCredits = SdkUtil.parseArtists(albumJson);
+            String artist = albumJsonCredits.names;
+            String artistId = albumJsonCredits.ids;
             String publishTime = albumJson.getString("publish_time");
             Integer songNum = albumJson.getIntValue("songcount");
             String coverImgThumbUrl = albumJson.getString("img");

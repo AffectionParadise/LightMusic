@@ -10,6 +10,7 @@ import java.awt.*;
 final class GuideDialog extends InformationDialog {
     GuideDialog(Window owner) {
         super(owner, "guide.title", "guide.start", "guide.listening", "guide.audio", "guide.data", "guide.trouble");
+        enablePageNavigation();
     }
 
     // 按使用场景组织操作步骤，配置文件名随实际存储配置变化。

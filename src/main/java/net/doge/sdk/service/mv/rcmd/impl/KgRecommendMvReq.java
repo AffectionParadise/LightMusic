@@ -2,6 +2,7 @@ package net.doge.sdk.service.mv.rcmd.impl;
 
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
+import net.doge.catalog.model.ArtistCredits;
 import net.doge.catalog.model.NetMvInfo;
 import net.doge.catalog.query.CommonResult;
 import net.doge.catalog.source.NetResourceSource;
@@ -14,7 +15,7 @@ import net.doge.sdk.common.concurrent.SdkTasks;
 import net.doge.sdk.provider.kg.KgReqOptEnum;
 import net.doge.sdk.provider.kg.KgReqOptsBuilder;
 import net.doge.sdk.util.SdkUtil;
-import net.doge.util.core.StringUtil;
+import net.doge.util.core.text.StringUtil;
 
 import java.awt.image.BufferedImage;
 import java.util.ArrayList;
@@ -66,8 +67,9 @@ public class KgRecommendMvReq {
 
                 String mvId = mvJson.getString("mvhash");
                 String mvName = mvJson.getString("videoname");
-                String artistName = mvJson.getString("singername");
-                String creatorId = SdkUtil.parseArtistId(mvJson);
+                ArtistCredits credits = SdkUtil.parseArtists(mvJson);
+                String artistName = credits.names;
+                String creatorId = credits.ids;
                 Long playCount = mvJson.getLong("playcount");
                 Double duration = mvJson.getDouble("duration") / 1000;
                 String pubTime = mvJson.getString("publish").split(" ")[0];
@@ -119,7 +121,9 @@ public class KgRecommendMvReq {
 
                 String mvId = h264.getString("sd_hash");
                 String mvName = base.getString("mv_name");
-                String artistName = base.getString("singer");
+                ArtistCredits credits = SdkUtil.parseArtists(mvJson).supplement(SdkUtil.parseArtists(base));
+                String artistName = credits.names;
+                String creatorId = credits.ids;
                 Long playCount = extra.getLong("hit");
                 Double duration = base.getDouble("duration") / 1000;
                 String pubTime = base.getString("publish_time").split(" ")[0];
@@ -130,6 +134,7 @@ public class KgRecommendMvReq {
                 mvInfo.setId(mvId);
                 mvInfo.setName(mvName);
                 mvInfo.setArtist(artistName);
+                mvInfo.setCreatorId(creatorId);
                 mvInfo.setPlayCount(playCount);
                 mvInfo.setDuration(duration);
                 mvInfo.setPubTime(pubTime);

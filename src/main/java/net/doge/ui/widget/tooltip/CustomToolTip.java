@@ -1,17 +1,18 @@
 package net.doge.ui.widget.tooltip;
 
-import net.doge.ui.typography.SwingText;
-import net.doge.ui.theme.ThemeManager;
-import net.doge.ui.theme.Colors;
-import net.doge.ui.typography.Fonts;
-import net.doge.util.core.text.HtmlUtil;
 import net.doge.infra.image.ColorUtil;
 import net.doge.infra.image.GraphicsUtil;
 import net.doge.infra.image.ScaleUtil;
+import net.doge.ui.core.SwingUtil;
+import net.doge.ui.theme.Colors;
+import net.doge.ui.theme.ThemeManager;
+import net.doge.ui.typography.Fonts;
+import net.doge.ui.typography.SwingText;
+import net.doge.util.core.text.HtmlUtil;
 
+import java.awt.*;
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
-import java.awt.*;
 
 public class CustomToolTip extends JToolTip {
     // 最大阴影透明度
@@ -69,12 +70,11 @@ public class CustomToolTip extends JToolTip {
         }
         if (screen == null) return available;
 
-        Rectangle workArea = screen.getBounds();
-        Insets insets = Toolkit.getDefaultToolkit().getScreenInsets(screen);
-        workArea.setBounds(workArea.x + insets.left - origin.x, workArea.y + insets.top - origin.y,
-                workArea.width - insets.left - insets.right, workArea.height - insets.top - insets.bottom);
+        Rectangle workArea = SwingUtil.usableBounds(screen);
+        boolean atScreenEdge = workArea.getMaxX() == screen.getBounds().getMaxX();
+        workArea.translate(-origin.x, -origin.y);
         // 从右到左布局用提示框右端定位，定位点也需要留在当前屏幕内
-        if (!owner.getComponentOrientation().isLeftToRight() && insets.right == 0) workArea.width--;
+        if (!owner.getComponentOrientation().isLeftToRight() && atScreenEdge) workArea.width--;
         return available.intersection(workArea);
     }
 

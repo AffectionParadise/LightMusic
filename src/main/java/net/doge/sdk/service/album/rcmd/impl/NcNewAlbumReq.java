@@ -2,6 +2,7 @@ package net.doge.sdk.service.album.rcmd.impl;
 
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
+import net.doge.catalog.model.ArtistCredits;
 import net.doge.catalog.model.NetAlbumInfo;
 import net.doge.catalog.query.CommonResult;
 import net.doge.catalog.tag.TagModule;
@@ -13,7 +14,7 @@ import net.doge.sdk.common.concurrent.SdkTasks;
 import net.doge.sdk.provider.nc.NcReqOptEnum;
 import net.doge.sdk.provider.nc.NcReqOptsBuilder;
 import net.doge.sdk.util.SdkUtil;
-import net.doge.util.core.StringUtil;
+import net.doge.util.core.text.StringUtil;
 import net.doge.util.core.json.JsonUtil;
 import net.doge.util.core.time.TimeUtil;
 
@@ -76,8 +77,9 @@ public class NcNewAlbumReq {
 
                 String albumId = albumJson.getString("id");
                 String albumName = albumJson.getString("name");
-                String artist = SdkUtil.parseArtist(albumJson);
-                String artistId = SdkUtil.parseArtistId(albumJson);
+                ArtistCredits albumJsonCredits = SdkUtil.parseArtists(albumJson);
+                String artist = albumJsonCredits.names;
+                String artistId = albumJsonCredits.ids;
                 String publishTime = TimeUtil.msToDate(albumJson.getLong("publishTime"));
                 Integer songNum = albumJson.getIntValue("size");
                 String coverImgThumbUrl = albumJson.getString("picUrl");
@@ -170,8 +172,9 @@ public class NcNewAlbumReq {
 
                 String albumId = albumJson.getString("id");
                 String albumName = albumJson.getString("name");
-                String artist = SdkUtil.parseArtist(albumJson);
-                String artistId = SdkUtil.parseArtistId(albumJson);
+                ArtistCredits albumJsonCredits = SdkUtil.parseArtists(albumJson);
+                String artist = albumJsonCredits.names;
+                String artistId = albumJsonCredits.ids;
                 String publishTime = TimeUtil.msToDate(albumJson.getLong("publishTime"));
                 Integer songNum = albumJson.getIntValue("size");
                 String coverImgThumbUrl = albumJson.getString("picUrl");
@@ -213,8 +216,9 @@ public class NcNewAlbumReq {
 
             String albumId = albumJson.getString("id");
             String albumName = albumJson.getString("name");
-            String artist = SdkUtil.parseArtist(albumJson);
-            String artistId = SdkUtil.parseArtistId(albumJson);
+            ArtistCredits albumJsonCredits = SdkUtil.parseArtists(albumJson);
+            String artist = albumJsonCredits.names;
+            String artistId = albumJsonCredits.ids;
             String publishTime = TimeUtil.msToDate(albumJson.getLong("publishTime"));
             Integer songNum = albumJson.getIntValue("size");
             String coverImgThumbUrl = albumJson.getString("picUrl");
@@ -256,7 +260,9 @@ public class NcNewAlbumReq {
 
             String albumId = albumJson.getString("albumId");
             String albumName = albumJson.getString("albumName");
-            String artist = albumJson.getString("artistName");
+            ArtistCredits credits = SdkUtil.parseArtists(albumJson);
+            String artist = credits.names.isEmpty() ? albumJson.getString("artistName") : credits.names;
+            String artistId = credits.ids;
             String publishTime = TimeUtil.msToDate(albumJson.getLong("pubTime"));
             String coverImgThumbUrl = albumJson.getString("coverUrl");
 
@@ -264,6 +270,7 @@ public class NcNewAlbumReq {
             albumInfo.setId(albumId);
             albumInfo.setName(albumName);
             albumInfo.setArtist(artist);
+            albumInfo.setArtistId(artistId);
             albumInfo.setCoverImgThumbUrl(coverImgThumbUrl);
             albumInfo.setPublishTime(publishTime);
             SdkTasks.loadImage(() -> {
@@ -299,13 +306,16 @@ public class NcNewAlbumReq {
 
                 String albumId = albumJson.getString("albumId");
                 String albumName = albumJson.getString("albumName");
-                String artist = albumJson.getString("artistName");
+                ArtistCredits credits = SdkUtil.parseArtists(albumJson);
+                String artist = credits.names.isEmpty() ? albumJson.getString("artistName") : credits.names;
+                String artistId = credits.ids;
                 String coverImgThumbUrl = albumJson.getString("coverUrl");
 
                 NetAlbumInfo albumInfo = new NetAlbumInfo();
                 albumInfo.setId(albumId);
                 albumInfo.setName(albumName);
                 albumInfo.setArtist(artist);
+                albumInfo.setArtistId(artistId);
                 albumInfo.setCoverImgThumbUrl(coverImgThumbUrl);
                 SdkTasks.loadImage(() -> {
                     BufferedImage coverImgThumb = SdkUtil.extractCover(coverImgThumbUrl);
@@ -341,8 +351,9 @@ public class NcNewAlbumReq {
 
                 String albumId = albumJson.getString("id");
                 String albumName = albumJson.getString("name");
-                String artist = SdkUtil.parseArtist(albumJson);
-                String artistId = SdkUtil.parseArtistId(albumJson);
+                ArtistCredits albumJsonCredits = SdkUtil.parseArtists(albumJson);
+                String artist = albumJsonCredits.names;
+                String artistId = albumJsonCredits.ids;
                 String publishTime = TimeUtil.msToDate(albumJson.getLong("publishTime"));
                 Integer songNum = albumJson.getIntValue("size");
                 String coverImgThumbUrl = albumJson.getString("picUrl");

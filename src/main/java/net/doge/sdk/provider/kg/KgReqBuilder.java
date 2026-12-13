@@ -1,6 +1,6 @@
 package net.doge.sdk.provider.kg;
 
-import net.doge.util.core.StringUtil;
+import net.doge.util.core.text.StringUtil;
 import net.doge.util.core.crypto.CryptoUtil;
 import net.doge.infra.http.HttpRequest;
 import net.doge.infra.http.constant.Method;

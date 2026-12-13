@@ -11,9 +11,8 @@ import java.awt.*;
 import java.awt.event.ComponentAdapter;
 import java.awt.event.ComponentEvent;
 import java.awt.image.BufferedImage;
-import java.awt.image.DataBufferInt;
+import javax.swing.SwingUtilities;
 import java.nio.ByteBuffer;
-import java.nio.ByteOrder;
 import java.util.concurrent.CompletableFuture;
 import java.util.function.Consumer;
 
@@ -21,29 +20,25 @@ import java.util.function.Consumer;
  * 在 Swing 中合成 CEF 的离屏图像，保留浏览器画面的 Alpha 通道
  */
 public final class CefSwingOsrBrowser extends CefBrowser_N {
-    private static final int MAX_SUPERSAMPLED_EDGE = 1600;
-    private static final double SUPERSAMPLE_SCALE = 1.5;
-
-    private final Object frameLock = new Object();
+    private final OsrFrameBuffer frames = new OsrFrameBuffer();
     private volatile Rectangle viewport = new Rectangle(1, 1);
     private volatile double scale = 1;
-    private BufferedImage image;
 
     // 用 Swing 面板显示最近一帧透明位图
     private final CustomPanel view = new CustomPanel(null) {
         // 将离屏位图缩放至组件尺寸并应用组件透明度
         @Override
         public void paintComponent(Graphics graphics) {
-            synchronized (frameLock) {
-                if (image == null || getExtendedOpacity() <= 0) return;
-                Graphics2D g = (Graphics2D) graphics.create();
-                try {
-                    g.setComposite(AlphaComposite.SrcOver.derive(getExtendedOpacity()));
+            BufferedImage image = frames.present();
+            if (image == null || getExtendedOpacity() <= 0) return;
+            Graphics2D g = (Graphics2D) graphics.create();
+            try {
+                if (getExtendedOpacity() < 1f) g.setComposite(AlphaComposite.SrcOver.derive(getExtendedOpacity()));
+                if (image.getWidth() != getWidth() || image.getHeight() != getHeight())
                     g.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BILINEAR);
-                    g.drawImage(image, 0, 0, getWidth(), getHeight(), null);
-                } finally {
-                    g.dispose();
-                }
+                g.drawImage(image, 0, 0, getWidth(), getHeight(), null);
+            } finally {
+                g.dispose();
             }
         }
     };
@@ -67,14 +62,12 @@ public final class CefSwingOsrBrowser extends CefBrowser_N {
         public void onPaint(CefBrowser browser, boolean popup, Rectangle[] dirtyRects,
                             ByteBuffer buffer, int width, int height) {
             if (popup || width <= 0 || height <= 0 || isClosed()) return;
-            synchronized (frameLock) {
-                if (image == null || image.getWidth() != width || image.getHeight() != height)
-                    image = new BufferedImage(width, height, BufferedImage.TYPE_INT_ARGB_PRE);
-                int[] pixels = ((DataBufferInt) image.getRaster().getDataBuffer()).getData();
-                // CEF 提供预乘 Alpha 的 BGRA 像素，按小端整数读入即可匹配 TYPE_INT_ARGB_PRE
-                buffer.duplicate().order(ByteOrder.LITTLE_ENDIAN).asIntBuffer().get(pixels);
-            }
-            view.repaint();
+            Rectangle changed = frames.submit(buffer, width, height, dirtyRects);
+            if (changed == null) return;
+            Rectangle bounds = viewport;
+            double sx = (double) bounds.width / width, sy = (double) bounds.height / height;
+            view.repaint((int) (changed.x * sx) - 1, (int) (changed.y * sy) - 1,
+                    (int) Math.ceil(changed.width * sx) + 3, (int) Math.ceil(changed.height * sy) + 3);
         }
 
         // 为 JCEF 的追加帧监听器接口保留空实现，绘制直接交给 Swing
@@ -127,8 +120,8 @@ public final class CefSwingOsrBrowser extends CefBrowser_N {
         GraphicsConfiguration configuration = view.getGraphicsConfiguration();
         double screenScale = configuration == null ? 1 : configuration.getDefaultTransform().getScaleX();
         Rectangle bounds = new Rectangle(Math.max(1, view.getWidth()), Math.max(1, view.getHeight()));
-        double extraScale = Math.min(SUPERSAMPLE_SCALE, (double) MAX_SUPERSAMPLED_EDGE / Math.max(bounds.width, bounds.height));
-        double renderScale = Math.max(screenScale, extraScale);
+        // 按显示器的实际像素比渲染，避免先超采样再逐帧缩小。
+        double renderScale = Math.max(1, screenScale);
         if (viewport.equals(bounds) && scale == renderScale) return;
         scale = renderScale;
         viewport = bounds;
@@ -170,19 +163,31 @@ public final class CefSwingOsrBrowser extends CefBrowser_N {
     // 按原始渲染尺寸或逻辑视口尺寸复制当前帧作为截图
     @Override
     public CompletableFuture<BufferedImage> createScreenshot(boolean nativeResolution) {
-        synchronized (frameLock) {
-            if (image == null) return CompletableFuture.completedFuture(null);
-            Rectangle bounds = viewport;
-            int width = nativeResolution ? image.getWidth() : bounds.width;
-            int height = nativeResolution ? image.getHeight() : bounds.height;
-            BufferedImage snapshot = new BufferedImage(width, height, BufferedImage.TYPE_INT_ARGB_PRE);
-            Graphics2D g = snapshot.createGraphics();
+        CompletableFuture<BufferedImage> result = new CompletableFuture<>();
+        Runnable capture = () -> {
             try {
-                g.drawImage(image, 0, 0, width, height, null);
-            } finally {
-                g.dispose();
+                BufferedImage image = frames.present();
+                if (image == null) {
+                    result.complete(null);
+                    return;
+                }
+                Rectangle bounds = viewport;
+                int width = nativeResolution ? image.getWidth() : bounds.width;
+                int height = nativeResolution ? image.getHeight() : bounds.height;
+                BufferedImage snapshot = new BufferedImage(width, height, BufferedImage.TYPE_INT_ARGB_PRE);
+                Graphics2D g = snapshot.createGraphics();
+                try {
+                    g.drawImage(image, 0, 0, width, height, null);
+                } finally {
+                    g.dispose();
+                }
+                result.complete(snapshot);
+            } catch (RuntimeException ex) {
+                result.completeExceptionally(ex);
             }
-            return CompletableFuture.completedFuture(snapshot);
-        }
+        };
+        if (SwingUtilities.isEventDispatchThread()) capture.run();
+        else SwingUtilities.invokeLater(capture);
+        return result;
     }
 }
