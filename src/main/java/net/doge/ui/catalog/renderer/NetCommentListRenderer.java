@@ -1,19 +1,23 @@
 package net.doge.ui.catalog.renderer;
 
-import net.doge.i18n.I18n;
-import net.doge.ui.typography.Fonts;
 import net.doge.catalog.model.NetCommentInfo;
-import net.doge.ui.widget.list.*;
+import net.doge.i18n.I18n;
+import net.doge.ui.catalog.CatalogText;
+import net.doge.ui.typography.Fonts;
+import net.doge.ui.widget.list.CustomList;
+import net.doge.ui.widget.list.ListAction;
+import net.doge.ui.widget.list.ListLayoutMetrics;
 import net.doge.ui.widget.list.renderer.base.ListCellView;
 import net.doge.ui.widget.list.renderer.base.ListText;
-import net.doge.util.core.text.LangUtil;
 
 import javax.swing.*;
 import java.awt.*;
-import java.awt.font.*;
+import java.awt.font.FontRenderContext;
+import java.awt.font.LineBreakMeasurer;
+import java.awt.font.TextLayout;
 import java.util.ArrayList;
-import java.util.Map;
 import java.util.IdentityHashMap;
+import java.util.Map;
 
 import static net.doge.infra.image.ScaleUtil.scale;
 
@@ -86,15 +90,15 @@ public class NetCommentListRenderer extends ListCellView {
         Body b = body(owner, info);
         int x = start(info), size = scale(info.isSub() ? 30 : 40);
         artwork(g, new Rectangle(x - size - scale(12), scale(12), size, size), info.getProfile(), "status.avatar", true, 1);
-        int right = getWidth() - scale(16), likes = info.hasLikedCount() ? scale(88) : 0;
+        int right = getWidth() - scale(16), likes = info.hasLikedCount() && info.getLikedCount() > 0 ? scale(88) : 0;
         int usable = Math.max(0, right - x - likes);
         int nameWidth = Math.min(usable / 2, g.getFontMetrics(Fonts.NAVIGATION).stringWidth(info.getUsername() == null ? "" : info.getUsername()) + scale(6));
         text(g, info.getUsername(), x, scale(22), nameWidth, Fonts.NAVIGATION, 1);
-        String meta = details(info.getTime(), info.getLocation(), info.hasScore() ? I18n.getText("listRating") + " " + info.getScore() : "");
+        String meta = details(info.getTime(), info.getLocation(), info.hasScore() && info.getScore() > 0 ? I18n.getText("list.rating") + " " + info.getScore() : "");
         text(g, meta, x + nameWidth + scale(8), scale(22), usable - nameWidth - scale(8), Fonts.NORMAL_TINY, .6f);
         if (likes > 0) {
             icon(g, "action.favorite", 15, right - likes + scale(10), scale(22), .74f);
-            text(g, LangUtil.formatNumber(info.getLikedCount()), right - likes + scale(23), scale(22), likes - scale(23), Fonts.NORMAL_TINY, .74f);
+            text(g, CatalogText.number(info.getLikedCount()), right - likes + scale(23), scale(22), likes - scale(23), Fonts.NORMAL_TINY, .74f);
         }
         ink(g, textColor, .9f);
         for (int i = 0; i < b.count(); i++) {
@@ -103,7 +107,7 @@ public class NetCommentListRenderer extends ListCellView {
         }
         if (b.longText()) {
             int y = scale(36) + b.count() * step + step / 2;
-            text(g, I18n.getText(b.expanded ? "listCollapse" : "listExpand"), x, y, scale(96), Fonts.NORMAL_TINY,
+            text(g, I18n.getText(b.expanded ? "list.collapse" : "list.expand"), x, y, scale(96), Fonts.NORMAL_TINY,
                     pointer != null && actionAt(owner, row, info, pointer) != null ? 1 : .72f);
         }
     }

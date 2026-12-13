@@ -9,11 +9,7 @@ import net.doge.sdk.common.concurrent.SdkTasks;
 
 import java.util.Arrays;
 import java.util.Collections;
-import java.util.concurrent.CancellationException;
-import java.util.concurrent.CountDownLatch;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
-import java.util.concurrent.TimeUnit;
+import java.util.concurrent.*;
 
 // 使用打包后的真实预设和离线平台任务验证标签合并，不依赖网络。
 public final class TagLoaderChecks {
@@ -26,6 +22,7 @@ public final class TagLoaderChecks {
         checkRadio();
         checkMerge();
         checkLanguage();
+        checkRefresh();
     }
 
     // 同名电台的频道、分类和排行榜分别使用数字、拼音和排行编号。
@@ -86,6 +83,25 @@ public final class TagLoaderChecks {
     }
 
     // 取消初始化后允许重试，旧语言的默认项仍能定位同一参数。
+    // 空结果时保留旧标签，退避期只读缓存，到期后仅重试失败项。
+    private static void checkRefresh() {
+        Tags group = Tags.REC_PLAYLIST;
+        long now = System.currentTimeMillis() + TimeUnit.HOURS.toMillis(7);
+        TagLoader.refresh(group, now, a -> a.put("C", TagModule.STYLE_PLAYLIST_NC, "7"), b -> {
+        });
+        check("3".equals(group.find("B").value(TagModule.NEW_PLAYLIST_QQ)), "last successful provider");
+        check("7".equals(group.find("C").value(TagModule.STYLE_PLAYLIST_NC)), "refreshed");
+        int[] calls = {0, 0};
+        TagLoader.refresh(group, now + 1000, a -> calls[0]++, b -> calls[1]++);
+        check(Arrays.equals(calls, new int[2]), "backoff");
+        TagLoader.refresh(group, now + 60001, a -> calls[0]++, b -> {
+            calls[1]++;
+            b.put("D", TagModule.NEW_PLAYLIST_QQ, "8");
+        });
+        check(Arrays.equals(calls, new int[]{0, 1}), "one expired provider");
+        check(group.find("B").value(TagModule.NEW_PLAYLIST_QQ).isEmpty(), "old data replaced");
+    }
+
     private static void checkLanguage() {
         Tags group = Tags.PROGRAM_SEARCH;
         try {

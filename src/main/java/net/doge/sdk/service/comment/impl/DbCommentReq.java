@@ -24,14 +24,15 @@ import java.util.List;
 import java.util.Map;
 
 public class DbCommentReq {
-    private static DbCommentReq instance;
+    private static final class Holder {
+        static final DbCommentReq INSTANCE = new DbCommentReq();
+    }
 
     private DbCommentReq() {
     }
 
     public static DbCommentReq getInstance() {
-        if (instance == null) instance = new DbCommentReq();
-        return instance;
+        return Holder.INSTANCE;
     }
 
     // 电台评论 API (豆瓣)
@@ -51,7 +52,7 @@ public class DbCommentReq {
         int total;
 
         String id = resource.getId();
-        boolean hotOnly = I18n.getText("hotComment").equals(type);
+        boolean hotOnly = I18n.getText("filter.hotComment").equals(type);
         boolean isRadio = false, isBook = false, isGame = false;
         if (resource instanceof NetRadioInfo) {
             NetRadioInfo radioInfo = (NetRadioInfo) resource;

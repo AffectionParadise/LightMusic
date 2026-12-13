@@ -55,7 +55,7 @@ redistribution terms.
 
 ## Screenshot
 
-<img width="1713" height="1084" alt="The LightMusic desktop player" src="https://github.com/user-attachments/assets/1e26093d-de90-4f75-8ddf-ec2324f4f9bd" />
+<img width="1700" height="1063" alt="The LightMusic desktop player" src="docs/images/lightmusic-playback.png" />
 
 The theme, layout, and playback content shown here may differ from the version you use.
 
@@ -218,8 +218,11 @@ local configuration and data in the working directory. For the Windows release, 
   separately when migrating to another computer and make sure the paths stored in your library are accessible.
 - Before moving your app data, exit LightMusic and back up `config.lmd` and any custom theme images. Copy downloads you
   want to keep.
-- To update, choose **Check for updates** from the main menu. For a manual update, exit LightMusic, back up your data,
-  extract the new release over the app folder, and run `LightMusic.exe` again.
+- Choose **Check for updates** from the main menu to compare versions and read release notes. Startup checks only
+  prompt when an update is available. Choose **Download update**, then **Restart and update** after verification.
+  **Later** keeps the verified package for the next check.
+- For a manual update, open **Release page**, exit LightMusic, back up your data, extract the new release over the
+  app folder, and run `LightMusic.exe` again.
 
 ## Troubleshooting
 
@@ -392,6 +395,9 @@ The [architecture review](docs/architecture-review.md) tracks package dependenci
 
 The [structure roadmap](docs/structure-roadmap.md) and [video module review](docs/video-review.md) describe proposed
 changes and acceptance checks (in Chinese).
+
+The [resource detail page proposal](docs/resource-page-design.md) covers responsive layouts, back navigation, playback
+selection, keyboard controls and recovery from failed requests (in Chinese).
 
 See the [package guide](docs/package-architecture.md) and [playback design notes](docs/playback-design.md) for
 implementation details and checks (in Chinese).

@@ -2,14 +2,14 @@ package net.doge.sdk.service.playlist.search.impl;
 
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
-import net.doge.sdk.common.concurrent.SdkTasks;
 import net.doge.catalog.model.NetPlaylistInfo;
-import net.doge.sdk.common.SdkCommon;
 import net.doge.catalog.query.CommonResult;
+import net.doge.infra.http.constant.Method;
+import net.doge.sdk.common.SdkCommon;
+import net.doge.sdk.common.concurrent.SdkTasks;
 import net.doge.sdk.provider.nc.NcReqOptEnum;
 import net.doge.sdk.provider.nc.NcReqOptsBuilder;
 import net.doge.sdk.util.SdkUtil;
-import net.doge.infra.http.constant.Method;
 import net.doge.util.core.json.JsonUtil;
 
 import java.awt.image.BufferedImage;
@@ -18,14 +18,15 @@ import java.util.List;
 import java.util.Map;
 
 public class NcPlaylistSearchReq {
-    private static NcPlaylistSearchReq instance;
+    private static final class Holder {
+        static final NcPlaylistSearchReq INSTANCE = new NcPlaylistSearchReq();
+    }
 
     private NcPlaylistSearchReq() {
     }
 
     public static NcPlaylistSearchReq getInstance() {
-        if (instance == null) instance = new NcPlaylistSearchReq();
-        return instance;
+        return Holder.INSTANCE;
     }
 
     // 关键词搜索歌单 API (网易云)
@@ -67,7 +68,7 @@ public class NcPlaylistSearchReq {
                 playlistInfo.setCoverImgThumbUrl(coverImgThumbUrl);
                 playlistInfo.setPlayCount(playCount);
                 playlistInfo.setTrackCount(trackCount);
-                SdkTasks.loadImage(() -> {
+                SdkTasks.loadImage(playlistInfo, () -> {
                     BufferedImage coverImgThumb = SdkUtil.extractCover(coverImgThumbUrl);
                     playlistInfo.setCoverImgThumb(coverImgThumb);
                 });

@@ -23,14 +23,15 @@ import java.util.List;
 import java.util.Map;
 
 public class BiRecommendMvReq {
-    private static BiRecommendMvReq instance;
+    private static final class Holder {
+        static final BiRecommendMvReq INSTANCE = new BiRecommendMvReq();
+    }
 
     private BiRecommendMvReq() {
     }
 
     public static BiRecommendMvReq getInstance() {
-        if (instance == null) instance = new BiRecommendMvReq();
-        return instance;
+        return Holder.INSTANCE;
     }
 
     // 首页推荐视频 API (哔哩哔哩)

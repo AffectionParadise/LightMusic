@@ -1,11 +1,15 @@
 package net.doge.app;
 
-import net.doge.platform.TerminalUtil;
-import net.doge.sdk.common.concurrent.SdkTasks;
-import net.doge.sdk.util.MusicServerUtil;
+import net.doge.config.ConfigStore;
+import net.doge.config.keys.AppearanceKeys;
+import net.doge.i18n.I18n;
 import net.doge.infra.log.LogUtil;
 import net.doge.infra.resources.manager.LMIconManager;
+import net.doge.platform.TerminalUtil;
+import net.doge.platform.chooser.PathChooser;
 import net.doge.playback.engine.gstreamer.GstMediaSession;
+import net.doge.sdk.common.concurrent.SdkTasks;
+import net.doge.sdk.util.MusicServerUtil;
 import net.doge.ui.UIPreProcessor;
 import net.doge.ui.shell.MainFrame;
 import net.doge.util.core.crypto.CryptoUtil;
@@ -27,6 +31,12 @@ public final class Bootstrap {
 
     public static void launch() {
         Thread.setDefaultUncaughtExceptionHandler((thread, error) -> LogUtil.error("线程出现未捕获异常", error));
+        try {
+            I18n.setConfiguredLanguageIndex(ConfigStore.application().startupInt(AppearanceKeys.UI_LANGUAGE, 0));
+        } catch (RuntimeException error) {
+            LogUtil.error("读取界面语言失败，使用默认语言", error);
+        }
+        PathChooser.setMessages(I18n::getText);
         SdkTasks.configure(GlobalExecutors.providers, GlobalExecutors.imageExecutor);
         GlobalExecutors.requestExecutor.execute(() -> {
             if (validateData()) return;

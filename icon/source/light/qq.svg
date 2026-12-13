@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 20 20">
+    <title>丘</title>
+    <rect width="20" height="20" rx="5" fill="#E6ECF4"/>
+    <g transform="translate(.4 .1) scale(.8)">
+        <path d="M18 3L6 5v13M6 10h14M15 10v8M3 18h18" fill="none" stroke="#243248" stroke-width="1.68"
+              stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+    <rect x="3" y="17" width="14" height="2" rx="1" fill="#39dc86"/>
+</svg>

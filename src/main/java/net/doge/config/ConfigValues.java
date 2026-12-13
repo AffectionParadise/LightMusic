@@ -2,17 +2,19 @@ package net.doge.config;
 
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
-import net.doge.playback.PlaybackSpeed;
 import net.doge.infra.log.LogUtil;
-import net.doge.platform.KeyUtil;
+import net.doge.playback.PlaybackSpeed;
+import net.doge.util.core.json.JsonUtil;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.IntFunction;
 import java.util.function.Supplier;
 
-import static net.doge.config.keys.AppearanceKeys.*;
-import static net.doge.config.keys.PlaybackKeys.*;
+import static net.doge.config.keys.AppearanceKeys.CURRENT_THEME_INDEX;
+import static net.doge.config.keys.AppearanceKeys.CUSTOM_THEMES;
+import static net.doge.config.keys.PlaybackKeys.SPEED;
+import static net.doge.config.keys.PlaybackKeys.VIDEO_SPEED;
 
 // 旧字段迁移与单项容错集中在配置边界，合法的空快捷键和零值保留原意。
 public final class ConfigValues {
@@ -92,12 +94,38 @@ public final class ConfigValues {
         for (int code : defaults) fallback.add(code);
         return read(key, () -> {
             JSONArray keys = data.getJSONArray(key);
-            return keys == null ? fallback : KeyUtil.jsonArrayToKeys(keys);
+            return keys == null ? fallback : jsonArrayToKeys(keys);
         }, () -> fallback);
     }
 
     public static JSONArray array(JSONObject data, String key) {
         JSONArray values = read(key, () -> data.getJSONArray(key), () -> null);
         return values == null ? new JSONArray() : values;
+    }
+
+    /**
+     * Json 数组转为 code 列表
+     *
+     * @param
+     * @return
+     */
+    private static List<Integer> jsonArrayToKeys(JSONArray array) {
+        List<Integer> codes = new ArrayList<>();
+        if (JsonUtil.notEmpty(array)) {
+            for (int i = 0, s = array.size(); i < s; i++) codes.add(array.getIntValue(i));
+        }
+        return codes;
+    }
+
+    /**
+     * code 列表转为 Json 数组
+     *
+     * @param
+     * @return
+     */
+    static JSONArray keysToJsonArray(List<Integer> keys) {
+        JSONArray array = new JSONArray();
+        array.addAll(keys);
+        return array;
     }
 }

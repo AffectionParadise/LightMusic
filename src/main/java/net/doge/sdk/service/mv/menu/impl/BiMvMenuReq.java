@@ -2,13 +2,13 @@ package net.doge.sdk.service.mv.menu.impl;
 
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
-import net.doge.sdk.common.concurrent.SdkTasks;
-import net.doge.catalog.source.NetResourceSource;
 import net.doge.catalog.model.NetMvInfo;
-import net.doge.sdk.common.SdkCommon;
 import net.doge.catalog.query.CommonResult;
-import net.doge.sdk.util.SdkUtil;
+import net.doge.catalog.source.NetResourceSource;
 import net.doge.infra.http.HttpRequest;
+import net.doge.sdk.common.SdkCommon;
+import net.doge.sdk.common.concurrent.SdkTasks;
+import net.doge.sdk.util.SdkUtil;
 import net.doge.util.core.json.JsonUtil;
 import net.doge.util.core.time.TimeUtil;
 
@@ -19,14 +19,15 @@ import java.util.List;
 import java.util.Map;
 
 public class BiMvMenuReq {
-    private static BiMvMenuReq instance;
+    private static final class Holder {
+        static final BiMvMenuReq INSTANCE = new BiMvMenuReq();
+    }
 
     private BiMvMenuReq() {
     }
 
     public static BiMvMenuReq getInstance() {
-        if (instance == null) instance = new BiMvMenuReq();
-        return instance;
+        return Holder.INSTANCE;
     }
 
     // 相似视频 API (哔哩哔哩)

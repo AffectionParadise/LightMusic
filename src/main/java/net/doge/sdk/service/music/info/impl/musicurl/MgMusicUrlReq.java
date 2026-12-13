@@ -1,18 +1,19 @@
 package net.doge.sdk.service.music.info.impl.musicurl;
 
-import net.doge.playback.AudioQuality;
 import net.doge.catalog.model.NetMusicInfo;
+import net.doge.playback.AudioQuality;
 import net.doge.sdk.service.music.info.impl.musicurl.track.mg.MgTrackReq;
 
 public class MgMusicUrlReq {
-    private static MgMusicUrlReq instance;
+    private static final class Holder {
+        static final MgMusicUrlReq INSTANCE = new MgMusicUrlReq();
+    }
 
     private MgMusicUrlReq() {
     }
 
     public static MgMusicUrlReq getInstance() {
-        if (instance == null) instance = new MgMusicUrlReq();
-        return instance;
+        return Holder.INSTANCE;
     }
 
     /**

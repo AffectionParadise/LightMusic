@@ -1,18 +1,19 @@
 package net.doge.sdk.service.music.info;
 
-import net.doge.catalog.source.NetResourceSource;
 import net.doge.catalog.model.NetMusicInfo;
+import net.doge.catalog.source.NetResourceSource;
 import net.doge.sdk.service.music.info.impl.musicinfo.*;
 
 public class MusicInfoReq {
-    private static MusicInfoReq instance;
+    private static final class Holder {
+        static final MusicInfoReq INSTANCE = new MusicInfoReq();
+    }
 
     private MusicInfoReq() {
     }
 
     public static MusicInfoReq getInstance() {
-        if (instance == null) instance = new MusicInfoReq();
-        return instance;
+        return Holder.INSTANCE;
     }
 
     /**

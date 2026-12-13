@@ -5,6 +5,7 @@ public final class PlaybackKeys {
     public static final String TIME_ELAPSED_MODE = "timeElapsedMode";
     public static final String VIDEO_TIME_ELAPSED_MODE = "videoTimeElapsedMode";
     // 播放视频是否关闭主界面
+    public static final String RESUME_AFTER_VIDEO = "resumeAfterVideo";
     public static final String VIDEO_ONLY = "videoOnly";
     // 播放模式
     public static final String PLAY_MODE = "playMode";

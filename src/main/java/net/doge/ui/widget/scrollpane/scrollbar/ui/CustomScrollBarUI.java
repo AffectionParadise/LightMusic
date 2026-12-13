@@ -1,15 +1,16 @@
 package net.doge.ui.widget.scrollpane.scrollbar.ui;
 
-import net.doge.ui.theme.ThemeManager;
-import net.doge.ui.core.dimension.HDDimension;
-import net.doge.ui.widget.scrollpane.scrollbar.CustomScrollBar;
 import net.doge.infra.image.GraphicsUtil;
 import net.doge.infra.image.ScaleUtil;
+import net.doge.ui.core.dimension.HDDimension;
+import net.doge.ui.theme.ThemeManager;
+import net.doge.ui.widget.scrollpane.scrollbar.CustomScrollBar;
 
 import javax.swing.*;
 import javax.swing.plaf.basic.BasicScrollBarUI;
 import java.awt.*;
 import java.awt.event.MouseEvent;
+import java.util.function.IntConsumer;
 
 /**
  * @author Doge
@@ -20,6 +21,19 @@ public class CustomScrollBarUI extends BasicScrollBarUI {
     private boolean active;
     private boolean highlighted;
     private boolean adjusting;
+    private final IntConsumer blockScroll;
+
+    public CustomScrollBarUI(IntConsumer blockScroll) {
+        this.active = true;
+        this.blockScroll = blockScroll;
+    }
+
+    // 仅滑道翻页走平滑滚动，拖动滑块时仍由 Swing 直接跟手定位。
+    @Override
+    protected void scrollByBlock(int direction) {
+        if (blockScroll == null) super.scrollByBlock(direction);
+        else blockScroll.accept(direction);
+    }
 
     public CustomScrollBarUI() {
         this(true);
@@ -27,6 +41,7 @@ public class CustomScrollBarUI extends BasicScrollBarUI {
 
     public CustomScrollBarUI(boolean active) {
         this.active = active;
+        this.blockScroll = null;
     }
 
     public void setActive(boolean active) {

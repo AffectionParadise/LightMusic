@@ -2,11 +2,11 @@ package net.doge.sdk.service.artist.search.impl;
 
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
-import net.doge.sdk.common.concurrent.SdkTasks;
-import net.doge.catalog.source.NetResourceSource;
 import net.doge.catalog.model.NetArtistInfo;
-import net.doge.sdk.common.SdkCommon;
 import net.doge.catalog.query.CommonResult;
+import net.doge.catalog.source.NetResourceSource;
+import net.doge.sdk.common.SdkCommon;
+import net.doge.sdk.common.concurrent.SdkTasks;
 import net.doge.sdk.util.SdkUtil;
 
 import java.awt.image.BufferedImage;
@@ -16,14 +16,15 @@ import java.util.Map;
 import java.util.TreeMap;
 
 public class QiArtistSearchReq {
-    private static QiArtistSearchReq instance;
+    private static final class Holder {
+        static final QiArtistSearchReq INSTANCE = new QiArtistSearchReq();
+    }
 
     private QiArtistSearchReq() {
     }
 
     public static QiArtistSearchReq getInstance() {
-        if (instance == null) instance = new QiArtistSearchReq();
-        return instance;
+        return Holder.INSTANCE;
     }
 
     // 关键词搜索歌手 API (千千)
@@ -61,7 +62,7 @@ public class QiArtistSearchReq {
             artistInfo.setName(artistName);
             artistInfo.setCoverImgThumbUrl(coverImgThumbUrl);
             artistInfo.setSongNum(songNum);
-            SdkTasks.loadImage(() -> {
+            SdkTasks.loadImage(artistInfo, () -> {
                 BufferedImage coverImgThumb = SdkUtil.extractCover(coverImgThumbUrl);
                 artistInfo.setCoverImgThumb(coverImgThumb);
             });

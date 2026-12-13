@@ -18,13 +18,13 @@ public final class PageControlsChecks {
         middle.move(JUMP, "6");
         middle.move(JUMP, "");
         for (String input : new String[]{"0", "9", "-1", "x", "9999999999"})
-            if (!"illegalPageMsg".equals(middle.move(JUMP, input))) throw new AssertionError(input);
+            if (!"page.invalid".equals(middle.move(JUMP, input))) throw new AssertionError(input);
         PageControls.Page only = new PageControls.Page(1, 1, requests::add);
-        if (!"firstPageMsg".equals(only.move(PREVIOUS, ""))) throw new AssertionError("first");
-        if (!"lastPageMsg".equals(only.move(NEXT, ""))) throw new AssertionError("last");
+        if (!"page.first".equals(only.move(PREVIOUS, ""))) throw new AssertionError("first");
+        if (!"page.last".equals(only.move(NEXT, ""))) throw new AssertionError("last");
         PageControls.Page unknown = new PageControls.Page(5, -1, requests::add);
         unknown.move(NEXT, "");
-        if (!"unknownPageCount".equals(unknown.move(LAST, ""))) throw new AssertionError("unknown");
+        if (!"page.unknownTotal".equals(unknown.move(LAST, ""))) throw new AssertionError("unknown");
         if (!requests.equals(Arrays.asList(1, 2, 4, 8, 6, 6))) throw new AssertionError(requests);
     }
 }

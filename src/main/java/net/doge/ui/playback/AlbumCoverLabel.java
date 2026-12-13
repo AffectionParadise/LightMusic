@@ -1,11 +1,10 @@
 package net.doge.ui.playback;
 
-import net.doge.ui.widget.label.CustomLabel;
-
 import com.jhlabs.image.PerspectiveFilter;
-import net.doge.util.core.img.ImageUtil;
-import net.doge.infra.log.LogUtil;
 import net.doge.infra.image.GraphicsUtil;
+import net.doge.infra.image.ImageUtil;
+import net.doge.infra.log.LogUtil;
+import net.doge.ui.widget.label.CustomLabel;
 
 import javax.swing.*;
 import java.awt.*;

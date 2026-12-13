@@ -2,13 +2,13 @@ package net.doge.sdk.service.user.search.impl;
 
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
-import net.doge.sdk.common.concurrent.SdkTasks;
-import net.doge.catalog.source.NetResourceSource;
 import net.doge.catalog.model.NetUserInfo;
-import net.doge.sdk.common.SdkCommon;
 import net.doge.catalog.query.CommonResult;
-import net.doge.sdk.util.SdkUtil;
+import net.doge.catalog.source.NetResourceSource;
 import net.doge.infra.http.HttpRequest;
+import net.doge.sdk.common.SdkCommon;
+import net.doge.sdk.common.concurrent.SdkTasks;
+import net.doge.sdk.util.SdkUtil;
 
 import java.awt.image.BufferedImage;
 import java.util.ArrayList;
@@ -17,14 +17,15 @@ import java.util.List;
 import java.util.Map;
 
 public class HkUserSearchReq {
-    private static HkUserSearchReq instance;
+    private static final class Holder {
+        static final HkUserSearchReq INSTANCE = new HkUserSearchReq();
+    }
 
     private HkUserSearchReq() {
     }
 
     public static HkUserSearchReq getInstance() {
-        if (instance == null) instance = new HkUserSearchReq();
-        return instance;
+        return Holder.INSTANCE;
     }
 
     // 关键词搜索用户 API (好看)
@@ -50,9 +51,11 @@ public class HkUserSearchReq {
                 .cookie(SdkCommon.HK_COOKIE)
                 .executeAsStr();
         JSONObject userInfoJson = JSONObject.parseObject(userInfoBody);
-        JSONObject data = userInfoJson.getJSONObject("data");
+        JSONObject data = userInfoJson == null ? null : userInfoJson.getJSONObject("data");
+        if (data == null) return CommonResult.create();
         t = data.getIntValue("has_more") == 1 ? (page + 1) * limit : page * limit;
         JSONArray userArray = data.getJSONArray("list");
+        if (userArray == null) return CommonResult.create();
         for (int i = 0, len = userArray.size(); i < len; i++) {
             JSONObject userJson = userArray.getJSONObject(i);
 
@@ -72,7 +75,7 @@ public class HkUserSearchReq {
             userInfo.setFan(fan);
             userInfo.setProgramCount(programCount);
 
-            SdkTasks.loadImage(() -> {
+            SdkTasks.loadImage(userInfo, () -> {
                 BufferedImage avatarThumb = SdkUtil.extractCover(avatarThumbUrl);
                 userInfo.setAvatarThumb(avatarThumb);
             });

@@ -2,18 +2,18 @@ package net.doge.sdk.service.playlist.rcmd.impl.highqualityplaylist;
 
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
-import net.doge.sdk.common.concurrent.SdkTasks;
-import net.doge.catalog.tag.TagModule;
-import net.doge.catalog.tag.Tags;
-import net.doge.catalog.tag.TagTable;
 import net.doge.catalog.model.NetPlaylistInfo;
-import net.doge.sdk.common.SdkCommon;
 import net.doge.catalog.query.CommonResult;
+import net.doge.catalog.tag.TagModule;
+import net.doge.catalog.tag.TagTable;
+import net.doge.catalog.tag.Tags;
+import net.doge.infra.http.constant.Method;
+import net.doge.sdk.common.SdkCommon;
+import net.doge.sdk.common.concurrent.SdkTasks;
 import net.doge.sdk.provider.nc.NcReqOptEnum;
 import net.doge.sdk.provider.nc.NcReqOptsBuilder;
 import net.doge.sdk.util.SdkUtil;
 import net.doge.util.core.StringUtil;
-import net.doge.infra.http.constant.Method;
 import net.doge.util.core.json.JsonUtil;
 
 import java.awt.image.BufferedImage;
@@ -22,14 +22,15 @@ import java.util.List;
 import java.util.Map;
 
 public class NcHighQualityPlaylistReq {
-    private static NcHighQualityPlaylistReq instance;
+    private static final class Holder {
+        static final NcHighQualityPlaylistReq INSTANCE = new NcHighQualityPlaylistReq();
+    }
 
     private NcHighQualityPlaylistReq() {
     }
 
     public static NcHighQualityPlaylistReq getInstance() {
-        if (instance == null) instance = new NcHighQualityPlaylistReq();
-        return instance;
+        return Holder.INSTANCE;
     }
 
     // 精品歌单 API (网易云)

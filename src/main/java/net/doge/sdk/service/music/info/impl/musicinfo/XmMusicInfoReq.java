@@ -1,24 +1,25 @@
 package net.doge.sdk.service.music.info.impl.musicinfo;
 
 import com.alibaba.fastjson2.JSONObject;
-import net.doge.sdk.common.concurrent.SdkTasks;
 import net.doge.catalog.model.NetMusicInfo;
-import net.doge.sdk.util.SdkUtil;
 import net.doge.infra.http.HttpRequest;
+import net.doge.sdk.common.concurrent.SdkTasks;
+import net.doge.sdk.util.SdkUtil;
 
 import java.awt.image.BufferedImage;
 import java.util.HashMap;
 import java.util.Map;
 
 public class XmMusicInfoReq {
-    private static XmMusicInfoReq instance;
+    private static final class Holder {
+        static final XmMusicInfoReq INSTANCE = new XmMusicInfoReq();
+    }
 
     private XmMusicInfoReq() {
     }
 
     public static XmMusicInfoReq getInstance() {
-        if (instance == null) instance = new XmMusicInfoReq();
-        return instance;
+        return Holder.INSTANCE;
     }
 
     // 歌曲信息 API (喜马拉雅)

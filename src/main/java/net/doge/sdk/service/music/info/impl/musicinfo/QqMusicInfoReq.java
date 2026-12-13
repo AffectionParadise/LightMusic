@@ -1,25 +1,26 @@
 package net.doge.sdk.service.music.info.impl.musicinfo;
 
 import com.alibaba.fastjson2.JSONObject;
-import net.doge.sdk.common.concurrent.SdkTasks;
-import net.doge.infra.image.ImageConstants;
 import net.doge.catalog.model.NetMusicInfo;
+import net.doge.infra.http.HttpRequest;
+import net.doge.infra.image.ImageConstants;
 import net.doge.sdk.common.SdkCommon;
+import net.doge.sdk.common.concurrent.SdkTasks;
 import net.doge.sdk.service.music.info.impl.musicinfo.lyric.qq.QqLyricReq;
 import net.doge.sdk.util.SdkUtil;
-import net.doge.infra.http.HttpRequest;
 
 import java.awt.image.BufferedImage;
 
 public class QqMusicInfoReq {
-    private static QqMusicInfoReq instance;
+    private static final class Holder {
+        static final QqMusicInfoReq INSTANCE = new QqMusicInfoReq();
+    }
 
     private QqMusicInfoReq() {
     }
 
     public static QqMusicInfoReq getInstance() {
-        if (instance == null) instance = new QqMusicInfoReq();
-        return instance;
+        return Holder.INSTANCE;
     }
 
     /**

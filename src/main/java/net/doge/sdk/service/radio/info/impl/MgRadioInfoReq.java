@@ -2,14 +2,14 @@ package net.doge.sdk.service.radio.info.impl;
 
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
-import net.doge.sdk.common.concurrent.SdkTasks;
-import net.doge.playback.AudioQuality;
-import net.doge.catalog.source.NetResourceSource;
 import net.doge.catalog.model.NetMusicInfo;
 import net.doge.catalog.model.NetRadioInfo;
 import net.doge.catalog.query.CommonResult;
-import net.doge.sdk.util.SdkUtil;
+import net.doge.catalog.source.NetResourceSource;
 import net.doge.infra.http.HttpRequest;
+import net.doge.playback.AudioQuality;
+import net.doge.sdk.common.concurrent.SdkTasks;
+import net.doge.sdk.util.SdkUtil;
 import net.doge.util.core.json.JsonUtil;
 
 import java.util.ArrayList;
@@ -18,14 +18,15 @@ import java.util.List;
 import java.util.Map;
 
 public class MgRadioInfoReq {
-    private static MgRadioInfoReq instance;
+    private static final class Holder {
+        static final MgRadioInfoReq INSTANCE = new MgRadioInfoReq();
+    }
 
     private MgRadioInfoReq() {
     }
 
     public static MgRadioInfoReq getInstance() {
-        if (instance == null) instance = new MgRadioInfoReq();
-        return instance;
+        return Holder.INSTANCE;
     }
 
     // 电台歌曲 API (猫耳)

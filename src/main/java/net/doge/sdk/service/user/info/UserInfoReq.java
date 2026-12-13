@@ -1,22 +1,23 @@
 package net.doge.sdk.service.user.info;
 
-import net.doge.sdk.common.concurrent.SdkTasks;
-import net.doge.catalog.source.NetResourceSource;
 import net.doge.catalog.model.NetMusicInfo;
 import net.doge.catalog.model.NetUserInfo;
 import net.doge.catalog.query.CommonResult;
+import net.doge.catalog.source.NetResourceSource;
+import net.doge.sdk.common.concurrent.SdkTasks;
 import net.doge.sdk.service.user.info.impl.*;
 import net.doge.sdk.util.SdkUtil;
 
 public class UserInfoReq {
-    private static UserInfoReq instance;
+    private static final class Holder {
+        static final UserInfoReq INSTANCE = new UserInfoReq();
+    }
 
     private UserInfoReq() {
     }
 
     public static UserInfoReq getInstance() {
-        if (instance == null) instance = new UserInfoReq();
-        return instance;
+        return Holder.INSTANCE;
     }
 
     /**

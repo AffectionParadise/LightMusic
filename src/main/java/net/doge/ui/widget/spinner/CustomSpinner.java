@@ -1,16 +1,16 @@
 package net.doge.ui.widget.spinner;
 
-import net.doge.ui.theme.ThemeIcon;
-import net.doge.ui.typography.Fonts;
-import net.doge.ui.theme.ThemeManager;
+import net.doge.infra.image.ColorUtil;
+import net.doge.infra.image.GraphicsUtil;
+import net.doge.infra.image.ScaleUtil;
 import net.doge.ui.core.dimension.HDDimension;
+import net.doge.ui.theme.ThemeIcon;
+import net.doge.ui.theme.ThemeManager;
+import net.doge.ui.typography.Fonts;
 import net.doge.ui.widget.base.TextSelectionTheme;
 import net.doge.ui.widget.border.HDEmptyBorder;
 import net.doge.ui.widget.border.InputFocusOutline;
 import net.doge.ui.widget.button.CustomButton;
-import net.doge.infra.image.ColorUtil;
-import net.doge.infra.image.GraphicsUtil;
-import net.doge.infra.image.ScaleUtil;
 
 import javax.swing.*;
 import javax.swing.plaf.basic.BasicSpinnerUI;
@@ -35,6 +35,7 @@ public final class CustomSpinner extends JSpinner {
         field.setFont(Fonts.NORMAL);
         field.setForeground(textColor);
         field.setCaretColor(textColor);
+        field.setDisabledTextColor(ThemeManager.target().disabled);
         TextSelectionTheme.apply(field);
         field.setOpaque(false);
         field.setBorder(new HDEmptyBorder(3, 7, 3, 7));

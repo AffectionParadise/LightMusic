@@ -1,12 +1,12 @@
 package net.doge.sdk.service.radio.info.impl;
 
-import net.doge.sdk.common.concurrent.SdkTasks;
 import net.doge.catalog.model.NetRadioInfo;
 import net.doge.catalog.query.CommonResult;
+import net.doge.infra.http.HttpRequest;
+import net.doge.sdk.common.concurrent.SdkTasks;
 import net.doge.sdk.util.SdkUtil;
 import net.doge.util.core.RegexUtil;
 import net.doge.util.core.StringUtil;
-import net.doge.infra.http.HttpRequest;
 import net.doge.util.core.text.HtmlUtil;
 import org.jsoup.Jsoup;
 import org.jsoup.nodes.Document;
@@ -19,14 +19,15 @@ import java.util.List;
 import java.util.Map;
 
 public class DbRadioInfoReq {
-    private static DbRadioInfoReq instance;
+    private static final class Holder {
+        static final DbRadioInfoReq INSTANCE = new DbRadioInfoReq();
+    }
 
     private DbRadioInfoReq() {
     }
 
     public static DbRadioInfoReq getInstance() {
-        if (instance == null) instance = new DbRadioInfoReq();
-        return instance;
+        return Holder.INSTANCE;
     }
 
     // 电台信息 API (豆瓣)

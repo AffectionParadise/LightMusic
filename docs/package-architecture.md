@@ -70,13 +70,14 @@ net.doge
 │  │  └─ gstreamer             运行库、管线、插件、输出设备
 │  └─ audio                    音效参数、音量策略、频谱计算
 ├─ lyrics                      解析、匹配、逐字时间轴和转写
-├─ download                    下载、任务生命周期及续传
+├─ download                    下载队列、记录快照、传输及重试
 ├─ ui
 │  ├─ shell                    主窗口、导航和快捷键绑定
 │  ├─ catalog                  音乐馆、搜索、详情页和推荐
 │  ├─ library                  本地、收藏、历史列表适配
 │  ├─ download                 下载任务视图与渲染
 │  ├─ playback                 歌曲信息、播放栏、进度和音效面板
+│  │  └─ video                 视频窗口、会话控制、连续观看和字幕
 │  ├─ lyrics                   普通、桌面和 Folia 歌词视图
 │  ├─ settings                 设置页、分组和锚点
 │  ├─ theme                    主题管理、编辑、颜色及主题资源
@@ -155,6 +156,9 @@ net.doge
 | `net.doge.ui.playback.PlaybackLayoutChecks`                                              | 布局回差、混排和表情、拖动只提交一次、同曲多次入队、音乐馆返回和过期查询                                              |
 | `net.doge.playback.GstPlaybackChecks`                                                    | 独立进程中生成静音 WAV，检查 0.5×、1×、2× 下暂停定位、恢复、媒体时钟与原生运行库退出。需要 GStreamer 和可用的输出设备 |
 | `net.doge.config.ConfigChecks`                                                           | 旧键、损坏恢复、窗口和搜索历史、曲库与下载任务往返                                                                    |
+| `net.doge.download.DownloadChecks`                                                       | 同名保护、取消重启、错误正文与未知长度                                                                                |
+| `net.doge.ui.catalog.detail.ResourceBrowserChecks`                                       | 过期响应、跨页与筛选、关联资源和历史恢复                                                                              |
+| `net.doge.ui.playback.video.VideoChecks`                                                 | 队列、地址边界、缓存资格、字幕与多屏几何                                                                              |
 | `net.doge.sdk.service.tag.TagLoaderChecks`                                               | 内置数据、同名标签合并、空格参数、语言热切换与中断恢复                                                                |
 | `net.doge.ui.catalog.RecommendationPageChecks`、`net.doge.ui.catalog.PageControlsChecks` | 切换分类、筛选和请求重发，分页越界与未知总页数                                                                        |
 | `net.doge.ui.shell.ShortcutBindingsChecks`                                               | 按键重复、松开、清空、视频专属绑定与保存恢复                                                                          |

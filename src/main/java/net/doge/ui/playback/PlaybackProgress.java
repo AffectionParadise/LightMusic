@@ -7,7 +7,9 @@ import net.doge.util.media.DurationUtil;
 
 import javax.swing.*;
 import java.awt.*;
-import java.awt.event.*;
+import java.awt.event.KeyEvent;
+import java.awt.event.MouseAdapter;
+import java.awt.event.MouseEvent;
 import java.util.function.DoubleConsumer;
 import java.util.function.Supplier;
 
@@ -106,13 +108,22 @@ public final class PlaybackProgress {
     private void showLabels() {
         double position = bar.getValue() * duration / bar.getMaximum();
         elapsed.setText(DurationUtil.format(position));
-        end.setText(duration <= 0 ? "--:--" : showTotal ? DurationUtil.format(duration)
-                : "−" + DurationUtil.format(Math.max(0, duration - position)));
+        end.setText(endTime(duration, position, showTotal));
+    }
+
+    public static String endTime(double duration, double position, boolean showTotal) {
+        return duration <= 0 ? "--:--" : showTotal ? DurationUtil.format(duration)
+                : "−" + DurationUtil.format(Math.max(0, duration - position));
     }
 
     // 预留负号和最长分钟数，切换剩余时间时两侧保持对称。
     public void measure() {
-        bar.getAccessibleContext().setAccessibleName(I18n.getText("playbackPosition"));
+        bar.getAccessibleContext().setAccessibleName(I18n.getText("player.playbackPosition"));
+        measureTimes(elapsed, end, duration);
+        showLabels();
+    }
+
+    public static void measureTimes(JLabel elapsed, JLabel end, double duration) {
         FontMetrics metrics = end.getFontMetrics(end.getFont());
         Insets insets = end.getInsets();
         String sample = "−" + DurationUtil.format(duration).replaceAll("[1-9]", "0");
@@ -122,6 +133,5 @@ public final class PlaybackProgress {
             label.setPreferredSize(size);
             label.setMaximumSize(size);
         }
-        showLabels();
     }
 }

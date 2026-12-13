@@ -1,8 +1,8 @@
 package net.doge.ui.theme;
 
 import net.doge.i18n.I18n;
+import net.doge.infra.image.ImageUtil;
 import net.doge.ui.theme.color.ColorContrast;
-import net.doge.util.core.img.ImageUtil;
 
 import java.awt.*;
 import java.awt.image.BufferedImage;
@@ -30,7 +30,7 @@ public final class Theme extends ThemeDefinition {
     }
 
     public String getName() {
-        return isCustom() ? nameKey : I18n.getText(nameKey);
+        return isCustom() ? nameKey : I18n.getText("theme.builtin." + nameKey);
     }
 
     public String getImgKey() {

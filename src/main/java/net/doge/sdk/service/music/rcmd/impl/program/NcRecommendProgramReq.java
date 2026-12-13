@@ -3,25 +3,26 @@ package net.doge.sdk.service.music.rcmd.impl.program;
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
 import net.doge.catalog.model.NetMusicInfo;
-import net.doge.sdk.common.SdkCommon;
 import net.doge.catalog.query.CommonResult;
+import net.doge.infra.http.constant.Method;
+import net.doge.sdk.common.SdkCommon;
 import net.doge.sdk.provider.nc.NcReqOptEnum;
 import net.doge.sdk.provider.nc.NcReqOptsBuilder;
-import net.doge.infra.http.constant.Method;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
 public class NcRecommendProgramReq {
-    private static NcRecommendProgramReq instance;
+    private static final class Holder {
+        static final NcRecommendProgramReq INSTANCE = new NcRecommendProgramReq();
+    }
 
     private NcRecommendProgramReq() {
     }
 
     public static NcRecommendProgramReq getInstance() {
-        if (instance == null) instance = new NcRecommendProgramReq();
-        return instance;
+        return Holder.INSTANCE;
     }
 
     // 推荐节目 API (网易云)

@@ -1,14 +1,14 @@
 package net.doge.library.metadata;
 
-import net.doge.library.model.AudioFile;
 import net.doge.catalog.model.MediaInfo;
 import net.doge.catalog.model.NetMusicInfo;
-import net.doge.util.core.StringUtil;
-import net.doge.util.core.img.ImageUtil;
+import net.doge.infra.image.ImageFiles;
 import net.doge.infra.io.FileUtil;
 import net.doge.infra.log.LogUtil;
+import net.doge.library.model.AudioFile;
 import net.doge.platform.BundledTool;
 import net.doge.platform.TerminalUtil;
+import net.doge.util.core.StringUtil;
 import org.jaudiotagger.audio.AudioFileIO;
 import org.jaudiotagger.audio.AudioHeader;
 import org.jaudiotagger.audio.flac.metadatablock.MetadataBlockDataPicture;
@@ -154,7 +154,7 @@ public class MediaUtil {
         // 设置封面之前必须先清除原有的字段！
         tag.deleteArtworkField();
         if (albumImg == null) return;
-        MetadataBlockDataPicture picture = new MetadataBlockDataPicture(ImageUtil.toBytes(albumImg), PictureTypes.DEFAULT_ID, ImageFormats.MIME_TYPE_PNG, "",
+        MetadataBlockDataPicture picture = new MetadataBlockDataPicture(ImageFiles.toBytes(albumImg), PictureTypes.DEFAULT_ID, ImageFormats.MIME_TYPE_PNG, "",
                 albumImg.getWidth(), albumImg.getHeight(), 24, 0);
         StandardArtwork artwork = StandardArtwork.createArtworkFromMetadataBlockDataPicture(picture);
         tag.setField(artwork);

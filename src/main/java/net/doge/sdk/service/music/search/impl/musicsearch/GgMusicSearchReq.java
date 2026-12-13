@@ -1,11 +1,11 @@
 package net.doge.sdk.service.music.search.impl.musicsearch;
 
-import net.doge.catalog.source.NetResourceSource;
 import net.doge.catalog.model.NetMusicInfo;
 import net.doge.catalog.query.CommonResult;
+import net.doge.catalog.source.NetResourceSource;
+import net.doge.infra.http.HttpRequest;
 import net.doge.util.core.RegexUtil;
 import net.doge.util.core.StringUtil;
-import net.doge.infra.http.HttpRequest;
 import net.doge.util.core.net.UrlUtil;
 import org.jsoup.Jsoup;
 import org.jsoup.nodes.Document;
@@ -16,14 +16,15 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class GgMusicSearchReq {
-    private static GgMusicSearchReq instance;
+    private static final class Holder {
+        static final GgMusicSearchReq INSTANCE = new GgMusicSearchReq();
+    }
 
     private GgMusicSearchReq() {
     }
 
     public static GgMusicSearchReq getInstance() {
-        if (instance == null) instance = new GgMusicSearchReq();
-        return instance;
+        return Holder.INSTANCE;
     }
 
     // 关键词搜索歌曲 API (咕咕咕音乐)

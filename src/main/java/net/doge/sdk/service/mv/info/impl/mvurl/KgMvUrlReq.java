@@ -1,23 +1,24 @@
 package net.doge.sdk.service.mv.info.impl.mvurl;
 
 import com.alibaba.fastjson2.JSONObject;
-import net.doge.playback.VideoQuality;
 import net.doge.catalog.model.NetMvInfo;
 import net.doge.infra.http.HttpRequest;
+import net.doge.playback.VideoQuality;
 import net.doge.util.core.json.JsonUtil;
 
 import java.util.HashMap;
 import java.util.Map;
 
 public class KgMvUrlReq {
-    private static KgMvUrlReq instance;
+    private static final class Holder {
+        static final KgMvUrlReq INSTANCE = new KgMvUrlReq();
+    }
 
     private KgMvUrlReq() {
     }
 
     public static KgMvUrlReq getInstance() {
-        if (instance == null) instance = new KgMvUrlReq();
-        return instance;
+        return Holder.INSTANCE;
     }
 
     // MV 视频链接获取 API (酷狗)
@@ -28,6 +29,10 @@ public class KgMvUrlReq {
      * 根据 MV id 获取 MV 视频链接
      */
     public String fetchMvUrl(NetMvInfo mvInfo, boolean forDownload) {
+        return fetchMvUrl(mvInfo, VideoQuality.request(forDownload).quality);
+    }
+
+    public String fetchMvUrl(NetMvInfo mvInfo, int requestedQuality) {
         String id = mvInfo.getId();
         Map<String, Object> params = new HashMap<>();
         params.put("cmd", 100);
@@ -39,7 +44,7 @@ public class KgMvUrlReq {
                 .executeAsStr();
         JSONObject data = JSONObject.parseObject(mvBody).getJSONObject("mvdata");
         // 高画质优先
-        int quality = forDownload ? VideoQuality.downQuality : VideoQuality.playQuality;
+        int quality = requestedQuality;
         JSONObject mvJson = quality >= VideoQuality.FHD ? data.getJSONObject("rq") : null;
         if (JsonUtil.isEmpty(mvJson))
             mvJson = quality >= VideoQuality.HD ? data.getJSONObject("sq") : null;

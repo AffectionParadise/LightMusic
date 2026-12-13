@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="36" height="20" viewBox="0 0 36 20">
+    <title>AAC</title>
+    <rect x=".5" y=".5" width="35" height="19" rx="4.5" stroke="#78879D" fill="#1A2333" fill-opacity=".76"/>
+    <g fill="none" stroke="#D3DDEB" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round">
+        <path transform="translate(4.75 5)" d="M0 10 3.25 0 6.5 10M1.1 6.9H5.4"/>
+        <path transform="translate(14.75 5)" d="M0 10 3.25 0 6.5 10M1.1 6.9H5.4"/>
+        <path transform="translate(24.75 5)" d="M6.5 1.5C5.3 -.9 0 -.9 0 4V6C0 10.9 5.3 10.9 6.5 8.5"/>
+    </g>
+</svg>

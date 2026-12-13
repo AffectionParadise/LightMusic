@@ -15,14 +15,15 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class HfMusicMenuReq {
-    private static HfMusicMenuReq instance;
+    private static final class Holder {
+        static final HfMusicMenuReq INSTANCE = new HfMusicMenuReq();
+    }
 
     private HfMusicMenuReq() {
     }
 
     public static HfMusicMenuReq getInstance() {
-        if (instance == null) instance = new HfMusicMenuReq();
-        return instance;
+        return Holder.INSTANCE;
     }
 
     // 歌曲信息 API (音乐磁场)

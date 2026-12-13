@@ -1,21 +1,16 @@
 package net.doge.sdk.service.comment.impl;
 
-import net.doge.catalog.model.NetCommentInfo;
-import net.doge.catalog.model.NetMusicInfo;
-import net.doge.catalog.model.NetMvInfo;
-import net.doge.catalog.model.NetPlaylistInfo;
-import net.doge.catalog.model.NetRankInfo;
-
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
-import net.doge.sdk.common.concurrent.SdkTasks;
-import net.doge.i18n.I18n;
-import net.doge.catalog.source.NetResourceSource;
+import net.doge.catalog.model.*;
 import net.doge.catalog.model.base.NetResource;
 import net.doge.catalog.query.CommonResult;
+import net.doge.catalog.source.NetResourceSource;
+import net.doge.i18n.I18n;
+import net.doge.infra.http.HttpRequest;
+import net.doge.sdk.common.concurrent.SdkTasks;
 import net.doge.sdk.util.SdkUtil;
 import net.doge.util.core.StringUtil;
-import net.doge.infra.http.HttpRequest;
 import net.doge.util.core.json.JsonUtil;
 import net.doge.util.core.net.UrlUtil;
 import net.doge.util.core.time.TimeUtil;
@@ -27,14 +22,15 @@ import java.util.List;
 import java.util.Map;
 
 public class KwCommentReq {
-    private static KwCommentReq instance;
+    private static final class Holder {
+        static final KwCommentReq INSTANCE = new KwCommentReq();
+    }
 
     private KwCommentReq() {
     }
 
     public static KwCommentReq getInstance() {
-        if (instance == null) instance = new KwCommentReq();
-        return instance;
+        return Holder.INSTANCE;
     }
 
     // 评论 API (酷我)
@@ -49,7 +45,7 @@ public class KwCommentReq {
 
         String id = resource.getId();
         String typeStr = null;
-        boolean hotOnly = I18n.getText("hotComment").equals(type);
+        boolean hotOnly = I18n.getText("filter.hotComment").equals(type);
         if (resource instanceof NetMusicInfo) typeStr = "15";
         else if (resource instanceof NetPlaylistInfo) typeStr = "8";
         else if (resource instanceof NetMvInfo) typeStr = "7";

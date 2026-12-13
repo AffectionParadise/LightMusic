@@ -1,8 +1,8 @@
 package net.doge.sdk.service.music.info.impl.musicurl;
 
 import com.alibaba.fastjson2.JSONObject;
-import net.doge.playback.AudioQuality;
 import net.doge.catalog.model.NetMusicInfo;
+import net.doge.playback.AudioQuality;
 import net.doge.sdk.common.SdkCommon;
 import net.doge.sdk.provider.fs.FsReqOptEnum;
 import net.doge.sdk.provider.fs.FsReqOptsBuilder;
@@ -12,14 +12,15 @@ import java.util.Map;
 import java.util.TreeMap;
 
 public class FsMusicUrlReq {
-    private static FsMusicUrlReq instance;
+    private static final class Holder {
+        static final FsMusicUrlReq INSTANCE = new FsMusicUrlReq();
+    }
 
     private FsMusicUrlReq() {
     }
 
     public static FsMusicUrlReq getInstance() {
-        if (instance == null) instance = new FsMusicUrlReq();
-        return instance;
+        return Holder.INSTANCE;
     }
 
     // 歌曲 URL 获取 API (5sing)

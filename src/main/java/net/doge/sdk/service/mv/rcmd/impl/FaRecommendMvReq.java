@@ -1,16 +1,16 @@
 package net.doge.sdk.service.mv.rcmd.impl;
 
-import net.doge.sdk.common.concurrent.SdkTasks;
-import net.doge.catalog.source.NetResourceSource;
-import net.doge.catalog.tag.TagModule;
-import net.doge.catalog.tag.Tags;
-import net.doge.catalog.tag.TagTable;
 import net.doge.catalog.model.NetMvInfo;
 import net.doge.catalog.query.CommonResult;
+import net.doge.catalog.source.NetResourceSource;
+import net.doge.catalog.tag.TagModule;
+import net.doge.catalog.tag.TagTable;
+import net.doge.catalog.tag.Tags;
+import net.doge.infra.http.HttpRequest;
+import net.doge.sdk.common.concurrent.SdkTasks;
 import net.doge.sdk.util.SdkUtil;
 import net.doge.util.core.RegexUtil;
 import net.doge.util.core.StringUtil;
-import net.doge.infra.http.HttpRequest;
 import net.doge.util.core.text.LangUtil;
 import org.jsoup.Jsoup;
 import org.jsoup.nodes.Document;
@@ -22,14 +22,15 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class FaRecommendMvReq {
-    private static FaRecommendMvReq instance;
+    private static final class Holder {
+        static final FaRecommendMvReq INSTANCE = new FaRecommendMvReq();
+    }
 
     private FaRecommendMvReq() {
     }
 
     public static FaRecommendMvReq getInstance() {
-        if (instance == null) instance = new FaRecommendMvReq();
-        return instance;
+        return Holder.INSTANCE;
     }
 
     // 视频 API (发姐)

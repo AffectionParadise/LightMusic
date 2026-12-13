@@ -1,23 +1,24 @@
 package net.doge.sdk.service.radio.menu;
 
-import net.doge.catalog.source.NetResourceSource;
 import net.doge.catalog.model.NetArtistInfo;
 import net.doge.catalog.model.NetRadioInfo;
 import net.doge.catalog.model.NetUserInfo;
 import net.doge.catalog.query.CommonResult;
+import net.doge.catalog.source.NetResourceSource;
 import net.doge.sdk.service.radio.menu.impl.DbRadioMenuReq;
 import net.doge.sdk.service.radio.menu.impl.MeRadioMenuReq;
 import net.doge.sdk.service.radio.menu.impl.NcRadioMenuReq;
 
 public class RadioMenuReq {
-    private static RadioMenuReq instance;
+    private static final class Holder {
+        static final RadioMenuReq INSTANCE = new RadioMenuReq();
+    }
 
     private RadioMenuReq() {
     }
 
     public static RadioMenuReq getInstance() {
-        if (instance == null) instance = new RadioMenuReq();
-        return instance;
+        return Holder.INSTANCE;
     }
 
     /**

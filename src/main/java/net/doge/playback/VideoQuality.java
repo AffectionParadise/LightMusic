@@ -1,6 +1,7 @@
 package net.doge.playback;
 
 import net.doge.i18n.I18n;
+import net.doge.catalog.source.MediaRequest;
 
 /**
  * @author Doge
@@ -21,12 +22,19 @@ public class VideoQuality {
 
     // 当前画质
     public static int playQuality = FHD;
-    public static int downQuality = FHD;
+    public static volatile int downQuality = FHD;
     public static final String[] NAMES = I18n.options(() -> new String[]{
-            I18n.getText("fluent"),
-            I18n.getText("sd"),
-            I18n.getText("hd"),
-            I18n.getText("fhd"),
-            I18n.getText("uhd")
+            I18n.getText("quality.video.fluent"),
+            I18n.getText("quality.video.sd"),
+            I18n.getText("quality.video.hd"),
+            I18n.getText("quality.video.fhd"),
+            I18n.getText("quality.video.uhd")
     });
+
+    // 一次读取设置，避免异步请求在换源或重试期间改变目标质量。
+    public static MediaRequest request(boolean download) {
+        int quality = download ? downQuality : playQuality;
+        int preferred = quality;
+        return new MediaRequest(download ? MediaRequest.Purpose.DOWNLOAD : MediaRequest.Purpose.PLAYBACK, preferred, quality);
+    }
 }

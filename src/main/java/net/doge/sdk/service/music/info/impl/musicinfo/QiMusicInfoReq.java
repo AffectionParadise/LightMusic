@@ -1,26 +1,27 @@
 package net.doge.sdk.service.music.info.impl.musicinfo;
 
 import com.alibaba.fastjson2.JSONObject;
-import net.doge.sdk.common.concurrent.SdkTasks;
 import net.doge.catalog.model.NetMusicInfo;
+import net.doge.infra.http.HttpRequest;
 import net.doge.sdk.common.SdkCommon;
+import net.doge.sdk.common.concurrent.SdkTasks;
 import net.doge.sdk.util.SdkUtil;
 import net.doge.util.core.StringUtil;
-import net.doge.infra.http.HttpRequest;
 
 import java.awt.image.BufferedImage;
 import java.util.Map;
 import java.util.TreeMap;
 
 public class QiMusicInfoReq {
-    private static QiMusicInfoReq instance;
+    private static final class Holder {
+        static final QiMusicInfoReq INSTANCE = new QiMusicInfoReq();
+    }
 
     private QiMusicInfoReq() {
     }
 
     public static QiMusicInfoReq getInstance() {
-        if (instance == null) instance = new QiMusicInfoReq();
-        return instance;
+        return Holder.INSTANCE;
     }
 
     // 歌曲信息 API (千千)

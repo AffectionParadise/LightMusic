@@ -2,11 +2,11 @@ package net.doge.sdk.service.mv.search.impl;
 
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
-import net.doge.sdk.common.concurrent.SdkTasks;
-import net.doge.catalog.source.NetResourceSource;
 import net.doge.catalog.model.NetMvInfo;
-import net.doge.sdk.common.SdkCommon;
 import net.doge.catalog.query.CommonResult;
+import net.doge.catalog.source.NetResourceSource;
+import net.doge.sdk.common.SdkCommon;
+import net.doge.sdk.common.concurrent.SdkTasks;
 import net.doge.sdk.util.SdkUtil;
 import net.doge.util.core.PageUtil;
 import net.doge.util.core.text.HtmlUtil;
@@ -20,14 +20,15 @@ import java.util.Map;
 import java.util.TreeMap;
 
 public class BiMvSearchReq {
-    private static BiMvSearchReq instance;
+    private static final class Holder {
+        static final BiMvSearchReq INSTANCE = new BiMvSearchReq();
+    }
 
     private BiMvSearchReq() {
     }
 
     public static BiMvSearchReq getInstance() {
-        if (instance == null) instance = new BiMvSearchReq();
-        return instance;
+        return Holder.INSTANCE;
     }
 
     // 关键词搜索 MV API (哔哩哔哩)
@@ -92,9 +93,11 @@ public class BiMvSearchReq {
         String mvInfoBody = SdkCommon.biRequest(SEARCH_MV_BI_API, params)
                 .executeAsStr();
         JSONObject mvInfoJson = JSONObject.parseObject(mvInfoBody);
-        JSONObject data = mvInfoJson.getJSONObject("data");
+        JSONObject data = mvInfoJson == null ? null : mvInfoJson.getJSONObject("data");
+        if (data == null) return CommonResult.create();
         t = PageUtil.totalPage(data.getIntValue("numResults"), lim) * limit;
         JSONArray mvArray = data.getJSONArray("result");
+        if (mvArray == null) return CommonResult.create();
         for (int i = 0, len = mvArray.size(); i < len; i++) {
             JSONObject mvJson = mvArray.getJSONObject(i);
 
@@ -105,8 +108,8 @@ public class BiMvSearchReq {
             String creatorId = mvJson.getString("mid");
             Long playCount = mvJson.getLong("play");
             Double duration = DurationUtil.toSeconds(mvJson.getString("duration"));
-            String pubTime = TimeUtil.msToDate(mvJson.getLong("pubdate") * 1000);
-            String coverImgUrl = "https:" + mvJson.getString("pic");
+            String pubTime = mvJson.getLong("pubdate") == null ? "" : TimeUtil.msToDate(mvJson.getLongValue("pubdate") * 1000);
+            String coverImgUrl = SdkUtil.artworkUrl(mvJson.getString("pic"));
 
             NetMvInfo mvInfo = new NetMvInfo();
             mvInfo.setSource(NetResourceSource.BI);
@@ -119,7 +122,7 @@ public class BiMvSearchReq {
             mvInfo.setDuration(duration);
             mvInfo.setPubTime(pubTime);
             mvInfo.setCoverImgUrl(coverImgUrl);
-            SdkTasks.loadImage(() -> {
+            SdkTasks.loadImage(mvInfo, () -> {
                 BufferedImage coverImgThumb = SdkUtil.extractMvCover(coverImgUrl);
                 mvInfo.setCoverImgThumb(coverImgThumb);
             });

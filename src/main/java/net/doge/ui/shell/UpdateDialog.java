@@ -1,163 +1,316 @@
 package net.doge.ui.shell;
 
-import net.doge.ui.widget.dialog.TipDialog;
-
-import lombok.Getter;
-import net.doge.app.GlobalExecutors;
-import net.doge.i18n.I18n;
 import net.doge.app.SoftInfo;
-import net.doge.platform.SimplePath;
-import net.doge.ui.typography.Fonts;
-import net.doge.ui.theme.ThemeManager;
-import net.doge.ui.theme.Theme;
+import net.doge.app.update.ReleaseInfo;
+import net.doge.app.update.UpdateService;
 import net.doge.exception.core.InvalidPackageFileException;
-import net.doge.ui.core.dimension.HDDimension;
+import net.doge.infra.io.FileUtil;
+import net.doge.infra.log.LogUtil;
+import net.doge.platform.DesktopUtil;
+import net.doge.platform.TerminalUtil;
 import net.doge.ui.core.layout.HDFlowLayout;
+import net.doge.ui.theme.ThemeIcon;
+import net.doge.ui.theme.ThemeManager;
+import net.doge.ui.typography.Fonts;
+import net.doge.ui.typography.SwingText;
 import net.doge.ui.widget.border.HDEmptyBorder;
 import net.doge.ui.widget.button.DialogButton;
-import net.doge.ui.widget.dialog.base.AbstractShadowDialog;
+import net.doge.ui.widget.checkbox.CustomCheckBox;
+import net.doge.ui.widget.dialog.base.AbstractTitledDialog;
 import net.doge.ui.widget.label.CustomLabel;
 import net.doge.ui.widget.panel.CustomPanel;
+import net.doge.ui.widget.panel.RoundedCard;
+import net.doge.ui.widget.scrollpane.CustomScrollPane;
 import net.doge.ui.widget.slider.CustomSlider;
 import net.doge.ui.widget.slider.ui.MuteSliderUI;
-import net.doge.util.core.crypto.CryptoUtil;
-import net.doge.infra.http.HttpRequest;
-import net.doge.infra.http.HttpUtil;
-import net.doge.infra.http.listener.DownloadListener;
-import net.doge.infra.io.FileUtil;
-import org.jsoup.Jsoup;
-import org.jsoup.nodes.Document;
-import org.jsoup.nodes.Element;
 
+import javax.swing.*;
 import java.awt.*;
+import java.awt.event.KeyEvent;
+import java.awt.event.WindowAdapter;
+import java.awt.event.WindowEvent;
 import java.io.File;
+import java.net.UnknownHostException;
+import java.util.concurrent.Callable;
+import java.util.concurrent.ExecutionException;
+import java.util.function.Consumer;
 
-/**
- * @author Doge
- * @description 更新对话框
- * @date 2020/12/15
- */
-public class UpdateDialog extends AbstractShadowDialog<MainFrame> {
-    private final String DOWNLOAD_MSG = I18n.getText("downloadMsg");
-    private final String DOWNLOAD_FAILED_MSG = I18n.getText("downloadFailedMsg");
-    private final String VALIDATING_MSG = I18n.getText("validatingMsg");
-    private final String VALIDATION_FAILED_MSG = I18n.getText("validationFailedMsg");
+import static net.doge.i18n.I18n.getText;
+import static net.doge.infra.image.ScaleUtil.scale;
 
-    private final CustomPanel centerPanel = new CustomPanel();
+// 一个窗口完成版本检查、查看更新说明、下载和重启确认。
+final class UpdateDialog extends AbstractTitledDialog<MainFrame> {
+    private final UpdateService service = new UpdateService();
+    private final Runnable onDispose, exit;
+    private final CustomLabel status = label(""), versions = label(""), heading = label(""), notes = label(""), amount = label("");
+    private final CustomSlider progress = new CustomSlider();
+    private final CustomPanel transfer = new CustomPanel(new BorderLayout(scale(12), 0));
+    private final DialogButton primary = new DialogButton(null, ThemeManager.target().accent);
+    private final DialogButton dismiss = new DialogButton();
+    private final CustomCheckBox automatic = new CustomCheckBox(getText("settings.autoUpdate"));
+    private final RoundedCard details = new RoundedCard(.08f, false, new BorderLayout(0, scale(8)));
+    private final CustomScrollPane scroll = new CustomScrollPane();
+    private final Rectangle screen;
+    private SwingWorker<?, ?> worker;
+    private ReleaseInfo release;
+    private Runnable action;
+    private boolean closed;
 
-    private final CustomPanel msgPanel = new CustomPanel();
-    private final CustomLabel msgLabel = new CustomLabel(DOWNLOAD_MSG);
-
-    private final CustomPanel progressPanel = new CustomPanel();
-    private final CustomSlider progressSlider = new CustomSlider();
-    private final CustomLabel percentLabel = new CustomLabel("0%");
-    private final DialogButton cancelButton;
-
-    @Getter
-    private boolean canceled;
-    private final String keyMD5;
-
-    public UpdateDialog(MainFrame f, String keyMD5) {
-        super(f, true);
-        this.keyMD5 = keyMD5;
-
-        Color textColor = ThemeManager.target().text;
-        cancelButton = new DialogButton(I18n.getText("cancel"), textColor);
+    UpdateDialog(MainFrame owner, Runnable onDispose, Runnable exit) {
+        super(owner, getText("app.menu.update"));
+        this.onDispose = onDispose;
+        this.exit = exit;
+        GraphicsConfiguration gc = owner.getGraphicsConfiguration();
+        screen = gc.getBounds();
+        Insets edges = Toolkit.getDefaultToolkit().getScreenInsets(gc);
+        screen.translate(edges.left, edges.top);
+        screen.width -= edges.left + edges.right;
+        screen.height -= edges.top + edges.bottom;
+        initTitleBar();
+        titleLabel.setPreferredSize(null);
+        setDefaultCloseOperation(DO_NOTHING_ON_CLOSE);
+        addWindowListener(new WindowAdapter() {
+            @Override
+            public void windowClosing(WindowEvent e) {
+                close();
+            }
+        });
+        getRootPane().registerKeyboardAction(e -> close(), KeyStroke.getKeyStroke(KeyEvent.VK_ESCAPE, 0),
+                JComponent.WHEN_IN_FOCUSED_WINDOW);
+        CustomPanel content = new CustomPanel(new BorderLayout(0, scale(12)));
+        content.setBorder(new HDEmptyBorder(10, 20, 18, 20));
+        content.add(summary(), BorderLayout.NORTH);
+        details.setBorder(new HDEmptyBorder(14, 18, 14, 12));
+        heading.setFont(Fonts.NORMAL.deriveFont(Font.BOLD));
+        details.add(heading, BorderLayout.NORTH);
+        scroll.setHorizontalScrollBarPolicy(ScrollPaneConstants.HORIZONTAL_SCROLLBAR_NEVER);
+        scroll.setBorder(null);
+        notes.setVerticalAlignment(SwingConstants.TOP);
+        scroll.setViewportView(notes);
+        details.add(scroll, BorderLayout.CENTER);
+        details.setVisible(false);
+        content.add(details, BorderLayout.CENTER);
+        content.add(controls(), BorderLayout.SOUTH);
+        globalPanel.add(content);
     }
 
-    public void showDialog() {
-        initView();
-        GlobalExecutors.requestExecutor.execute(() -> prepareUpdate());
+    private CustomLabel label(String text) {
+        CustomLabel label = new CustomLabel(text);
+        label.setHorizontalAlignment(SwingConstants.LEADING);
+        label.setForeground(ThemeManager.target().text);
+        return label;
+    }
 
-        pack();
-        setLocationRelativeTo(null);
+    // 版本和主状态保持固定位置，下载时再显示进度。
+    private RoundedCard summary() {
+        RoundedCard summary = new RoundedCard(.08f, false, new BorderLayout(0, scale(7)));
+        summary.setBorder(new HDEmptyBorder(14, 18, 14, 18));
+        status.setFont(Fonts.NORMAL_TITLE2);
+        summary.add(status, BorderLayout.NORTH);
+        summary.add(versions);
+        progress.setUI(new MuteSliderUI(progress));
+        progress.setEnabled(false);
+        progress.setValue(0);
+        progress.setMaximum(1000);
+        progress.setCursor(Cursor.getDefaultCursor());
+        transfer.add(progress);
+        transfer.add(amount, BorderLayout.EAST);
+        transfer.setVisible(false);
+        summary.add(transfer, BorderLayout.SOUTH);
+        return summary;
+    }
 
+    // 统一保留发布页入口，自动检查开关和设置页共享状态。
+    private CustomPanel controls() {
+        CustomPanel footer = new CustomPanel(new BorderLayout(0, scale(6)));
+        automatic.setForeground(ThemeManager.target().text);
+        automatic.addActionListener(e -> f.autoUpdate = automatic.isSelected());
+        footer.add(automatic, BorderLayout.NORTH);
+        DialogButton releasePage = new DialogButton(getText("action.toRelease"), null);
+        releasePage.setThemedIcon(ThemeIcon.load("action.external", 15));
+        releasePage.addActionListener(e -> DesktopUtil.browse(SoftInfo.RELEASE));
+        footer.add(releasePage, BorderLayout.WEST);
+        CustomPanel actions = new CustomPanel(new HDFlowLayout(FlowLayout.RIGHT, 6, 0));
+        dismiss.addActionListener(e -> close());
+        primary.addActionListener(e -> {
+            if (action != null) action.run();
+        });
+        actions.add(dismiss);
+        actions.add(primary);
+        footer.add(actions, BorderLayout.EAST);
+        return footer;
+    }
+
+    // 根据内容高度收紧检查窗口，长更新日志在卡片内部滚动。
+    private void resizeContent() {
+        int height = globalPanel.getPreferredSize().height;
+        if (details.isVisible()) height -= Math.max(0, details.getPreferredSize().height - scale(204));
+        int previous = getHeight();
+        setSize(Math.min(scale(592), screen.width), Math.min(height, screen.height));
+        if (isVisible() && getHeight() != previous) {
+            int top = Math.max(screen.y, Math.min(screen.y + screen.height - getHeight(),
+                    getY() + (previous - getHeight()) / 2));
+            setLocation(getX(), top);
+        }
+        globalPanel.revalidate();
+        globalPanel.repaint();
+    }
+
+    private void state(String message, String button, Runnable next) {
+        status.setText(getText(message));
+        transfer.setVisible("update.downloading".equals(message));
+        action = next;
+        primary.setVisible(next != null);
+        if (next != null) {
+            primary.setText(getText(button));
+            String icon = "action.restartNow".equals(button) ? "action.restart"
+                    : "update.download".equals(button) ? "action.download" : "action.refresh";
+            primary.setIcon(ThemeIcon.load(icon, 15).tint(primary.getForeground()));
+        }
+        boolean done = "update.upToDate".equals(message) || "update.ahead".equals(message) || "update.manual".equals(message);
+        dismiss.setText(getText(done ? "action.ok" : next == null ? "action.cancel" : "action.later"));
+        resizeContent();
+    }
+
+    // 后台检查仅在有新版本时弹窗，手动检查可直接接管进行中的请求。
+    void present() {
+        if (closed || isVisible()) return;
+        automatic.setSelected(f.autoUpdate);
         updateBgImg();
-
+        setLocationRelativeTo(f);
         trackVisibility(true);
         setVisible(true);
     }
 
-    private void initView() {
-        centerPanel.setLayout(new BorderLayout());
-
-        Theme theme = ThemeManager.displayed();
-        Color textColor = theme.getTextColor();
-
-        // 信息面板
-        msgLabel.setForeground(textColor);
-        percentLabel.setForeground(textColor);
-        FontMetrics m = percentLabel.getFontMetrics(Fonts.NORMAL);
-        HDDimension d = new HDDimension(m.stringWidth("100%") + 2, m.getHeight());
-        percentLabel.setPreferredSize(d);
-
-        msgPanel.add(msgLabel);
-        centerPanel.add(msgPanel, BorderLayout.NORTH);
-
-        // 进度条
-        progressSlider.setUI(new MuteSliderUI(progressSlider));
-        progressSlider.setPreferredSize(new HDDimension(300, 30));
-        progressSlider.setCursor(Cursor.getPredefinedCursor(Cursor.DEFAULT_CURSOR));
-        progressSlider.setMaximum(1000);
-        progressSlider.setValue(0);
-
-        // 进度面板
-        progressPanel.setLayout(new HDFlowLayout(HDFlowLayout.LEFT, 10, 5));
-        progressPanel.add(progressSlider);
-        progressPanel.add(percentLabel);
-        progressPanel.add(cancelButton);
-
-        // 取消
-        cancelButton.addActionListener(e -> close(true));
-
-        centerPanel.add(progressPanel, BorderLayout.CENTER);
-        centerPanel.setBorder(new HDEmptyBorder(10, 20, 10, 20));
-
-        globalPanel.add(centerPanel, BorderLayout.CENTER);
+    void check(boolean silent) {
+        versions.setText(String.format(getText("update.current"), SoftInfo.VERSION));
+        state("update.checking", null, null);
+        runTask(service::check, this::showRelease, "update.checkFailed", () -> check(false));
+        if (!silent) present();
     }
 
-    // 准备更新包
-    private void prepareUpdate() {
-        File packageFile = new File(SimplePath.TEMP_PATH, SoftInfo.PACKAGE_FILE_NAME);
-        try {
-            String releaseBody = HttpRequest.get(SoftInfo.RELEASE_ASSET).executeAsStr();
-            Document doc = Jsoup.parse(releaseBody);
-            Element a = doc.select("li a").first();
-            String url = "https://github.com" + a.attr("href");
-            HttpUtil.download(url, packageFile.getPath(), new DownloadListener() {
-                @Override
-                public void progress(long finishedSize, long totalSize) {
-                    msgLabel.setText(String.format(DOWNLOAD_MSG + "(%s / %s)", FileUtil.getUnitString(finishedSize), FileUtil.getUnitString(totalSize)));
-                    double percent = (double) finishedSize / totalSize;
-                    progressSlider.setValue((int) (percent * progressSlider.getMaximum()));
-                    percentLabel.setText(String.format("%d%%", (int) (percent * 100)));
-                }
-
-                @Override
-                public boolean canInterrupt() {
-                    return canceled;
-                }
-            });
-            if (canceled) {
-                // 取消下载后删除软件包
-                FileUtil.delete(packageFile);
-                return;
-            }
-            // 校验更新包 MD5
-            msgLabel.setText(VALIDATING_MSG);
-            if (!keyMD5.equalsIgnoreCase(CryptoUtil.md5Hex(packageFile)))
-                throw new InvalidPackageFileException(VALIDATION_FAILED_MSG);
-            close(false);
-        } catch (Exception e) {
-            // 下载中断后删除软件包
-            FileUtil.delete(packageFile);
-            close(true);
-            new TipDialog(f, e instanceof InvalidPackageFileException ? VALIDATION_FAILED_MSG : DOWNLOAD_FAILED_MSG).showDialog();
+    // 已是最新版时也提供本版说明，缺少校验依据时只开放手动更新。
+    private void showRelease(ReleaseInfo info) {
+        if (!isVisible() && (!info.isNewer() || !f.autoUpdate)) {
+            dispose();
+            return;
         }
+        release = info;
+        versions.setText(String.format(getText("update.versions"), SoftInfo.VERSION, info.version)
+                + (info.size > 0 ? "     ·     " + FileUtil.getUnitString(info.size) : ""));
+        heading.setText(getText("update.info") + "  ·  " + info.version);
+        String text = info.notes.isEmpty() ? getText("update.noNotes") : info.notes;
+        int width = Math.max(1, getWidth() - pixels * 2 - scale(110));
+        notes.setText(SwingText.renderFontFallback(SwingText.wrapLineByWidth(text, width, Fonts.NORMAL.getSize())));
+        details.setVisible(true);
+        scroll.scrollToTop();
+        if (info.isOlder()) state("update.ahead", null, null);
+        else if (!info.isNewer()) state("update.upToDate", null, null);
+        else if (!info.canDownload()) state("update.manual", null, null);
+        else {
+            state("update.validating", null, null);
+            runTask(() -> service.cached(info), key -> {
+                if (key == null) state("update.available", "update.download", this::download);
+                else ready(key);
+            }, "update.validationFailed", this::download);
+        }
+        present();
     }
 
-    private void close(boolean canceled) {
-        this.canceled = canceled;
-        close();
+    // 下载回调只在事件线程更新组件，未知长度时不显示虚假的百分比。
+    private void download() {
+        progress.setValue(0);
+        progress.setVisible(release.size > 0);
+        amount.setText(FileUtil.getUnitString(0));
+        state("update.downloading", null, null);
+        runTask(() -> service.download(release,
+                        (bytes, total) -> post(() -> showProgress(bytes, total)),
+                        () -> post(() -> state("update.validating", null, null))),
+                this::ready, "update.downloadFailed", this::download);
+    }
+
+    private void showProgress(long bytes, long total) {
+        progress.setVisible(total > 0);
+        String text = FileUtil.getUnitString(bytes);
+        if (total > 0) {
+            progress.setValue((int) (bytes * 1000d / total));
+            text += " / " + FileUtil.getUnitString(total) + "   " + progress.getValue() / 10 + "%";
+        }
+        amount.setText(text);
+    }
+
+    // 用户明确选择重启，且系统成功启动更新器后才退出播放器。
+    private void ready(String key) {
+        state("update.ready", "action.restartNow", () -> restart(key));
+    }
+
+    // 只运行程序目录中的独立更新器，重启前再次检查临时目录中留存的包。
+    private void restart(String key) {
+        File executable = new File(SoftInfo.UPDATER_FILE_NAME + ".exe");
+        File updater = executable.isFile() ? executable : new File(SoftInfo.UPDATER_FILE_NAME);
+        if (!updater.isFile()) {
+            state("update.launchFailed", "update.retry", () -> restart(key));
+            return;
+        }
+        state("update.validating", null, null);
+        runTask(() -> service.cached(release), actual -> {
+            if (!key.equals(actual)) state("update.validationFailed", "update.retry", this::download);
+            else if (!TerminalUtil.launch(updater.getAbsolutePath(), key))
+                state("update.launchFailed", "update.retry", () -> restart(key));
+            else {
+                close();
+                exit.run();
+            }
+        }, "update.validationFailed", this::download);
+    }
+
+    private void post(Runnable update) {
+        SwingUtilities.invokeLater(() -> {
+            if (!closed) update.run();
+        });
+    }
+
+    // 网络和文件读取在后台执行，完成时根据用户是否已打开更新窗口决定反馈方式。
+    private <T> void runTask(Callable<T> task, Consumer<T> success, String error, Runnable retry) {
+        worker = new SwingWorker<T, Void>() {
+            @Override
+            protected T doInBackground() throws Exception {
+                return task.call();
+            }
+
+            @Override
+            protected void done() {
+                if (closed || isCancelled()) return;
+                try {
+                    success.accept(get());
+                } catch (ExecutionException ex) {
+                    Throwable cause = ex.getCause();
+                    // 离线启动或 DNS 暂不可用时跳过本次检查，保留手动重试和其他故障的诊断日志。
+                    boolean unresolved = cause instanceof UnknownHostException;
+                    if (!unresolved) LogUtil.error(getText(error), cause);
+                    if (!isVisible()) {
+                        dispose();
+                        return;
+                    }
+                    String message = unresolved ? "update.dnsFailed"
+                            : cause instanceof InvalidPackageFileException ? "update.validationFailed" : error;
+                    state(message, "update.retry", retry);
+                } catch (InterruptedException ex) {
+                    Thread.currentThread().interrupt();
+                    close();
+                }
+            }
+        };
+        worker.execute();
+    }
+
+    @Override
+    public void dispose() {
+        if (closed) return;
+        closed = true;
+        service.cancel();
+        if (worker != null) worker.cancel(true);
+        onDispose.run();
+        super.dispose();
     }
 }

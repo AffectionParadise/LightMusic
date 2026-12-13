@@ -20,10 +20,9 @@ public class LocalPlaylistComboBoxRenderer extends CustomComboBoxRenderer {
 
     @Override
     public Component getListCellRendererComponent(JList<?> list, Object value, int index, boolean isSelected, boolean cellHasFocus) {
-        CustomLabel label = getLabel(index);
+        CustomLabel label = getLabel(list, index, isSelected);
         LocalPlaylist playlist = (LocalPlaylist) value;
 
-        label.setDrawBg(isSelected);
         label.setText(playlist == null ? "" : playlist.getName());
 
         return label;

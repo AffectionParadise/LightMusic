@@ -1,18 +1,20 @@
 package net.doge.ui.widget.list;
 
+import net.doge.catalog.model.ArtworkUpdates;
 import net.doge.i18n.I18n;
-import net.doge.ui.typography.Fonts;
 import net.doge.ui.theme.ThemeManager;
+import net.doge.ui.typography.Fonts;
 import net.doge.ui.widget.list.renderer.base.ListCellView;
-import net.doge.ui.widget.scrollpane.CustomScrollPane;
 import net.doge.ui.widget.list.transferhandler.ListItemTransferHandler;
+import net.doge.ui.widget.scrollpane.CustomScrollPane;
 
 import javax.swing.*;
 import javax.swing.border.Border;
 import javax.swing.border.CompoundBorder;
 import javax.swing.border.EmptyBorder;
 import java.awt.*;
-import java.awt.event.*;
+import java.awt.event.KeyEvent;
+import java.awt.event.MouseEvent;
 import java.util.BitSet;
 import java.util.EnumMap;
 import java.util.function.BooleanSupplier;
@@ -29,13 +31,19 @@ public class CustomList<E> extends JList<E> {
     private int bottomClearance, pressedIndex = -1;
     private CompoundBorder clearanceBorder;
     private boolean compact;
-    private JViewport viewport;
     private ListCellView view;
+    private JViewport viewport;
+    // 同一张图只投递一次 EDT 任务。列表移出组件树后不再接收更新。
+    private static final java.util.Set<CustomList<?>> ARTWORK_LISTS =
+            java.util.Collections.newSetFromMap(new java.util.WeakHashMap<>());
+    private static final Consumer<Object> ARTWORK_LISTENER = item -> SwingUtilities.invokeLater(() -> {
+        for (CustomList<?> list : ARTWORK_LISTS) list.view.artworkChanged(list, item);
+    });
+
     private Point viewportPointer;
     private final javax.swing.event.ChangeListener viewportListener = e -> {
         if (viewportPointer == null || viewport == null || view == null) return;
-        Point position = viewport.getViewPosition();
-        updatePointer(new Point(viewportPointer.x + position.x, viewportPointer.y + position.y));
+        updatePointer(SwingUtilities.convertPoint(viewport, viewportPointer, this));
     };
     private ListAction pressedAction;
     private ListItemTransferHandler<E> reorder;
@@ -63,10 +71,13 @@ public class CustomList<E> extends JList<E> {
         enableEvents(AWTEvent.MOUSE_MOTION_EVENT_MASK | AWTEvent.MOUSE_EVENT_MASK);
         addListSelectionListener(e -> {
             // Swing 按下和拖动时已经更新了选区，等鼠标松开才处理会先显示终态再回跳。
-            if (view == null) return;
+            if (view == null && !(getModel() instanceof ComboBoxModel)) return;
             int first = Math.max(0, e.getFirstIndex()), last = e.getLastIndex();
+            if (last < first) return;
             motion.selectionChanged(first, last);
-            for (int i = first; i <= last; i++) selected.set(i, isSelectedIndex(i));
+            selected.clear(first, last + 1);
+            for (int i = first, end = Math.min(last, getMaxSelectionIndex()); i <= end; i++)
+                if (isSelectedIndex(i)) selected.set(i);
         });
     }
 
@@ -184,10 +195,21 @@ public class CustomList<E> extends JList<E> {
     public void refreshMetrics() {
         if (view == null) return;
         Insets insets = getInsets();
-        int width = Math.max(1, getWidth() - insets.left - insets.right);
+        int width = Math.max(1, getWidth() - insets.left - insets.right - gridGutter());
         Dimension cell = view.metrics(this).measure(width, compact);
         setFixedCellWidth(cell.width);
         if (getFixedCellHeight() != cell.height) setFixedCellHeight(cell.height);
+    }
+
+    // 卡片高度随列宽变化。预留自动滚动条的宽度，避免它出现后内容刚好变矮又触发隐藏。
+    private int gridGutter() {
+        if (getLayoutOrientation() != HORIZONTAL_WRAP) return 0;
+        JScrollPane pane = (JScrollPane) SwingUtilities.getAncestorOfClass(JScrollPane.class, this);
+        if (pane == null) return 0;
+        JScrollBar bar = pane.getVerticalScrollBar();
+        if (pane.getVerticalScrollBarPolicy() != ScrollPaneConstants.VERTICAL_SCROLLBAR_AS_NEEDED
+                || bar == null || bar.isVisible()) return 0;
+        return bar.getPreferredSize().width;
     }
 
     @Override
@@ -211,6 +233,7 @@ public class CustomList<E> extends JList<E> {
             if (next != null) for (int index : getSelectedIndices()) selected.set(index);
         }
         view = next;
+        if (isDisplayable()) watchArtwork(view != null);
         super.setCellRenderer(renderer);
         refreshMetrics();
     }
@@ -332,6 +355,21 @@ public class CustomList<E> extends JList<E> {
         return super.processKeyBinding(key, e, condition, pressed);
     }
 
+    // 加载期间可能已排序、筛选或换页，只重绘当前视口中仍使用该封面的行。
+    public void repaintVisibleRows(java.util.function.Predicate<Object> matches) {
+        if (!isShowing() || getModel().getSize() == 0) return;
+        Rectangle area = getVisibleRect();
+        if (area.isEmpty()) return;
+        int first = locationToIndex(area.getLocation());
+        int last = locationToIndex(new Point(area.x + area.width - 1, area.y + area.height - 1));
+        if (first < 0 || last < first) return;
+        for (int i = first; i <= last; i++) {
+            if (!matches.test(getModel().getElementAt(i))) continue;
+            Rectangle cell = getCellBounds(i, i);
+            if (cell != null && cell.intersects(area)) repaint(cell);
+        }
+    }
+
     public void animateToggle(int i, boolean on) {
         motion.toggle(i, on);
     }
@@ -368,7 +406,7 @@ public class CustomList<E> extends JList<E> {
         canvas.setFont(Fonts.NORMAL_TINY);
         canvas.setColor(ThemeManager.target().text);
         canvas.setComposite(AlphaComposite.SrcOver.derive(.6f));
-        String hint = I18n.getText("emptyHint");
+        String hint = I18n.getText("library.emptyHint");
         canvas.drawString(hint, (getWidth() - canvas.getFontMetrics().stringWidth(hint)) / 2,
                 Math.max(Fonts.FONT_SIZE, (getHeight() - bottomClearance) / 2));
         canvas.dispose();
@@ -377,14 +415,17 @@ public class CustomList<E> extends JList<E> {
     @Override
     public void addNotify() {
         super.addNotify();
-        if (getParent() instanceof JViewport) {
-            viewport = (JViewport) getParent();
-            viewport.addChangeListener(viewportListener);
+        viewport = (JViewport) SwingUtilities.getAncestorOfClass(JViewport.class, this);
+        if (viewport != null) viewport.addChangeListener(viewportListener);
+        if (view != null) {
+            view.modelChanged();
+            watchArtwork(true);
         }
     }
 
     @Override
     public void removeNotify() {
+        watchArtwork(false);
         if (viewport != null) viewport.removeChangeListener(viewportListener);
         viewport = null;
         viewportPointer = null;
@@ -393,6 +434,14 @@ public class CustomList<E> extends JList<E> {
     }
 
     // 在最后一项后留出可滚过浮层的空间
+    private void watchArtwork(boolean watch) {
+        if (watch) {
+            if (ARTWORK_LISTS.add(this) && ARTWORK_LISTS.size() == 1) ArtworkUpdates.subscribe(ARTWORK_LISTENER);
+        } else if (ARTWORK_LISTS.remove(this) && ARTWORK_LISTS.isEmpty()) {
+            ArtworkUpdates.unsubscribe(ARTWORK_LISTENER);
+        }
+    }
+
     public void setBottomClearance(int clearance) {
         if (bottomClearance == clearance) return;
         bottomClearance = clearance;

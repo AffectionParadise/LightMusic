@@ -2,7 +2,8 @@ package net.doge.ui.library;
 
 import net.doge.i18n.I18n;
 import net.doge.ui.typography.Fonts;
-import net.doge.ui.widget.list.*;
+import net.doge.ui.widget.list.CustomList;
+import net.doge.ui.widget.list.ListLayoutMetrics;
 import net.doge.ui.widget.list.renderer.base.ListCellView;
 
 import javax.swing.*;
@@ -47,7 +48,7 @@ public class CatalogListRenderer extends ListCellView {
         boolean exists = available.get(dir);
         icon(g, exists ? "action.folder" : "app.info", 23, scale(26), getHeight() / 2, .85f);
         String name = dir.getName().isEmpty() ? dir.getAbsolutePath() : dir.getName();
-        text(g, exists ? name : details(I18n.getText("listMissingFolder"), name), x, scale(20), width, Fonts.NORMAL, 1);
+        text(g, exists ? name : details(I18n.getText("list.missingFolder"), name), x, scale(20), width, Fonts.NORMAL, 1);
         String path = dir.getAbsolutePath();
         FontMetrics fm = g.getFontMetrics(Fonts.NORMAL_TINY);
         if (fm.stringWidth(path) > width && path.length() > 6) {

@@ -1,9 +1,9 @@
 package net.doge.sdk.service.music.info.impl.musicinfo;
 
 import com.alibaba.fastjson2.JSONObject;
-import net.doge.sdk.common.concurrent.SdkTasks;
 import net.doge.catalog.model.NetMusicInfo;
 import net.doge.sdk.common.SdkCommon;
+import net.doge.sdk.common.concurrent.SdkTasks;
 import net.doge.sdk.provider.kg.KgReqBuilder;
 import net.doge.sdk.provider.kg.KgReqOptEnum;
 import net.doge.sdk.provider.kg.KgReqOptsBuilder;
@@ -14,14 +14,15 @@ import java.awt.image.BufferedImage;
 import java.util.Map;
 
 public class KgMusicInfoReq {
-    private static KgMusicInfoReq instance;
+    private static final class Holder {
+        static final KgMusicInfoReq INSTANCE = new KgMusicInfoReq();
+    }
 
     private KgMusicInfoReq() {
     }
 
     public static KgMusicInfoReq getInstance() {
-        if (instance == null) instance = new KgMusicInfoReq();
-        return instance;
+        return Holder.INSTANCE;
     }
 
     // 歌曲信息 API (酷狗)
@@ -59,7 +60,7 @@ public class KgMusicInfoReq {
 //            SdkTasks.loadImage(() -> {
 //                BufferedImage albumImage = SdkUtil.getImageFromUrl(info.getString("image").replace("/{size}", ""));
 //                FileUtil.mkDir(SimplePath.IMG_CACHE_PATH);
-//                ImageUtil.toFile(albumImage, SimplePath.IMG_CACHE_PATH + musicInfo.toAlbumImageFileName());
+//                ImageFiles.toFile(albumImage, SimplePath.IMG_CACHE_PATH + musicInfo.toAlbumImageFileName());
 //                musicInfo.callback();
 //            });
 //        }

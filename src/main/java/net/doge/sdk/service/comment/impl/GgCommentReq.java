@@ -1,14 +1,14 @@
 package net.doge.sdk.service.comment.impl;
 
-import net.doge.sdk.common.concurrent.SdkTasks;
-import net.doge.catalog.source.NetResourceSource;
 import net.doge.catalog.model.NetCommentInfo;
 import net.doge.catalog.model.base.NetResource;
 import net.doge.catalog.query.CommonResult;
+import net.doge.catalog.source.NetResourceSource;
+import net.doge.infra.http.HttpRequest;
+import net.doge.sdk.common.concurrent.SdkTasks;
 import net.doge.sdk.util.SdkUtil;
 import net.doge.util.core.RegexUtil;
 import net.doge.util.core.StringUtil;
-import net.doge.infra.http.HttpRequest;
 import net.doge.util.core.time.TimeUtil;
 import org.jsoup.Jsoup;
 import org.jsoup.nodes.Document;
@@ -22,14 +22,15 @@ import java.util.List;
 import java.util.Map;
 
 public class GgCommentReq {
-    private static GgCommentReq instance;
+    private static final class Holder {
+        static final GgCommentReq INSTANCE = new GgCommentReq();
+    }
 
     private GgCommentReq() {
     }
 
     public static GgCommentReq getInstance() {
-        if (instance == null) instance = new GgCommentReq();
-        return instance;
+        return Holder.INSTANCE;
     }
 
     // 评论 API (咕咕咕音乐)

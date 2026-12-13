@@ -1,10 +1,7 @@
 package net.doge.platform;
 
-import com.alibaba.fastjson2.JSONArray;
-import net.doge.util.core.json.JsonUtil;
 
 import java.awt.event.KeyEvent;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.StringJoiner;
 
@@ -252,31 +249,5 @@ public class KeyUtil {
         StringJoiner sj = new StringJoiner(" + ");
         for (Integer key : keys) sj.add(toStr(key));
         return sj.toString();
-    }
-
-    /**
-     * Json 数组转为 code 列表
-     *
-     * @param
-     * @return
-     */
-    public static List<Integer> jsonArrayToKeys(JSONArray array) {
-        List<Integer> codes = new ArrayList<>();
-        if (JsonUtil.notEmpty(array)) {
-            for (int i = 0, s = array.size(); i < s; i++) codes.add(array.getIntValue(i));
-        }
-        return codes;
-    }
-
-    /**
-     * code 列表转为 Json 数组
-     *
-     * @param
-     * @return
-     */
-    public static JSONArray keysToJsonArray(List<Integer> keys) {
-        JSONArray array = new JSONArray();
-        array.addAll(keys);
-        return array;
     }
 }

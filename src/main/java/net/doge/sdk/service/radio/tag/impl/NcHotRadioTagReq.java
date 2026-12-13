@@ -4,22 +4,23 @@ import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
 import net.doge.catalog.tag.TagModule;
 import net.doge.catalog.tag.TagTable;
+import net.doge.infra.http.constant.Method;
 import net.doge.sdk.common.SdkCommon;
 import net.doge.sdk.provider.nc.NcReqOptEnum;
 import net.doge.sdk.provider.nc.NcReqOptsBuilder;
-import net.doge.infra.http.constant.Method;
 
 import java.util.Map;
 
 public class NcHotRadioTagReq {
-    private static NcHotRadioTagReq instance;
+    private static final class Holder {
+        static final NcHotRadioTagReq INSTANCE = new NcHotRadioTagReq();
+    }
 
     private NcHotRadioTagReq() {
     }
 
     public static NcHotRadioTagReq getInstance() {
-        if (instance == null) instance = new NcHotRadioTagReq();
-        return instance;
+        return Holder.INSTANCE;
     }
 
     // 分类热门电台标签 API (网易云)

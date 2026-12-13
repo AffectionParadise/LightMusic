@@ -2,13 +2,13 @@ package net.doge.sdk.service.playlist.info.impl;
 
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
-import net.doge.sdk.common.concurrent.SdkTasks;
-import net.doge.playback.AudioQuality;
-import net.doge.catalog.source.NetResourceSource;
 import net.doge.catalog.model.NetMusicInfo;
 import net.doge.catalog.model.NetPlaylistInfo;
-import net.doge.sdk.common.SdkCommon;
 import net.doge.catalog.query.CommonResult;
+import net.doge.catalog.source.NetResourceSource;
+import net.doge.playback.AudioQuality;
+import net.doge.sdk.common.SdkCommon;
+import net.doge.sdk.common.concurrent.SdkTasks;
 import net.doge.sdk.provider.kg.KgReqOptEnum;
 import net.doge.sdk.provider.kg.KgReqOptsBuilder;
 import net.doge.sdk.util.SdkUtil;
@@ -21,14 +21,15 @@ import java.util.Map;
 import java.util.TreeMap;
 
 public class KgPlaylistInfoReq {
-    private static KgPlaylistInfoReq instance;
+    private static final class Holder {
+        static final KgPlaylistInfoReq INSTANCE = new KgPlaylistInfoReq();
+    }
 
     private KgPlaylistInfoReq() {
     }
 
     public static KgPlaylistInfoReq getInstance() {
-        if (instance == null) instance = new KgPlaylistInfoReq();
-        return instance;
+        return Holder.INSTANCE;
     }
 
     // 歌单信息 API (酷狗)

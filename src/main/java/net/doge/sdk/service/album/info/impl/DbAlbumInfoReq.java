@@ -1,9 +1,9 @@
 package net.doge.sdk.service.album.info.impl;
 
-import net.doge.sdk.common.concurrent.SdkTasks;
 import net.doge.catalog.model.NetAlbumInfo;
-import net.doge.sdk.util.SdkUtil;
 import net.doge.infra.http.HttpRequest;
+import net.doge.sdk.common.concurrent.SdkTasks;
+import net.doge.sdk.util.SdkUtil;
 import net.doge.util.core.text.HtmlUtil;
 import org.jsoup.Jsoup;
 import org.jsoup.nodes.Document;
@@ -11,14 +11,15 @@ import org.jsoup.nodes.Element;
 import org.jsoup.select.Elements;
 
 public class DbAlbumInfoReq {
-    private static DbAlbumInfoReq instance;
+    private static final class Holder {
+        static final DbAlbumInfoReq INSTANCE = new DbAlbumInfoReq();
+    }
 
     private DbAlbumInfoReq() {
     }
 
     public static DbAlbumInfoReq getInstance() {
-        if (instance == null) instance = new DbAlbumInfoReq();
-        return instance;
+        return Holder.INSTANCE;
     }
 
     // 专辑信息 API (豆瓣)

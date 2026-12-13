@@ -1,22 +1,11 @@
 package net.doge.i18n;
 
-import net.doge.config.keys.AppearanceKeys;
-import net.doge.config.ConfigStore;
-
-import com.alibaba.fastjson2.JSONException;
 
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
-import java.util.ArrayList;
-import java.util.EnumMap;
-import java.util.IdentityHashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Objects;
-import java.util.Properties;
-import java.util.Set;
+import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Supplier;
 import java.util.logging.Level;
@@ -44,7 +33,7 @@ public final class I18n {
     private static final Language[] LANGUAGES = Language.values();
     private static final Language DEFAULT_LANGUAGE = Language.SIMPLIFIED_CHINESE;
     private static final Set<String> REPORTED_MISSING_KEYS = ConcurrentHashMap.newKeySet();
-    private static volatile Language configuredLanguage = readConfiguredLanguage();
+    private static volatile Language configuredLanguage = DEFAULT_LANGUAGE;
     private static final Map<Language, Properties> PACKS = new EnumMap<>(Language.class);
     private static final Map<String, String> KEYS = new IdentityHashMap<>();
     private static final List<Runnable> OPTION_REFRESHERS = new ArrayList<>();
@@ -100,16 +89,6 @@ public final class I18n {
         if (REPORTED_MISSING_KEYS.add(key))
             LOG.log(Level.WARNING, "Missing translation ({0}): {1}", new Object[]{current.tag, key});
         return PACKS.get(DEFAULT_LANGUAGE).getProperty(key, key);
-    }
-
-    private static Language readConfiguredLanguage() {
-        try {
-            int index = ConfigStore.application().startupInt(AppearanceKeys.UI_LANGUAGE, DEFAULT_LANGUAGE.ordinal());
-            return languageAt(index);
-        } catch (JSONException | NumberFormatException invalid) {
-            LOG.log(Level.WARNING, "Invalid uiLanguage configuration", invalid);
-            return DEFAULT_LANGUAGE;
-        }
     }
 
     private static Language languageAt(int index) {

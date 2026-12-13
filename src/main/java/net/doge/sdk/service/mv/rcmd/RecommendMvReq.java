@@ -1,21 +1,22 @@
 package net.doge.sdk.service.mv.rcmd;
 
-import net.doge.catalog.tag.TagTable;
-import net.doge.catalog.source.NetResourceSource;
 import net.doge.catalog.model.NetMvInfo;
 import net.doge.catalog.query.CommonResult;
+import net.doge.catalog.source.NetResourceSource;
+import net.doge.catalog.tag.TagTable;
 import net.doge.sdk.common.concurrent.MultiCommonResultCallableExecutor;
 import net.doge.sdk.service.mv.rcmd.impl.*;
 
 public class RecommendMvReq {
-    private static RecommendMvReq instance;
+    private static final class Holder {
+        static final RecommendMvReq INSTANCE = new RecommendMvReq();
+    }
 
     private RecommendMvReq() {
     }
 
     public static RecommendMvReq getInstance() {
-        if (instance == null) instance = new RecommendMvReq();
-        return instance;
+        return Holder.INSTANCE;
     }
 
     /**

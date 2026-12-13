@@ -1,22 +1,23 @@
 package net.doge.sdk.service.artist.info;
 
-import net.doge.sdk.common.concurrent.SdkTasks;
-import net.doge.catalog.source.NetResourceSource;
 import net.doge.catalog.model.NetArtistInfo;
 import net.doge.catalog.model.NetMusicInfo;
 import net.doge.catalog.query.CommonResult;
+import net.doge.catalog.source.NetResourceSource;
+import net.doge.sdk.common.concurrent.SdkTasks;
 import net.doge.sdk.service.artist.info.impl.*;
 import net.doge.sdk.util.SdkUtil;
 
 public class ArtistInfoReq {
-    private static ArtistInfoReq instance;
+    private static final class Holder {
+        static final ArtistInfoReq INSTANCE = new ArtistInfoReq();
+    }
 
     private ArtistInfoReq() {
     }
 
     public static ArtistInfoReq getInstance() {
-        if (instance == null) instance = new ArtistInfoReq();
-        return instance;
+        return Holder.INSTANCE;
     }
 
     /**

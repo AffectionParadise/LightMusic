@@ -1,15 +1,17 @@
 package net.doge.ui.widget.panel;
 
-import net.doge.ui.typography.SwingText;
-import net.doge.ui.theme.*;
-import net.doge.ui.typography.Fonts;
 import net.doge.i18n.I18n;
+import net.doge.infra.image.GraphicsUtil;
+import net.doge.infra.image.ScaleUtil;
 import net.doge.ui.core.dimension.HDDimension;
+import net.doge.ui.theme.ThemeAware;
+import net.doge.ui.theme.ThemeColors;
+import net.doge.ui.theme.ThemeManager;
+import net.doge.ui.typography.Fonts;
+import net.doge.ui.typography.SwingText;
 import net.doge.ui.widget.base.OpacityTransition;
 import net.doge.ui.widget.border.HDEmptyBorder;
 import net.doge.ui.widget.button.CustomToggleButton;
-import net.doge.infra.image.GraphicsUtil;
-import net.doge.infra.image.ScaleUtil;
 
 import javax.swing.*;
 import javax.swing.event.ChangeEvent;
@@ -42,6 +44,7 @@ public final class SegmentedControl extends CustomPanel implements ThemeAware {
         trackColor = colors.text;
         textColor = colors.text;
         selectedColor = colors.accent;
+        if (segments != null) for (Segment segment : segments) segment.setForeground(textColor);
         repaint();
     }
 
@@ -105,6 +108,14 @@ public final class SegmentedControl extends CustomPanel implements ThemeAware {
     public Dimension getPreferredSize() {
         int width = 2 * padding;
         for (Segment segment : segments) width += segment.naturalWidth;
+        // 对话框顶部的整行导航需按实际可用宽度预留换行高度。
+        Container parent = getParent();
+        if (parent != null && parent.getLayout() instanceof BorderLayout
+                && BorderLayout.NORTH.equals(((BorderLayout) parent.getLayout()).getConstraints(this))) {
+            Insets insets = parent.getInsets();
+            int available = parent.getWidth() - insets.left - insets.right;
+            if (available > 0) width = Math.min(width, available);
+        }
         return new Dimension(width, heightForWidth(width));
     }
 
@@ -129,6 +140,8 @@ public final class SegmentedControl extends CustomPanel implements ThemeAware {
         int x = padding;
         int[] widths = segmentWidths(getWidth());
         for (int i = 0; i < segments.length; i++) {
+            if (slide.isRunning() && (segments[i].getX() != x || segments[i].getWidth() != widths[i]))
+                finishSelection();
             segments[i].setBounds(x, padding, widths[i], Math.max(0, getHeight() - 2 * padding));
             x += widths[i];
         }
@@ -246,6 +259,7 @@ public final class SegmentedControl extends CustomPanel implements ThemeAware {
         }
 
         private void refreshText() {
+            setFont(Fonts.NORMAL);
             String text = I18n.localize(option);
             setText(SwingText.renderFontFallback(text));
             getAccessibleContext().setAccessibleName(text);
@@ -273,7 +287,7 @@ public final class SegmentedControl extends CustomPanel implements ThemeAware {
             canvas.setColor(selectedColor);
             GraphicsUtil.srcOver(canvas, enabled * .10f * hot * (1 - active));
             canvas.fillRoundRect(0, 0, getWidth(), getHeight(), arc, arc);
-            if (isFocusOwner()) {
+            if (isFocusOwner() && !isSelected() && !slide.isRunning()) {
                 canvas.setColor(textColor);
                 GraphicsUtil.srcOver(canvas, .36f);
                 canvas.drawRoundRect(0, 0, getWidth() - 1, getHeight() - 1, arc, arc);

@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="30" height="20" viewBox="0 0 30 20">
+    <title>HR</title>
+    <rect width="30" height="20" rx="5" fill="#3B2E50"/>
+    <g fill="none" stroke="#D5ACFF" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+        <path transform="translate(6.75 5)" d="M0 0V10M6.5 0V10M0 5H6.5"/>
+        <path transform="translate(16.75 5)" d="M0 10V0H3.6C7.4 0 7.4 5.4 3.6 5.4H0M3 5.4 6.5 10"/>
+    </g>
+</svg>

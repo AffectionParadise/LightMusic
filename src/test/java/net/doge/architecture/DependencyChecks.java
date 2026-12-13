@@ -1,7 +1,9 @@
 package net.doge.architecture;
 
 import java.io.IOException;
-import java.nio.file.*;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.util.List;
 import java.util.stream.Stream;
 
@@ -19,9 +21,15 @@ public final class DependencyChecks {
                 for (String line : lines) {
                     if (!line.startsWith("import ")) continue;
                     String type = line.replace("import ", "").replace("static ", "");
-                    if (path.startsWith("ui/widget/") && type.startsWith("net.doge.ui.shell.MainFrame")
+                    if ((path.startsWith("ui/widget/") || path.equals("ui/playback/video/VideoController.java")
+                            || path.matches("ui/settings/(Download|Playback|Storage|Engine)SettingsPage[.]java"))
+                            && type.startsWith("net.doge.ui.shell.MainFrame")
                             || path.startsWith("playback/engine/") && type.startsWith("javax.swing.")
                             || path.startsWith("sdk/") && type.matches("net[.]doge[.](app|ui)[.].*")
+                            || path.startsWith("catalog/") && type.startsWith("net.doge.playback.")
+                            || path.startsWith("i18n/") && type.startsWith("net.doge.config.")
+                            || path.startsWith("platform/chooser/") && type.startsWith("net.doge.i18n.")
+                            || path.startsWith("util/core/") && type.startsWith("net.doge.lyrics.")
                             || path.startsWith("ui/") && type.startsWith("net.doge.sdk.")
                             || path.matches("(infra|catalog|download|library|platform|config|playback|lyrics|util)/.*")
                             && type.matches("net[.]doge[.](app|ui|sdk)[.].*"))

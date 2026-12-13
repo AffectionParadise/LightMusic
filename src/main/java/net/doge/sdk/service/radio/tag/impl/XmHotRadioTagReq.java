@@ -7,14 +7,15 @@ import net.doge.catalog.tag.TagTable;
 import net.doge.infra.http.HttpRequest;
 
 public class XmHotRadioTagReq {
-    private static XmHotRadioTagReq instance;
+    private static final class Holder {
+        static final XmHotRadioTagReq INSTANCE = new XmHotRadioTagReq();
+    }
 
     private XmHotRadioTagReq() {
     }
 
     public static XmHotRadioTagReq getInstance() {
-        if (instance == null) instance = new XmHotRadioTagReq();
-        return instance;
+        return Holder.INSTANCE;
     }
 
     // 电台分类标签 API (喜马拉雅)

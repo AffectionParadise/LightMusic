@@ -2,17 +2,17 @@ package net.doge.sdk.service.mv.rcmd.impl;
 
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
-import net.doge.sdk.common.concurrent.SdkTasks;
+import net.doge.catalog.model.NetMvInfo;
+import net.doge.catalog.query.CommonResult;
 import net.doge.catalog.source.NetResourceSource;
 import net.doge.catalog.tag.TagModule;
-import net.doge.catalog.tag.Tags;
 import net.doge.catalog.tag.TagTable;
-import net.doge.catalog.model.NetMvInfo;
+import net.doge.catalog.tag.Tags;
+import net.doge.infra.http.HttpRequest;
 import net.doge.sdk.common.SdkCommon;
-import net.doge.catalog.query.CommonResult;
+import net.doge.sdk.common.concurrent.SdkTasks;
 import net.doge.sdk.util.SdkUtil;
 import net.doge.util.core.StringUtil;
-import net.doge.infra.http.HttpRequest;
 import net.doge.util.core.text.LangUtil;
 import net.doge.util.core.time.TimeUtil;
 import net.doge.util.media.DurationUtil;
@@ -24,14 +24,15 @@ import java.util.List;
 import java.util.Map;
 
 public class HkRecommendMvReq {
-    private static HkRecommendMvReq instance;
+    private static final class Holder {
+        static final HkRecommendMvReq INSTANCE = new HkRecommendMvReq();
+    }
 
     private HkRecommendMvReq() {
     }
 
     public static HkRecommendMvReq getInstance() {
-        if (instance == null) instance = new HkRecommendMvReq();
-        return instance;
+        return Holder.INSTANCE;
     }
 
     // 猜你喜欢视频 API (好看)

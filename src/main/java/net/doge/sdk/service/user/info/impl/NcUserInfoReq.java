@@ -2,17 +2,17 @@ package net.doge.sdk.service.user.info.impl;
 
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
-import net.doge.sdk.common.concurrent.SdkTasks;
-import net.doge.playback.AudioQuality;
 import net.doge.catalog.model.NetMusicInfo;
 import net.doge.catalog.model.NetUserInfo;
-import net.doge.sdk.common.SdkCommon;
+import net.doge.catalog.query.AreaUtil;
 import net.doge.catalog.query.CommonResult;
+import net.doge.infra.http.constant.Method;
+import net.doge.playback.AudioQuality;
+import net.doge.sdk.common.SdkCommon;
+import net.doge.sdk.common.concurrent.SdkTasks;
 import net.doge.sdk.provider.nc.NcReqOptEnum;
 import net.doge.sdk.provider.nc.NcReqOptsBuilder;
-import net.doge.catalog.query.AreaUtil;
 import net.doge.sdk.util.SdkUtil;
-import net.doge.infra.http.constant.Method;
 import net.doge.util.core.json.JsonUtil;
 import net.doge.util.core.time.TimeUtil;
 
@@ -22,14 +22,15 @@ import java.util.List;
 import java.util.Map;
 
 public class NcUserInfoReq {
-    private static NcUserInfoReq instance;
+    private static final class Holder {
+        static final NcUserInfoReq INSTANCE = new NcUserInfoReq();
+    }
 
     private NcUserInfoReq() {
     }
 
     public static NcUserInfoReq getInstance() {
-        if (instance == null) instance = new NcUserInfoReq();
-        return instance;
+        return Holder.INSTANCE;
     }
 
     // 用户信息 API (网易云)
@@ -109,6 +110,7 @@ public class NcUserInfoReq {
                 musicInfo.setArtistId(artistId);
                 musicInfo.setAlbumName(albumName);
                 musicInfo.setAlbumId(albumId);
+                musicInfo.setAlbumThumbUrl(albumJson.getString("picUrl"));
                 musicInfo.setDuration(duration);
                 musicInfo.setMvId(mvId);
                 musicInfo.setQualityType(qualityType);

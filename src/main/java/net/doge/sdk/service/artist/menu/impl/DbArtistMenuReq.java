@@ -22,14 +22,15 @@ import java.util.List;
 import java.util.Map;
 
 public class DbArtistMenuReq {
-    private static DbArtistMenuReq instance;
+    private static final class Holder {
+        static final DbArtistMenuReq INSTANCE = new DbArtistMenuReq();
+    }
 
     private DbArtistMenuReq() {
     }
 
     public static DbArtistMenuReq getInstance() {
-        if (instance == null) instance = new DbArtistMenuReq();
-        return instance;
+        return Holder.INSTANCE;
     }
 
     // 歌手粉丝 API (豆瓣)

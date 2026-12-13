@@ -1,5 +1,6 @@
 package net.doge.playback;
 
+import net.doge.catalog.source.MediaRequest;
 import net.doge.i18n.I18n;
 
 /**
@@ -28,20 +29,20 @@ public class AudioQuality {
     // 当前音质
     public static volatile int playQuality = SUPER;
     public static volatile boolean preferLossless;
-    public static int downQuality = SUPER;
+    public static volatile int downQuality = SUPER;
 
     public static int preferredPlaybackQuality() {
         return preferLossless ? Math.max(playQuality, LOSSLESS) : playQuality;
     }
 
     public static final String[] NAMES = I18n.options(() -> new String[]{
-            I18n.getText("standard"),
-            I18n.getText("high"),
-            I18n.getText("super"),
-            I18n.getText("lossless"),
-            I18n.getText("hires"),
-            I18n.getText("atmosphere"),
-            I18n.getText("master")
+            I18n.getText("quality.audio.standard"),
+            I18n.getText("quality.audio.high"),
+            I18n.getText("quality.audio.super"),
+            I18n.getText("quality.audio.lossless"),
+            I18n.getText("quality.audio.hires"),
+            I18n.getText("quality.audio.atmosphere"),
+            I18n.getText("quality.audio.master")
     });
 
     // Hi-Res
@@ -58,10 +59,17 @@ public class AudioQuality {
     public static final int UNKNOWN = -1;
 
     public static final String[] QT_NAMES = I18n.options(() -> new String[]{
-            I18n.getText("hr"),
-            I18n.getText("sq"),
-            I18n.getText("hq"),
-            I18n.getText("mq"),
-            I18n.getText("lq")
+            I18n.getText("quality.badge.hr"),
+            I18n.getText("quality.badge.sq"),
+            I18n.getText("quality.badge.hq"),
+            I18n.getText("quality.badge.mq"),
+            I18n.getText("quality.badge.lq")
     });
+
+    // 一次读取设置，避免异步请求在换源或重试期间改变目标质量。
+    public static MediaRequest request(boolean download) {
+        int quality = download ? downQuality : playQuality;
+        int preferred = !download && preferLossless ? Math.max(quality, LOSSLESS) : quality;
+        return new MediaRequest(download ? MediaRequest.Purpose.DOWNLOAD : MediaRequest.Purpose.PLAYBACK, preferred, quality);
+    }
 }

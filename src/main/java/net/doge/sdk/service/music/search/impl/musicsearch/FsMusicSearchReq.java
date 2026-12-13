@@ -2,11 +2,11 @@ package net.doge.sdk.service.music.search.impl.musicsearch;
 
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
-import net.doge.catalog.source.NetResourceSource;
 import net.doge.catalog.model.NetMusicInfo;
 import net.doge.catalog.query.CommonResult;
-import net.doge.util.core.StringUtil;
+import net.doge.catalog.source.NetResourceSource;
 import net.doge.infra.http.HttpRequest;
+import net.doge.util.core.StringUtil;
 import net.doge.util.core.json.JsonUtil;
 import net.doge.util.core.text.HtmlUtil;
 
@@ -16,14 +16,15 @@ import java.util.List;
 import java.util.Map;
 
 public class FsMusicSearchReq {
-    private static FsMusicSearchReq instance;
+    private static final class Holder {
+        static final FsMusicSearchReq INSTANCE = new FsMusicSearchReq();
+    }
 
     private FsMusicSearchReq() {
     }
 
     public static FsMusicSearchReq getInstance() {
-        if (instance == null) instance = new FsMusicSearchReq();
-        return instance;
+        return Holder.INSTANCE;
     }
 
     // 关键词搜索歌曲 API (5sing)

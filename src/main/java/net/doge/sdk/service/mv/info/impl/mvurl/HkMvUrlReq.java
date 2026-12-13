@@ -2,23 +2,24 @@ package net.doge.sdk.service.mv.info.impl.mvurl;
 
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
-import net.doge.playback.VideoQuality;
 import net.doge.catalog.model.NetMvInfo;
-import net.doge.util.core.array.ArrayUtil;
 import net.doge.infra.http.HttpRequest;
+import net.doge.playback.VideoQuality;
+import net.doge.util.core.array.ArrayUtil;
 
 import java.util.HashMap;
 import java.util.Map;
 
 public class HkMvUrlReq {
-    private static HkMvUrlReq instance;
+    private static final class Holder {
+        static final HkMvUrlReq INSTANCE = new HkMvUrlReq();
+    }
 
     private HkMvUrlReq() {
     }
 
     public static HkMvUrlReq getInstance() {
-        if (instance == null) instance = new HkMvUrlReq();
-        return instance;
+        return Holder.INSTANCE;
     }
 
     // MV 视频链接获取 API (好看)
@@ -28,6 +29,10 @@ public class HkMvUrlReq {
      * 根据 MV id 获取 MV 视频链接
      */
     public String fetchMvUrl(NetMvInfo mvInfo, boolean forDownload) {
+        return fetchMvUrl(mvInfo, VideoQuality.request(forDownload).quality);
+    }
+
+    public String fetchMvUrl(NetMvInfo mvInfo, int requestedQuality) {
         String id = mvInfo.getId();
         Map<String, Object> params = new HashMap<>();
         params.put("vid", id);
@@ -39,7 +44,7 @@ public class HkMvUrlReq {
         JSONArray urlArray = data.getJSONObject("apiData").getJSONObject("curVideoMeta").getJSONArray("clarityUrl");
         String quality;
         String[] qs = {"1080p", "sc", "hd", "sd"};
-        switch (forDownload ? VideoQuality.downQuality : VideoQuality.playQuality) {
+        switch (requestedQuality) {
             case VideoQuality.UHD:
             case VideoQuality.FHD:
                 quality = "1080p";

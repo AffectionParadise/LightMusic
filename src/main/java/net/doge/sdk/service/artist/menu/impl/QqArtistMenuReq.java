@@ -2,15 +2,15 @@ package net.doge.sdk.service.artist.menu.impl;
 
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
-import net.doge.sdk.common.concurrent.SdkTasks;
-import net.doge.catalog.source.NetResourceSource;
 import net.doge.catalog.model.NetAlbumInfo;
 import net.doge.catalog.model.NetArtistInfo;
 import net.doge.catalog.model.NetMvInfo;
-import net.doge.sdk.common.SdkCommon;
 import net.doge.catalog.query.CommonResult;
-import net.doge.sdk.util.SdkUtil;
+import net.doge.catalog.source.NetResourceSource;
 import net.doge.infra.http.HttpRequest;
+import net.doge.sdk.common.SdkCommon;
+import net.doge.sdk.common.concurrent.SdkTasks;
+import net.doge.sdk.util.SdkUtil;
 import net.doge.util.core.json.JsonUtil;
 
 import java.awt.image.BufferedImage;
@@ -20,14 +20,15 @@ import java.util.List;
 import java.util.Map;
 
 public class QqArtistMenuReq {
-    private static QqArtistMenuReq instance;
+    private static final class Holder {
+        static final QqArtistMenuReq INSTANCE = new QqArtistMenuReq();
+    }
 
     private QqArtistMenuReq() {
     }
 
     public static QqArtistMenuReq getInstance() {
-        if (instance == null) instance = new QqArtistMenuReq();
-        return instance;
+        return Holder.INSTANCE;
     }
 
     // 歌手 MV API (QQ)
@@ -72,7 +73,7 @@ public class QqArtistMenuReq {
             albumInfo.setCoverImgThumbUrl(coverImgThumbUrl);
             albumInfo.setPublishTime(publishTime);
             albumInfo.setSongNum(songNum);
-            SdkTasks.loadImage(() -> {
+            SdkTasks.loadImage(albumInfo, () -> {
                 BufferedImage coverImgThumb = SdkUtil.extractCover(coverImgThumbUrl);
                 albumInfo.setCoverImgThumb(coverImgThumb);
             });
@@ -152,7 +153,7 @@ public class QqArtistMenuReq {
             mvInfo.setCoverImgUrl(coverImgUrl);
             mvInfo.setDuration(duration);
             mvInfo.setPlayCount(playCount);
-            SdkTasks.loadImage(() -> {
+            SdkTasks.loadImage(mvInfo, () -> {
                 BufferedImage coverImgThumb = SdkUtil.extractMvCover(coverImgUrl);
                 mvInfo.setCoverImgThumb(coverImgThumb);
             });
@@ -196,7 +197,7 @@ public class QqArtistMenuReq {
                 artistInfo.setId(artistId);
                 artistInfo.setName(artistName);
                 artistInfo.setCoverImgThumbUrl(coverImgThumbUrl);
-                SdkTasks.loadImage(() -> {
+                SdkTasks.loadImage(artistInfo, () -> {
                     BufferedImage coverImgThumb = SdkUtil.extractCover(coverImgThumbUrl);
                     artistInfo.setCoverImgThumb(coverImgThumb);
                 });

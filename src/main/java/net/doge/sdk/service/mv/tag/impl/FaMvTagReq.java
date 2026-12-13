@@ -2,23 +2,24 @@ package net.doge.sdk.service.mv.tag.impl;
 
 import net.doge.catalog.tag.TagModule;
 import net.doge.catalog.tag.TagTable;
+import net.doge.infra.http.HttpRequest;
 import net.doge.util.core.RegexUtil;
 import net.doge.util.core.StringUtil;
-import net.doge.infra.http.HttpRequest;
 import org.jsoup.Jsoup;
 import org.jsoup.nodes.Document;
 import org.jsoup.nodes.Element;
 import org.jsoup.select.Elements;
 
 public class FaMvTagReq {
-    private static FaMvTagReq instance;
+    private static final class Holder {
+        static final FaMvTagReq INSTANCE = new FaMvTagReq();
+    }
 
     private FaMvTagReq() {
     }
 
     public static FaMvTagReq getInstance() {
-        if (instance == null) instance = new FaMvTagReq();
-        return instance;
+        return Holder.INSTANCE;
     }
 
     // 视频标签 API (发姐)

@@ -2,12 +2,12 @@ package net.doge.sdk.service.user.search.impl;
 
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
-import net.doge.sdk.common.concurrent.SdkTasks;
-import net.doge.catalog.source.NetResourceSource;
 import net.doge.catalog.model.NetUserInfo;
 import net.doge.catalog.query.CommonResult;
-import net.doge.sdk.util.SdkUtil;
+import net.doge.catalog.source.NetResourceSource;
 import net.doge.infra.http.HttpRequest;
+import net.doge.sdk.common.concurrent.SdkTasks;
+import net.doge.sdk.util.SdkUtil;
 import net.doge.util.core.json.JsonUtil;
 import net.doge.util.core.text.HtmlUtil;
 
@@ -18,14 +18,15 @@ import java.util.List;
 import java.util.Map;
 
 public class FsUserSearchReq {
-    private static FsUserSearchReq instance;
+    private static final class Holder {
+        static final FsUserSearchReq INSTANCE = new FsUserSearchReq();
+    }
 
     private FsUserSearchReq() {
     }
 
     public static FsUserSearchReq getInstance() {
-        if (instance == null) instance = new FsUserSearchReq();
-        return instance;
+        return Holder.INSTANCE;
     }
 
     // 关键词搜索用户 API (5sing)
@@ -72,7 +73,7 @@ public class FsUserSearchReq {
                 userInfo.setFollow(follow);
                 userInfo.setFan(fan);
                 userInfo.setProgramCount(programCount);
-                SdkTasks.loadImage(() -> {
+                SdkTasks.loadImage(userInfo, () -> {
                     BufferedImage coverImgThumb = SdkUtil.extractCover(avatarThumbUrl);
                     userInfo.setAvatarThumb(coverImgThumb);
                 });

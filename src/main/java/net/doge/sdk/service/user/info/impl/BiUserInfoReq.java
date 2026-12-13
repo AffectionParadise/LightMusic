@@ -2,14 +2,14 @@ package net.doge.sdk.service.user.info.impl;
 
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
-import net.doge.sdk.common.concurrent.SdkTasks;
-import net.doge.catalog.source.NetResourceSource;
 import net.doge.catalog.model.NetMusicInfo;
 import net.doge.catalog.model.NetUserInfo;
-import net.doge.sdk.common.SdkCommon;
 import net.doge.catalog.query.CommonResult;
-import net.doge.sdk.util.SdkUtil;
+import net.doge.catalog.source.NetResourceSource;
 import net.doge.infra.http.HttpRequest;
+import net.doge.sdk.common.SdkCommon;
+import net.doge.sdk.common.concurrent.SdkTasks;
+import net.doge.sdk.util.SdkUtil;
 import net.doge.util.core.json.JsonUtil;
 
 import java.awt.image.BufferedImage;
@@ -19,14 +19,15 @@ import java.util.List;
 import java.util.Map;
 
 public class BiUserInfoReq {
-    private static BiUserInfoReq instance;
+    private static final class Holder {
+        static final BiUserInfoReq INSTANCE = new BiUserInfoReq();
+    }
 
     private BiUserInfoReq() {
     }
 
     public static BiUserInfoReq getInstance() {
-        if (instance == null) instance = new BiUserInfoReq();
-        return instance;
+        return Holder.INSTANCE;
     }
 
     // 用户信息 API (哔哩哔哩)

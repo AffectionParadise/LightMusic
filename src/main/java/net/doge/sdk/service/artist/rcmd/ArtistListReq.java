@@ -8,14 +8,15 @@ import net.doge.sdk.common.concurrent.MultiCommonResultCallableExecutor;
 import net.doge.sdk.service.artist.rcmd.impl.*;
 
 public class ArtistListReq {
-    private static ArtistListReq instance;
+    private static final class Holder {
+        static final ArtistListReq INSTANCE = new ArtistListReq();
+    }
 
     private ArtistListReq() {
     }
 
     public static ArtistListReq getInstance() {
-        if (instance == null) instance = new ArtistListReq();
-        return instance;
+        return Holder.INSTANCE;
     }
 
     /**

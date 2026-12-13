@@ -1,13 +1,13 @@
 package net.doge.sdk.service.music.info.impl.musicinfo;
 
 import com.alibaba.fastjson2.JSONObject;
-import net.doge.sdk.common.concurrent.SdkTasks;
 import net.doge.catalog.model.NetMusicInfo;
+import net.doge.infra.http.HttpRequest;
 import net.doge.sdk.common.SdkCommon;
+import net.doge.sdk.common.concurrent.SdkTasks;
 import net.doge.sdk.util.SdkUtil;
 import net.doge.util.core.RegexUtil;
 import net.doge.util.core.StringUtil;
-import net.doge.infra.http.HttpRequest;
 import org.jsoup.Jsoup;
 import org.jsoup.nodes.Document;
 import org.jsoup.nodes.Element;
@@ -19,14 +19,15 @@ import java.awt.image.BufferedImage;
 import java.util.List;
 
 public class HfMusicInfoReq {
-    private static HfMusicInfoReq instance;
+    private static final class Holder {
+        static final HfMusicInfoReq INSTANCE = new HfMusicInfoReq();
+    }
 
     private HfMusicInfoReq() {
     }
 
     public static HfMusicInfoReq getInstance() {
-        if (instance == null) instance = new HfMusicInfoReq();
-        return instance;
+        return Holder.INSTANCE;
     }
 
     // 歌曲信息 API (音乐磁场)

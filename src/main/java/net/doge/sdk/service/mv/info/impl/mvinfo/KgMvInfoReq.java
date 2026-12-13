@@ -11,14 +11,15 @@ import java.util.HashMap;
 import java.util.Map;
 
 public class KgMvInfoReq {
-    private static KgMvInfoReq instance;
+    private static final class Holder {
+        static final KgMvInfoReq INSTANCE = new KgMvInfoReq();
+    }
 
     private KgMvInfoReq() {
     }
 
     public static KgMvInfoReq getInstance() {
-        if (instance == null) instance = new KgMvInfoReq();
-        return instance;
+        return Holder.INSTANCE;
     }
 
     // MV 信息 API (酷狗)

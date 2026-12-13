@@ -2,15 +2,15 @@ package net.doge.sdk.service.artist.info.impl;
 
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
-import net.doge.sdk.common.concurrent.SdkTasks;
-import net.doge.playback.AudioQuality;
-import net.doge.catalog.source.NetResourceSource;
 import net.doge.catalog.model.NetArtistInfo;
 import net.doge.catalog.model.NetMusicInfo;
-import net.doge.sdk.common.SdkCommon;
 import net.doge.catalog.query.CommonResult;
-import net.doge.sdk.util.SdkUtil;
+import net.doge.catalog.source.NetResourceSource;
 import net.doge.infra.http.HttpRequest;
+import net.doge.playback.AudioQuality;
+import net.doge.sdk.common.SdkCommon;
+import net.doge.sdk.common.concurrent.SdkTasks;
+import net.doge.sdk.util.SdkUtil;
 import net.doge.util.core.net.UrlUtil;
 import net.doge.util.core.text.HtmlUtil;
 
@@ -21,14 +21,15 @@ import java.util.List;
 import java.util.Map;
 
 public class KwArtistInfoReq {
-    private static KwArtistInfoReq instance;
+    private static final class Holder {
+        static final KwArtistInfoReq INSTANCE = new KwArtistInfoReq();
+    }
 
     private KwArtistInfoReq() {
     }
 
     public static KwArtistInfoReq getInstance() {
-        if (instance == null) instance = new KwArtistInfoReq();
-        return instance;
+        return Holder.INSTANCE;
     }
 
     // 歌手信息 API (酷我)

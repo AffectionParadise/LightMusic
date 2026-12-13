@@ -2,16 +2,16 @@ package net.doge.sdk.service.comment.impl;
 
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
-import net.doge.sdk.common.concurrent.SdkTasks;
-import net.doge.i18n.I18n;
-import net.doge.catalog.source.NetResourceSource;
 import net.doge.catalog.model.NetAlbumInfo;
 import net.doge.catalog.model.NetCommentInfo;
 import net.doge.catalog.model.NetMusicInfo;
 import net.doge.catalog.model.NetPlaylistInfo;
 import net.doge.catalog.model.base.NetResource;
-import net.doge.sdk.common.SdkCommon;
 import net.doge.catalog.query.CommonResult;
+import net.doge.catalog.source.NetResourceSource;
+import net.doge.i18n.I18n;
+import net.doge.sdk.common.SdkCommon;
+import net.doge.sdk.common.concurrent.SdkTasks;
 import net.doge.sdk.provider.kg.KgReqOptEnum;
 import net.doge.sdk.provider.kg.KgReqOptsBuilder;
 import net.doge.sdk.util.SdkUtil;
@@ -25,14 +25,15 @@ import java.util.Map;
 import java.util.TreeMap;
 
 public class KgCommentReq {
-    private static KgCommentReq instance;
+    private static final class Holder {
+        static final KgCommentReq INSTANCE = new KgCommentReq();
+    }
 
     private KgCommentReq() {
     }
 
     public static KgCommentReq getInstance() {
-        if (instance == null) instance = new KgCommentReq();
-        return instance;
+        return Holder.INSTANCE;
     }
 
     // 歌曲评论 API (酷狗)
@@ -51,7 +52,7 @@ public class KgCommentReq {
         int total = 0;
 
         String id = null, anotherId = null;
-        boolean hotOnly = I18n.getText("hotComment").equals(type);
+        boolean hotOnly = I18n.getText("filter.hotComment").equals(type);
         if (resource instanceof NetMusicInfo) {
             NetMusicInfo musicInfo = (NetMusicInfo) resource;
             id = musicInfo.getHash();

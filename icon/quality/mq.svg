@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="30" height="20" viewBox="0 0 30 20">
+    <title>MQ</title>
+    <rect width="30" height="20" rx="5" fill="#47351E"/>
+    <g fill="none" stroke="#F8C77C" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+        <path transform="translate(6.75 5)" d="M0 10V0L3.25 5.7 6.5 0V10"/>
+        <path transform="translate(16.75 5)"
+              d="M0 3.5C0 -1.2 6.5 -1.2 6.5 3.5V6.5C6.5 11.2 0 11.2 0 6.5ZM4.4 7.5 7.3 10.5"/>
+    </g>
+</svg>

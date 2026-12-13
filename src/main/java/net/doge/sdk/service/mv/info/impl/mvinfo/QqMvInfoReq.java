@@ -1,24 +1,25 @@
 package net.doge.sdk.service.mv.info.impl.mvinfo;
 
 import com.alibaba.fastjson2.JSONObject;
-import net.doge.sdk.common.concurrent.SdkTasks;
 import net.doge.catalog.model.NetMvInfo;
-import net.doge.sdk.common.SdkCommon;
-import net.doge.sdk.util.SdkUtil;
 import net.doge.infra.http.HttpRequest;
+import net.doge.sdk.common.SdkCommon;
+import net.doge.sdk.common.concurrent.SdkTasks;
+import net.doge.sdk.util.SdkUtil;
 import net.doge.util.core.time.TimeUtil;
 
 import java.awt.image.BufferedImage;
 
 public class QqMvInfoReq {
-    private static QqMvInfoReq instance;
+    private static final class Holder {
+        static final QqMvInfoReq INSTANCE = new QqMvInfoReq();
+    }
 
     private QqMvInfoReq() {
     }
 
     public static QqMvInfoReq getInstance() {
-        if (instance == null) instance = new QqMvInfoReq();
-        return instance;
+        return Holder.INSTANCE;
     }
 
     /**

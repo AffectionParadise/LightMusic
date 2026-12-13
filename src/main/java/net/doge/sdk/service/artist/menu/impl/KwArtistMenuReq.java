@@ -2,15 +2,15 @@ package net.doge.sdk.service.artist.menu.impl;
 
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
-import net.doge.sdk.common.concurrent.SdkTasks;
-import net.doge.catalog.source.NetResourceSource;
 import net.doge.catalog.model.NetAlbumInfo;
 import net.doge.catalog.model.NetArtistInfo;
 import net.doge.catalog.model.NetMvInfo;
-import net.doge.sdk.common.SdkCommon;
 import net.doge.catalog.query.CommonResult;
-import net.doge.sdk.util.SdkUtil;
+import net.doge.catalog.source.NetResourceSource;
 import net.doge.infra.http.HttpResponse;
+import net.doge.sdk.common.SdkCommon;
+import net.doge.sdk.common.concurrent.SdkTasks;
+import net.doge.sdk.util.SdkUtil;
 import net.doge.util.core.net.UrlUtil;
 import net.doge.util.core.text.HtmlUtil;
 
@@ -21,14 +21,15 @@ import java.util.List;
 import java.util.Map;
 
 public class KwArtistMenuReq {
-    private static KwArtistMenuReq instance;
+    private static final class Holder {
+        static final KwArtistMenuReq INSTANCE = new KwArtistMenuReq();
+    }
 
     private KwArtistMenuReq() {
     }
 
     public static KwArtistMenuReq getInstance() {
-        if (instance == null) instance = new KwArtistMenuReq();
-        return instance;
+        return Holder.INSTANCE;
     }
 
     // 歌手专辑 API (酷我)
@@ -77,7 +78,7 @@ public class KwArtistMenuReq {
                 albumInfo.setArtistId(artistId);
                 albumInfo.setCoverImgThumbUrl(coverImgThumbUrl);
                 albumInfo.setPublishTime(publishTime);
-                SdkTasks.loadImage(() -> {
+                SdkTasks.loadImage(albumInfo, () -> {
                     BufferedImage coverImgThumb = SdkUtil.extractCover(coverImgThumbUrl);
                     albumInfo.setCoverImgThumb(coverImgThumb);
                 });
@@ -131,7 +132,7 @@ public class KwArtistMenuReq {
                 mvInfo.setCoverImgUrl(coverImgUrl);
                 mvInfo.setPlayCount(playCount);
                 mvInfo.setDuration(duration);
-                SdkTasks.loadImage(() -> {
+                SdkTasks.loadImage(mvInfo, () -> {
                     BufferedImage coverImgThumb = SdkUtil.extractMvCover(coverImgUrl);
                     mvInfo.setCoverImgThumb(coverImgThumb);
                 });

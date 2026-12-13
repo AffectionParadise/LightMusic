@@ -17,6 +17,7 @@ public enum Tags {
     MV;
 
     private volatile TagTable table;
+    private volatile long refreshAfter = Long.MAX_VALUE;
 
     // 同一分类的并发首次访问只触发一次加载。取消或失败后允许重试。
     public synchronized void initialize(Supplier<TagTable> loader) {
@@ -24,6 +25,17 @@ public enum Tags {
         TagTable loaded = loader.get();
         if (loaded.group != this) throw new IllegalArgumentException(name());
         table = loaded;
+    }
+
+    // 读取方在刷新期间继续使用完整的旧快照。
+    public synchronized void publish(TagTable next, long deadlineMillis) {
+        if (next.group != this) throw new IllegalArgumentException(name());
+        table = next;
+        refreshAfter = deadlineMillis;
+    }
+
+    public boolean needsRefresh() {
+        return table == null || System.currentTimeMillis() >= refreshAfter;
     }
 
     public boolean ready() {

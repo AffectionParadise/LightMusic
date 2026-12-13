@@ -1,18 +1,19 @@
 package net.doge.sdk.service.music.tag;
 
 import net.doge.catalog.tag.Tags;
-import net.doge.sdk.service.tag.TagLoader;
 import net.doge.sdk.service.music.tag.impl.programtag.MeProgramTagReq;
+import net.doge.sdk.service.tag.TagLoader;
 
 public class ProgramTagReq {
-    private static ProgramTagReq instance;
+    private static final class Holder {
+        static final ProgramTagReq INSTANCE = new ProgramTagReq();
+    }
 
     private ProgramTagReq() {
     }
 
     public static ProgramTagReq getInstance() {
-        if (instance == null) instance = new ProgramTagReq();
-        return instance;
+        return Holder.INSTANCE;
     }
 
     /**

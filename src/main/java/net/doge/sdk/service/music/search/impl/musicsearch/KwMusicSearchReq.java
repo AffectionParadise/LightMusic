@@ -2,11 +2,11 @@ package net.doge.sdk.service.music.search.impl.musicsearch;
 
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
-import net.doge.playback.AudioQuality;
-import net.doge.catalog.source.NetResourceSource;
 import net.doge.catalog.model.NetMusicInfo;
 import net.doge.catalog.query.CommonResult;
+import net.doge.catalog.source.NetResourceSource;
 import net.doge.infra.http.HttpRequest;
+import net.doge.playback.AudioQuality;
 import net.doge.util.core.json.JsonUtil;
 
 import java.util.ArrayList;
@@ -15,14 +15,15 @@ import java.util.List;
 import java.util.Map;
 
 public class KwMusicSearchReq {
-    private static KwMusicSearchReq instance;
+    private static final class Holder {
+        static final KwMusicSearchReq INSTANCE = new KwMusicSearchReq();
+    }
 
     private KwMusicSearchReq() {
     }
 
     public static KwMusicSearchReq getInstance() {
-        if (instance == null) instance = new KwMusicSearchReq();
-        return instance;
+        return Holder.INSTANCE;
     }
 
     // 关键词搜索歌曲 API (酷我)

@@ -1,21 +1,22 @@
 package net.doge.sdk.service.music.menu;
 
-import net.doge.catalog.source.NetResourceSource;
 import net.doge.catalog.model.NetMusicInfo;
 import net.doge.catalog.model.NetPlaylistInfo;
 import net.doge.catalog.model.NetRadioInfo;
 import net.doge.catalog.query.CommonResult;
+import net.doge.catalog.source.NetResourceSource;
 import net.doge.sdk.service.music.menu.impl.*;
 
 public class MusicMenuReq {
-    private static MusicMenuReq instance;
+    private static final class Holder {
+        static final MusicMenuReq INSTANCE = new MusicMenuReq();
+    }
 
     private MusicMenuReq() {
     }
 
     public static MusicMenuReq getInstance() {
-        if (instance == null) instance = new MusicMenuReq();
-        return instance;
+        return Holder.INSTANCE;
     }
 
     /**

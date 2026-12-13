@@ -1,15 +1,15 @@
 package net.doge.sdk.service.music.rcmd.impl.newmusic;
 
+import net.doge.catalog.model.NetMusicInfo;
+import net.doge.catalog.query.CommonResult;
 import net.doge.catalog.source.NetResourceSource;
 import net.doge.catalog.tag.TagModule;
-import net.doge.catalog.tag.Tags;
 import net.doge.catalog.tag.TagTable;
-import net.doge.catalog.model.NetMusicInfo;
+import net.doge.catalog.tag.Tags;
+import net.doge.infra.http.HttpRequest;
 import net.doge.sdk.common.SdkCommon;
-import net.doge.catalog.query.CommonResult;
 import net.doge.util.core.RegexUtil;
 import net.doge.util.core.StringUtil;
-import net.doge.infra.http.HttpRequest;
 import org.jsoup.Jsoup;
 import org.jsoup.nodes.Document;
 import org.jsoup.nodes.Element;
@@ -21,14 +21,15 @@ import java.util.List;
 import java.util.Map;
 
 public class HfNewMusicReq {
-    private static HfNewMusicReq instance;
+    private static final class Holder {
+        static final HfNewMusicReq INSTANCE = new HfNewMusicReq();
+    }
 
     private HfNewMusicReq() {
     }
 
     public static HfNewMusicReq getInstance() {
-        if (instance == null) instance = new HfNewMusicReq();
-        return instance;
+        return Holder.INSTANCE;
     }
 
     // 推荐新歌 API (音乐磁场)

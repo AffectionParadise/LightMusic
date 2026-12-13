@@ -2,11 +2,11 @@ package net.doge.sdk.service.rank.info.impl;
 
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
-import net.doge.playback.AudioQuality;
-import net.doge.catalog.source.NetResourceSource;
 import net.doge.catalog.model.NetMusicInfo;
-import net.doge.sdk.common.SdkCommon;
 import net.doge.catalog.query.CommonResult;
+import net.doge.catalog.source.NetResourceSource;
+import net.doge.playback.AudioQuality;
+import net.doge.sdk.common.SdkCommon;
 import net.doge.sdk.util.SdkUtil;
 
 import java.util.ArrayList;
@@ -15,14 +15,15 @@ import java.util.Map;
 import java.util.TreeMap;
 
 public class QiRankInfoReq {
-    private static QiRankInfoReq instance;
+    private static final class Holder {
+        static final QiRankInfoReq INSTANCE = new QiRankInfoReq();
+    }
 
     private QiRankInfoReq() {
     }
 
     public static QiRankInfoReq getInstance() {
-        if (instance == null) instance = new QiRankInfoReq();
-        return instance;
+        return Holder.INSTANCE;
     }
 
     // 榜单信息 API (千千)

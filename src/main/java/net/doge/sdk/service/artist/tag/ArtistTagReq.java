@@ -7,14 +7,15 @@ import net.doge.sdk.service.artist.tag.impl.NcArtistTagReq;
 import net.doge.sdk.service.artist.tag.impl.QqArtistTagReq;
 
 public class ArtistTagReq {
-    private static ArtistTagReq instance;
+    private static final class Holder {
+        static final ArtistTagReq INSTANCE = new ArtistTagReq();
+    }
 
     private ArtistTagReq() {
     }
 
     public static ArtistTagReq getInstance() {
-        if (instance == null) instance = new ArtistTagReq();
-        return instance;
+        return Holder.INSTANCE;
     }
 
     /**

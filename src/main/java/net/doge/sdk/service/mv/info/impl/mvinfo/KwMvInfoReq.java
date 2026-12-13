@@ -1,9 +1,9 @@
 package net.doge.sdk.service.mv.info.impl.mvinfo;
 
 import com.alibaba.fastjson2.JSONObject;
-import net.doge.sdk.common.concurrent.SdkTasks;
 import net.doge.catalog.model.NetMvInfo;
 import net.doge.sdk.common.SdkCommon;
+import net.doge.sdk.common.concurrent.SdkTasks;
 import net.doge.sdk.util.SdkUtil;
 
 import java.awt.image.BufferedImage;
@@ -11,14 +11,15 @@ import java.util.HashMap;
 import java.util.Map;
 
 public class KwMvInfoReq {
-    private static KwMvInfoReq instance;
+    private static final class Holder {
+        static final KwMvInfoReq INSTANCE = new KwMvInfoReq();
+    }
 
     private KwMvInfoReq() {
     }
 
     public static KwMvInfoReq getInstance() {
-        if (instance == null) instance = new KwMvInfoReq();
-        return instance;
+        return Holder.INSTANCE;
     }
 
     // MV 信息 API (酷我)

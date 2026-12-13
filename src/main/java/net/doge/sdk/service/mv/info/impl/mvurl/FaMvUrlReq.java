@@ -8,14 +8,15 @@ import org.jsoup.nodes.Document;
 import org.jsoup.select.Elements;
 
 public class FaMvUrlReq {
-    private static FaMvUrlReq instance;
+    private static final class Holder {
+        static final FaMvUrlReq INSTANCE = new FaMvUrlReq();
+    }
 
     private FaMvUrlReq() {
     }
 
     public static FaMvUrlReq getInstance() {
-        if (instance == null) instance = new FaMvUrlReq();
-        return instance;
+        return Holder.INSTANCE;
     }
 
     // 视频链接获取 API (发姐)

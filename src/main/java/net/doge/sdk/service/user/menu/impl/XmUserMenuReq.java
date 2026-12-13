@@ -19,14 +19,15 @@ import java.util.Map;
 import java.util.concurrent.Callable;
 
 public class XmUserMenuReq {
-    private static XmUserMenuReq instance;
+    private static final class Holder {
+        static final XmUserMenuReq INSTANCE = new XmUserMenuReq();
+    }
 
     private XmUserMenuReq() {
     }
 
     public static XmUserMenuReq getInstance() {
-        if (instance == null) instance = new XmUserMenuReq();
-        return instance;
+        return Holder.INSTANCE;
     }
 
     // 用户电台 API (喜马拉雅)
@@ -83,7 +84,7 @@ public class XmUserMenuReq {
                 radioInfo.setPlayCount(playCount);
                 radioInfo.setTrackCount(trackCount);
 //                radioInfo.setCategory(category);
-                SdkTasks.loadImage(() -> {
+                SdkTasks.loadImage(radioInfo, () -> {
                     BufferedImage coverImgThumb = SdkUtil.extractCover(coverImgThumbUrl);
                     radioInfo.setCoverImgThumb(coverImgThumb);
                 });
@@ -132,7 +133,7 @@ public class XmUserMenuReq {
                 radioInfo.setTrackCount(trackCount);
                 radioInfo.setCategory(category);
 
-                SdkTasks.loadImage(() -> {
+                SdkTasks.loadImage(radioInfo, () -> {
                     BufferedImage coverImgThumb = SdkUtil.extractCover(coverImgThumbUrl);
                     radioInfo.setCoverImgThumb(coverImgThumb);
                 });
@@ -195,7 +196,7 @@ public class XmUserMenuReq {
             userInfo.setRadioCount(radioCount);
             userInfo.setProgramCount(programCount);
 
-            SdkTasks.loadImage(() -> {
+            SdkTasks.loadImage(userInfo, () -> {
                 BufferedImage avatarThumb = SdkUtil.extractCover(avatarThumbUrl);
                 userInfo.setAvatarThumb(avatarThumb);
             });
@@ -252,7 +253,7 @@ public class XmUserMenuReq {
             userInfo.setRadioCount(radioCount);
             userInfo.setProgramCount(programCount);
 
-            SdkTasks.loadImage(() -> {
+            SdkTasks.loadImage(userInfo, () -> {
                 BufferedImage avatarThumb = SdkUtil.extractCover(avatarThumbUrl);
                 userInfo.setAvatarThumb(avatarThumb);
             });

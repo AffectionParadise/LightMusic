@@ -2,16 +2,16 @@ package net.doge.sdk.service.comment.impl;
 
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
-import net.doge.sdk.common.concurrent.SdkTasks;
-import net.doge.i18n.I18n;
-import net.doge.catalog.source.NetResourceSource;
 import net.doge.catalog.model.NetCommentInfo;
 import net.doge.catalog.model.NetMusicInfo;
 import net.doge.catalog.model.NetMvInfo;
 import net.doge.catalog.model.NetPlaylistInfo;
 import net.doge.catalog.model.base.NetResource;
-import net.doge.sdk.common.SdkCommon;
 import net.doge.catalog.query.CommonResult;
+import net.doge.catalog.source.NetResourceSource;
+import net.doge.i18n.I18n;
+import net.doge.sdk.common.SdkCommon;
+import net.doge.sdk.common.concurrent.SdkTasks;
 import net.doge.sdk.provider.fs.FsReqOptEnum;
 import net.doge.sdk.provider.fs.FsReqOptsBuilder;
 import net.doge.sdk.util.SdkUtil;
@@ -25,14 +25,15 @@ import java.util.Map;
 import java.util.TreeMap;
 
 public class FsCommentReq {
-    private static FsCommentReq instance;
+    private static final class Holder {
+        static final FsCommentReq INSTANCE = new FsCommentReq();
+    }
 
     private FsCommentReq() {
     }
 
     public static FsCommentReq getInstance() {
-        if (instance == null) instance = new FsCommentReq();
-        return instance;
+        return Holder.INSTANCE;
     }
 
     // 评论 API (5sing)
@@ -48,7 +49,7 @@ public class FsCommentReq {
         int total;
 
         String id = resource.getId();
-        boolean hotOnly = I18n.getText("hotComment").equals(type);
+        boolean hotOnly = I18n.getText("filter.hotComment").equals(type);
         boolean isMv = resource instanceof NetMvInfo;
 
         String url = "";

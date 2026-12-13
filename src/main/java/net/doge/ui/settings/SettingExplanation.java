@@ -1,16 +1,18 @@
 package net.doge.ui.settings;
 
-import net.doge.ui.widget.panel.CustomPanel;
-import net.doge.ui.theme.*;
 import net.doge.i18n.I18n;
-import net.doge.ui.typography.Fonts;
-import net.doge.ui.core.dimension.HDDimension;
-import net.doge.ui.widget.base.OpacityTransition;
-import net.doge.ui.widget.button.CustomToggleButton;
-import net.doge.ui.widget.label.CustomLabel;
 import net.doge.infra.image.ColorUtil;
 import net.doge.infra.image.GraphicsUtil;
 import net.doge.infra.image.ScaleUtil;
+import net.doge.ui.core.dimension.HDDimension;
+import net.doge.ui.theme.ThemeAware;
+import net.doge.ui.theme.ThemeColors;
+import net.doge.ui.theme.ThemeIcon;
+import net.doge.ui.typography.Fonts;
+import net.doge.ui.widget.base.OpacityTransition;
+import net.doge.ui.widget.button.CustomToggleButton;
+import net.doge.ui.widget.label.CustomLabel;
+import net.doge.ui.widget.panel.CustomPanel;
 
 import javax.swing.*;
 import javax.swing.plaf.basic.BasicHTML;
@@ -116,7 +118,7 @@ public final class SettingExplanation extends CustomPanel implements ThemeAware 
 
         private void updateName() {
             String name = I18n.localize(title).replaceFirst("[：:\\s]+$", "");
-            String key = isSelected() ? "settingsHideExplanation" : "settingsShowExplanation";
+            String key = isSelected() ? "settings.hideExplanation" : "settings.showExplanation";
             getAccessibleContext().setAccessibleName(String.format(I18n.getText(key), name));
         }
 

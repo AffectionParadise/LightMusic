@@ -2,9 +2,9 @@ package net.doge.sdk.service.music.search.impl.hotsearch;
 
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
-import net.doge.sdk.common.SdkCommon;
 import net.doge.infra.http.HttpRequest;
 import net.doge.infra.http.HttpResponse;
+import net.doge.sdk.common.SdkCommon;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -12,14 +12,15 @@ import java.util.List;
 import java.util.Map;
 
 public class KwHotSearchReq {
-    private static KwHotSearchReq instance;
+    private static final class Holder {
+        static final KwHotSearchReq INSTANCE = new KwHotSearchReq();
+    }
 
     private KwHotSearchReq() {
     }
 
     public static KwHotSearchReq getInstance() {
-        if (instance == null) instance = new KwHotSearchReq();
-        return instance;
+        return Holder.INSTANCE;
     }
 
     // 热搜 API (酷我)

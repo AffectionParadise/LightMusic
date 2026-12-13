@@ -9,14 +9,15 @@ import net.doge.infra.http.HttpRequest;
 import java.util.Set;
 
 public class MeMusicSearchTagReq {
-    private static MeMusicSearchTagReq instance;
+    private static final class Holder {
+        static final MeMusicSearchTagReq INSTANCE = new MeMusicSearchTagReq();
+    }
 
     private MeMusicSearchTagReq() {
     }
 
     public static MeMusicSearchTagReq getInstance() {
-        if (instance == null) instance = new MeMusicSearchTagReq();
-        return instance;
+        return Holder.INSTANCE;
     }
 
     // 搜索子标签 (猫耳)

@@ -1,17 +1,17 @@
 package net.doge.ui.playback;
 
-import net.doge.ui.theme.ThemeIcon;
 import net.doge.i18n.I18n;
+import net.doge.infra.image.ScaleUtil;
 import net.doge.ui.core.IconSizes;
-import net.doge.ui.theme.ThemeManager;
-import net.doge.ui.theme.Theme;
-import net.doge.ui.shell.MainFrame;
 import net.doge.ui.core.dimension.HDDimension;
 import net.doge.ui.core.layout.HDFlowLayout;
+import net.doge.ui.shell.MainFrame;
+import net.doge.ui.theme.Theme;
+import net.doge.ui.theme.ThemeIcon;
+import net.doge.ui.theme.ThemeManager;
 import net.doge.ui.widget.button.CustomButton;
 import net.doge.ui.widget.label.CustomLabel;
 import net.doge.ui.widget.panel.CustomPanel;
-import net.doge.infra.image.ScaleUtil;
 
 import javax.swing.*;
 import java.awt.*;
@@ -190,7 +190,7 @@ public class MiniDialog extends AbstractMiniDialog {
         playLastButton.setToolTipText(f.lastButton.getToolTipText());
         playOrPauseButton.setToolTipText(f.playOrPauseButton.getToolTipText());
         playNextButton.setToolTipText(f.nextButton.getToolTipText());
-        closeButton.setToolTipText(I18n.getText("closeTip"));
+        closeButton.setToolTipText(I18n.getText("lyrics.desktop.close"));
 
         // 图标
         playLastButton.setIcon(f.lastButton.getIcon());

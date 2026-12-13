@@ -1,24 +1,25 @@
 package net.doge.sdk.service.album.info.impl;
 
 import com.alibaba.fastjson2.JSONObject;
-import net.doge.sdk.common.concurrent.SdkTasks;
 import net.doge.catalog.model.NetAlbumInfo;
-import net.doge.sdk.util.SdkUtil;
 import net.doge.infra.http.HttpRequest;
+import net.doge.sdk.common.concurrent.SdkTasks;
+import net.doge.sdk.util.SdkUtil;
 import net.doge.util.core.time.TimeUtil;
 
 import java.util.HashMap;
 import java.util.Map;
 
 public class DtAlbumInfoReq {
-    private static DtAlbumInfoReq instance;
+    private static final class Holder {
+        static final DtAlbumInfoReq INSTANCE = new DtAlbumInfoReq();
+    }
 
     private DtAlbumInfoReq() {
     }
 
     public static DtAlbumInfoReq getInstance() {
-        if (instance == null) instance = new DtAlbumInfoReq();
-        return instance;
+        return Holder.INSTANCE;
     }
 
     // 专辑信息 API (堆糖)

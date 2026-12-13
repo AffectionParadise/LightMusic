@@ -2,14 +2,14 @@ package net.doge.sdk.service.user.search.impl;
 
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
-import net.doge.sdk.common.concurrent.SdkTasks;
-import net.doge.catalog.source.NetResourceSource;
 import net.doge.catalog.model.NetUserInfo;
 import net.doge.catalog.query.CommonResult;
+import net.doge.catalog.source.NetResourceSource;
+import net.doge.infra.http.HttpRequest;
+import net.doge.sdk.common.concurrent.SdkTasks;
 import net.doge.sdk.util.SdkUtil;
 import net.doge.util.core.PageUtil;
 import net.doge.util.core.RegexUtil;
-import net.doge.infra.http.HttpRequest;
 import net.doge.util.core.json.JsonUtil;
 import org.jsoup.Jsoup;
 import org.jsoup.nodes.Document;
@@ -22,14 +22,15 @@ import java.util.List;
 import java.util.Map;
 
 public class DbUserSearchReq {
-    private static DbUserSearchReq instance;
+    private static final class Holder {
+        static final DbUserSearchReq INSTANCE = new DbUserSearchReq();
+    }
 
     private DbUserSearchReq() {
     }
 
     public static DbUserSearchReq getInstance() {
-        if (instance == null) instance = new DbUserSearchReq();
-        return instance;
+        return Holder.INSTANCE;
     }
 
     // 关键词搜索用户 API (豆瓣)
@@ -50,6 +51,8 @@ public class DbUserSearchReq {
         String userInfoBody = HttpRequest.get(SEARCH_USER_DB_API)
                 .queryParams(params)
                 .executeAsStr();
+        if (userInfoBody == null || !userInfoBody.trim().startsWith("{"))
+            throw new IllegalStateException("豆瓣用户搜索未返回 JSON");
         JSONObject userInfoJson = JSONObject.parseObject(userInfoBody);
         JSONArray userArray = userInfoJson.getJSONArray("items");
         if (JsonUtil.notEmpty(userArray)) {
@@ -76,7 +79,7 @@ public class DbUserSearchReq {
                 userInfo.setGender(gender);
                 userInfo.setAvatarThumbUrl(avatarThumbUrl);
                 userInfo.setFan(fan);
-                SdkTasks.loadImage(() -> {
+                SdkTasks.loadImage(userInfo, () -> {
                     BufferedImage coverImgThumb = SdkUtil.extractCover(avatarThumbUrl);
                     userInfo.setAvatarThumb(coverImgThumb);
                 });

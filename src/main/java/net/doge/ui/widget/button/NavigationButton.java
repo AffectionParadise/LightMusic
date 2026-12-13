@@ -1,17 +1,17 @@
 package net.doge.ui.widget.button;
 
-import net.doge.ui.theme.ThemeIcon;
-
 import lombok.Getter;
-import net.doge.ui.typography.Fonts;
-import net.doge.ui.theme.ThemeManager;
+import net.doge.infra.image.GraphicsUtil;
+import net.doge.infra.image.ScaleUtil;
+import net.doge.ui.core.IconSizes;
 import net.doge.ui.theme.Theme;
+import net.doge.ui.theme.ThemeIcon;
+import net.doge.ui.theme.ThemeManager;
+import net.doge.ui.typography.Fonts;
 import net.doge.ui.widget.base.ExtendedOpacitySupported;
 import net.doge.ui.widget.base.OpacityTransition;
 import net.doge.ui.widget.border.HDEmptyBorder;
 import net.doge.ui.widget.button.base.BaseButton;
-import net.doge.infra.image.GraphicsUtil;
-import net.doge.infra.image.ScaleUtil;
 
 import javax.swing.*;
 import java.awt.*;
@@ -28,6 +28,17 @@ public final class NavigationButton extends BaseButton implements ExtendedOpacit
     private Color iconColor;
     @Getter
     private float extendedOpacity = 1f;
+
+    public static NavigationButton create(String title, String iconKey, boolean secondary) {
+        int iconSize = secondary ? IconSizes.SECONDARY_NAVIGATION : IconSizes.PRIMARY_NAVIGATION;
+        NavigationButton button = new NavigationButton(title, ThemeIcon.load(iconKey, iconSize), secondary);
+        button.setFocusable(false);
+        button.setIconTextGap(ScaleUtil.scale(secondary ? 7 : 9));
+        int vertical = secondary ? 6 : 7;
+        int horizontal = secondary ? 9 : 11;
+        button.setBorder(new HDEmptyBorder(vertical, horizontal, vertical, horizontal));
+        return button;
+    }
 
     public NavigationButton(String text, ImageIcon icon, boolean underline) {
         super(text, icon);

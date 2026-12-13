@@ -1,30 +1,27 @@
 package net.doge.playback;
 
-import net.doge.playback.engine.PlaybackPolicy;
-
 import lombok.Getter;
-
-import java.util.concurrent.Executor;
-
-import net.doge.i18n.I18n;
-import net.doge.platform.Format;
-import net.doge.playback.audio.SpectrumConstants;
-import net.doge.catalog.source.NetResourceSource;
-import net.doge.playback.audio.AudioEffectSettings;
-import net.doge.playback.engine.AudioOutputSettings;
-import net.doge.playback.engine.gstreamer.GstMediaSession;
-import net.doge.playback.engine.MediaNetworkSettings;
-import net.doge.playback.audio.VisualSpectrumProcessor;
-import net.doge.library.model.AudioFile;
 import net.doge.catalog.model.NetMusicInfo;
 import net.doge.catalog.model.base.MusicResource;
+import net.doge.catalog.source.NetResourceSource;
 import net.doge.catalog.source.SourceResolver;
-import net.doge.util.core.StringUtil;
-import net.doge.playback.cache.PlaybackCache;
-import net.doge.util.media.DurationUtil;
+import net.doge.i18n.I18n;
 import net.doge.library.metadata.MediaUtil;
+import net.doge.library.model.AudioFile;
+import net.doge.platform.Format;
+import net.doge.playback.audio.AudioEffectSettings;
+import net.doge.playback.audio.SpectrumConstants;
+import net.doge.playback.audio.VisualSpectrumProcessor;
+import net.doge.playback.cache.PlaybackCache;
+import net.doge.playback.engine.AudioOutputSettings;
+import net.doge.playback.engine.MediaNetworkSettings;
+import net.doge.playback.engine.PlaybackPolicy;
+import net.doge.playback.engine.gstreamer.GstMediaSession;
+import net.doge.util.core.StringUtil;
+import net.doge.util.media.DurationUtil;
 
 import java.awt.image.BufferedImage;
+import java.util.concurrent.Executor;
 
 /**
  * @author Doge
@@ -203,7 +200,7 @@ public class MusicPlayer {
         // 时长(优先考虑 NetMusicInfo 的 duration 属性，有时 getDuration 方法返回的时长不准确)
         metaMusicInfo.setDuration(musicInfo != null ? musicInfo.hasDuration() ? musicInfo.getDuration() : 0 : source.getDuration());
 
-        String unknown = I18n.getText("unknown");
+        String unknown = I18n.getText("common.unknown");
         // 在线音乐的信息
         if (musicInfo != null) {
             String name = musicInfo.getName();
@@ -319,7 +316,7 @@ public class MusicPlayer {
         try {
             String source = lease != null ? lease.path.toUri().toString() : file != null ? file.toURI().toString() : info.getPlayUrl();
             if (StringUtil.isEmpty(source) && info != null) {
-                sources.fillMusicUrl(info, false);
+                sources.fillMusicUrl(info, net.doge.playback.AudioQuality.request(false));
                 source = info.getPlayUrl();
             }
             if (StringUtil.isEmpty(source)) throw new IllegalArgumentException("歌曲缺少可用音源");

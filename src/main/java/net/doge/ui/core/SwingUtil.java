@@ -51,7 +51,7 @@ public class SwingUtil {
                 else if (container instanceof CustomComboBox) {
                     CustomComboBox comboBox = (CustomComboBox) comp;
                     CustomComboPopup popup = comboBox.getPopup();
-                    queue.offer(popup);
+                    if (popup != null) queue.offer(popup);
                 }
             }
         }

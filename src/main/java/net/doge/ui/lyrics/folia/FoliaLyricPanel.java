@@ -1,24 +1,25 @@
 package net.doge.ui.lyrics.folia;
 
-import net.doge.ui.theme.*;
-
 import com.alibaba.fastjson2.JSONObject;
 import me.friwi.jcefmaven.CefAppBuilder;
 import net.doge.app.GlobalExecutors;
 import net.doge.i18n.I18n;
-import net.doge.lyrics.LyricType;
-import net.doge.platform.SimplePath;
-import net.doge.ui.typography.Fonts;
 import net.doge.infra.image.ImageConstants;
-import net.doge.ui.lyrics.LyricListStyle;
+import net.doge.infra.image.ImageFiles;
+import net.doge.infra.image.ImageUtil;
+import net.doge.infra.io.FileUtil;
+import net.doge.infra.log.LogUtil;
+import net.doge.lyrics.LyricType;
 import net.doge.lyrics.Statement;
+import net.doge.platform.SimplePath;
 import net.doge.playback.MetaMusicInfo;
+import net.doge.ui.lyrics.LyricListStyle;
+import net.doge.ui.theme.ThemeColors;
+import net.doge.ui.theme.ThemeManager;
+import net.doge.ui.typography.Fonts;
 import net.doge.ui.widget.label.CustomLabel;
 import net.doge.ui.widget.panel.CustomPanel;
 import net.doge.util.core.crypto.CryptoUtil;
-import net.doge.util.core.img.ImageUtil;
-import net.doge.infra.io.FileUtil;
-import net.doge.infra.log.LogUtil;
 import org.cef.CefApp;
 import org.cef.CefBrowserSettings;
 import org.cef.CefClient;
@@ -162,7 +163,7 @@ public class FoliaLyricPanel extends CustomPanel {
         CompletableFuture.supplyAsync(() -> {
             int edge = Math.max(cover.getWidth(), cover.getHeight());
             BufferedImage preview = edge > MONET_COVER_MAX_EDGE ? ImageUtil.scale(cover, (double) MONET_COVER_MAX_EDGE / edge) : cover;
-            byte[] png = ImageUtil.toBytes(preview != null ? preview : cover);
+            byte[] png = ImageFiles.toBytes(preview != null ? preview : cover);
             return "data:image/png;base64," + CryptoUtil.base64Encode(png);
         }, GlobalExecutors.imageExecutor).whenComplete((url, error) -> SwingUtilities.invokeLater(() -> {
             if (cover != lastCover) return;
@@ -329,7 +330,7 @@ public class FoliaLyricPanel extends CustomPanel {
     // 区分资源缺失和渲染失败，显示对应的本地化提示
     private void reportFailure(Throwable error) {
         if (!(error instanceof FileNotFoundException)) LogUtil.error("启动 Folia 歌词渲染器", error);
-        status.setLocalizedHtml("", I18n.getText(error instanceof FileNotFoundException ? "foliaMissing" : "foliaError"));
+        status.setLocalizedHtml("", I18n.getText(error instanceof FileNotFoundException ? "lyrics.foliaMissing" : "lyrics.foliaError"));
     }
 
     // 离开歌词页或切回普通样式时释放浏览器和事件连接

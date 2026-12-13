@@ -27,11 +27,11 @@ final class LibraryBackupCard {
     LibraryBackupCard(SettingDialog form, SettingsPage page, Color color,
                       Consumer<JSONObject> capture, Consumer<JSONObject> apply) {
         this.form = form;
-        CustomBox rows = form.addCard(page, "settingsBackupRestore").rows;
+        CustomBox rows = form.addCard(page, "settings.backupRestore").rows;
         CustomLabel label = new CustomLabel();
-        label.setLocalizedHtml("", I18n.getText("settingsBackupDescription"));
-        backup = new DialogButton(I18n.getText("backup"), color);
-        restore = new DialogButton(I18n.getText("restore"), color);
+        label.setLocalizedHtml("", I18n.getText("settings.backupDescription"));
+        backup = new DialogButton(I18n.getText("settings.backup"), color);
+        restore = new DialogButton(I18n.getText("settings.restore"), color);
         backup.addActionListener(e -> save(capture));
         restore.addActionListener(e -> load(apply));
         form.addSettingRow(rows, new CustomPanel(), label);
@@ -40,37 +40,37 @@ final class LibraryBackupCard {
 
     // 导出前先从列表生成独立数据，避免后台直接访问 Swing 模型。
     private void save(Consumer<JSONObject> capture) {
-        File output = PathChooser.saveFile(form, I18n.getText("saveFile"), I18n.getText("jsonFile"), "json");
+        File output = PathChooser.saveFile(form, I18n.getText("settings.saveFile"), I18n.getText("settings.jsonFile"), "json");
         if (output == null) return;
         JSONObject snapshot = new JSONObject();
         capture.accept(snapshot);
         setBusy(true);
         GlobalExecutors.requestExecutor.execute(() -> {
             boolean saved = JsonUtil.toFile(snapshot, output);
-            SwingUtilities.invokeLater(() -> finish(saved ? "backupSuccess" : "backupFailed"));
+            SwingUtilities.invokeLater(() -> finish(saved ? "settings.backupSuccess" : "settings.backupFailed"));
         });
     }
 
     // 恢复沿用已有的列表格式和兼容读取逻辑。
     private void load(Consumer<JSONObject> apply) {
-        File input = PathChooser.openFile(form, I18n.getText("chooseFile"), I18n.getText("jsonFile"), "json");
+        File input = PathChooser.openFile(form, I18n.getText("settings.chooseFile"), I18n.getText("settings.jsonFile"), "json");
         if (input == null) return;
         setBusy(true);
         GlobalExecutors.requestExecutor.execute(() -> {
             JSONObject snapshot = JsonUtil.read(input);
             SwingUtilities.invokeLater(() -> {
                 if (!LibraryConfig.containsLists(snapshot)) {
-                    finish("restoreFailed");
+                    finish("settings.restoreFailed");
                     return;
                 }
                 try {
                     apply.accept(snapshot);
                 } catch (RuntimeException error) {
                     LogUtil.error("恢复播放列表失败", error);
-                    finish("restoreFailed");
+                    finish("settings.restoreFailed");
                     return;
                 }
-                finish("restoreSuccess");
+                finish("settings.restoreSuccess");
             });
         });
     }

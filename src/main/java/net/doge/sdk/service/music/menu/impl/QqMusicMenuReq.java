@@ -2,29 +2,30 @@ package net.doge.sdk.service.music.menu.impl;
 
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
-import net.doge.sdk.common.concurrent.SdkTasks;
-import net.doge.playback.AudioQuality;
-import net.doge.catalog.source.NetResourceSource;
 import net.doge.catalog.model.NetMusicInfo;
 import net.doge.catalog.model.NetPlaylistInfo;
-import net.doge.sdk.common.SdkCommon;
 import net.doge.catalog.query.CommonResult;
-import net.doge.sdk.util.SdkUtil;
+import net.doge.catalog.source.NetResourceSource;
 import net.doge.infra.http.HttpRequest;
+import net.doge.playback.AudioQuality;
+import net.doge.sdk.common.SdkCommon;
+import net.doge.sdk.common.concurrent.SdkTasks;
+import net.doge.sdk.util.SdkUtil;
 
 import java.awt.image.BufferedImage;
 import java.util.ArrayList;
 import java.util.List;
 
 public class QqMusicMenuReq {
-    private static QqMusicMenuReq instance;
+    private static final class Holder {
+        static final QqMusicMenuReq INSTANCE = new QqMusicMenuReq();
+    }
 
     private QqMusicMenuReq() {
     }
 
     public static QqMusicMenuReq getInstance() {
-        if (instance == null) instance = new QqMusicMenuReq();
-        return instance;
+        return Holder.INSTANCE;
     }
 
     /**

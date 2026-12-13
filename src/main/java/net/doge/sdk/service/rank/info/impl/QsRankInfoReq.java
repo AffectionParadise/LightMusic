@@ -2,11 +2,11 @@ package net.doge.sdk.service.rank.info.impl;
 
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
-import net.doge.playback.AudioQuality;
-import net.doge.catalog.source.NetResourceSource;
 import net.doge.catalog.model.NetMusicInfo;
-import net.doge.sdk.common.SdkCommon;
 import net.doge.catalog.query.CommonResult;
+import net.doge.catalog.source.NetResourceSource;
+import net.doge.playback.AudioQuality;
+import net.doge.sdk.common.SdkCommon;
 import net.doge.sdk.util.SdkUtil;
 import net.doge.util.core.json.JsonUtil;
 
@@ -14,14 +14,15 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class QsRankInfoReq {
-    private static QsRankInfoReq instance;
+    private static final class Holder {
+        static final QsRankInfoReq INSTANCE = new QsRankInfoReq();
+    }
 
     private QsRankInfoReq() {
     }
 
     public static QsRankInfoReq getInstance() {
-        if (instance == null) instance = new QsRankInfoReq();
-        return instance;
+        return Holder.INSTANCE;
     }
 
     // 榜单信息 API (汽水)

@@ -2,27 +2,28 @@ package net.doge.sdk.service.radio.rcmd.impl.newradio;
 
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
-import net.doge.sdk.common.concurrent.SdkTasks;
-import net.doge.catalog.source.NetResourceSource;
 import net.doge.catalog.model.NetRadioInfo;
-import net.doge.sdk.common.SdkCommon;
 import net.doge.catalog.query.CommonResult;
-import net.doge.sdk.util.SdkUtil;
+import net.doge.catalog.source.NetResourceSource;
 import net.doge.infra.http.HttpRequest;
+import net.doge.sdk.common.SdkCommon;
+import net.doge.sdk.common.concurrent.SdkTasks;
+import net.doge.sdk.util.SdkUtil;
 
 import java.awt.image.BufferedImage;
 import java.util.ArrayList;
 import java.util.List;
 
 public class QqNewRadioReq {
-    private static QqNewRadioReq instance;
+    private static final class Holder {
+        static final QqNewRadioReq INSTANCE = new QqNewRadioReq();
+    }
 
     private QqNewRadioReq() {
     }
 
     public static QqNewRadioReq getInstance() {
-        if (instance == null) instance = new QqNewRadioReq();
-        return instance;
+        return Holder.INSTANCE;
     }
 
     /**

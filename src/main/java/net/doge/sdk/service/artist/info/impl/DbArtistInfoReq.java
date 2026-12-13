@@ -1,10 +1,10 @@
 package net.doge.sdk.service.artist.info.impl;
 
-import net.doge.sdk.common.concurrent.SdkTasks;
 import net.doge.catalog.model.NetArtistInfo;
 import net.doge.catalog.query.CommonResult;
-import net.doge.sdk.util.SdkUtil;
 import net.doge.infra.http.HttpRequest;
+import net.doge.sdk.common.concurrent.SdkTasks;
+import net.doge.sdk.util.SdkUtil;
 import net.doge.util.core.text.HtmlUtil;
 import org.jsoup.Jsoup;
 import org.jsoup.nodes.Document;
@@ -15,14 +15,15 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class DbArtistInfoReq {
-    private static DbArtistInfoReq instance;
+    private static final class Holder {
+        static final DbArtistInfoReq INSTANCE = new DbArtistInfoReq();
+    }
 
     private DbArtistInfoReq() {
     }
 
     public static DbArtistInfoReq getInstance() {
-        if (instance == null) instance = new DbArtistInfoReq();
-        return instance;
+        return Holder.INSTANCE;
     }
 
     // 歌手信息 API (豆瓣)

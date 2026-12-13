@@ -15,20 +15,17 @@ import net.doge.ui.settings.SettingExplanation;
 import net.doge.ui.settings.SettingHeading;
 import net.doge.ui.settings.SettingRowLayout;
 import net.doge.ui.shell.MainFrame;
-import net.doge.ui.theme.Theme;
-import net.doge.ui.theme.ThemeAware;
-import net.doge.ui.theme.ThemeColors;
-import net.doge.ui.theme.ThemeManager;
+import net.doge.ui.theme.*;
 import net.doge.ui.typography.Fonts;
 import net.doge.ui.typography.SwingText;
 import net.doge.ui.widget.border.HDEmptyBorder;
 import net.doge.ui.widget.box.CustomBox;
 import net.doge.ui.widget.button.DialogButton;
-import net.doge.ui.widget.button.NavigationButton;
 import net.doge.ui.widget.checkbox.CustomCheckBox;
 import net.doge.ui.widget.combobox.CustomComboBox;
 import net.doge.ui.widget.combobox.renderer.base.CustomComboBoxRenderer;
 import net.doge.ui.widget.combobox.ui.base.CustomComboBoxUI;
+import net.doge.ui.widget.dialog.PresetDialog;
 import net.doge.ui.widget.dialog.base.AbstractTitledDialog;
 import net.doge.ui.widget.label.CustomLabel;
 import net.doge.ui.widget.panel.CustomPanel;
@@ -77,7 +74,7 @@ public final class AudioEffectsDialog extends AbstractTitledDialog<MainFrame> im
     private final Map<Parameter, CustomSlider> sliders = new EnumMap<>(Parameter.class);
     private final Map<String, List<JComponent>> optional = new LinkedHashMap<>();
     private final CustomComboBox<PresetOption> presets = new CustomComboBox<>();
-    private final SegmentedControl eqMode = new SegmentedControl(getText("effectsEqGraphic"), getText("effectsEqParametric"));
+    private final SegmentedControl eqMode = new SegmentedControl(getText("equalizer.graphic"), getText("equalizer.parametric"));
     private final CustomPanel eqControls = new CustomPanel(new CardLayout()) {
         @Override
         public Dimension getPreferredSize() {
@@ -92,14 +89,14 @@ public final class AudioEffectsDialog extends AbstractTitledDialog<MainFrame> im
     private final CustomSpinner latency = new CustomSpinner(0, 0, AudioEffectSettings.MAX_TAPS - 1, 1);
     private final WrappedLabel firStatus = new WrappedLabel("");
     private final WrappedLabel pitchAvailability = new WrappedLabel("");
-    private final DialogButton updatePreset = button("effectsEqUpdate", this::updatePreset);
-    private final DialogButton deletePreset = button("effectsEqDelete", this::deletePreset);
+    private final DialogButton updatePreset = button("equalizer.update", this::updatePreset);
+    private final DialogButton deletePreset = button("equalizer.delete", this::deletePreset);
     private CustomSlider speed;
     private boolean refreshing;
     private boolean pitchAvailable;
 
     public AudioEffectsDialog(MainFrame frame) {
-        super(frame, getText("audioEffects"));
+        super(frame, getText("effects.title"));
         settings = frame.getAudioEffects();
         graph = new EqualizerGraph(settings);
     }
@@ -131,22 +128,21 @@ public final class AudioEffectsDialog extends AbstractTitledDialog<MainFrame> im
 
         CustomPanel actions = new CustomPanel(new BorderLayout());
         actions.setBorder(new HDEmptyBorder(0, 14, 1, 14));
-        CustomCheckBox enabled = toggle("effectsEnabled", ENABLED, null);
-        actions.add(describedSetting("effectsEnabled", enabled, enabled, () -> {
+        CustomCheckBox enabled = toggle("effects.enabled", ENABLED, null);
+        actions.add(describedSetting("effects.enabled", enabled, enabled, () -> {
             Insets insets = actions.getInsets();
             return actions.getWidth() > 0 ? actions.getWidth() - insets.left - insets.right : ScaleUtil.scale(650);
         }), BorderLayout.CENTER);
 
         WrappingToolBar tabs = new WrappingToolBar();
         tabs.setBorder(new HDEmptyBorder(0, 12, 0, 16));
-        ButtonGroup group = new ButtonGroup();
         CardLayout layout = new CardLayout();
         CustomPanel pages = new CustomPanel(layout);
-        addTab(tabs, group, pages, "effectsSpeedPitch", speedPage());
-        addTab(tabs, group, pages, "equalizerTitle", equalizerPage());
-        addTab(tabs, group, pages, "effectsSoundstage", soundstagePage());
-        addTab(tabs, group, pages, "effectsSpecial", specialPage());
-        addTab(tabs, group, pages, "effectsAdvanced", advancedPage());
+        addTab(tabs, pages, "effects.speedPitch", speedPage());
+        addTab(tabs, pages, "equalizer.title", equalizerPage());
+        addTab(tabs, pages, "effects.soundstage", soundstagePage());
+        addTab(tabs, pages, "effects.special", specialPage());
+        addTab(tabs, pages, "effects.advanced", advancedPage());
         CustomPanel header = new CustomPanel(new BorderLayout());
         header.add(topPanel, BorderLayout.NORTH);
         header.add(actions, BorderLayout.CENTER);
@@ -159,7 +155,7 @@ public final class AudioEffectsDialog extends AbstractTitledDialog<MainFrame> im
         surface.add(pages, BorderLayout.CENTER);
         CustomPanel footer = new CustomPanel(new BorderLayout());
         footer.setBorder(new HDEmptyBorder(8, 18, 12, 18));
-        footer.add(button("effectsResetAll", () -> {
+        footer.add(button("effects.resetAll", () -> {
             settings.reset();
             f.resetPlaybackSpeed();
             refresh();
@@ -170,34 +166,22 @@ public final class AudioEffectsDialog extends AbstractTitledDialog<MainFrame> im
         refresh();
     }
 
-    private void addTab(WrappingToolBar toolbar, ButtonGroup group, CustomPanel pages, String key, EffectsPage content) {
-        NavigationButton tab = new NavigationButton(getText(key), null, true);
+    private void addTab(WrappingToolBar toolbar, CustomPanel pages, String key, EffectsPage content) {
         CustomScrollPane scroll = new CustomScrollPane(content);
         scroll.setHorizontalScrollBarPolicy(ScrollPaneConstants.HORIZONTAL_SCROLLBAR_NEVER);
         // 各标签页预留相同的滚动条位置，切换时控件列不横移
         scroll.setVerticalScrollBarPolicy(ScrollPaneConstants.VERTICAL_SCROLLBAR_ALWAYS);
         scroll.getViewport().addChangeListener(e -> content.fitWidth(scroll.getViewport().getExtentSize().width));
-        tab.addActionListener(e -> {
-            tab.setSelected(true);
-            toolbar.setUnderlineTarget(tab);
-            ((CardLayout) pages.getLayout()).show(pages, key);
-        });
-        pages.add(scroll, key);
-        toolbar.add(tab);
-        group.add(tab);
-        if (group.getButtonCount() == 1) {
-            tab.setSelected(true);
-            toolbar.setUnderlineTarget(tab);
-        }
+        toolbar.addPage(pages, key, getText(key), scroll);
     }
 
     private EffectsPage speedPage() {
         EffectsPage page = new EffectsPage();
-        EffectCard tempo = page.addCard("playbackSpeed");
+        EffectCard tempo = page.addCard("player.speed.title");
         speed = slider(PlaybackSpeed.MIN, PlaybackSpeed.MAX);
         speed.setMinorTickSpacing(PlaybackSpeed.STEP);
         speed.setSnapToTicks(true);
-        addSliderRow(tempo, "effectsSpeedMultiplier", speed, PlaybackSpeed::format, value -> {
+        addSliderRow(tempo, "effects.speedMultiplier", speed, PlaybackSpeed::format, value -> {
             if (!speed.getValueIsAdjusting()) f.setPlaybackSpeed(PlaybackSpeed.toMultiplier(value));
         });
         int[] rates = {50, 75, 100, 125, 150, 200};
@@ -210,12 +194,12 @@ public final class AudioEffectsDialog extends AbstractTitledDialog<MainFrame> im
         }
         tempo.addFlow(shortcuts);
 
-        EffectCard tone = page.addCard("effectsPitchMode");
-        addSlider(tone, "effectsPitch", PITCH, "pitch", value -> signed(value) + " " + getText("effectsSemitones"));
-        pitchAvailability.setMessage(getText("effectsPluginChecking"));
+        EffectCard tone = page.addCard("effects.pitchMode");
+        addSlider(tone, "effects.pitch", PITCH, "pitch", value -> signed(value) + " " + getText("effects.semitones"));
+        pitchAvailability.setMessage(getText("effects.pluginChecking"));
         tone.addNote(pitchAvailability);
-        addToggle(tone, "effectsTape", TAPE, null);
-        tone.addFlow(button("effectsOriginal", () -> {
+        addToggle(tone, "effects.tape", TAPE, null);
+        tone.addFlow(button("effects.original", () -> {
             settings.set(PITCH, 0);
             settings.set(TAPE, 0);
             f.setPlaybackSpeed(1);
@@ -227,24 +211,23 @@ public final class AudioEffectsDialog extends AbstractTitledDialog<MainFrame> im
 
     private EffectsPage equalizerPage() {
         EffectsPage page = new EffectsPage();
-        EffectCard eq = page.addCard("effectsEqPresetGroup");
+        EffectCard eq = page.addCard("equalizer.presetGroup");
         presets.setUI(new CustomComboBoxUI(presets, f, 204));
         presets.setRenderer(new CustomComboBoxRenderer(presets) {
             @Override
             public Component getListCellRendererComponent(JList<?> list, Object value, int index,
                                                           boolean selected, boolean focused) {
-                CustomLabel label = getLabel(index);
-                label.setDrawBg(selected);
+                CustomLabel label = getLabel(list, index, selected);
                 // 下拉框按单行绘制预设名，完整名称可在提示中查看
                 label.putClientProperty("html.disable", true);
                 label.setText(value == null ? "" : value.toString());
                 return label;
             }
         });
-        presets.getAccessibleContext().setAccessibleName(getText("effectsEqPreset"));
+        presets.getAccessibleContext().setAccessibleName(getText("equalizer.preset"));
         presets.addActionListener(e -> selectPreset());
-        eqMode.getAccessibleContext().setAccessibleName(getText("effectsEqMode"));
-        String checking = getText("effectsPluginChecking") + " (equalizer-nbands)";
+        eqMode.getAccessibleContext().setAccessibleName(getText("equalizer.mode"));
+        String checking = getText("effects.pluginChecking") + " (equalizer-nbands)";
         eqMode.setOptionEnabled(1, false, checking);
         eqMode.addChangeListener(e -> {
             if (refreshing) return;
@@ -252,18 +235,18 @@ public final class AudioEffectsDialog extends AbstractTitledDialog<MainFrame> im
             showEqualizer();
             editEqualizer();
         });
-        addToggle(eq, "effectsEqSwitch", EQUALIZER, null);
-        eq.addSetting("effectsEqPreset", presets);
-        eq.addSetting("effectsEqMode", eqMode);
-        eq.addFlow(button("effectsEqSave", this::savePreset), updatePreset, deletePreset);
+        addToggle(eq, "equalizer.enabled", EQUALIZER, null);
+        eq.addSetting("equalizer.preset", presets);
+        eq.addSetting("equalizer.mode", eqMode);
+        eq.addFlow(button("equalizer.save", this::savePreset), updatePreset, deletePreset);
 
-        EffectCard response = page.addCard("effectsEqResponse");
+        EffectCard response = page.addCard("equalizer.response");
         graph.setPreferredSize(new HDDimension(500, 110));
         response.addContent(graph);
         eqControls.add(graphicControls(response), "graphic");
         eqControls.add(parametricControls(response), "parametric");
         response.addContent(eqControls);
-        response.addTrailingAction(button("reset", () -> {
+        response.addTrailingAction(button("action.reset", () -> {
             settings.resetEqualizer();
             refresh();
             f.applyAudioEffects();
@@ -308,7 +291,7 @@ public final class AudioEffectsDialog extends AbstractTitledDialog<MainFrame> im
         CustomPanel table = new CustomPanel(new BorderLayout());
         CustomBox rows = CustomBox.createVerticalBox();
         table.add(rows, BorderLayout.LINE_START);
-        String[] names = {"effectsEqBand", "effectsEqFrequency", "effectsEqBandwidth", "effectsEqGain"};
+        String[] names = {"equalizer.band", "equalizer.frequency", "equalizer.bandwidth", "equalizer.gain"};
         WrappedLabel[] headings = new WrappedLabel[4];
         for (int i = 0; i < headings.length; i++) {
             headings[i] = new WrappedLabel(getText(names[i]));
@@ -388,60 +371,60 @@ public final class AudioEffectsDialog extends AbstractTitledDialog<MainFrame> im
 
     private EffectsPage soundstagePage() {
         EffectsPage page = new EffectsPage();
-        EffectCard channels = page.addCard("effectsChannels");
-        addSlider(channels, "effectsBalance", BALANCE, null, value -> value == 0 ? "0" :
+        EffectCard channels = page.addCard("effects.channels");
+        addSlider(channels, "effects.balance", BALANCE, null, value -> value == 0 ? "0" :
                 (value < 0 ? "L " : "R ") + Math.abs(value) + "%");
-        addToggle(channels, "effectsMono", MONO, null);
-        addSlider(page.addCard("effectsStereo"), "effectsWidth", STEREO, "stereo", AudioEffectsDialog::percent);
+        addToggle(channels, "effects.mono", MONO, null);
+        addSlider(page.addCard("effects.stereo"), "effects.width", STEREO, "stereo", AudioEffectsDialog::percent);
         return page;
     }
 
     private EffectsPage specialPage() {
         EffectsPage page = new EffectsPage();
-        EffectCard karaoke = page.addCard("effectsKaraoke");
-        addSlider(karaoke, "effectsIntensity", KARAOKE, "audiokaraoke", AudioEffectsDialog::percent);
-        EffectCard echo = page.addCard("effectsEchoGroup");
-        addSlider(echo, "effectsEcho", ECHO, "audioecho", AudioEffectsDialog::percent);
-        addSlider(echo, "effectsEchoDelay", ECHO_DELAY, "audioecho", value -> value + " ms");
-        addSlider(echo, "effectsEchoFeedback", ECHO_FEEDBACK, "audioecho", AudioEffectsDialog::percent);
-        EffectCard reverb = page.addCard("effectsReverbGroup");
-        addSlider(reverb, "effectsReverb", REVERB, "audioecho", AudioEffectsDialog::percent);
-        addSlider(reverb, "effectsRoom", REVERB_ROOM, "audioecho", value -> value + " ms");
-        addSlider(reverb, "effectsReverbFeedback", REVERB_FEEDBACK, "audioecho", AudioEffectsDialog::percent);
+        EffectCard karaoke = page.addCard("effects.karaoke");
+        addSlider(karaoke, "effects.intensity", KARAOKE, "audiokaraoke", AudioEffectsDialog::percent);
+        EffectCard echo = page.addCard("effects.echoGroup");
+        addSlider(echo, "effects.echo", ECHO, "audioecho", AudioEffectsDialog::percent);
+        addSlider(echo, "effects.echoDelay", ECHO_DELAY, "audioecho", value -> value + " ms");
+        addSlider(echo, "effects.echoFeedback", ECHO_FEEDBACK, "audioecho", AudioEffectsDialog::percent);
+        EffectCard reverb = page.addCard("effects.reverbGroup");
+        addSlider(reverb, "effects.reverb", REVERB, "audioecho", AudioEffectsDialog::percent);
+        addSlider(reverb, "effects.room", REVERB_ROOM, "audioecho", value -> value + " ms");
+        addSlider(reverb, "effects.reverbFeedback", REVERB_FEEDBACK, "audioecho", AudioEffectsDialog::percent);
         return page;
     }
 
     private EffectsPage advancedPage() {
         EffectsPage page = new EffectsPage();
-        EffectCard loudness = page.addCard("effectsLoudness");
-        addToggle(loudness, "effectsReplayGain", REPLAY_GAIN, "rgvolume");
-        addToggle(loudness, "effectsAlbumGain", ALBUM_GAIN, "rgvolume");
+        EffectCard loudness = page.addCard("effects.loudness");
+        addToggle(loudness, "effects.replayGain", REPLAY_GAIN, "rgvolume");
+        addToggle(loudness, "effects.albumGain", ALBUM_GAIN, "rgvolume");
 
-        EffectCard dynamics = page.addCard("effectsDynamics");
-        addToggle(dynamics, "effectsCompressor", COMPRESSOR, "audiodynamic");
-        addSlider(dynamics, "effectsThreshold", THRESHOLD, "audiodynamic", value -> value + " dB");
-        addSlider(dynamics, "effectsRatio", RATIO, "audiodynamic", value -> String.format(Locale.ROOT, "%.2f:1", value / 100.0));
-        addToggle(dynamics, "effectsLimiter", LIMITER, "rglimiter");
+        EffectCard dynamics = page.addCard("effects.dynamics");
+        addToggle(dynamics, "effects.compressor", COMPRESSOR, "audiodynamic");
+        addSlider(dynamics, "effects.threshold", THRESHOLD, "audiodynamic", value -> value + " dB");
+        addSlider(dynamics, "effects.ratio", RATIO, "audiodynamic", value -> String.format(Locale.ROOT, "%.2f:1", value / 100.0));
+        addToggle(dynamics, "effects.limiter", LIMITER, "rglimiter");
 
-        EffectCard filters = page.addCard("effectsFilters");
-        addToggle(filters, "effectsHighPass", HIGH_PASS, "audiocheblimit");
-        addSlider(filters, "effectsHighCutoff", HIGH_PASS_HZ, "audiocheblimit", value -> value + " Hz");
-        addToggle(filters, "effectsLowPass", LOW_PASS, "audiocheblimit");
-        addSlider(filters, "effectsLowCutoff", LOW_PASS_HZ, "audiocheblimit", value -> value + " Hz");
+        EffectCard filters = page.addCard("effects.filters");
+        addToggle(filters, "effects.highPass", HIGH_PASS, "audiocheblimit");
+        addSlider(filters, "effects.highCutoff", HIGH_PASS_HZ, "audiocheblimit", value -> value + " Hz");
+        addToggle(filters, "effects.lowPass", LOW_PASS, "audiocheblimit");
+        addSlider(filters, "effects.lowCutoff", LOW_PASS_HZ, "audiocheblimit", value -> value + " Hz");
 
-        EffectCard firControls = page.addCard("effectsFir");
-        addToggle(firControls, "effectsEnableFir", FIR, "audiofirfilter");
+        EffectCard firControls = page.addCard("effects.fir");
+        addToggle(firControls, "effects.enableFir", FIR, "audiofirfilter");
         fir.setForeground(theme.getTextColor());
         fir.setCaretColor(theme.getTextColor());
-        fir.getAccessibleContext().setAccessibleName(getText("effectsFirCoefficients"));
+        fir.getAccessibleContext().setAccessibleName(getText("effects.firCoefficients"));
         CustomScrollPane editor = new CustomScrollPane(fir);
         editor.setHorizontalScrollBarPolicy(ScrollPaneConstants.HORIZONTAL_SCROLLBAR_NEVER);
         firControls.onWidth(width -> editor.setPreferredSize(new Dimension(
                 Math.min(ScaleUtil.scale(420), Math.max(1, width - ScaleUtil.scale(155))), ScaleUtil.scale(52))));
-        firControls.addSetting("effectsFirCoefficients", fir, editor);
-        latency.getAccessibleContext().setAccessibleName(getText("effectsFirLatency"));
-        DialogButton apply = button("effectsApply", this::applyFir);
-        firControls.addSetting("effectsFirLatency", latency);
+        firControls.addSetting("effects.firCoefficients", fir, editor);
+        latency.getAccessibleContext().setAccessibleName(getText("effects.firLatency"));
+        DialogButton apply = button("effects.apply", this::applyFir);
+        firControls.addSetting("effects.firLatency", latency);
         firControls.addFlow(apply);
         firControls.addNote(firStatus);
         needs("audiofirfilter", fir, latency, apply);
@@ -456,10 +439,10 @@ public final class AudioEffectsDialog extends AbstractTitledDialog<MainFrame> im
             settings.setFir(coefficients, latency.intValue());
             settings.set(FIR, 1);
             toggles.get(FIR).setSelected(true);
-            firStatus.setMessage(getText("effectsFirApplied"));
+            firStatus.setMessage(getText("effects.firApplied"));
             f.applyAudioEffects();
         } catch (IllegalArgumentException | java.text.ParseException failure) {
-            firStatus.setMessage(getText("effectsFirInvalid"));
+            firStatus.setMessage(getText("effects.firInvalid"));
         }
     }
 
@@ -505,7 +488,7 @@ public final class AudioEffectsDialog extends AbstractTitledDialog<MainFrame> im
 
     private void refreshPresets() {
         DefaultComboBoxModel<PresetOption> options = new DefaultComboBoxModel<>();
-        options.addElement(new PresetOption("", getText("custom")));
+        options.addElement(new PresetOption("", getText("theme.custom")));
         for (EqualizerData preset : EqualizerData.values())
             options.addElement(new PresetOption(preset.getId(), preset.getLabel()));
         settings.getPresets().keySet().forEach(name -> options.addElement(new PresetOption(USER_PRESET + name, name)));
@@ -569,12 +552,13 @@ public final class AudioEffectsDialog extends AbstractTitledDialog<MainFrame> im
     }
 
     private void savePreset() {
-        String name = JOptionPane.showInputDialog(this, getText("effectsEqName"));
-        if (name == null || (name = name.trim()).isEmpty()) return;
-        if (settings.getPresets().containsKey(name)) {
-            JOptionPane.showMessageDialog(this, getText("effectsEqDuplicate"));
-            return;
-        }
+        String name = PresetDialog.create(this, f, getText("equalizer.save"), candidate -> {
+            if (candidate.equalsIgnoreCase(getText("theme.custom"))) return true;
+            for (EqualizerData preset : EqualizerData.values())
+                if (candidate.equalsIgnoreCase(preset.getLabel())) return true;
+            return settings.getPresets().keySet().stream().anyMatch(candidate::equalsIgnoreCase);
+        });
+        if (name == null) return;
         settings.getPresets().put(name, settings.getEqualizer().copy());
         settings.setPreset(USER_PRESET + name);
         refresh();
@@ -586,9 +570,10 @@ public final class AudioEffectsDialog extends AbstractTitledDialog<MainFrame> im
     }
 
     private void deletePreset() {
-        if (JOptionPane.showConfirmDialog(this, getText("effectsEqDeletePrompt"), getText("effectsEqDelete"),
-                JOptionPane.OK_CANCEL_OPTION) != JOptionPane.OK_OPTION) return;
-        settings.getPresets().remove(settings.getPreset().substring(USER_PRESET.length()));
+        if (!settings.getPreset().startsWith(USER_PRESET)) return;
+        String name = settings.getPreset().substring(USER_PRESET.length());
+        if (!PresetDialog.confirmDelete(this, f, getText("equalizer.delete"), name)) return;
+        settings.getPresets().remove(name);
         settings.setPreset("");
         refresh();
     }
@@ -631,7 +616,7 @@ public final class AudioEffectsDialog extends AbstractTitledDialog<MainFrame> im
                                          IntSupplier width) {
         String title = getText(key);
         SettingHeading heading = new SettingHeading(title, control, theme.getTextColor());
-        SettingExplanation explanation = new SettingExplanation(title, getText(key + "Help"), theme.getTextColor(), width);
+        SettingExplanation explanation = new SettingExplanation(title, getText(key + ".help"), theme.getTextColor(), width);
         heading.add(explanation.getButton(), BorderLayout.LINE_END);
         CustomPanel line = new CustomPanel(new SettingRowLayout(width, control instanceof CustomCheckBox));
         line.setBorder(new HDEmptyBorder(3, 0, 3, 0));
@@ -673,6 +658,8 @@ public final class AudioEffectsDialog extends AbstractTitledDialog<MainFrame> im
 
     private DialogButton button(String title, Runnable clicked) {
         DialogButton button = new DialogButton(getText(title), theme.getTextColor());
+        if ("action.reset".equals(title) || "effects.resetAll".equals(title) || "effects.original".equals(title))
+            button.setThemedIcon(ThemeIcon.load("action.reset", 15));
         button.addActionListener(e -> clicked.run());
         return button;
     }
@@ -698,7 +685,7 @@ public final class AudioEffectsDialog extends AbstractTitledDialog<MainFrame> im
         optional.computeIfAbsent(plugin, key -> new ArrayList<>()).addAll(Arrays.asList(controls));
         for (JComponent control : controls) {
             control.setEnabled(false);
-            control.setToolTipText(getText("effectsPluginChecking"));
+            control.setToolTipText(getText("effects.pluginChecking"));
         }
     }
 
@@ -724,7 +711,7 @@ public final class AudioEffectsDialog extends AbstractTitledDialog<MainFrame> im
                     Map<String, Boolean> supported = get();
                     optional.forEach((plugin, controls) -> controls.forEach(control -> status(control, plugin, supported.get(plugin))));
                     eqMode.setOptionEnabled(1, supported.getOrDefault("equalizer-nbands", false),
-                            getText("effectsPluginMissing") + " (equalizer-nbands)");
+                            getText("effects.pluginMissing") + " (equalizer-nbands)");
                     pitchAvailable = supported.getOrDefault("pitch", false);
                     updatePitchControls();
                 } catch (InterruptedException interrupted) {
@@ -740,13 +727,13 @@ public final class AudioEffectsDialog extends AbstractTitledDialog<MainFrame> im
     private void updatePitchControls() {
         boolean active = pitchAvailable && !settings.enabled(TAPE);
         optional.get("pitch").forEach(control -> control.setEnabled(active));
-        pitchAvailability.setMessage(pitchAvailable ? settings.enabled(TAPE) ? getText("effectsTapePitch") : ""
-                : getText("effectsPluginMissing") + " (pitch)");
+        pitchAvailability.setMessage(pitchAvailable ? settings.enabled(TAPE) ? getText("effects.tapePitch") : ""
+                : getText("effects.pluginMissing") + " (pitch)");
     }
 
     private static void status(JComponent control, String plugin, boolean supported) {
         control.setEnabled(supported);
-        control.setToolTipText(supported ? null : getText("effectsPluginMissing") + " (" + plugin + ")");
+        control.setToolTipText(supported ? null : getText("effects.pluginMissing") + " (" + plugin + ")");
     }
 
     private static String percent(int value) {

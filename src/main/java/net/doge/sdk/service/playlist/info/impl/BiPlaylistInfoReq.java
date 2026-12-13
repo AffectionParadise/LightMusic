@@ -2,13 +2,13 @@ package net.doge.sdk.service.playlist.info.impl;
 
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
-import net.doge.sdk.common.concurrent.SdkTasks;
-import net.doge.catalog.source.NetResourceSource;
 import net.doge.catalog.model.NetMusicInfo;
 import net.doge.catalog.model.NetPlaylistInfo;
 import net.doge.catalog.query.CommonResult;
-import net.doge.sdk.util.SdkUtil;
+import net.doge.catalog.source.NetResourceSource;
 import net.doge.infra.http.HttpRequest;
+import net.doge.sdk.common.concurrent.SdkTasks;
+import net.doge.sdk.util.SdkUtil;
 import net.doge.util.core.json.JsonUtil;
 
 import java.awt.image.BufferedImage;
@@ -18,14 +18,15 @@ import java.util.List;
 import java.util.Map;
 
 public class BiPlaylistInfoReq {
-    private static BiPlaylistInfoReq instance;
+    private static final class Holder {
+        static final BiPlaylistInfoReq INSTANCE = new BiPlaylistInfoReq();
+    }
 
     private BiPlaylistInfoReq() {
     }
 
     public static BiPlaylistInfoReq getInstance() {
-        if (instance == null) instance = new BiPlaylistInfoReq();
-        return instance;
+        return Holder.INSTANCE;
     }
 
     // 歌单信息 API (哔哩哔哩)

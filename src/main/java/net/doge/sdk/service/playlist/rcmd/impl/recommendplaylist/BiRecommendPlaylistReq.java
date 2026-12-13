@@ -16,14 +16,15 @@ import java.util.List;
 import java.util.Map;
 
 public class BiRecommendPlaylistReq {
-    private static BiRecommendPlaylistReq instance;
+    private static final class Holder {
+        static final BiRecommendPlaylistReq INSTANCE = new BiRecommendPlaylistReq();
+    }
 
     private BiRecommendPlaylistReq() {
     }
 
     public static BiRecommendPlaylistReq getInstance() {
-        if (instance == null) instance = new BiRecommendPlaylistReq();
-        return instance;
+        return Holder.INSTANCE;
     }
 
     // 推荐歌单 API (哔哩哔哩)

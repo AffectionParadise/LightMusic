@@ -1,7 +1,7 @@
 package net.doge.sdk.service.music.info.impl.musicurl;
 
-import net.doge.playback.AudioQuality;
 import net.doge.catalog.model.NetMusicInfo;
+import net.doge.playback.AudioQuality;
 import net.doge.sdk.service.music.info.impl.musicurl.track.nc.JfjtNcTrackReq;
 import net.doge.sdk.service.music.info.impl.musicurl.track.nc.KangqiovoNcTrackReq;
 import net.doge.sdk.service.music.info.impl.musicurl.track.nc.NcTrackReq;
@@ -9,14 +9,15 @@ import net.doge.sdk.service.music.info.impl.musicurl.track.nc.ZnnuNcTrackReq;
 import net.doge.util.core.StringUtil;
 
 public class NcMusicUrlReq {
-    private static NcMusicUrlReq instance;
+    private static final class Holder {
+        static final NcMusicUrlReq INSTANCE = new NcMusicUrlReq();
+    }
 
     private NcMusicUrlReq() {
     }
 
     public static NcMusicUrlReq getInstance() {
-        if (instance == null) instance = new NcMusicUrlReq();
-        return instance;
+        return Holder.INSTANCE;
     }
 
     /**

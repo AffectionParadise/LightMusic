@@ -2,9 +2,9 @@ package net.doge.sdk.service.music.search.impl.musicsearch;
 
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
-import net.doge.catalog.source.NetResourceSource;
 import net.doge.catalog.model.NetMusicInfo;
 import net.doge.catalog.query.CommonResult;
+import net.doge.catalog.source.NetResourceSource;
 import net.doge.infra.http.HttpRequest;
 
 import java.util.ArrayList;
@@ -13,14 +13,15 @@ import java.util.List;
 import java.util.Map;
 
 public class XmMusicSearchReq {
-    private static XmMusicSearchReq instance;
+    private static final class Holder {
+        static final XmMusicSearchReq INSTANCE = new XmMusicSearchReq();
+    }
 
     private XmMusicSearchReq() {
     }
 
     public static XmMusicSearchReq getInstance() {
-        if (instance == null) instance = new XmMusicSearchReq();
-        return instance;
+        return Holder.INSTANCE;
     }
 
     // 关键词搜索节目 API (喜马拉雅)

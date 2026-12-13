@@ -1,13 +1,13 @@
 package net.doge.config;
 
 import com.alibaba.fastjson2.JSONObject;
-import net.doge.platform.KeyUtil;
 
 import java.awt.event.KeyEvent;
 import java.util.List;
 
-import static net.doge.config.keys.AppearanceKeys.*;
-import static net.doge.config.keys.NavigationKeys.*;
+import static net.doge.config.keys.AppearanceKeys.COMPACT_LISTS;
+import static net.doge.config.keys.AppearanceKeys.REDUCE_LIST_MOTION;
+import static net.doge.config.keys.NavigationKeys.SHOW_TAB_TEXT;
 import static net.doge.config.keys.PlaybackKeys.*;
 import static net.doge.config.keys.ShortcutKeys.*;
 import static net.doge.config.keys.WindowKeys.*;
@@ -15,7 +15,7 @@ import static net.doge.config.keys.WindowKeys.*;
 // 窗口、显示偏好和快捷键的文件格式。由界面传入尺寸及关闭选项的有效范围。
 public final class WindowConfig {
     public int windowSize, currCloseWindowOption, miniX, miniY;
-    public boolean autoUpdate, keyEnabled, showTotal, videoTimeElapsedMode, videoOnly;
+    public boolean autoUpdate, keyEnabled, showTotal, videoTimeElapsedMode, videoOnly, resumeAfterVideo;
     public boolean showTabText, showSheetButton, showFobButton, compactLists, reduceListMotion;
     public boolean albumCoverJellyEnabled, albumCoverTiltEnabled;
     public List<Integer> playOrPauseKeys, playLastKeys, playNextKeys, backwardKeys, forwardKeys, videoFullScreenKeys;
@@ -33,6 +33,7 @@ public final class WindowConfig {
         values.currCloseWindowOption = ConfigValues.index(config, CLOSE_WINDOW_OPTION, defaultClose, closeOptions);
         values.windowSize = ConfigValues.index(config, WINDOW_SIZE, defaultSize, sizes);
         values.videoTimeElapsedMode = ConfigValues.flag(config, VIDEO_TIME_ELAPSED_MODE, true);
+        values.resumeAfterVideo = ConfigValues.flag(config, RESUME_AFTER_VIDEO, false);
         values.videoOnly = ConfigValues.flag(config, VIDEO_ONLY, true);
         values.showTabText = ConfigValues.flag(config, SHOW_TAB_TEXT, true);
         values.showSheetButton = ConfigValues.flag(config, SHOW_SHEET_BUTTON, false);
@@ -50,16 +51,17 @@ public final class WindowConfig {
     public void write(JSONObject config) {
         config.put(AUTO_UPDATE, autoUpdate);
         config.put(KEY_ENABLED, keyEnabled);
-        config.put(PLAY_OR_PAUSE_KEYS, KeyUtil.keysToJsonArray(playOrPauseKeys));
-        config.put(PLAY_LAST_KEYS, KeyUtil.keysToJsonArray(playLastKeys));
-        config.put(PLAY_NEXT_KEYS, KeyUtil.keysToJsonArray(playNextKeys));
-        config.put(BACKWARD_KEYS, KeyUtil.keysToJsonArray(backwardKeys));
-        config.put(FORWARD_KEYS, KeyUtil.keysToJsonArray(forwardKeys));
-        config.put(VIDEO_FULL_SCREEN_KEYS, KeyUtil.keysToJsonArray(videoFullScreenKeys));
+        config.put(PLAY_OR_PAUSE_KEYS, ConfigValues.keysToJsonArray(playOrPauseKeys));
+        config.put(PLAY_LAST_KEYS, ConfigValues.keysToJsonArray(playLastKeys));
+        config.put(PLAY_NEXT_KEYS, ConfigValues.keysToJsonArray(playNextKeys));
+        config.put(BACKWARD_KEYS, ConfigValues.keysToJsonArray(backwardKeys));
+        config.put(FORWARD_KEYS, ConfigValues.keysToJsonArray(forwardKeys));
+        config.put(VIDEO_FULL_SCREEN_KEYS, ConfigValues.keysToJsonArray(videoFullScreenKeys));
         config.put(CLOSE_WINDOW_OPTION, currCloseWindowOption);
         config.put(WINDOW_SIZE, windowSize);
         config.put(VIDEO_TIME_ELAPSED_MODE, videoTimeElapsedMode);
         config.put(VIDEO_ONLY, videoOnly);
+        config.put(RESUME_AFTER_VIDEO, resumeAfterVideo);
         config.put(SHOW_TAB_TEXT, showTabText);
         config.put(SHOW_SHEET_BUTTON, showSheetButton);
         config.put(SHOW_FOB_BUTTON, showFobButton);

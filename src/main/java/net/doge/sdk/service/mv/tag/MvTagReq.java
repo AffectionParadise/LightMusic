@@ -1,18 +1,19 @@
 package net.doge.sdk.service.mv.tag;
 
 import net.doge.catalog.tag.Tags;
-import net.doge.sdk.service.tag.TagLoader;
 import net.doge.sdk.service.mv.tag.impl.*;
+import net.doge.sdk.service.tag.TagLoader;
 
 public class MvTagReq {
-    private static MvTagReq instance;
+    private static final class Holder {
+        static final MvTagReq INSTANCE = new MvTagReq();
+    }
 
     private MvTagReq() {
     }
 
     public static MvTagReq getInstance() {
-        if (instance == null) instance = new MvTagReq();
-        return instance;
+        return Holder.INSTANCE;
     }
 
     /**

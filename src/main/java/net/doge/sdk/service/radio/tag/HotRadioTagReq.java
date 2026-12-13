@@ -1,18 +1,19 @@
 package net.doge.sdk.service.radio.tag;
 
 import net.doge.catalog.tag.Tags;
-import net.doge.sdk.service.tag.TagLoader;
 import net.doge.sdk.service.radio.tag.impl.*;
+import net.doge.sdk.service.tag.TagLoader;
 
 public class HotRadioTagReq {
-    private static HotRadioTagReq instance;
+    private static final class Holder {
+        static final HotRadioTagReq INSTANCE = new HotRadioTagReq();
+    }
 
     private HotRadioTagReq() {
     }
 
     public static HotRadioTagReq getInstance() {
-        if (instance == null) instance = new HotRadioTagReq();
-        return instance;
+        return Holder.INSTANCE;
     }
 
     /**

@@ -2,12 +2,12 @@ package net.doge.sdk.service.album.search.impl;
 
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
-import net.doge.sdk.common.concurrent.SdkTasks;
-import net.doge.catalog.source.NetResourceSource;
 import net.doge.catalog.model.NetAlbumInfo;
-import net.doge.sdk.common.SdkCommon;
-import net.doge.sdk.provider.mg.MgSearchType;
 import net.doge.catalog.query.CommonResult;
+import net.doge.catalog.source.NetResourceSource;
+import net.doge.sdk.common.SdkCommon;
+import net.doge.sdk.common.concurrent.SdkTasks;
+import net.doge.sdk.provider.mg.MgSearchType;
 import net.doge.sdk.util.SdkUtil;
 import net.doge.util.core.json.JsonUtil;
 
@@ -16,14 +16,15 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class MgAlbumSearchReq {
-    private static MgAlbumSearchReq instance;
+    private static final class Holder {
+        static final MgAlbumSearchReq INSTANCE = new MgAlbumSearchReq();
+    }
 
     private MgAlbumSearchReq() {
     }
 
     public static MgAlbumSearchReq getInstance() {
-        if (instance == null) instance = new MgAlbumSearchReq();
-        return instance;
+        return Holder.INSTANCE;
     }
 
     /**
@@ -60,7 +61,7 @@ public class MgAlbumSearchReq {
                 albumInfo.setCoverImgThumbUrl(coverImgThumbUrl);
                 albumInfo.setPublishTime(publishTime);
 //                    albumInfo.setSongNum(songNum);
-                SdkTasks.loadImage(() -> {
+                SdkTasks.loadImage(albumInfo, () -> {
                     BufferedImage coverImgThumb = SdkUtil.extractCover(coverImgThumbUrl);
                     albumInfo.setCoverImgThumb(coverImgThumb);
                 });

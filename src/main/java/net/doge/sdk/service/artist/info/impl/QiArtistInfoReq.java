@@ -2,13 +2,13 @@ package net.doge.sdk.service.artist.info.impl;
 
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
-import net.doge.sdk.common.concurrent.SdkTasks;
-import net.doge.playback.AudioQuality;
-import net.doge.catalog.source.NetResourceSource;
 import net.doge.catalog.model.NetArtistInfo;
 import net.doge.catalog.model.NetMusicInfo;
-import net.doge.sdk.common.SdkCommon;
 import net.doge.catalog.query.CommonResult;
+import net.doge.catalog.source.NetResourceSource;
+import net.doge.playback.AudioQuality;
+import net.doge.sdk.common.SdkCommon;
+import net.doge.sdk.common.concurrent.SdkTasks;
 import net.doge.sdk.util.SdkUtil;
 
 import java.awt.image.BufferedImage;
@@ -18,14 +18,15 @@ import java.util.Map;
 import java.util.TreeMap;
 
 public class QiArtistInfoReq {
-    private static QiArtistInfoReq instance;
+    private static final class Holder {
+        static final QiArtistInfoReq INSTANCE = new QiArtistInfoReq();
+    }
 
     private QiArtistInfoReq() {
     }
 
     public static QiArtistInfoReq getInstance() {
-        if (instance == null) instance = new QiArtistInfoReq();
-        return instance;
+        return Holder.INSTANCE;
     }
 
     // 歌手信息 API (千千)

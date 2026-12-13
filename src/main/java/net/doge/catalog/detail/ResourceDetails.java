@@ -1,15 +1,6 @@
 package net.doge.catalog.detail;
 
-import net.doge.catalog.model.NetAlbumInfo;
-import net.doge.catalog.model.NetArtistInfo;
-import net.doge.catalog.model.NetCommentInfo;
-import net.doge.catalog.model.NetMusicInfo;
-import net.doge.catalog.model.NetMvInfo;
-import net.doge.catalog.model.NetPlaylistInfo;
-import net.doge.catalog.model.NetRadioInfo;
-import net.doge.catalog.model.NetRankInfo;
-import net.doge.catalog.model.NetSheetInfo;
-import net.doge.catalog.model.NetUserInfo;
+import net.doge.catalog.model.*;
 import net.doge.catalog.model.base.NetResource;
 import net.doge.catalog.query.CommonResult;
 
@@ -80,6 +71,10 @@ public interface ResourceDetails {
 
     // 根据 MV id 补全 MV 信息(只包含 url)
     void fillMvInfo(NetMvInfo mvInfo, boolean forDownload);
+
+    default void fillMvInfo(NetMvInfo mvInfo, net.doge.catalog.source.MediaRequest request) {
+        fillMvInfo(mvInfo, request.download());
+    }
 
     // 根据 MV id 补全 MV 基本信息
     void fillMvDetail(NetMvInfo mvInfo);

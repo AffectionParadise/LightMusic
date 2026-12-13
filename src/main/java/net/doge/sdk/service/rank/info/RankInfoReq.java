@@ -1,22 +1,23 @@
 package net.doge.sdk.service.rank.info;
 
-import net.doge.sdk.common.concurrent.SdkTasks;
-import net.doge.catalog.source.NetResourceSource;
 import net.doge.catalog.model.NetMusicInfo;
 import net.doge.catalog.model.NetRankInfo;
 import net.doge.catalog.query.CommonResult;
+import net.doge.catalog.source.NetResourceSource;
+import net.doge.sdk.common.concurrent.SdkTasks;
 import net.doge.sdk.service.rank.info.impl.*;
 import net.doge.sdk.util.SdkUtil;
 
 public class RankInfoReq {
-    private static RankInfoReq instance;
+    private static final class Holder {
+        static final RankInfoReq INSTANCE = new RankInfoReq();
+    }
 
     private RankInfoReq() {
     }
 
     public static RankInfoReq getInstance() {
-        if (instance == null) instance = new RankInfoReq();
-        return instance;
+        return Holder.INSTANCE;
     }
 
     /**

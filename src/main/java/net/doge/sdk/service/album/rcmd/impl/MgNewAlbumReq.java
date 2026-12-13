@@ -2,12 +2,12 @@ package net.doge.sdk.service.album.rcmd.impl;
 
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
-import net.doge.sdk.common.concurrent.SdkTasks;
-import net.doge.catalog.source.NetResourceSource;
 import net.doge.catalog.model.NetAlbumInfo;
 import net.doge.catalog.query.CommonResult;
-import net.doge.sdk.util.SdkUtil;
+import net.doge.catalog.source.NetResourceSource;
 import net.doge.infra.http.HttpRequest;
+import net.doge.sdk.common.concurrent.SdkTasks;
+import net.doge.sdk.util.SdkUtil;
 import net.doge.util.core.json.JsonUtil;
 
 import java.awt.image.BufferedImage;
@@ -17,14 +17,15 @@ import java.util.List;
 import java.util.Map;
 
 public class MgNewAlbumReq {
-    private static MgNewAlbumReq instance;
+    private static final class Holder {
+        static final MgNewAlbumReq INSTANCE = new MgNewAlbumReq();
+    }
 
     private MgNewAlbumReq() {
     }
 
     public static MgNewAlbumReq getInstance() {
-        if (instance == null) instance = new MgNewAlbumReq();
-        return instance;
+        return Holder.INSTANCE;
     }
 
     // 新碟推荐 API (咪咕)

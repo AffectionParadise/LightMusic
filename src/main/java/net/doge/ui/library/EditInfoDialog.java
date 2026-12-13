@@ -1,34 +1,35 @@
 package net.doge.ui.library;
 
-import net.doge.ui.typography.SwingText;
-import net.doge.ui.widget.dialog.TipDialog;
 import net.doge.app.GlobalExecutors;
-import net.doge.i18n.I18n;
-import net.doge.platform.Format;
-import net.doge.ui.theme.ThemeManager;
-import net.doge.ui.theme.Theme;
-import net.doge.library.model.AudioFile;
 import net.doge.catalog.model.MediaInfo;
-import net.doge.ui.shell.MainFrame;
+import net.doge.i18n.I18n;
+import net.doge.infra.image.ImageFiles;
+import net.doge.infra.image.ImageUtil;
+import net.doge.infra.image.ScaleUtil;
+import net.doge.infra.io.FileUtil;
+import net.doge.library.metadata.MediaUtil;
+import net.doge.library.model.AudioFile;
+import net.doge.platform.Format;
+import net.doge.platform.chooser.PathChooser;
 import net.doge.ui.core.layout.HDFlowLayout;
+import net.doge.ui.shell.MainFrame;
+import net.doge.ui.theme.Theme;
+import net.doge.ui.theme.ThemeManager;
+import net.doge.ui.typography.SwingText;
 import net.doge.ui.widget.base.TextSelectionTheme;
 import net.doge.ui.widget.border.HDEmptyBorder;
 import net.doge.ui.widget.box.CustomBox;
 import net.doge.ui.widget.button.DialogButton;
+import net.doge.ui.widget.dialog.TipDialog;
 import net.doge.ui.widget.dialog.base.AbstractTitledDialog;
 import net.doge.ui.widget.label.CustomLabel;
 import net.doge.ui.widget.panel.CustomPanel;
-import net.doge.platform.chooser.PathChooser;
 import net.doge.ui.widget.scrollpane.CustomScrollPane;
 import net.doge.ui.widget.textarea.CustomTextArea;
 import net.doge.ui.widget.textfield.CustomTextField;
 import net.doge.util.core.StringUtil;
-import net.doge.util.core.img.ImageUtil;
-import net.doge.infra.io.FileUtil;
 import net.doge.util.core.time.TimeUtil;
 import net.doge.util.media.DurationUtil;
-import net.doge.library.metadata.MediaUtil;
-import net.doge.infra.image.ScaleUtil;
 
 import javax.swing.*;
 import java.awt.*;
@@ -49,39 +50,39 @@ public class EditInfoDialog extends AbstractTitledDialog<MainFrame> {
     private final int imgHeight = ScaleUtil.scale(120);
 
     // 文件正在使用提示
-    private final String FILE_USED_MSG = I18n.getText("fileUsedMsg");
+    private final String FILE_USED_MSG = I18n.getText("metadata.fileInUse");
 
     private final CustomPanel centerPanel = new CustomPanel();
     private final CustomScrollPane centerScrollPane = new CustomScrollPane(centerPanel);
     private final CustomPanel buttonPanel = new CustomPanel();
 
     private final CustomLabel[] labels = {
-            new CustomLabel(I18n.getText("fileName")),
-            new CustomLabel(I18n.getText("filePath")),
-            new CustomLabel(I18n.getText("fileSize")),
-            new CustomLabel(I18n.getText("creationTime")),
-            new CustomLabel(I18n.getText("modificationTime")),
-            new CustomLabel(I18n.getText("accessTime")),
-            new CustomLabel(I18n.getText("fileDuration")),
-            new CustomLabel(I18n.getText("fileTitle")),
-            new CustomLabel(I18n.getText("fileArtist")),
-            new CustomLabel(I18n.getText("fileAlbum")),
-            new CustomLabel(I18n.getText("coverImg")),
-            new CustomLabel(I18n.getText("fileGenre")),
-            new CustomLabel(I18n.getText("fileLyrics")),
-            new CustomLabel(I18n.getText("fileLyricist")),
-            new CustomLabel(I18n.getText("fileYear")),
-            new CustomLabel(I18n.getText("fileRating")),
-            new CustomLabel(I18n.getText("fileBpm")),
-            new CustomLabel(I18n.getText("fileKey")),
-            new CustomLabel(I18n.getText("fileComment")),
-            new CustomLabel(I18n.getText("fileRecordLabel")),
-            new CustomLabel(I18n.getText("fileMood")),
-            new CustomLabel(I18n.getText("fileOccasion")),
-            new CustomLabel(I18n.getText("fileLanguage")),
-            new CustomLabel(I18n.getText("fileCountry")),
-            new CustomLabel(I18n.getText("fileVersion")),
-            new CustomLabel(I18n.getText("fileCopyright")),
+            new CustomLabel(I18n.getText("metadata.name")),
+            new CustomLabel(I18n.getText("metadata.path")),
+            new CustomLabel(I18n.getText("metadata.size")),
+            new CustomLabel(I18n.getText("metadata.creationTime")),
+            new CustomLabel(I18n.getText("metadata.modificationTime")),
+            new CustomLabel(I18n.getText("metadata.accessTime")),
+            new CustomLabel(I18n.getText("metadata.duration")),
+            new CustomLabel(I18n.getText("metadata.title")),
+            new CustomLabel(I18n.getText("metadata.artist")),
+            new CustomLabel(I18n.getText("metadata.album")),
+            new CustomLabel(I18n.getText("metadata.cover")),
+            new CustomLabel(I18n.getText("metadata.genre")),
+            new CustomLabel(I18n.getText("metadata.lyrics")),
+            new CustomLabel(I18n.getText("metadata.lyricist")),
+            new CustomLabel(I18n.getText("metadata.year")),
+            new CustomLabel(I18n.getText("metadata.rating")),
+            new CustomLabel(I18n.getText("metadata.bpm")),
+            new CustomLabel(I18n.getText("metadata.key")),
+            new CustomLabel(I18n.getText("metadata.comment")),
+            new CustomLabel(I18n.getText("metadata.recordLabel")),
+            new CustomLabel(I18n.getText("metadata.mood")),
+            new CustomLabel(I18n.getText("metadata.occasion")),
+            new CustomLabel(I18n.getText("metadata.language")),
+            new CustomLabel(I18n.getText("metadata.country")),
+            new CustomLabel(I18n.getText("metadata.version")),
+            new CustomLabel(I18n.getText("metadata.copyright")),
     };
 
     //    private CustomComboBox<String> comboBox = new CustomComboBox<>();
@@ -97,7 +98,7 @@ public class EditInfoDialog extends AbstractTitledDialog<MainFrame> {
             new CustomTextField(columns),
             new CustomTextField(columns),
             new CustomTextField(columns),
-            new DialogButton(I18n.getText("browseImg"), ThemeManager.target().text),
+            new DialogButton(I18n.getText("theme.browseImage"), ThemeManager.target().text),
 //            comboBox,
             new CustomTextField(columns),
             new CustomScrollPane(new CustomTextArea(rows, columns)),
@@ -126,12 +127,12 @@ public class EditInfoDialog extends AbstractTitledDialog<MainFrame> {
 
     // 父窗口，传入要展示的文件
     public EditInfoDialog(MainFrame f, AudioFile file) {
-        super(f, I18n.getText("editInfoTitle"));
+        super(f, I18n.getText("metadata.dialogTitle"));
         this.file = file;
 
         Color textColor = ThemeManager.target().text;
-        okButton = new DialogButton(I18n.getText("save"), textColor);
-        cancelButton = new DialogButton(I18n.getText("cancel"), textColor);
+        okButton = new DialogButton(I18n.getText("action.save"), textColor);
+        cancelButton = new DialogButton(I18n.getText("action.cancel"), textColor);
 
 //        comboBox.addItem("");
 //        for (String genre : ID3v1Genres.GENRES) comboBox.addItem(genre);
@@ -284,18 +285,18 @@ public class EditInfoDialog extends AbstractTitledDialog<MainFrame> {
                 DialogButton dialogButton = (DialogButton) components[i];
                 // 图片文件选择
                 dialogButton.addActionListener(e -> {
-                    File cover = PathChooser.openFile(this, I18n.getText("chooseImg"), I18n.getText("imgFile"), Format.READ_IMAGE_TYPE_SUPPORTED);
+                    File cover = PathChooser.openFile(this, I18n.getText("theme.chooseImage"), I18n.getText("theme.imageFiles"), Format.READ_IMAGE_TYPE_SUPPORTED);
                     if (cover == null) return;
                     dialogButton.setEnabled(false);
                     okButton.setEnabled(false);
                     GlobalExecutors.requestExecutor.execute(() -> {
-                        BufferedImage image = ImageUtil.read(cover);
+                        BufferedImage image = ImageFiles.read(cover);
                         SwingUtilities.invokeLater(() -> {
                             if (!isDisplayable()) return;
                             dialogButton.setEnabled(true);
                             okButton.setEnabled(true);
                             if (image == null) {
-                                new TipDialog(f, I18n.getText("imgNotValidMsg"), true).showDialog();
+                                new TipDialog(f, I18n.getText("theme.invalidImage"), true).showDialog();
                                 return;
                             }
                             results[finalI] = image;

@@ -2,13 +2,13 @@ package net.doge.sdk.service.comment.impl;
 
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
-import net.doge.sdk.common.concurrent.SdkTasks;
-import net.doge.i18n.I18n;
-import net.doge.catalog.source.NetResourceSource;
 import net.doge.catalog.model.NetCommentInfo;
 import net.doge.catalog.model.base.NetResource;
-import net.doge.sdk.common.SdkCommon;
 import net.doge.catalog.query.CommonResult;
+import net.doge.catalog.source.NetResourceSource;
+import net.doge.i18n.I18n;
+import net.doge.sdk.common.SdkCommon;
+import net.doge.sdk.common.concurrent.SdkTasks;
 import net.doge.sdk.util.SdkUtil;
 import net.doge.util.core.json.JsonUtil;
 import net.doge.util.core.time.TimeUtil;
@@ -20,14 +20,15 @@ import java.util.List;
 import java.util.Map;
 
 public class QsCommentReq {
-    private static QsCommentReq instance;
+    private static final class Holder {
+        static final QsCommentReq INSTANCE = new QsCommentReq();
+    }
 
     private QsCommentReq() {
     }
 
     public static QsCommentReq getInstance() {
-        if (instance == null) instance = new QsCommentReq();
-        return instance;
+        return Holder.INSTANCE;
     }
 
     // 评论 API (汽水)
@@ -41,7 +42,7 @@ public class QsCommentReq {
         int total;
 
         String id = resource.getId();
-        boolean hotOnly = I18n.getText("hotComment").equals(type);
+        boolean hotOnly = I18n.getText("filter.hotComment").equals(type);
 
         Map<String, Object> params = new HashMap<>();
         // 任意资源 id 都可以使用该参数

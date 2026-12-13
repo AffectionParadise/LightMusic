@@ -26,6 +26,7 @@ abstract class InformationDialog extends AbstractTitledDialog<Window> {
     private final Color textColor = ThemeManager.target().text;
     private final CustomScrollPane scroll = new CustomScrollPane();
     private final SegmentedControl tabs;
+    private final CustomPanel[] pages;
     private final int lineWidth;
 
     InformationDialog(Window owner, String title, String... topics) {
@@ -40,6 +41,7 @@ abstract class InformationDialog extends AbstractTitledDialog<Window> {
         getRootPane().registerKeyboardAction(e -> close(), KeyStroke.getKeyStroke(KeyEvent.VK_ESCAPE, 0),
                 JComponent.WHEN_IN_FOCUSED_WINDOW);
         titleLabel.setPreferredSize(null);
+        pages = new CustomPanel[topics.length];
         tabs = new SegmentedControl(Arrays.stream(topics).map(I18n::getText).toArray(String[]::new));
         tabs.addChangeListener(e -> displayTopic());
         scroll.setHorizontalScrollBarPolicy(ScrollPaneConstants.HORIZONTAL_SCROLLBAR_NEVER);
@@ -62,11 +64,15 @@ abstract class InformationDialog extends AbstractTitledDialog<Window> {
 
     // 每次切换从首条开始，短页面贴顶，长页面仅纵向滚动。
     private void displayTopic() {
-        CustomBox articles = CustomBox.createVerticalBox();
-        populate(articles, tabs.getSelectedIndex());
-        CustomPanel page = new CustomPanel(new BorderLayout());
-        page.add(articles, BorderLayout.NORTH);
-        scroll.setViewportView(page);
+        int index = tabs.getSelectedIndex();
+        if (pages[index] == null) {
+            CustomBox articles = CustomBox.createVerticalBox();
+            populate(articles, index);
+            CustomPanel page = new CustomPanel(new BorderLayout());
+            page.add(articles, BorderLayout.NORTH);
+            pages[index] = page;
+        }
+        scroll.setViewportView(pages[index]);
         scroll.scrollToTop();
     }
 
@@ -83,7 +89,7 @@ abstract class InformationDialog extends AbstractTitledDialog<Window> {
         heading.setForeground(textColor);
         heading.setHorizontalAlignment(SwingConstants.LEADING);
         card.add(heading, BorderLayout.NORTH);
-        String text = I18n.getText(key + "Text");
+        String text = I18n.getText(key + ".body");
         if (args.length > 0) text = String.format(text, args);
         CustomBox paragraphs = CustomBox.createVerticalBox();
         for (String line : text.split("\\n")) {

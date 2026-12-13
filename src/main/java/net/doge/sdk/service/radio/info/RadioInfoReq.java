@@ -1,22 +1,23 @@
 package net.doge.sdk.service.radio.info;
 
-import net.doge.sdk.common.concurrent.SdkTasks;
-import net.doge.catalog.source.NetResourceSource;
 import net.doge.catalog.model.NetMusicInfo;
 import net.doge.catalog.model.NetRadioInfo;
 import net.doge.catalog.query.CommonResult;
+import net.doge.catalog.source.NetResourceSource;
+import net.doge.sdk.common.concurrent.SdkTasks;
 import net.doge.sdk.service.radio.info.impl.*;
 import net.doge.sdk.util.SdkUtil;
 
 public class RadioInfoReq {
-    private static RadioInfoReq instance;
+    private static final class Holder {
+        static final RadioInfoReq INSTANCE = new RadioInfoReq();
+    }
 
     private RadioInfoReq() {
     }
 
     public static RadioInfoReq getInstance() {
-        if (instance == null) instance = new RadioInfoReq();
-        return instance;
+        return Holder.INSTANCE;
     }
 
     /**

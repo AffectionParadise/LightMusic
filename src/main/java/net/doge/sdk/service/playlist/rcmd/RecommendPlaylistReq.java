@@ -1,21 +1,22 @@
 package net.doge.sdk.service.playlist.rcmd;
 
-import net.doge.catalog.tag.TagTable;
-import net.doge.catalog.source.NetResourceSource;
 import net.doge.catalog.model.NetPlaylistInfo;
 import net.doge.catalog.query.CommonResult;
+import net.doge.catalog.source.NetResourceSource;
+import net.doge.catalog.tag.TagTable;
 import net.doge.sdk.common.concurrent.MultiCommonResultCallableExecutor;
 import net.doge.sdk.service.playlist.rcmd.impl.recommendplaylist.*;
 
 public class RecommendPlaylistReq {
-    private static RecommendPlaylistReq instance;
+    private static final class Holder {
+        static final RecommendPlaylistReq INSTANCE = new RecommendPlaylistReq();
+    }
 
     private RecommendPlaylistReq() {
     }
 
     public static RecommendPlaylistReq getInstance() {
-        if (instance == null) instance = new RecommendPlaylistReq();
-        return instance;
+        return Holder.INSTANCE;
     }
 
     /**

@@ -1,13 +1,12 @@
 package net.doge.ui.widget.dialog.base;
 
-import net.doge.ui.typography.SwingText;
-import net.doge.ui.typography.Fonts;
-import net.doge.ui.theme.ThemeManager;
-import net.doge.ui.theme.Theme;
-
-import java.awt.Window;
+import net.doge.infra.image.ScaleUtil;
 import net.doge.ui.core.dimension.HDDimension;
 import net.doge.ui.core.layout.HDFlowLayout;
+import net.doge.ui.theme.Theme;
+import net.doge.ui.theme.ThemeManager;
+import net.doge.ui.typography.Fonts;
+import net.doge.ui.typography.SwingText;
 import net.doge.ui.widget.border.HDEmptyBorder;
 import net.doge.ui.widget.box.CustomBox;
 import net.doge.ui.widget.button.CustomButton;
@@ -15,7 +14,6 @@ import net.doge.ui.widget.label.CustomLabel;
 import net.doge.ui.widget.panel.CustomPanel;
 import net.doge.util.core.StringUtil;
 import net.doge.util.core.text.HtmlUtil;
-import net.doge.infra.image.ScaleUtil;
 
 import javax.swing.*;
 import java.awt.*;
@@ -37,11 +35,29 @@ public abstract class AbstractTitledDialog<W extends Window> extends AbstractSha
     private static final int TITLE_MAX_LENGTH = 60;
 
     public AbstractTitledDialog(W f, String title) {
-        super(f, true);
+        this(f, f, title);
+    }
+
+    // 子对话框使用实际父窗口定位，并从主窗口获取主题背景。
+    protected AbstractTitledDialog(Window owner, W context, String title) {
+        super(owner, context, true);
         this.title = title;
     }
 
     // 初始化标题栏
+    // 连续观看时复用标题栏，不重复注册拖动或关闭事件。
+    protected final void updateDialogTitle(String title) {
+        titleLabel.setToolTipText(null);
+        int textWidth = getWidth() > 0 ? Math.max(1, Math.min(ScaleUtil.scale(560), getWidth() - ScaleUtil.scale(90)))
+                : ScaleUtil.scale(560);
+        String plainTitle = title != null && title.startsWith("<html>") ? HtmlUtil.strip(title) : title;
+        String shortened = StringUtil.shorten(plainTitle, TITLE_MAX_LENGTH);
+        titleLabel.setText(SwingText.renderFontFallback(SwingText.wrapLineByWidth(shortened, textWidth, titleLabel.getFont().getSize())));
+        if (plainTitle != null && !plainTitle.equals(shortened))
+            titleLabel.setToolTipText(SwingText.renderFontFallback(plainTitle));
+        setTitle(HtmlUtil.strip(title));
+    }
+
     protected void initTitleBar() {
         // 解决 setUndecorated(true) 后窗口不能拖动的问题
         Point origin = new Point();
@@ -64,14 +80,7 @@ public abstract class AbstractTitledDialog<W extends Window> extends AbstractSha
         });
 
         titleLabel.setFont(Fonts.NORMAL_TITLE2);
-        int textWidth = getWidth() > 0 ? Math.max(1, Math.min(ScaleUtil.scale(560), getWidth() - ScaleUtil.scale(90)))
-                : ScaleUtil.scale(560);
-        String plainTitle = title != null && title.startsWith("<html>") ? HtmlUtil.strip(title) : title;
-        String shortened = StringUtil.shorten(plainTitle, TITLE_MAX_LENGTH);
-        titleLabel.setText(SwingText.renderFontFallback(SwingText.wrapLineByWidth(shortened, textWidth, titleLabel.getFont().getSize())));
-        if (plainTitle != null && !plainTitle.equals(shortened))
-            titleLabel.setToolTipText(SwingText.renderFontFallback(plainTitle));
-        setTitle(HtmlUtil.strip(title));
+        updateDialogTitle(title);
 
         Theme theme = ThemeManager.displayed();
         Color textColor = theme.getTextColor();

@@ -1,14 +1,14 @@
 package net.doge.sdk.service.artist.info.impl;
 
 import com.alibaba.fastjson2.JSONObject;
-import net.doge.sdk.common.concurrent.SdkTasks;
-import net.doge.catalog.source.NetResourceSource;
 import net.doge.catalog.model.NetArtistInfo;
 import net.doge.catalog.model.NetMusicInfo;
 import net.doge.catalog.query.CommonResult;
+import net.doge.catalog.source.NetResourceSource;
+import net.doge.infra.http.HttpRequest;
+import net.doge.sdk.common.concurrent.SdkTasks;
 import net.doge.sdk.util.SdkUtil;
 import net.doge.util.core.RegexUtil;
-import net.doge.infra.http.HttpRequest;
 import net.doge.util.core.text.HtmlUtil;
 import org.jsoup.Jsoup;
 import org.jsoup.nodes.Document;
@@ -21,14 +21,15 @@ import java.util.List;
 import java.util.Map;
 
 public class MeArtistInfoReq {
-    private static MeArtistInfoReq instance;
+    private static final class Holder {
+        static final MeArtistInfoReq INSTANCE = new MeArtistInfoReq();
+    }
 
     private MeArtistInfoReq() {
     }
 
     public static MeArtistInfoReq getInstance() {
-        if (instance == null) instance = new MeArtistInfoReq();
-        return instance;
+        return Holder.INSTANCE;
     }
 
     // 社团信息 API (猫耳)

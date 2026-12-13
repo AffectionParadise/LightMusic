@@ -18,14 +18,15 @@ import java.util.List;
 import java.util.Map;
 
 public class QsMusicSearchReq {
-    private static QsMusicSearchReq instance;
+    private static final class Holder {
+        static final QsMusicSearchReq INSTANCE = new QsMusicSearchReq();
+    }
 
     private QsMusicSearchReq() {
     }
 
     public static QsMusicSearchReq getInstance() {
-        if (instance == null) instance = new QsMusicSearchReq();
-        return instance;
+        return Holder.INSTANCE;
     }
 
     // 搜索歌曲 API (汽水)

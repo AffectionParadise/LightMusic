@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 20 20">
+    <title>看</title>
+    <rect width="20" height="20" rx="5" fill="#303C50"/>
+    <g transform="translate(.4 .1) scale(.8)">
+        <path d="M18 3L6 4M5 6.5h14M3 9h18M11 4q-1 6-8 11M8 11h10v8H8zM8 13.6h10M8 16.3h10" fill="none" stroke="#F3F7FF"
+              stroke-width="1.68" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+    <rect x="3" y="17" width="14" height="2" rx="1" fill="#49decf"/>
+</svg>

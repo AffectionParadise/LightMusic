@@ -1,70 +1,75 @@
 package net.doge.sdk.service.music.info;
 
-import java.util.ArrayList;
-import java.util.List;
-
-import net.doge.i18n.I18n;
-import net.doge.playback.AudioQuality;
-import net.doge.platform.Format;
-import net.doge.catalog.search.MusicSearchType;
-import net.doge.catalog.source.NetResourceSource;
-import net.doge.catalog.model.NetMusicInfo;
-import net.doge.catalog.query.CommonResult;
 import net.doge.catalog.match.MusicCandidate;
 import net.doge.catalog.match.MusicSourceMatcher;
+import net.doge.catalog.model.NetMusicInfo;
+import net.doge.catalog.query.CommonResult;
+import net.doge.catalog.search.MusicSearchType;
+import net.doge.catalog.source.MediaRequest;
+import net.doge.catalog.source.NetResourceSource;
+import net.doge.i18n.I18n;
+import net.doge.platform.Format;
+import net.doge.playback.AudioQuality;
 import net.doge.sdk.service.music.info.impl.musicurl.*;
 import net.doge.sdk.service.music.search.MusicSearchReq;
 import net.doge.util.core.StringUtil;
 
+import java.util.ArrayList;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 
 public class MusicUrlReq {
-    private static MusicUrlReq instance;
+    private static final class Holder {
+        static final MusicUrlReq INSTANCE = new MusicUrlReq();
+    }
 
     private MusicUrlReq() {
     }
 
     public static MusicUrlReq getInstance() {
-        if (instance == null) instance = new MusicUrlReq();
-        return instance;
+        return Holder.INSTANCE;
     }
 
     /**
      * 补充 NetMusicInfo 的 url
      */
     public void fillMusicUrl(NetMusicInfo musicInfo, boolean forDownload) {
+        fillMusicUrl(musicInfo, AudioQuality.request(forDownload));
+    }
+
+    public void fillMusicUrl(NetMusicInfo musicInfo, MediaRequest request) {
+        boolean forDownload = request.download();
         if (forDownload) {
             // 歌曲信息是完整的且音质与设置的音质相同
-            if (musicInfo.hasDownUrl() && musicInfo.isDownQualityMatch()) return;
+            if (musicInfo.hasDownUrl() && musicInfo.isDownQualityMatch(request.quality)) return;
             // 若无链接，直接换源
-            String url = fetchMusicUrl(musicInfo, true);
+            musicInfo.setDownUrl(null);
+            String url = fetchMusicUrl(musicInfo, request);
             if (StringUtil.notEmpty(url)) musicInfo.setDownUrl(url);
-            else fillAvailableMusicUrl(musicInfo, true);
+            else fillAvailableMusicUrl(musicInfo, request);
             String realUrl = musicInfo.getDownUrl();
             // 未找到任何链接，跳出
             if (StringUtil.isEmpty(realUrl)) return;
-            if (realUrl.contains(".mp3") || realUrl.contains(".wav")) musicInfo.setDownFormat(Format.MP3);
-            else if (realUrl.contains(".flac")) musicInfo.setDownFormat(Format.FLAC);
-            else if (realUrl.contains(".m4a")) musicInfo.setDownFormat(Format.M4A);
+            String format = Format.audioSuffix(realUrl);
+            if (format != null) musicInfo.setDownFormat(format);
             // 更新音质
-            musicInfo.setDownQuality(AudioQuality.downQuality);
+            musicInfo.setDownQuality(request.quality);
         } else {
             // 歌曲信息是完整的且音质与设置的音质相同
-            if (musicInfo.hasPlayUrl() && musicInfo.isPlayQualityMatch()) return;
+            if (musicInfo.hasPlayUrl() && musicInfo.isPlayQualityMatch(request.quality)) return;
             musicInfo.setPlayUrl(null);
             // 若无链接，直接换源
-            String url = fetchMusicUrl(musicInfo, false);
+            String url = fetchMusicUrl(musicInfo, request);
             if (StringUtil.notEmpty(url)) musicInfo.setPlayUrl(url);
-            else fillAvailableMusicUrl(musicInfo, false);
+            else fillAvailableMusicUrl(musicInfo, request);
             String realUrl = musicInfo.getPlayUrl();
             // 未找到任何链接，跳出
             if (StringUtil.isEmpty(realUrl)) return;
-            if (realUrl.contains(".mp3") || realUrl.contains(".wav")) musicInfo.setPlayFormat(Format.MP3);
-            else if (realUrl.contains(".flac")) musicInfo.setPlayFormat(Format.FLAC);
-            else if (realUrl.contains(".m4a")) musicInfo.setPlayFormat(Format.M4A);
+            String format = Format.audioSuffix(realUrl);
+            if (format != null) musicInfo.setPlayFormat(format);
             // 更新音质
-            musicInfo.setPlayQuality(AudioQuality.preferredPlaybackQuality());
+            musicInfo.setPlayQuality(request.quality);
         }
     }
 
@@ -72,11 +77,13 @@ public class MusicUrlReq {
      * 根据歌曲 id 获取歌曲地址
      */
     public String fetchMusicUrl(NetMusicInfo musicInfo, boolean forDownload) {
-        if (forDownload) return fetchMusicUrl(musicInfo, AudioQuality.downQuality);
-        int preferred = AudioQuality.preferredPlaybackQuality();
-        String url = fetchMusicUrl(musicInfo, preferred);
-        if (StringUtil.isEmpty(url) && preferred != AudioQuality.playQuality)
-            url = fetchMusicUrl(musicInfo, AudioQuality.playQuality);
+        return fetchMusicUrl(musicInfo, AudioQuality.request(forDownload));
+    }
+
+    private String fetchMusicUrl(NetMusicInfo musicInfo, MediaRequest request) {
+        String url = fetchMusicUrl(musicInfo, request.quality);
+        if (StringUtil.isEmpty(url) && request.quality != request.fallback)
+            url = fetchMusicUrl(musicInfo, request.fallback);
         return url;
     }
 
@@ -121,27 +128,27 @@ public class MusicUrlReq {
     /**
      * 从匹配的歌曲中查找可用音源
      */
-    private void fillAvailableMusicUrl(NetMusicInfo musicInfo, boolean forDownload) {
+    private void fillAvailableMusicUrl(NetMusicInfo musicInfo, MediaRequest request) {
         MusicSourceMatcher matcher = new MusicSourceMatcher(musicInfo);
         Set<String> attemptedTracks = new HashSet<>();
         String keywords = musicInfo.toKeywords();
-        if (tryFillAvailableMusicUrl(musicInfo, forDownload, matcher, keywords, attemptedTracks)) return;
+        if (tryFillAvailableMusicUrl(musicInfo, request, matcher, keywords, attemptedTracks)) return;
         String alternative = matcher.getAlternativeSearchKeywords();
         if (!keywords.equals(alternative))
-            tryFillAvailableMusicUrl(musicInfo, forDownload, matcher, alternative, attemptedTracks);
+            tryFillAvailableMusicUrl(musicInfo, request, matcher, alternative, attemptedTracks);
     }
 
     // 按匹配顺序取链，补搜时跳过已经尝试过的音源
-    private boolean tryFillAvailableMusicUrl(NetMusicInfo musicInfo, boolean forDownload, MusicSourceMatcher matcher,
+    private boolean tryFillAvailableMusicUrl(NetMusicInfo musicInfo, MediaRequest request, MusicSourceMatcher matcher,
                                              String keywords, Set<String> attemptedTracks) {
         CommonResult<NetMusicInfo> result = MusicSearchReq.getInstance().searchMusic(NetResourceSource.ALL, MusicSearchType.NORMAL,
-                I18n.getText("defaultTag"), keywords, 1, 20);
+                I18n.getText("filter.defaultTag"), keywords, 1, 20);
         for (MusicCandidate candidate : rankCandidates(matcher, result.data, musicInfo.hasDuration())) {
             NetMusicInfo info = candidate.musicInfo;
             if (!attemptedTracks.add(info.getSource() + ":" + info.getId())) continue;
-            String url = fetchMusicUrl(info, forDownload);
+            String url = fetchMusicUrl(info, request);
             if (StringUtil.isEmpty(url)) continue;
-            if (forDownload) musicInfo.setDownUrl(url);
+            if (request.download()) musicInfo.setDownUrl(url);
             else musicInfo.setPlayUrl(url);
             if (!musicInfo.hasDuration()) {
                 if (!info.hasDuration()) tryLoadCandidateDuration(info);

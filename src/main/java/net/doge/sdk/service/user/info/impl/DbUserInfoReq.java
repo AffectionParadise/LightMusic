@@ -1,13 +1,13 @@
 package net.doge.sdk.service.user.info.impl;
 
-import net.doge.sdk.common.concurrent.SdkTasks;
-import net.doge.catalog.source.NetResourceSource;
 import net.doge.catalog.model.NetUserInfo;
 import net.doge.catalog.query.CommonResult;
+import net.doge.catalog.source.NetResourceSource;
+import net.doge.infra.http.HttpRequest;
+import net.doge.sdk.common.concurrent.SdkTasks;
 import net.doge.sdk.util.SdkUtil;
 import net.doge.util.core.RegexUtil;
 import net.doge.util.core.StringUtil;
-import net.doge.infra.http.HttpRequest;
 import net.doge.util.core.text.HtmlUtil;
 import net.doge.util.core.time.TimeUtil;
 import org.jsoup.Jsoup;
@@ -20,14 +20,15 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class DbUserInfoReq {
-    private static DbUserInfoReq instance;
+    private static final class Holder {
+        static final DbUserInfoReq INSTANCE = new DbUserInfoReq();
+    }
 
     private DbUserInfoReq() {
     }
 
     public static DbUserInfoReq getInstance() {
-        if (instance == null) instance = new DbUserInfoReq();
-        return instance;
+        return Holder.INSTANCE;
     }
 
     // 用户信息 API (豆瓣)

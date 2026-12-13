@@ -18,14 +18,15 @@ import java.util.List;
 import java.util.Map;
 
 public class NcNewRadioReq {
-    private static NcNewRadioReq instance;
+    private static final class Holder {
+        static final NcNewRadioReq INSTANCE = new NcNewRadioReq();
+    }
 
     private NcNewRadioReq() {
     }
 
     public static NcNewRadioReq getInstance() {
-        if (instance == null) instance = new NcNewRadioReq();
-        return instance;
+        return Holder.INSTANCE;
     }
 
     // 新晋电台 API (网易云)

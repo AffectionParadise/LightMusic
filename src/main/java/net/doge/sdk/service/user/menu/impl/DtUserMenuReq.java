@@ -2,13 +2,13 @@ package net.doge.sdk.service.user.menu.impl;
 
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
-import net.doge.sdk.common.concurrent.SdkTasks;
-import net.doge.catalog.source.NetResourceSource;
 import net.doge.catalog.model.NetAlbumInfo;
 import net.doge.catalog.model.NetUserInfo;
 import net.doge.catalog.query.CommonResult;
-import net.doge.sdk.util.SdkUtil;
+import net.doge.catalog.source.NetResourceSource;
 import net.doge.infra.http.HttpRequest;
+import net.doge.sdk.common.concurrent.SdkTasks;
+import net.doge.sdk.util.SdkUtil;
 import net.doge.util.core.time.TimeUtil;
 
 import java.awt.image.BufferedImage;
@@ -18,14 +18,15 @@ import java.util.List;
 import java.util.Map;
 
 public class DtUserMenuReq {
-    private static DtUserMenuReq instance;
+    private static final class Holder {
+        static final DtUserMenuReq INSTANCE = new DtUserMenuReq();
+    }
 
     private DtUserMenuReq() {
     }
 
     public static DtUserMenuReq getInstance() {
-        if (instance == null) instance = new DtUserMenuReq();
-        return instance;
+        return Holder.INSTANCE;
     }
 
     // 用户专辑 API (堆糖)
@@ -78,7 +79,7 @@ public class DtUserMenuReq {
             albumInfo.setCoverImgThumbUrl(coverImgThumbUrl);
             albumInfo.setPublishTime(publishTime);
             albumInfo.setSongNum(songNum);
-            SdkTasks.loadImage(() -> {
+            SdkTasks.loadImage(albumInfo, () -> {
                 BufferedImage coverImgThumb = SdkUtil.extractCover(coverImgThumbUrl);
                 albumInfo.setCoverImgThumb(coverImgThumb);
             });
@@ -128,7 +129,7 @@ public class DtUserMenuReq {
             userInfo.setFollow(follow);
             userInfo.setFan(fan);
 
-            SdkTasks.loadImage(() -> {
+            SdkTasks.loadImage(userInfo, () -> {
                 BufferedImage avatarThumb = SdkUtil.extractCover(avatarThumbUrl);
                 userInfo.setAvatarThumb(avatarThumb);
             });
@@ -179,7 +180,7 @@ public class DtUserMenuReq {
             userInfo.setFollow(follow);
             userInfo.setFan(fan);
 
-            SdkTasks.loadImage(() -> {
+            SdkTasks.loadImage(userInfo, () -> {
                 BufferedImage avatarThumb = SdkUtil.extractCover(avatarThumbUrl);
                 userInfo.setAvatarThumb(avatarThumb);
             });

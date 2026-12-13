@@ -16,14 +16,15 @@ import java.util.List;
 import java.util.Map;
 
 public class KgRankFetchReq {
-    private static KgRankFetchReq instance;
+    private static final class Holder {
+        static final KgRankFetchReq INSTANCE = new KgRankFetchReq();
+    }
 
     private KgRankFetchReq() {
     }
 
     public static KgRankFetchReq getInstance() {
-        if (instance == null) instance = new KgRankFetchReq();
-        return instance;
+        return Holder.INSTANCE;
     }
 
     // 获取榜单 API (酷狗)

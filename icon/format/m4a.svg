@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="36" height="20" viewBox="0 0 36 20">
+    <title>M4A</title>
+    <rect x=".5" y=".5" width="35" height="19" rx="4.5" stroke="#78879D" fill="#1A2333" fill-opacity=".76"/>
+    <g fill="none" stroke="#D3DDEB" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round">
+        <path transform="translate(4.75 5)" d="M0 10V0L3.25 5.7 6.5 0V10"/>
+        <path transform="translate(14.75 5)" d="M4.9 10V0L0 7H6.7"/>
+        <path transform="translate(24.75 5)" d="M0 10 3.25 0 6.5 10M1.1 6.9H5.4"/>
+    </g>
+</svg>

@@ -2,22 +2,23 @@ package net.doge.sdk.service.music.tag.impl.newsongtag;
 
 import net.doge.catalog.tag.TagModule;
 import net.doge.catalog.tag.TagTable;
-import net.doge.util.core.RegexUtil;
 import net.doge.infra.http.HttpRequest;
+import net.doge.util.core.RegexUtil;
 import org.jsoup.Jsoup;
 import org.jsoup.nodes.Document;
 import org.jsoup.nodes.Element;
 import org.jsoup.select.Elements;
 
 public class FsNewSongTagReq {
-    private static FsNewSongTagReq instance;
+    private static final class Holder {
+        static final FsNewSongTagReq INSTANCE = new FsNewSongTagReq();
+    }
 
     private FsNewSongTagReq() {
     }
 
     public static FsNewSongTagReq getInstance() {
-        if (instance == null) instance = new FsNewSongTagReq();
-        return instance;
+        return Holder.INSTANCE;
     }
 
     // 歌曲标签 API (5sing)

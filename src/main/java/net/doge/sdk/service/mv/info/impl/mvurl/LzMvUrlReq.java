@@ -9,14 +9,15 @@ import org.jsoup.nodes.Document;
 import org.jsoup.select.Elements;
 
 public class LzMvUrlReq {
-    private static LzMvUrlReq instance;
+    private static final class Holder {
+        static final LzMvUrlReq INSTANCE = new LzMvUrlReq();
+    }
 
     private LzMvUrlReq() {
     }
 
     public static LzMvUrlReq getInstance() {
-        if (instance == null) instance = new LzMvUrlReq();
-        return instance;
+        return Holder.INSTANCE;
     }
 
     // 视频链接获取 API (李志)

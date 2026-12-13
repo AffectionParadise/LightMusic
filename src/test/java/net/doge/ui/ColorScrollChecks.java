@@ -45,6 +45,31 @@ public final class ColorScrollChecks {
         settle();
         SwingUtilities.invokeAndWait(() -> {
             require(pane.getVBarValue() == 0, "cancel on page change");
+            pane.getViewport().getView().setPreferredSize(new Dimension(scale(3000), scale(3000)));
+            pane.doLayout();
+            pane.getViewport().doLayout();
+            for (int i = 0; i < 10; i++) wheel(.025, MouseEvent.SHIFT_DOWN_MASK);
+            wheel(1);
+            pane.getVBar().setValueIsAdjusting(true);
+            pane.getVBar().setValue(50);
+            pane.getVBar().setValueIsAdjusting(false);
+        });
+        settle();
+        SwingUtilities.invokeAndWait(() -> {
+            require(pane.getHorizontalScrollBar().getValue() == Math.round(step * .25), "precise horizontal wheel");
+            require(pane.getVBarValue() == 50, "thumb drag interrupted inertia");
+            pane.scrollToTop();
+            JScrollBar bar = pane.getVBar();
+            bar.doLayout();
+            for (int event : new int[]{MouseEvent.MOUSE_PRESSED, MouseEvent.MOUSE_RELEASED})
+                bar.dispatchEvent(new MouseEvent(bar, event, System.currentTimeMillis(), 0, 3, bar.getHeight() - 4,
+                        1, false, MouseEvent.BUTTON1));
+            require(bar.getValue() == 0, "track click jumped");
+        });
+        settle();
+        SwingUtilities.invokeAndWait(() -> {
+            require(pane.getVBarValue() == pane.getVBar().getBlockIncrement(1), "track click did not settle");
+            pane.scrollToTop();
             ThemeManager.reduceMotion = true;
             wheel(1);
             require(pane.getVBarValue() == step, "instant scroll");
@@ -63,7 +88,11 @@ public final class ColorScrollChecks {
     }
 
     private static void wheel(double rotation) {
-        pane.dispatchEvent(new MouseWheelEvent(pane, MouseEvent.MOUSE_WHEEL, System.currentTimeMillis(), 0,
+        wheel(rotation, 0);
+    }
+
+    private static void wheel(double rotation, int modifiers) {
+        pane.dispatchEvent(new MouseWheelEvent(pane, MouseEvent.MOUSE_WHEEL, System.currentTimeMillis(), modifiers,
                 10, 10, 10, 10, 0, false, MouseWheelEvent.WHEEL_UNIT_SCROLL, 3, (int) Math.signum(rotation), rotation));
     }
 

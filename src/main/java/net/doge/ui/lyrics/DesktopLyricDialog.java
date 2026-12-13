@@ -1,25 +1,24 @@
 package net.doge.ui.lyrics;
 
-import net.doge.ui.theme.ThemeIcon;
-
 import lombok.Getter;
 import net.doge.i18n.I18n;
-import net.doge.ui.theme.Colors;
-import net.doge.ui.typography.Fonts;
-import net.doge.ui.core.IconSizes;
-import net.doge.ui.theme.ThemeManager;
+import net.doge.infra.image.GraphicsUtil;
+import net.doge.infra.image.ScaleUtil;
 import net.doge.lyrics.Statement;
-import net.doge.ui.theme.Theme;
-import net.doge.ui.shell.MainFrame;
+import net.doge.ui.core.IconSizes;
+import net.doge.ui.core.SwingUtil;
 import net.doge.ui.core.layout.HDFlowLayout;
+import net.doge.ui.shell.MainFrame;
+import net.doge.ui.theme.Colors;
+import net.doge.ui.theme.Theme;
+import net.doge.ui.theme.ThemeIcon;
+import net.doge.ui.theme.ThemeManager;
+import net.doge.ui.typography.Fonts;
 import net.doge.ui.widget.border.HDEmptyBorder;
 import net.doge.ui.widget.button.CustomButton;
 import net.doge.ui.widget.dialog.base.BaseDialog;
 import net.doge.ui.widget.label.CustomLabel;
 import net.doge.ui.widget.panel.CustomPanel;
-import net.doge.infra.image.GraphicsUtil;
-import net.doge.infra.image.ScaleUtil;
-import net.doge.ui.core.SwingUtil;
 
 import javax.swing.*;
 import java.awt.*;
@@ -113,9 +112,8 @@ public class DesktopLyricDialog extends BaseDialog {
             highlightLyric = new HighlightLyric(tempLabel, stmt, foreColor, bgColor, ratio, true, width, true);
         else highlightLyric.setRatio(ratio);
         rendered = true;
-        lyricLabel.setIcon(highlightLyric.getImgIcon());
-        // Icon 对象可能不变，一定要手动重绘刷新！
-        mainPanel.repaint();
+        if (lyricLabel.getIcon() != highlightLyric.getImgIcon()) lyricLabel.setIcon(highlightLyric.getImgIcon());
+        else lyricLabel.repaint();
     }
 
     // 更新大小
@@ -138,7 +136,7 @@ public class DesktopLyricDialog extends BaseDialog {
         Theme theme = ThemeManager.displayed();
         foreColor = theme.getHighlightColor();
 
-        setTitle(I18n.getText("desktopLyricTitle"));
+        setTitle(I18n.getText("lyrics.desktop.title"));
         // 将桌面歌词窗口设置为固定大小与固定位置
         updateSize();
         updateLocation();
@@ -203,7 +201,7 @@ public class DesktopLyricDialog extends BaseDialog {
     public void updateOnTop() {
         boolean desktopLyricOnTop = f.desktopLyricOnTop;
         onTop.setIcon(desktopLyricOnTop ? cancelOnTopIcon : onTopIcon);
-        onTop.setToolTipText(desktopLyricOnTop ? I18n.getText("cancelOnTopTip") : I18n.getText("onTopTip"));
+        onTop.setToolTipText(desktopLyricOnTop ? I18n.getText("lyrics.desktop.cancelOnTop") : I18n.getText("lyrics.desktop.onTop"));
         setAlwaysOnTop(desktopLyricOnTop);
     }
 
@@ -298,30 +296,30 @@ public class DesktopLyricDialog extends BaseDialog {
             }
         });
 
-        lock.setToolTipText(I18n.getText("lockTip"));
+        lock.setToolTipText(I18n.getText("lyrics.desktop.lock"));
         lock.addActionListener(e -> {
             f.desktopLyricLocked = !f.desktopLyricLocked;
             updateLock();
         });
-        restore.setToolTipText(I18n.getText("restoreTip"));
+        restore.setToolTipText(I18n.getText("lyrics.desktop.restore"));
         restore.addActionListener(e -> {
             f.desktopLyricX = f.desktopLyricY = -1;
             setLocation(dx, dy);
             setPaneViewVisible(false);
         });
-        descendTrans.setToolTipText(I18n.getText("descendTransTip"));
+        descendTrans.setToolTipText(I18n.getText("lyrics.desktop.decreaseOpacity"));
         descendTrans.addActionListener(e -> lyricLabel.decreaseAlpha());
-        ascendTrans.setToolTipText(I18n.getText("ascendTransTip"));
+        ascendTrans.setToolTipText(I18n.getText("lyrics.desktop.increaseOpacity"));
         ascendTrans.addActionListener(e -> lyricLabel.increaseAlpha());
-        decreaseFont.setToolTipText(I18n.getText("decreaseFontTip"));
+        decreaseFont.setToolTipText(I18n.getText("lyrics.desktop.decreaseFont"));
         decreaseFont.addActionListener(e -> decreaseFont());
-        increaseFont.setToolTipText(I18n.getText("increaseFontTip"));
+        increaseFont.setToolTipText(I18n.getText("lyrics.desktop.increaseFont"));
         increaseFont.addActionListener(e -> increaseFont());
         onTop.addActionListener(e -> {
             setAlwaysOnTop(f.desktopLyricOnTop = !f.desktopLyricOnTop);
             updateOnTop();
         });
-        close.setToolTipText(I18n.getText("closeTip"));
+        close.setToolTipText(I18n.getText("lyrics.desktop.close"));
         close.addActionListener(e -> {
             f.desktopLyricButton.doClick();
         });

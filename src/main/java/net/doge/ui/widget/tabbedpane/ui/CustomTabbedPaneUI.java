@@ -1,5 +1,7 @@
 package net.doge.ui.widget.tabbedpane.ui;
 
+import net.doge.ui.widget.tabbedpane.CustomTabbedPane;
+
 import javax.swing.*;
 import javax.swing.plaf.basic.BasicTabbedPaneUI;
 import java.awt.*;
@@ -11,7 +13,17 @@ import java.awt.*;
  */
 public class CustomTabbedPaneUI extends BasicTabbedPaneUI {
     // 隐藏标签头时，在对应的导航方向上收起它占用的位置
+    private boolean stripHidden() {
+        return tabPane instanceof CustomTabbedPane && !((CustomTabbedPane) tabPane).isTabStripVisible();
+    }
+
+    @Override
+    protected int calculateTabAreaHeight(int placement, int runs, int height) {
+        return stripHidden() ? 0 : super.calculateTabAreaHeight(placement, runs, height);
+    }
+
     private boolean isHiddenTab(int index) {
+        if (stripHidden()) return true;
         if (index < 0) return false;
         Component header = tabPane.getTabComponentAt(index);
         return header != null && !header.isVisible();

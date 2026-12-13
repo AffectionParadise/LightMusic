@@ -1,11 +1,10 @@
 package net.doge.playback.engine.gstreamer;
 
+import com.sun.jna.Library;
 import net.doge.playback.audio.AudioEffectSettings;
 import net.doge.playback.audio.EqualizerResponse;
-import net.doge.playback.engine.AudioOutputSettings;
-
-import com.sun.jna.Library;
 import net.doge.playback.audio.SpectrumConstants;
+import net.doge.playback.engine.AudioOutputSettings;
 import org.freedesktop.gstreamer.*;
 import org.freedesktop.gstreamer.event.EOSEvent;
 import org.freedesktop.gstreamer.event.Event;
@@ -149,27 +148,27 @@ final class AudioFilter implements AutoCloseable {
     Map<String, GstDiagnostics.EffectState> processingState(double appliedSpeed) {
         Map<String, GstDiagnostics.EffectState> result = new LinkedHashMap<>();
         boolean speedChanged = Double.isFinite(appliedSpeed) && appliedSpeed != 1;
-        result.put("diagnosticsTempo", state(true, tempo.selected == 1 && speedChanged));
-        result.put("effectsTape", state(true, tape && speedChanged));
+        result.put("diagnostics.tempo", state(true, tempo.selected == 1 && speedChanged));
+        result.put("effects.tape", state(true, tape && speedChanged));
         boolean processing = effects.selected == 1;
-        result.put("diagnosticsEffectsRoute", state(true, processing));
-        result.put("effectsPitch", routeState(pitch, processing));
-        result.put("effectsReplayGain", routeState(replayGain, processing));
-        result.put("effectsStereo", routeState(stereo, processing));
-        result.put("effectsMono", routeState(mono, processing));
-        result.put("diagnosticsEqualizer10", transformState("graphic", processing));
-        result.put("diagnosticsEqualizerParametric", transformState("parametric", processing));
-        result.put("effectsBalance", transformState("panorama", processing));
-        result.put("effectsKaraoke", transformState("karaoke", processing));
-        result.put("effectsEchoGroup", transformState("echo", processing));
+        result.put("diagnostics.effectsRoute", state(true, processing));
+        result.put("effects.pitch", routeState(pitch, processing));
+        result.put("effects.replayGain", routeState(replayGain, processing));
+        result.put("effects.stereo", routeState(stereo, processing));
+        result.put("effects.mono", routeState(mono, processing));
+        result.put("diagnostics.equalizer10", transformState("graphic", processing));
+        result.put("diagnostics.equalizerParametric", transformState("parametric", processing));
+        result.put("effects.balance", transformState("panorama", processing));
+        result.put("effects.karaoke", transformState("karaoke", processing));
+        result.put("effects.echoGroup", transformState("echo", processing));
         GstDiagnostics.EffectState room = transformState("reverb", processing);
-        result.put("effectsReverbGroup", room == ACTIVE ? room : transformState("earlyReflection", processing));
-        result.put("effectsHighPass", transformState("highPass", processing));
-        result.put("effectsLowPass", transformState("lowPass", processing));
-        result.put("effectsFir", transformState("fir", processing));
-        result.put("effectsCompressor", transformState("compressor", processing));
+        result.put("effects.reverbGroup", room == ACTIVE ? room : transformState("earlyReflection", processing));
+        result.put("effects.highPass", transformState("highPass", processing));
+        result.put("effects.lowPass", transformState("lowPass", processing));
+        result.put("effects.fir", transformState("fir", processing));
+        result.put("effects.compressor", transformState("compressor", processing));
         Element limiter = element("limiter");
-        result.put("effectsLimiter", state(limiter != null, processing && limiter != null && Boolean.TRUE.equals(limiter.get("enabled"))));
+        result.put("effects.limiter", state(limiter != null, processing && limiter != null && Boolean.TRUE.equals(limiter.get("enabled"))));
         return result;
     }
 

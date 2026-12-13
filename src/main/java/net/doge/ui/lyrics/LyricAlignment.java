@@ -17,8 +17,8 @@ public class LyricAlignment {
             SwingConstants.RIGHT
     };
     public static final String[] NAMES = I18n.options(() -> new String[]{
-            I18n.getText("left"),
-            I18n.getText("center"),
-            I18n.getText("right")
+            I18n.getText("settings.left"),
+            I18n.getText("settings.center"),
+            I18n.getText("settings.right")
     });
 }

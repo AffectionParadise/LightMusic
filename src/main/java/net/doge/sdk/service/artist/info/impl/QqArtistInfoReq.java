@@ -2,29 +2,30 @@ package net.doge.sdk.service.artist.info.impl;
 
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
-import net.doge.sdk.common.concurrent.SdkTasks;
-import net.doge.playback.AudioQuality;
-import net.doge.catalog.source.NetResourceSource;
 import net.doge.catalog.model.NetArtistInfo;
 import net.doge.catalog.model.NetMusicInfo;
-import net.doge.sdk.common.SdkCommon;
 import net.doge.catalog.query.CommonResult;
-import net.doge.sdk.util.SdkUtil;
+import net.doge.catalog.source.NetResourceSource;
 import net.doge.infra.http.HttpRequest;
+import net.doge.playback.AudioQuality;
+import net.doge.sdk.common.SdkCommon;
+import net.doge.sdk.common.concurrent.SdkTasks;
+import net.doge.sdk.util.SdkUtil;
 
 import java.awt.image.BufferedImage;
 import java.util.ArrayList;
 import java.util.List;
 
 public class QqArtistInfoReq {
-    private static QqArtistInfoReq instance;
+    private static final class Holder {
+        static final QqArtistInfoReq INSTANCE = new QqArtistInfoReq();
+    }
 
     private QqArtistInfoReq() {
     }
 
     public static QqArtistInfoReq getInstance() {
-        if (instance == null) instance = new QqArtistInfoReq();
-        return instance;
+        return Holder.INSTANCE;
     }
 
     // 歌手信息 API (QQ)

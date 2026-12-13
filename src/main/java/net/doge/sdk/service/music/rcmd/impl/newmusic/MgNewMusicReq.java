@@ -2,11 +2,11 @@ package net.doge.sdk.service.music.rcmd.impl.newmusic;
 
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
-import net.doge.playback.AudioQuality;
-import net.doge.catalog.source.NetResourceSource;
 import net.doge.catalog.model.NetMusicInfo;
 import net.doge.catalog.query.CommonResult;
+import net.doge.catalog.source.NetResourceSource;
 import net.doge.infra.http.HttpRequest;
+import net.doge.playback.AudioQuality;
 import net.doge.util.core.json.JsonUtil;
 
 import java.util.ArrayList;
@@ -15,14 +15,15 @@ import java.util.List;
 import java.util.Map;
 
 public class MgNewMusicReq {
-    private static MgNewMusicReq instance;
+    private static final class Holder {
+        static final MgNewMusicReq INSTANCE = new MgNewMusicReq();
+    }
 
     private MgNewMusicReq() {
     }
 
     public static MgNewMusicReq getInstance() {
-        if (instance == null) instance = new MgNewMusicReq();
-        return instance;
+        return Holder.INSTANCE;
     }
 
     // 推荐新歌 API (咪咕)

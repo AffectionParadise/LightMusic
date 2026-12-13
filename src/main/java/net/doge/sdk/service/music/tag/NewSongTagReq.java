@@ -7,14 +7,15 @@ import net.doge.sdk.service.music.tag.impl.newsongtag.KgNewSongTagReq;
 import net.doge.sdk.service.music.tag.impl.newsongtag.NcNewSongTagReq;
 
 public class NewSongTagReq {
-    private static NewSongTagReq instance;
+    private static final class Holder {
+        static final NewSongTagReq INSTANCE = new NewSongTagReq();
+    }
 
     private NewSongTagReq() {
     }
 
     public static NewSongTagReq getInstance() {
-        if (instance == null) instance = new NewSongTagReq();
-        return instance;
+        return Holder.INSTANCE;
     }
 
     /**

@@ -9,6 +9,9 @@ import java.awt.image.BufferedImage;
 public interface PlaybackEnvironment {
     PlaybackPreferences getPlaybackPreferences();
 
+    // 视频使用设备原始偏好，音乐可因交叉淡化单独切换到共享模式。
+    AudioOutputSettings getAudioOutputSettings();
+
     AudioOutputSettings getMusicOutputSettings();
 
     MediaNetworkSettings getMediaNetworkSettings();

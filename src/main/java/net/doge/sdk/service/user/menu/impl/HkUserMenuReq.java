@@ -2,15 +2,15 @@ package net.doge.sdk.service.user.menu.impl;
 
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
-import net.doge.sdk.common.concurrent.SdkTasks;
-import net.doge.catalog.source.NetResourceSource;
 import net.doge.catalog.model.NetMvInfo;
 import net.doge.catalog.model.NetUserInfo;
-import net.doge.sdk.common.SdkCommon;
 import net.doge.catalog.query.CommonResult;
-import net.doge.sdk.common.concurrent.MultiCommonResultCallableExecutor;
-import net.doge.sdk.util.SdkUtil;
+import net.doge.catalog.source.NetResourceSource;
 import net.doge.infra.http.HttpRequest;
+import net.doge.sdk.common.SdkCommon;
+import net.doge.sdk.common.concurrent.MultiCommonResultCallableExecutor;
+import net.doge.sdk.common.concurrent.SdkTasks;
+import net.doge.sdk.util.SdkUtil;
 import net.doge.util.media.DurationUtil;
 
 import java.awt.image.BufferedImage;
@@ -21,14 +21,15 @@ import java.util.Map;
 import java.util.concurrent.Callable;
 
 public class HkUserMenuReq {
-    private static HkUserMenuReq instance;
+    private static final class Holder {
+        static final HkUserMenuReq INSTANCE = new HkUserMenuReq();
+    }
 
     private HkUserMenuReq() {
     }
 
     public static HkUserMenuReq getInstance() {
-        if (instance == null) instance = new HkUserMenuReq();
-        return instance;
+        return Holder.INSTANCE;
     }
 
     // 用户视频 API (好看)
@@ -82,7 +83,7 @@ public class HkUserMenuReq {
                 mvInfo.setPlayCount(playCount);
                 mvInfo.setDuration(duration);
                 mvInfo.setPubTime(pubTime);
-                SdkTasks.loadImage(() -> {
+                SdkTasks.loadImage(mvInfo, () -> {
                     BufferedImage coverImgThumb = SdkUtil.extractMvCover(coverImgUrl);
                     mvInfo.setCoverImgThumb(coverImgThumb);
                 });
@@ -131,7 +132,7 @@ public class HkUserMenuReq {
                 mvInfo.setPlayCount(playCount);
                 mvInfo.setDuration(duration);
                 mvInfo.setPubTime(pubTime);
-                SdkTasks.loadImage(() -> {
+                SdkTasks.loadImage(mvInfo, () -> {
                     BufferedImage coverImgThumb = SdkUtil.extractMvCover(coverImgUrl);
                     mvInfo.setCoverImgThumb(coverImgThumb);
                 });

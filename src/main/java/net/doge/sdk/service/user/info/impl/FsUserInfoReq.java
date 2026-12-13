@@ -1,15 +1,15 @@
 package net.doge.sdk.service.user.info.impl;
 
-import net.doge.sdk.common.concurrent.SdkTasks;
-import net.doge.catalog.source.NetResourceSource;
 import net.doge.catalog.model.NetMusicInfo;
 import net.doge.catalog.model.NetUserInfo;
 import net.doge.catalog.query.CommonResult;
+import net.doge.catalog.source.NetResourceSource;
+import net.doge.infra.http.HttpRequest;
 import net.doge.sdk.common.concurrent.MultiCommonResultCallableExecutor;
+import net.doge.sdk.common.concurrent.SdkTasks;
 import net.doge.sdk.util.SdkUtil;
 import net.doge.util.core.RegexUtil;
 import net.doge.util.core.StringUtil;
-import net.doge.infra.http.HttpRequest;
 import org.jsoup.Jsoup;
 import org.jsoup.nodes.Document;
 import org.jsoup.nodes.Element;
@@ -21,14 +21,15 @@ import java.util.List;
 import java.util.concurrent.Callable;
 
 public class FsUserInfoReq {
-    private static FsUserInfoReq instance;
+    private static final class Holder {
+        static final FsUserInfoReq INSTANCE = new FsUserInfoReq();
+    }
 
     private FsUserInfoReq() {
     }
 
     public static FsUserInfoReq getInstance() {
-        if (instance == null) instance = new FsUserInfoReq();
-        return instance;
+        return Holder.INSTANCE;
     }
 
     // 用户信息 API (5sing)

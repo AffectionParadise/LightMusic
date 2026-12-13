@@ -1,8 +1,8 @@
 package net.doge.catalog.model;
 
 import lombok.Data;
-import net.doge.catalog.source.NetResourceSource;
 import net.doge.catalog.model.base.NetResource;
+import net.doge.catalog.source.NetResourceSource;
 import net.doge.util.core.StringUtil;
 
 import java.awt.image.BufferedImage;
@@ -86,6 +86,7 @@ public class NetAlbumInfo implements NetResource {
     }
 
     private void callback() {
+        ArtworkUpdates.publish(this);
         if (invokeLater == null) return;
         invokeLater.run();
         // 调用后丢弃

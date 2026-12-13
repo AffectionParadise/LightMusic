@@ -1,11 +1,11 @@
 package net.doge.sdk.service.music.info.impl.musicinfo;
 
 import com.alibaba.fastjson2.JSONObject;
-import net.doge.sdk.common.concurrent.SdkTasks;
 import net.doge.catalog.model.NetMusicInfo;
-import net.doge.sdk.common.concurrent.MultiRunnableExecutor;
-import net.doge.sdk.util.SdkUtil;
 import net.doge.infra.http.HttpRequest;
+import net.doge.sdk.common.concurrent.MultiRunnableExecutor;
+import net.doge.sdk.common.concurrent.SdkTasks;
+import net.doge.sdk.util.SdkUtil;
 import net.doge.util.core.json.JsonUtil;
 import net.doge.util.media.DurationUtil;
 import org.jsoup.Jsoup;
@@ -19,14 +19,15 @@ import java.util.List;
 import java.util.Map;
 
 public class MeMusicInfoReq {
-    private static MeMusicInfoReq instance;
+    private static final class Holder {
+        static final MeMusicInfoReq INSTANCE = new MeMusicInfoReq();
+    }
 
     private MeMusicInfoReq() {
     }
 
     public static MeMusicInfoReq getInstance() {
-        if (instance == null) instance = new MeMusicInfoReq();
-        return instance;
+        return Holder.INSTANCE;
     }
 
     // 歌曲信息 API (猫耳)

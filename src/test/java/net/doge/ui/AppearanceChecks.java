@@ -1,16 +1,16 @@
 package net.doge.ui;
 
-import net.doge.ui.typography.SwingText;
 import net.doge.i18n.I18n;
-import net.doge.ui.typography.Fonts;
+import net.doge.ui.playback.FloatingPlaybackBar;
 import net.doge.ui.shell.CloseWindowOptions;
+import net.doge.ui.typography.Fonts;
+import net.doge.ui.typography.SwingText;
 import net.doge.ui.widget.combobox.CustomComboBox;
 import net.doge.ui.widget.label.CustomLabel;
 import net.doge.ui.widget.list.CustomList;
 import net.doge.ui.widget.list.ListLayoutMetrics;
 import net.doge.ui.widget.list.renderer.base.ListCellView;
 import net.doge.ui.widget.panel.CustomPanel;
-import net.doge.ui.playback.FloatingPlaybackBar;
 import net.doge.ui.widget.panel.GlobalPanel;
 
 import javax.swing.*;
@@ -37,10 +37,10 @@ public final class AppearanceChecks {
     private static void checkAppearance() {
         int language = I18n.getConfiguredLanguageIndex(), font = Fonts.currFont;
         CustomPanel panel = new CustomPanel();
-        CustomLabel action = new CustomLabel(I18n.getText("save"));
+        CustomLabel action = new CustomLabel(I18n.getText("action.save"));
         String name = new String(action.getText());
         CustomLabel track = new CustomLabel(name);
-        CustomLabel pages = CustomLabel.formatted("paginationMsg", 5, 7);
+        CustomLabel pages = CustomLabel.formatted("page.summary", 5, 7);
         String raw = "音乐 🎶 <3 & singer";
         CustomLabel title = new CustomLabel(SwingText.renderFontFallback(raw, true, true));
         CustomComboBox<String> combo = new CustomComboBox<>();
@@ -59,10 +59,10 @@ public final class AppearanceChecks {
                 I18n.setConfiguredLanguageIndex((language + index) % I18n.getLanguageNames().length);
                 Fonts.setCurrentFont((font + index) % Fonts.NAMES.length);
                 UiAppearance.refresh(previous, panel);
-                require(action.getText().equals(I18n.getText("save")), "Action language");
+                require(action.getText().equals(I18n.getText("action.save")), "Action language");
                 require(action.getFont().equals(Fonts.NORMAL), "Font");
                 require(name.equals(track.getText()), "User text");
-                require(pages.getText().equals(String.format(I18n.getText("paginationMsg"), 5, 7)), "Pagination");
+                require(pages.getText().equals(String.format(I18n.getText("page.summary"), 5, 7)), "Pagination");
                 require(title.getText().equals(SwingText.renderFontFallback(raw, true, true)), "Font fallback");
                 require(combo.getSelectedIndex() == 1 && changes[0] == 0, "Selection");
                 require(CloseWindowOptions.NAMES[1].equals(combo.getSelectedItem()), "Option language");

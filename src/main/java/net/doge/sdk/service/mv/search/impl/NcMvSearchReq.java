@@ -19,14 +19,15 @@ import java.util.List;
 import java.util.Map;
 
 public class NcMvSearchReq {
-    private static NcMvSearchReq instance;
+    private static final class Holder {
+        static final NcMvSearchReq INSTANCE = new NcMvSearchReq();
+    }
 
     private NcMvSearchReq() {
     }
 
     public static NcMvSearchReq getInstance() {
-        if (instance == null) instance = new NcMvSearchReq();
-        return instance;
+        return Holder.INSTANCE;
     }
 
     // 关键词搜索 MV / 视频 API (网易云)
@@ -48,6 +49,7 @@ public class NcMvSearchReq {
         if (JsonUtil.notEmpty(result)) {
             t = result.getIntValue("mvCount");
             JSONArray mvArray = result.getJSONArray("mvs");
+            if (mvArray == null) return CommonResult.create();
             for (int i = 0, len = mvArray.size(); i < len; i++) {
                 JSONObject mvJson = mvArray.getJSONObject(i);
 
@@ -67,7 +69,7 @@ public class NcMvSearchReq {
                 mvInfo.setPlayCount(playCount);
                 mvInfo.setDuration(duration);
                 mvInfo.setCoverImgUrl(coverImgUrl);
-                SdkTasks.loadImage(() -> {
+                SdkTasks.loadImage(mvInfo, () -> {
                     BufferedImage coverImgThumb = SdkUtil.extractMvCover(coverImgUrl);
                     mvInfo.setCoverImgThumb(coverImgThumb);
                 });
@@ -94,6 +96,7 @@ public class NcMvSearchReq {
         if (JsonUtil.notEmpty(result)) {
             t = result.getIntValue("videoCount");
             JSONArray mvArray = result.getJSONArray("videos");
+            if (mvArray == null) return CommonResult.create();
             for (int i = 0, len = mvArray.size(); i < len; i++) {
                 JSONObject mvJson = mvArray.getJSONObject(i);
 
@@ -117,7 +120,7 @@ public class NcMvSearchReq {
                 mvInfo.setDuration(duration);
                 mvInfo.setCoverImgUrl(coverImgUrl);
 
-                SdkTasks.loadImage(() -> {
+                SdkTasks.loadImage(mvInfo, () -> {
                     BufferedImage coverImgThumb = SdkUtil.extractMvCover(coverImgUrl);
                     mvInfo.setCoverImgThumb(coverImgThumb);
                 });

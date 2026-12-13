@@ -9,14 +9,15 @@ import org.jsoup.nodes.Element;
 import org.jsoup.select.Elements;
 
 public class DbNewAlbumTagReq {
-    private static DbNewAlbumTagReq instance;
+    private static final class Holder {
+        static final DbNewAlbumTagReq INSTANCE = new DbNewAlbumTagReq();
+    }
 
     private DbNewAlbumTagReq() {
     }
 
     public static DbNewAlbumTagReq getInstance() {
-        if (instance == null) instance = new DbNewAlbumTagReq();
-        return instance;
+        return Holder.INSTANCE;
     }
 
     // 专辑标签 API (豆瓣)

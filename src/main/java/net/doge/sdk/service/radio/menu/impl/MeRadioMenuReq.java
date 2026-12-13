@@ -2,13 +2,13 @@ package net.doge.sdk.service.radio.menu.impl;
 
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
-import net.doge.sdk.common.concurrent.SdkTasks;
-import net.doge.catalog.source.NetResourceSource;
 import net.doge.catalog.model.NetArtistInfo;
 import net.doge.catalog.model.NetRadioInfo;
 import net.doge.catalog.query.CommonResult;
-import net.doge.sdk.util.SdkUtil;
+import net.doge.catalog.source.NetResourceSource;
 import net.doge.infra.http.HttpRequest;
+import net.doge.sdk.common.concurrent.SdkTasks;
+import net.doge.sdk.util.SdkUtil;
 
 import java.awt.image.BufferedImage;
 import java.util.ArrayList;
@@ -17,14 +17,15 @@ import java.util.List;
 import java.util.Map;
 
 public class MeRadioMenuReq {
-    private static MeRadioMenuReq instance;
+    private static final class Holder {
+        static final MeRadioMenuReq INSTANCE = new MeRadioMenuReq();
+    }
 
     private MeRadioMenuReq() {
     }
 
     public static MeRadioMenuReq getInstance() {
-        if (instance == null) instance = new MeRadioMenuReq();
-        return instance;
+        return Holder.INSTANCE;
     }
 
     // 电台 CV API (猫耳)

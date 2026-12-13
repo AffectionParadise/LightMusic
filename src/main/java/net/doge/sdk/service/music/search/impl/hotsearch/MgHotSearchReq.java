@@ -9,14 +9,15 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class MgHotSearchReq {
-    private static MgHotSearchReq instance;
+    private static final class Holder {
+        static final MgHotSearchReq INSTANCE = new MgHotSearchReq();
+    }
 
     private MgHotSearchReq() {
     }
 
     public static MgHotSearchReq getInstance() {
-        if (instance == null) instance = new MgHotSearchReq();
-        return instance;
+        return Holder.INSTANCE;
     }
 
     // 热搜 API (咪咕)

@@ -2,11 +2,11 @@ package net.doge.sdk.service.album.search.impl;
 
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
-import net.doge.sdk.common.concurrent.SdkTasks;
-import net.doge.catalog.source.NetResourceSource;
 import net.doge.catalog.model.NetAlbumInfo;
-import net.doge.sdk.common.SdkCommon;
 import net.doge.catalog.query.CommonResult;
+import net.doge.catalog.source.NetResourceSource;
+import net.doge.sdk.common.SdkCommon;
+import net.doge.sdk.common.concurrent.SdkTasks;
 import net.doge.sdk.provider.kg.KgReqOptEnum;
 import net.doge.sdk.provider.kg.KgReqOptsBuilder;
 import net.doge.sdk.util.SdkUtil;
@@ -18,14 +18,15 @@ import java.util.Map;
 import java.util.TreeMap;
 
 public class KgAlbumSearchReq {
-    private static KgAlbumSearchReq instance;
+    private static final class Holder {
+        static final KgAlbumSearchReq INSTANCE = new KgAlbumSearchReq();
+    }
 
     private KgAlbumSearchReq() {
     }
 
     public static KgAlbumSearchReq getInstance() {
-        if (instance == null) instance = new KgAlbumSearchReq();
-        return instance;
+        return Holder.INSTANCE;
     }
 
     // 关键词搜索专辑 API (酷狗)
@@ -107,7 +108,7 @@ public class KgAlbumSearchReq {
             albumInfo.setCoverImgThumbUrl(coverImgThumbUrl);
             albumInfo.setPublishTime(publishTime);
             albumInfo.setSongNum(songNum);
-            SdkTasks.loadImage(() -> {
+            SdkTasks.loadImage(albumInfo, () -> {
                 BufferedImage coverImgThumb = SdkUtil.extractCover(coverImgThumbUrl);
                 albumInfo.setCoverImgThumb(coverImgThumb);
             });

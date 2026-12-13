@@ -1,23 +1,24 @@
 package net.doge.sdk.service.mv.menu;
 
-import net.doge.catalog.source.NetResourceSource;
 import net.doge.catalog.model.NetMusicInfo;
 import net.doge.catalog.model.NetMvInfo;
 import net.doge.catalog.query.CommonResult;
+import net.doge.catalog.source.NetResourceSource;
 import net.doge.sdk.service.mv.menu.impl.BiMvMenuReq;
 import net.doge.sdk.service.mv.menu.impl.HkMvMenuReq;
 import net.doge.sdk.service.mv.menu.impl.NcMvMenuReq;
 import net.doge.sdk.service.mv.menu.impl.QqMvMenuReq;
 
 public class MvMenuReq {
-    private static MvMenuReq instance;
+    private static final class Holder {
+        static final MvMenuReq INSTANCE = new MvMenuReq();
+    }
 
     private MvMenuReq() {
     }
 
     public static MvMenuReq getInstance() {
-        if (instance == null) instance = new MvMenuReq();
-        return instance;
+        return Holder.INSTANCE;
     }
 
     /**

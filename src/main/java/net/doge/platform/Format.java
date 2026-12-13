@@ -23,6 +23,23 @@ public class Format {
 
     public static final String[] AUDIO_TYPE_SUPPORTED = {AIF, AIFF, M3U8, M4A, M4V, MP3, MP4, WAV, FLAC, OGG, OPUS, AAC};
 
+    // 只识别路径末尾的真实扩展名，签名参数和片段中的文件名不参与判断。
+    public static String audioSuffix(String address) {
+        if (address == null) return null;
+        int query = address.indexOf('?'), hash = address.indexOf('#');
+        int end = query < 0 ? address.length() : query;
+        if (hash >= 0) end = Math.min(end, hash);
+        int dot = address.lastIndexOf('.', end - 1);
+        if (dot < 0 || end - dot > 5) return null;
+        int scheme = address.indexOf("://");
+        int host = address.startsWith("//") ? 2 : scheme >= 0 && scheme < dot ? scheme + 3 : -1;
+        if (host >= 0 && address.lastIndexOf('/', dot) < host) return null;
+        for (String type : AUDIO_TYPE_SUPPORTED)
+            if (end - dot == type.length() + 1 && address.regionMatches(true, dot + 1, type, 0, type.length()))
+                return type;
+        return null;
+    }
+
     // 歌词文件格式
     public static final String LRC = "lrc";
     public static final String LML = "lml";

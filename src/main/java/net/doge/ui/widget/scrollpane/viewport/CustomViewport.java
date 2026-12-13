@@ -1,9 +1,10 @@
 package net.doge.ui.widget.scrollpane.viewport;
 
 import lombok.Setter;
-import net.doge.ui.widget.base.VerticalEdgeFade;
-import net.doge.ui.widget.textarea.CustomTextArea;
 import net.doge.infra.image.ScaleUtil;
+import net.doge.ui.widget.base.VerticalEdgeFade;
+import net.doge.ui.widget.list.ListLoading;
+import net.doge.ui.widget.textarea.CustomTextArea;
 
 import javax.swing.*;
 import java.awt.*;
@@ -22,6 +23,12 @@ public class CustomViewport extends JViewport {
         setScrollMode(SIMPLE_SCROLL_MODE);
     }
 
+    // 提示显示时子项重绘需经过容器，防止悬停或滚动将提示局部擦除。
+    @Override
+    protected boolean isPaintingOrigin() {
+        return ListLoading.visible(this) || super.isPaintingOrigin();
+    }
+
     @Override
     public void paint(Graphics g) {
         Component view = getView();
@@ -37,6 +44,7 @@ public class CustomViewport extends JViewport {
             bottom = Math.min(bottom, position + getHeight() - area.y - area.height);
         }
         fade.paint(g, getWidth(), getHeight(), top, bottom, super::paint);
+        ListLoading.paint(this, g);
         if (view instanceof CustomTextArea) ((CustomTextArea) view).paintFocusOutline(g, getWidth(), getHeight());
     }
 }

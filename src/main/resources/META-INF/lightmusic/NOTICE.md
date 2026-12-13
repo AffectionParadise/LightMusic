@@ -10,7 +10,7 @@ only. The full text is in the accompanying `LICENSE`. The legacy Apache 2.0 text
 
 ## Media playback
 
-LightMusic uses the GStreamer runtime through the gst1-java-core and gst1-java-swing bindings. The Windows package keeps
+LightMusic uses the GStreamer runtime through the gst1-java-core binding. The Windows package keeps
 the
 native runtime and its plugins in a separate directory. Preserve their upstream notices and corresponding source
 information
@@ -18,7 +18,6 @@ when distributing the runtime.
 
 - [GStreamer licensing and source information](https://gstreamer.freedesktop.org/documentation/frequently-asked-questions/licensing.html)
 - [gst1-java-core source](https://github.com/gstreamer-java/gst1-java-core)
-- [gst1-java-swing source](https://github.com/gstreamer-java/gst1-java-swing)
 
 ## Bundled lyric styles
 

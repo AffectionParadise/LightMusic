@@ -1,16 +1,16 @@
 package net.doge.sdk.service.playlist.rcmd.impl.recommendplaylist;
 
-import net.doge.sdk.common.concurrent.SdkTasks;
-import net.doge.catalog.source.NetResourceSource;
-import net.doge.catalog.tag.TagModule;
-import net.doge.catalog.tag.Tags;
-import net.doge.catalog.tag.TagTable;
 import net.doge.catalog.model.NetPlaylistInfo;
 import net.doge.catalog.query.CommonResult;
+import net.doge.catalog.source.NetResourceSource;
+import net.doge.catalog.tag.TagModule;
+import net.doge.catalog.tag.TagTable;
+import net.doge.catalog.tag.Tags;
+import net.doge.infra.http.HttpRequest;
+import net.doge.sdk.common.concurrent.SdkTasks;
 import net.doge.sdk.util.SdkUtil;
 import net.doge.util.core.RegexUtil;
 import net.doge.util.core.StringUtil;
-import net.doge.infra.http.HttpRequest;
 import org.jsoup.Jsoup;
 import org.jsoup.nodes.Document;
 import org.jsoup.nodes.Element;
@@ -23,14 +23,15 @@ import java.util.List;
 import java.util.Map;
 
 public class FsRecommendPlaylistReq {
-    private static FsRecommendPlaylistReq instance;
+    private static final class Holder {
+        static final FsRecommendPlaylistReq INSTANCE = new FsRecommendPlaylistReq();
+    }
 
     private FsRecommendPlaylistReq() {
     }
 
     public static FsRecommendPlaylistReq getInstance() {
-        if (instance == null) instance = new FsRecommendPlaylistReq();
-        return instance;
+        return Holder.INSTANCE;
     }
 
     // 分类歌单(最新) API (5sing)

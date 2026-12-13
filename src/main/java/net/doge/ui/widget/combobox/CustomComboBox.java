@@ -1,14 +1,18 @@
 package net.doge.ui.widget.combobox;
 
 import lombok.Getter;
-import net.doge.ui.typography.Fonts;
 import net.doge.ui.UiAppearance;
+import net.doge.ui.core.SwingUtil;
+import net.doge.ui.typography.Fonts;
 import net.doge.ui.widget.base.ExtendedOpacitySupported;
+import net.doge.ui.widget.base.OpacityTransition;
 import net.doge.ui.widget.button.CustomButton;
 import net.doge.ui.widget.combobox.popup.CustomComboPopup;
 import net.doge.ui.widget.combobox.renderer.StringComboBoxRenderer;
+import net.doge.ui.widget.combobox.renderer.base.CustomComboBoxRenderer;
 import net.doge.ui.widget.combobox.ui.base.CustomComboBoxUI;
-import net.doge.ui.core.SwingUtil;
+import net.doge.ui.widget.label.CustomLabel;
+import net.doge.ui.widget.tooltip.CustomToolTip;
 
 import javax.swing.*;
 import java.awt.*;
@@ -18,12 +22,7 @@ import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 
 public class CustomComboBox<T> extends JComboBox<T> implements ExtendedOpacitySupported {
-    private boolean highlightBgIncreasing;
-    protected Timer highlightBgTimer;
-    protected final float startBgAlpha = 0.15f;
-    protected final float destBgAlpha = 0.3f;
-    @Getter
-    protected float bgAlpha = startBgAlpha;
+    private final OpacityTransition hover = new OpacityTransition(this);
     @Getter
     private float extendedOpacity = 1f;
 
@@ -35,10 +34,17 @@ public class CustomComboBox<T> extends JComboBox<T> implements ExtendedOpacitySu
 
     private void init() {
         setOpaque(false);
-        setFocusable(false);
+        setFocusable(true);
         setMaximumRowCount(15);
         setFont(Fonts.NORMAL);
         setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+        addPropertyChangeListener("enabled", e -> {
+            if (!isEnabled()) {
+                hidePopup();
+                hover.jumpTo(false);
+            }
+            setCursor(Cursor.getPredefinedCursor(isEnabled() ? Cursor.HAND_CURSOR : Cursor.DEFAULT_CURSOR));
+        });
         addComponentListener(new ComponentAdapter() {
             @Override
             public void componentResized(ComponentEvent e) {
@@ -55,29 +61,56 @@ public class CustomComboBox<T> extends JComboBox<T> implements ExtendedOpacitySu
 
             @Override
             public void mouseExited(MouseEvent e) {
-                transitionHighlightBg(false);
-                Point p = e.getPoint();
-                if (contains(p) || getPopup().contains(p) || getArrowButton().contains(p))
-                    return;
-                hidePopup();
+                leaveControl(e);
             }
         });
-
-        highlightBgTimer = new Timer(2, e -> {
-            if (highlightBgIncreasing) bgAlpha = Math.min(destBgAlpha, bgAlpha + 0.005f);
-            else bgAlpha = Math.max(startBgAlpha, bgAlpha - 0.005f);
-            if (bgAlpha <= startBgAlpha || bgAlpha >= destBgAlpha) highlightBgTimer.stop();
-            repaint();
-        });
     }
 
-    public void transitionHighlightBg(boolean drawBgIncreasing) {
-        this.highlightBgIncreasing = drawBgIncreasing;
-        if (highlightBgTimer.isRunning()) return;
-        highlightBgTimer.start();
+    // 跨越箭头、输入区和弹层时按同一坐标系判断，避免边缘误收起。
+    public void leaveControl(MouseEvent e) {
+        if (!isShowing()) return;
+        Point p = SwingUtilities.convertPoint(e.getComponent(), e.getPoint(), this);
+        if (contains(p)) return;
+        CustomComboPopup popup = getPopup();
+        if (popup != null && popup.isShowing() && popup.contains(SwingUtilities.convertPoint(this, p, popup))) return;
+        transitionHighlightBg(false);
+        hidePopup();
     }
 
-    // 应用支持的 index
+    public void transitionHighlightBg(boolean active) {
+        if (!isEnabled()) hover.jumpTo(false);
+        else hover.transitionTo(active);
+    }
+
+    public float getBgAlpha() {
+        return isEnabled() ? .12f + .10f * hover.getProgress() : .065f;
+    }
+
+    // 保留已安装的主题渲染器、数据模型和弹层宿主。
+    @Override
+    public void updateUI() {
+        if (getUI() instanceof CustomComboBoxUI) refreshItemWidths();
+        else super.updateUI();
+    }
+
+    // 未指定专用渲染器的通用下拉框在挂载时也使用主题弹层。
+    @Override
+    public void addNotify() {
+        if (!(getUI() instanceof CustomComboBoxUI)) {
+            setUI(new CustomComboBoxUI(this, null));
+            setRenderer(new CustomComboBoxRenderer(this) {
+                @Override
+                public Component getListCellRendererComponent(JList<?> list, Object value, int index,
+                                                              boolean selected, boolean focused) {
+                    CustomLabel label = getLabel(list, index, selected);
+                    label.setText(value == null ? "" : value.toString());
+                    return label;
+                }
+            });
+        }
+        super.addNotify();
+    }
+
     public void applyIndicesSupported(int[] indicesSupported) {
         ListCellRenderer<? super T> renderer = getRenderer();
         if (renderer instanceof StringComboBoxRenderer)
@@ -85,11 +118,11 @@ public class CustomComboBox<T> extends JComboBox<T> implements ExtendedOpacitySu
     }
 
     public CustomButton getArrowButton() {
-        return ((CustomComboBoxUI) getUI()).getArrowButton();
+        return getUI() instanceof CustomComboBoxUI ? ((CustomComboBoxUI) getUI()).getArrowButton() : null;
     }
 
     public CustomComboPopup getPopup() {
-        return ((CustomComboBoxUI) getUI()).getPopup();
+        return getUI() instanceof CustomComboBoxUI ? ((CustomComboBoxUI) getUI()).getPopup() : null;
     }
 
     // 刷新显示值和测量缓存，不触发选中项变化或自动搜索
@@ -104,7 +137,7 @@ public class CustomComboBox<T> extends JComboBox<T> implements ExtendedOpacitySu
 
     @Override
     public void showPopup() {
-        if (isPopupVisible()) return;
+        if (!isEnabled() || !isShowing() || getItemCount() == 0 || isPopupVisible()) return;
         super.showPopup();
     }
 
@@ -117,5 +150,10 @@ public class CustomComboBox<T> extends JComboBox<T> implements ExtendedOpacitySu
     @Override
     public void setTreeExtendedOpacity(float extendedOpacity) {
         SwingUtil.setTreeExtendedOpacity(this, extendedOpacity);
+    }
+
+    @Override
+    public JToolTip createToolTip() {
+        return CustomToolTip.forComponent(this);
     }
 }

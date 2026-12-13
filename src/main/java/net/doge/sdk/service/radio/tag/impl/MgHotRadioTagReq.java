@@ -11,14 +11,15 @@ import java.util.HashMap;
 import java.util.Map;
 
 public class MgHotRadioTagReq {
-    private static MgHotRadioTagReq instance;
+    private static final class Holder {
+        static final MgHotRadioTagReq INSTANCE = new MgHotRadioTagReq();
+    }
 
     private MgHotRadioTagReq() {
     }
 
     public static MgHotRadioTagReq getInstance() {
-        if (instance == null) instance = new MgHotRadioTagReq();
-        return instance;
+        return Holder.INSTANCE;
     }
 
     // 分类电台标签 API (咪咕)

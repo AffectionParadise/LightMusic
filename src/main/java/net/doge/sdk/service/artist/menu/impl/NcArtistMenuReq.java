@@ -2,18 +2,18 @@ package net.doge.sdk.service.artist.menu.impl;
 
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
-import net.doge.sdk.common.concurrent.SdkTasks;
 import net.doge.catalog.model.NetAlbumInfo;
 import net.doge.catalog.model.NetArtistInfo;
 import net.doge.catalog.model.NetMvInfo;
 import net.doge.catalog.model.NetUserInfo;
-import net.doge.sdk.common.SdkCommon;
 import net.doge.catalog.query.CommonResult;
+import net.doge.infra.http.constant.Method;
+import net.doge.sdk.common.SdkCommon;
 import net.doge.sdk.common.concurrent.MultiRunnableExecutor;
+import net.doge.sdk.common.concurrent.SdkTasks;
 import net.doge.sdk.provider.nc.NcReqOptEnum;
 import net.doge.sdk.provider.nc.NcReqOptsBuilder;
 import net.doge.sdk.util.SdkUtil;
-import net.doge.infra.http.constant.Method;
 import net.doge.util.core.json.JsonUtil;
 import net.doge.util.core.time.TimeUtil;
 
@@ -24,14 +24,15 @@ import java.util.Map;
 import java.util.concurrent.atomic.AtomicInteger;
 
 public class NcArtistMenuReq {
-    private static NcArtistMenuReq instance;
+    private static final class Holder {
+        static final NcArtistMenuReq INSTANCE = new NcArtistMenuReq();
+    }
 
     private NcArtistMenuReq() {
     }
 
     public static NcArtistMenuReq getInstance() {
-        if (instance == null) instance = new NcArtistMenuReq();
-        return instance;
+        return Holder.INSTANCE;
     }
 
     // 歌手专辑 API (网易云)
@@ -81,7 +82,7 @@ public class NcArtistMenuReq {
             albumInfo.setCoverImgThumbUrl(coverImgThumbUrl);
             albumInfo.setPublishTime(publishTime);
             albumInfo.setSongNum(songNum);
-            SdkTasks.loadImage(() -> {
+            SdkTasks.loadImage(albumInfo, () -> {
                 BufferedImage coverImgThumb = SdkUtil.extractCover(coverImgThumbUrl);
                 albumInfo.setCoverImgThumb(coverImgThumb);
             });
@@ -127,7 +128,7 @@ public class NcArtistMenuReq {
             mvInfo.setCoverImgUrl(coverImgUrl);
             mvInfo.setPlayCount(playCount);
             mvInfo.setDuration(duration);
-            SdkTasks.loadImage(() -> {
+            SdkTasks.loadImage(mvInfo, () -> {
                 BufferedImage coverImgThumb = SdkUtil.extractMvCover(coverImgUrl);
                 mvInfo.setCoverImgThumb(coverImgThumb);
             });
@@ -210,7 +211,7 @@ public class NcArtistMenuReq {
                 artistInfo.setSongNum(songNum);
                 artistInfo.setAlbumNum(albumNum);
 //                artistInfo.setMvNum(mvNum);
-                SdkTasks.loadImage(() -> {
+                SdkTasks.loadImage(artistInfo, () -> {
                     BufferedImage coverImgThumb = SdkUtil.extractCover(coverImgThumbUrl);
                     artistInfo.setCoverImgThumb(coverImgThumb);
                 });
@@ -258,7 +259,7 @@ public class NcArtistMenuReq {
 //                    userInfo.setFollow(follow);
 //                    userInfo.setFan(fan);
 //                    userInfo.setPlaylistCount(playlistCount);
-                SdkTasks.loadImage(() -> {
+                SdkTasks.loadImage(userInfo, () -> {
                     BufferedImage avatarThumb = SdkUtil.extractCover(avatarThumbUrl);
                     userInfo.setAvatarThumb(avatarThumb);
                 });

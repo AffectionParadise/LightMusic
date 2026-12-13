@@ -10,14 +10,14 @@ import net.doge.infra.image.ScaleUtil;
  */
 public class SpectrumConstants {
     public static final String[] NAMES = I18n.options(() -> new String[]{
-            I18n.getText("flat"),
-            I18n.getText("lifted"),
-            I18n.getText("polyline"),
-            I18n.getText("curve"),
-            I18n.getText("summit"),
-            I18n.getText("wave"),
-            I18n.getText("symSummit"),
-            I18n.getText("symWave")
+            I18n.getText("spectrum.flat"),
+            I18n.getText("spectrum.lifted"),
+            I18n.getText("spectrum.polyline"),
+            I18n.getText("spectrum.curve"),
+            I18n.getText("spectrum.summit"),
+            I18n.getText("spectrum.wave"),
+            I18n.getText("spectrum.mirroredPeaks"),
+            I18n.getText("spectrum.mirroredWave")
     });
     // 平地式
     public static final int GROUND = 0;

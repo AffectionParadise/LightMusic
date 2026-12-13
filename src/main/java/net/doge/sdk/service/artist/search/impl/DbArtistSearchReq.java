@@ -1,12 +1,12 @@
 package net.doge.sdk.service.artist.search.impl;
 
-import net.doge.sdk.common.concurrent.SdkTasks;
-import net.doge.catalog.source.NetResourceSource;
 import net.doge.catalog.model.NetArtistInfo;
 import net.doge.catalog.query.CommonResult;
+import net.doge.catalog.source.NetResourceSource;
+import net.doge.infra.http.HttpRequest;
+import net.doge.sdk.common.concurrent.SdkTasks;
 import net.doge.sdk.util.SdkUtil;
 import net.doge.util.core.RegexUtil;
-import net.doge.infra.http.HttpRequest;
 import org.jsoup.Jsoup;
 import org.jsoup.nodes.Document;
 import org.jsoup.nodes.Element;
@@ -19,14 +19,15 @@ import java.util.List;
 import java.util.Map;
 
 public class DbArtistSearchReq {
-    private static DbArtistSearchReq instance;
+    private static final class Holder {
+        static final DbArtistSearchReq INSTANCE = new DbArtistSearchReq();
+    }
 
     private DbArtistSearchReq() {
     }
 
     public static DbArtistSearchReq getInstance() {
-        if (instance == null) instance = new DbArtistSearchReq();
-        return instance;
+        return Holder.INSTANCE;
     }
 
     // 关键词搜索歌手 API (豆瓣)
@@ -63,7 +64,7 @@ public class DbArtistSearchReq {
             artistInfo.setId(artistId);
             artistInfo.setName(artistName);
             artistInfo.setCoverImgThumbUrl(coverImgThumbUrl);
-            SdkTasks.loadImage(() -> {
+            SdkTasks.loadImage(artistInfo, () -> {
                 BufferedImage coverImgThumb = SdkUtil.extractCover(coverImgThumbUrl);
                 artistInfo.setCoverImgThumb(coverImgThumb);
             });

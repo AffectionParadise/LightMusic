@@ -1,13 +1,12 @@
 package net.doge.catalog.model;
 
 import lombok.Data;
-import net.doge.playback.VideoQuality;
-import net.doge.platform.Format;
-import net.doge.catalog.source.NetResourceSource;
 import net.doge.catalog.model.base.Downloadable;
 import net.doge.catalog.model.base.NetResource;
-import net.doge.util.core.StringUtil;
+import net.doge.catalog.source.NetResourceSource;
 import net.doge.infra.io.FileUtil;
+import net.doge.platform.Format;
+import net.doge.util.core.StringUtil;
 
 import java.awt.image.BufferedImage;
 import java.util.Objects;
@@ -61,6 +60,24 @@ public class NetMvInfo implements NetResource, Downloadable {
 
     private static final String SEPARATOR = " - ";
 
+    public NetMvInfo copyForResolution() {
+        NetMvInfo copy = new NetMvInfo();
+        copy.source = source;
+        copy.type = type;
+        copy.id = id;
+        copy.bvId = bvId;
+        copy.name = name;
+        copy.artist = artist;
+        copy.creatorId = creatorId;
+        copy.coverImgUrl = coverImgUrl;
+        copy.coverImgThumb = coverImgThumb;
+        copy.duration = duration;
+        copy.playCount = playCount;
+        copy.pubTime = pubTime;
+        copy.playFormat = playFormat;
+        return copy;
+    }
+
     public boolean isRealMV() {
         return type == MvInfoType.MV && source != NetResourceSource.HK && source != NetResourceSource.BI;
     }
@@ -95,6 +112,7 @@ public class NetMvInfo implements NetResource, Downloadable {
     }
 
     private void callback() {
+        ArtworkUpdates.publish(this);
         if (invokeLater == null) return;
         invokeLater.run();
         // 调用后丢弃
@@ -107,13 +125,13 @@ public class NetMvInfo implements NetResource, Downloadable {
     }
 
     // 判断当前播放画质是否与设置的匹配
-    public boolean isPlayQualityMatch() {
-        return playQuality == VideoQuality.playQuality;
+    public boolean isPlayQualityMatch(int requested) {
+        return playQuality == requested;
     }
 
     // 判断当前下载画质是否与设置的匹配
-    public boolean isDownQualityMatch() {
-        return downQuality == VideoQuality.downQuality;
+    public boolean isDownQualityMatch(int requested) {
+        return downQuality == requested;
     }
 
     public boolean isFlvPlayFormat() {
@@ -148,7 +166,7 @@ public class NetMvInfo implements NetResource, Downloadable {
     public boolean equals(Object o) {
         if (o instanceof NetMvInfo) {
             NetMvInfo mvInfo = (NetMvInfo) o;
-            return hashCode() == mvInfo.hashCode();
+            return source == mvInfo.source && Objects.equals(id, mvInfo.id) && Objects.equals(bvId, mvInfo.bvId);
         }
         return false;
     }

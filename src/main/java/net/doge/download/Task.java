@@ -1,67 +1,66 @@
 package net.doge.download;
 
-import lombok.Data;
-import net.doge.catalog.source.SourceResolver;
-import net.doge.platform.Format;
-import net.doge.platform.SimplePath;
-import net.doge.catalog.source.NetResourceSource;
+import lombok.Getter;
+import lombok.Setter;
 import net.doge.catalog.model.NetMusicInfo;
 import net.doge.catalog.model.NetMvInfo;
 import net.doge.catalog.model.base.Downloadable;
-import net.doge.catalog.detail.ResourceDetails;
-import net.doge.infra.http.HttpUtil;
-import net.doge.infra.http.listener.DownloadListener;
+import net.doge.catalog.source.NetResourceSource;
 import net.doge.infra.io.FileUtil;
+import net.doge.infra.log.LogUtil;
+import net.doge.platform.Format;
+import net.doge.platform.SimplePath;
 
-import java.io.File;
-import java.util.HashMap;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.Collections;
 import java.util.Map;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Future;
+import java.util.function.Supplier;
 
 /**
  * @author Doge
  * @description 下载任务
  * @date 2022/1/21
  */
-@Data
-public class Task {
-    // 由下载视图合并高频进度回调
+public final class Task {
     public interface Observer {
         void changed(Task task, boolean statusChanged);
     }
 
+    private static final String SEPARATOR = "   |   ";
+    private final Observer observer;
+    @Getter
+    private final int type;
+    @Getter
+    private volatile Downloadable resource;
+    @Getter
+    @Setter
+    private volatile String dest;
+    @Getter
+    @Setter
+    private volatile String format;
+    @Getter
+    @Setter
+    private String name;
+    @Getter
+    private volatile int status = TaskStatus.INTERRUPTED;
+    @Getter
+    @Setter
+    private volatile long finished;
+    @Getter
+    @Setter
+    private volatile long total;
+    @Setter
+    private Runnable onFinished;
+    private Future<?> future;
+    private DownloadTransfer active;
+
     private void notifyView(boolean statusChanged) {
         if (observer != null) observer.changed(this, statusChanged);
     }
-
-    private static final String SEPARATOR = "   |   ";
-
-    private final Observer observer;
-    // 下载类型
-    private int type;
-    // 资源信息
-    private Downloadable resource;
-    // url
-    private String url;
-    // 文件路径
-    private String dest;
-    // 格式
-    private String format;
-    // 名称
-    private String name;
-    // 状态
-    private volatile int status;
-    // 百分比
-    private volatile double percent;
-    // 已下载大小
-    private volatile long finished;
-    // 总大小
-    private volatile long total;
-    // 任务对应的 Future 对象
-    private Future<?> future;
-    // 完成后调用
-    private Runnable onFinished;
 
     public Task(Observer observer, int type, Downloadable resource) {
         this.observer = observer;
@@ -71,80 +70,125 @@ public class Task {
         this.dest = type == TaskType.MUSIC
                 ? FileUtil.resolvePath(SimplePath.downloadMusicPath, ((NetMusicInfo) resource).toDownloadFileName())
                 : FileUtil.resolvePath(SimplePath.downloadMvPath, ((NetMvInfo) resource).toDownloadFileName());
-        this.format = type == TaskType.MUSIC ? ((NetMusicInfo) resource).getDownFormat() : ((NetMvInfo) resource).getDownFormat();
+        // 地址解析前模型中的默认扩展名还不能代表实际下载格式。
+        if (isMusic()) {
+            NetMusicInfo music = (NetMusicInfo) resource;
+            if (music.hasDownUrl()) format = music.getDownFormat();
+        } else {
+            NetMvInfo video = (NetMvInfo) resource;
+            if (video.hasDownUrl()) format = video.getDownFormat();
+        }
     }
 
-    public void setPercent(double percent) {
-        this.percent = percent;
-        notifyView(false);
+    // 配置保存只读取同一轮任务的快照，不持久化临时地址。
+    public synchronized DownloadRecord snapshot() {
+        return new DownloadRecord(this);
     }
 
-    public void setFinished(long finished) {
-        this.finished = finished;
-        notifyView(false);
+    // 历史任务无法沿用原线程和连接，需由用户重新提交。
+    public void restoreStatus(int saved) {
+        status = saved == TaskStatus.FINISHED || saved == TaskStatus.FAILED ? saved : TaskStatus.INTERRUPTED;
     }
 
-    public void setTotal(long total) {
-        this.total = total;
-        notifyView(false);
+    public double getPercent() {
+        long length = total;
+        return isFinished() ? 100 : length <= 0 ? 0 : Math.min(100, 100d * finished / length);
     }
 
-    public void setStatus(int status) {
-        this.status = status;
+    // 新旧任务以传输对象区分，过期回调无权更新状态或发布文件。
+    synchronized void start(ExecutorService worker, Path folder, Supplier<Downloadable> resolver) {
+        if (active != null) return;
+        DownloadTransfer transfer = new DownloadTransfer();
+        active = transfer;
+        finished = total = 0;
+        status = TaskStatus.WAITING;
+        try {
+            future = worker.submit(() -> run(transfer, folder, resolver));
+        } catch (RuntimeException e) {
+            active = null;
+            status = TaskStatus.FAILED;
+            LogUtil.error("提交下载", e);
+        }
         notifyView(true);
     }
 
-    private Map<String, String> getHeaders() {
-        Map<String, String> headers = null;
-        if (isMv() && ((NetMvInfo) resource).getSource() == NetResourceSource.BI || isMusic() && ((NetMusicInfo) resource).getSource() == NetResourceSource.BI) {
-            headers = new HashMap<>();
-            headers.put("referer", "https://www.bilibili.com/");
-        }
-        return headers;
-    }
-
-    // 执行器和音源服务由调度方提供，不随下载记录保存。
-    public void start(ExecutorService worker, ResourceDetails details, SourceResolver sources) {
-        percent = 0;
-        setStatus(TaskStatus.WAITING);
-        future = worker.submit(() -> {
-            try {
-                prepareInfo(details, sources);
-                if (Thread.currentThread().isInterrupted() || isInterrupted()) return;
-                FileUtil.mkDir(new File(dest).getAbsoluteFile().getParentFile());
-                setStatus(TaskStatus.RUNNING);
-                HttpUtil.download(url, dest, getHeaders(), new DownloadListener() {
-                    @Override
-                    public void totalSizeInitialized(long totalSize) {
-                        setTotal(totalSize);
-                    }
-
-                    @Override
-                    public void progress(long finishedSize, long totalSize) {
-                        setPercent((double) finishedSize / totalSize * 100);
-                        setFinished(finishedSize);
-                    }
-
-                    @Override
-                    public boolean canInterrupt() {
-                        // 中断任务后跳出
-                        return isInterrupted();
-                    }
-                });
-                if (isInterrupted()) return;
-                if (onFinished != null) onFinished.run();
-                setStatus(TaskStatus.FINISHED);
-            } catch (Exception e) {
-                if (!isInterrupted() && !Thread.currentThread().isInterrupted()) setStatus(TaskStatus.FAILED);
+    // 只写入本次创建的临时文件，完整传输后再占用最终文件名。
+    private void run(DownloadTransfer transfer, Path folder, Supplier<Downloadable> resolver) {
+        Path part = null;
+        try {
+            Downloadable resolved = resolver.get();
+            NetMusicInfo music = isMusic() ? (NetMusicInfo) resolved : null;
+            NetMvInfo video = isMv() ? (NetMvInfo) resolved : null;
+            String url = isMusic() ? music.getDownUrl() : video.getDownUrl();
+            if (url == null || url.isEmpty()) throw new IOException("Missing download address");
+            String fileName = isMusic() ? music.toDownloadFileName() : video.toDownloadFileName();
+            Path desired = folder.resolve(fileName).normalize();
+            if (!folder.equals(desired.getParent())) throw new IOException("Invalid file name");
+            int source = isMusic() ? music.getSource() : video.getSource();
+            Map<String, String> headers = source == NetResourceSource.BI
+                    ? Collections.singletonMap("referer", "https://www.bilibili.com/") : null;
+            synchronized (this) {
+                if (active != transfer) return;
+                format = isMusic() ? music.getDownFormat() : video.getDownFormat();
+                status = TaskStatus.RUNNING;
+                notifyView(true);
             }
-        });
+            Files.createDirectories(folder);
+            part = Files.createTempFile(folder, ".lightmusic-", ".part");
+            long size = transfer.copy(url, headers, part, (bytes, length) -> progress(transfer, bytes, length));
+            synchronized (this) {
+                if (active != transfer || Thread.currentThread().isInterrupted()) return;
+                dest = DownloadTransfer.publish(part, desired).toString();
+                part = null;
+                resource = resolved;
+                finished = total = size;
+                status = TaskStatus.FINISHED;
+            }
+            if (onFinished != null) onFinished.run();
+        } catch (Exception e) {
+            synchronized (this) {
+                if (active != transfer) return;
+                if (!isFinished()) status = TaskStatus.FAILED;
+            }
+            LogUtil.error(isFinished() ? "写入下载标签" : "下载媒体", e);
+        } finally {
+            if (part != null) try {
+                Files.deleteIfExists(part);
+            } catch (IOException e) {
+                LogUtil.error("清理下载临时文件", e);
+            }
+            synchronized (this) {
+                if (active == transfer) {
+                    if (isProcessing()) status = TaskStatus.INTERRUPTED;
+                    active = null;
+                    future = null;
+                    notifyView(true);
+                }
+            }
+        }
     }
 
+    // 忽略终止前已排队的进度事件。
+    private synchronized void progress(DownloadTransfer transfer, long bytes, long length) {
+        if (active != transfer) return;
+        finished = bytes;
+        total = Math.max(0, length);
+        notifyView(false);
+    }
+
+    // 先撤销发布权限，再中断工作线程并关闭响应流。
     public void stop() {
-        if (future != null && !future.isDone() && !future.isCancelled()) {
+        DownloadTransfer transfer;
+        synchronized (this) {
+            if (active == null || !isProcessing()) return;
+            transfer = active;
+            active = null;
             future.cancel(true);
-            setStatus(TaskStatus.INTERRUPTED);
+            future = null;
+            status = TaskStatus.INTERRUPTED;
+            notifyView(true);
         }
+        transfer.cancel();
     }
 
     public boolean isProcessing() {
@@ -184,26 +228,9 @@ public class Task {
     }
 
     // 任务开始之前先请求所需信息
-    private void prepareInfo(ResourceDetails details, SourceResolver sources) {
-        if (type == TaskType.MUSIC) {
-            NetMusicInfo musicInfo = (NetMusicInfo) resource;
-            // 先补全音乐信息、url
-            details.fillMusicInfo(musicInfo);
-            sources.fillMusicUrl(musicInfo, true);
-            details.fillLyric(musicInfo);
-            url = musicInfo.getDownUrl();
-            dest = FileUtil.resolvePath(SimplePath.downloadMusicPath, musicInfo.toDownloadFileName());
-        } else if (type == TaskType.MV) {
-            NetMvInfo mvInfo = (NetMvInfo) resource;
-            details.fillMvInfo(mvInfo, true);
-            url = mvInfo.getDownUrl();
-            dest = FileUtil.resolvePath(SimplePath.downloadMvPath, mvInfo.toDownloadFileName());
-        }
-    }
-
     @Override
     public String toString() {
-        return TaskStatus.NAMES[status] + SEPARATOR + (isProcessing() ? String.format("%.1f%%", percent).replace(".0", "") + SEPARATOR : "")
+        return TaskStatus.NAMES[status] + SEPARATOR + (isProcessing() && total > 0 ? String.format("%.1f%%", getPercent()).replace(".0", "") + SEPARATOR : "")
                 + TaskType.NAMES[type] + SEPARATOR + name;
     }
 }

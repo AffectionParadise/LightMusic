@@ -1,10 +1,10 @@
 package net.doge.ui.theme.editor;
 
-import net.doge.ui.widget.panel.CustomPanel;
+import net.doge.infra.image.ScaleUtil;
 import net.doge.ui.theme.ThemeColors;
 import net.doge.ui.theme.color.ColorContrast;
 import net.doge.ui.typography.Fonts;
-import net.doge.infra.image.ScaleUtil;
+import net.doge.ui.widget.panel.CustomPanel;
 
 import java.awt.*;
 import java.awt.image.BufferedImage;
@@ -49,7 +49,7 @@ public final class ThemePreviewPanel extends CustomPanel {
             g.setColor(colors.selection);
             g.fillRoundRect(p + 5, 3 * p + 5, w - 2 * p - 10, 2 * p, p, p);
             g.setColor(colors.playing);
-            g.drawString(getText("themeNowPlaying"), 2 * p, 3 * p + 5 + p * 4 / 3);
+            g.drawString(getText("theme.nowPlaying"), 2 * p, 3 * p + 5 + p * 4 / 3);
             g.setFont(Fonts.NORMAL);
             g.setColor(colors.secondary);
             g.drawString("02    Afterglow", 2 * p, 7 * p);
@@ -60,7 +60,7 @@ public final class ThemePreviewPanel extends CustomPanel {
             g.drawString("A song for you", p, h / 2 + 2 * p);
             g.setColor(colors.subLyric);
             g.setFont(Fonts.NORMAL);
-            g.drawString(getText("themeSample"), p, h / 2 + 4 * p);
+            g.drawString(getText("theme.sample"), p, h / 2 + 4 * p);
             g.setColor(ColorContrast.alpha(colors.overlay, opacity));
             g.fillRoundRect(p, h - 5 * p, w - 2 * p, 4 * p, p * 2, p * 2);
             g.setColor(colors.border);

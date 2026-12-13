@@ -1,11 +1,11 @@
 package net.doge.sdk.service.music.info.impl.musicinfo.lyric.qs;
 
 import com.alibaba.fastjson2.JSONObject;
-import net.doge.lyrics.LyricPattern;
 import net.doge.catalog.model.NetMusicInfo;
+import net.doge.infra.http.HttpRequest;
+import net.doge.lyrics.LyricPattern;
 import net.doge.util.core.RegexUtil;
 import net.doge.util.core.StringUtil;
-import net.doge.infra.http.HttpRequest;
 import net.doge.util.core.json.JsonUtil;
 import net.doge.util.media.DurationUtil;
 
@@ -13,14 +13,15 @@ import java.util.HashMap;
 import java.util.Map;
 
 public class QsLyricReq {
-    private static QsLyricReq instance;
+    private static final class Holder {
+        static final QsLyricReq INSTANCE = new QsLyricReq();
+    }
 
     private QsLyricReq() {
     }
 
     public static QsLyricReq getInstance() {
-        if (instance == null) instance = new QsLyricReq();
-        return instance;
+        return Holder.INSTANCE;
     }
 
     // 歌词 API (汽水)

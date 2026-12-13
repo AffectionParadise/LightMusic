@@ -1,13 +1,17 @@
 package net.doge.ui.widget.dialog;
 
-import net.doge.ui.theme.ThemeIcon;
 import net.doge.app.GlobalExecutors;
-import net.doge.i18n.I18n;
-import net.doge.platform.Format;
-import net.doge.ui.theme.ThemeManager;
-import net.doge.ui.theme.Theme;
 import net.doge.catalog.query.CommonResult;
+import net.doge.i18n.I18n;
+import net.doge.infra.image.ImageFiles;
+import net.doge.infra.image.ImageUtil;
+import net.doge.infra.image.ScaleUtil;
+import net.doge.platform.Format;
+import net.doge.platform.chooser.PathChooser;
 import net.doge.ui.core.layout.HDFlowLayout;
+import net.doge.ui.theme.Theme;
+import net.doge.ui.theme.ThemeIcon;
+import net.doge.ui.theme.ThemeManager;
 import net.doge.ui.widget.base.TextSelectionTheme;
 import net.doge.ui.widget.border.HDEmptyBorder;
 import net.doge.ui.widget.box.CustomBox;
@@ -15,14 +19,11 @@ import net.doge.ui.widget.button.CustomButton;
 import net.doge.ui.widget.dialog.base.AbstractTitledDialog;
 import net.doge.ui.widget.label.CustomLabel;
 import net.doge.ui.widget.panel.CustomPanel;
-import net.doge.platform.chooser.PathChooser;
 import net.doge.ui.widget.textfield.CustomTextField;
 import net.doge.ui.widget.textfield.filter.LimitedDocumentFilter;
 import net.doge.util.core.PageUtil;
 import net.doge.util.core.StringUtil;
 import net.doge.util.core.collection.ListUtil;
-import net.doge.util.core.img.ImageUtil;
-import net.doge.infra.image.ScaleUtil;
 
 import javax.swing.*;
 import java.awt.*;
@@ -107,7 +108,7 @@ public abstract class ImageViewDialog extends AbstractTitledDialog<Window> {
     private float scale;
 
     public ImageViewDialog(Window f, int limit) {
-        super(f, I18n.getText("imageViewTitle"));
+        super(f, I18n.getText("image.title"));
         this.limit = limit;
     }
 
@@ -115,7 +116,7 @@ public abstract class ImageViewDialog extends AbstractTitledDialog<Window> {
         setSize(WIDTH, HEIGHT);
 
         initTitleBar();
-        TipDialog dialog = new TipDialog(f, I18n.getText("saveImg"), 0);
+        TipDialog dialog = new TipDialog(f, I18n.getText("files.saveImg"), 0);
         dialog.showDialog();
         // 组装界面
         initView();
@@ -145,59 +146,59 @@ public abstract class ImageViewDialog extends AbstractTitledDialog<Window> {
         pageLabel.setForeground(textColor);
 
         // 适应
-        adaptButton.setToolTipText(I18n.getText("adapt"));
+        adaptButton.setToolTipText(I18n.getText("image.fit"));
         adaptButton.updateIconTheme();
         adaptButton.addActionListener(e -> showImg(img));
         // 放大/缩小
-        zoomInButton.setToolTipText(I18n.getText("zoomIn"));
+        zoomInButton.setToolTipText(I18n.getText("image.zoomIn"));
         zoomInButton.updateIconTheme();
         zoomInButton.addActionListener(e -> showScaledImg(scale = Math.min(20f, scale + 0.1f)));
-        zoomOutButton.setToolTipText(I18n.getText("zoomOut"));
+        zoomOutButton.setToolTipText(I18n.getText("image.zoomOut"));
         zoomOutButton.updateIconTheme();
         zoomOutButton.addActionListener(e -> showScaledImg(scale = Math.max(0.1f, scale - 0.1f)));
         // 逆时针/顺时针旋转
-        leftRotateButton.setToolTipText(I18n.getText("leftRotate"));
+        leftRotateButton.setToolTipText(I18n.getText("image.leftRotate"));
         leftRotateButton.updateIconTheme();
         leftRotateButton.addActionListener(e -> showRotatedImg(-90));
-        rightRotateButton.setToolTipText(I18n.getText("rightRotate"));
+        rightRotateButton.setToolTipText(I18n.getText("image.rightRotate"));
         rightRotateButton.updateIconTheme();
         rightRotateButton.addActionListener(e -> showRotatedImg(90));
         // 上/下一张按钮
-        lastImgButton.setToolTipText(I18n.getText("lastImg"));
+        lastImgButton.setToolTipText(I18n.getText("image.previous"));
         lastImgButton.updateIconTheme();
         lastImgButton.addActionListener(e -> {
             if (p == 1) {
-                new TipDialog(f, I18n.getText("imgFirstPage"), true).showDialog();
+                new TipDialog(f, I18n.getText("image.firstReached"), true).showDialog();
                 return;
             }
             showImg(--p);
         });
-        nextImgButton.setToolTipText(I18n.getText("nextImg"));
+        nextImgButton.setToolTipText(I18n.getText("image.next"));
         nextImgButton.updateIconTheme();
         nextImgButton.addActionListener(e -> {
             if (results == null) return;
             if (p >= results.total) {
-                new TipDialog(f, I18n.getText("imgLastPage"), true).showDialog();
+                new TipDialog(f, I18n.getText("image.lastReached"), true).showDialog();
                 return;
             }
             showImg(++p);
         });
         // 第一张/最后一张按钮
-        firstImgButton.setToolTipText(I18n.getText("firstImg"));
+        firstImgButton.setToolTipText(I18n.getText("image.first"));
         firstImgButton.updateIconTheme();
         firstImgButton.addActionListener(e -> {
             if (p == 1) {
-                new TipDialog(f, I18n.getText("imgFirstPage"), true).showDialog();
+                new TipDialog(f, I18n.getText("image.firstReached"), true).showDialog();
                 return;
             }
             showImg(p = 1);
         });
-        lstImgButton.setToolTipText(I18n.getText("lstImg"));
+        lstImgButton.setToolTipText(I18n.getText("image.last"));
         lstImgButton.updateIconTheme();
         lstImgButton.addActionListener(e -> {
             if (results == null) return;
             if (p >= results.total) {
-                new TipDialog(f, I18n.getText("imgLastPage"), true).showDialog();
+                new TipDialog(f, I18n.getText("image.lastReached"), true).showDialog();
                 return;
             }
             showImg(p = results.total);
@@ -215,7 +216,7 @@ public abstract class ImageViewDialog extends AbstractTitledDialog<Window> {
         pageTextField.setCaretColor(textColor);
         TextSelectionTheme.apply(pageTextField);
         // 跳页按钮
-        goButton.setToolTipText(I18n.getText("goTip"));
+        goButton.setToolTipText(I18n.getText("toolbar.goToPage"));
         goButton.updateIconTheme();
         goButton.addActionListener(e -> {
             if (results == null) return;
@@ -224,14 +225,14 @@ public abstract class ImageViewDialog extends AbstractTitledDialog<Window> {
             if (StringUtil.isEmpty(text)) return;
             int destPage = Integer.parseInt(text);
             if (destPage < 1 || destPage > results.total) {
-                new TipDialog(f, I18n.getText("imgIllegalPage"), true).showDialog();
+                new TipDialog(f, I18n.getText("image.invalidPage"), true).showDialog();
                 return;
             }
             showImg(p = destPage);
         });
 
         // 保存图片
-        saveImgButton.setToolTipText(I18n.getText("saveImg"));
+        saveImgButton.setToolTipText(I18n.getText("files.saveImg"));
         saveImgButton.updateIconTheme();
         saveImgButton.addActionListener(e -> saveImg());
 
@@ -287,7 +288,7 @@ public abstract class ImageViewDialog extends AbstractTitledDialog<Window> {
     private boolean showImg(BufferedImage img) {
         if (img == null) {
             imgLabel.setIcon(null);
-            imgLabel.setText(I18n.getText("imgLost"));
+            imgLabel.setText(I18n.getText("image.unavailable"));
             scaleLabel.setText("");
             return false;
         }
@@ -321,7 +322,7 @@ public abstract class ImageViewDialog extends AbstractTitledDialog<Window> {
             if (ListUtil.indexOf(cursors, next) < 0) cursors.add(next);
         }
         String url = results.data.size() > di ? results.data.get(di) : "";
-        BufferedImage img = ImageUtil.readFromUrl(url);
+        BufferedImage img = ImageFiles.readFromUrl(url);
         // 单独处理 Webp 类型图片
 //            if (img == null) img = ImageUtils.readWebp(url);
         return img;
@@ -331,7 +332,7 @@ public abstract class ImageViewDialog extends AbstractTitledDialog<Window> {
     private void saveImg() {
         BufferedImage image = img;
         if (image == null) return;
-        File output = PathChooser.saveFile(this, I18n.getText("saveImg"), null, Format.WRITE_IMAGE_TYPE_SUPPORTED);
-        if (output != null) GlobalExecutors.requestExecutor.execute(() -> ImageUtil.toFile(image, output));
+        File output = PathChooser.saveFile(this, I18n.getText("files.saveImg"), null, Format.WRITE_IMAGE_TYPE_SUPPORTED);
+        if (output != null) GlobalExecutors.requestExecutor.execute(() -> ImageFiles.toFile(image, output));
     }
 }

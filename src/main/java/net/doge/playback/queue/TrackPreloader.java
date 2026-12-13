@@ -100,7 +100,7 @@ public final class TrackPreloader implements AutoCloseable {
                 if (!player.hasCachedMedia(info)) {
                     details.fillMusicInfo(info);
                     if (track.cancelled) return;
-                    sources.fillMusicUrl(info, false);
+                    sources.fillMusicUrl(info, net.doge.playback.AudioQuality.request(false));
                 }
                 source = info.getPlayUrl();
             }

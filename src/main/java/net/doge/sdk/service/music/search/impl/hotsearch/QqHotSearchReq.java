@@ -2,21 +2,22 @@ package net.doge.sdk.service.music.search.impl.hotsearch;
 
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
-import net.doge.sdk.common.SdkCommon;
 import net.doge.infra.http.HttpRequest;
+import net.doge.sdk.common.SdkCommon;
 
 import java.util.ArrayList;
 import java.util.List;
 
 public class QqHotSearchReq {
-    private static QqHotSearchReq instance;
+    private static final class Holder {
+        static final QqHotSearchReq INSTANCE = new QqHotSearchReq();
+    }
 
     private QqHotSearchReq() {
     }
 
     public static QqHotSearchReq getInstance() {
-        if (instance == null) instance = new QqHotSearchReq();
-        return instance;
+        return Holder.INSTANCE;
     }
 
     /**

@@ -1,15 +1,16 @@
 package net.doge.ui.widget.menu;
 
 import lombok.Getter;
-import net.doge.ui.typography.Fonts;
+import net.doge.infra.image.GraphicsUtil;
+import net.doge.infra.image.ScaleUtil;
+import net.doge.ui.core.SwingUtil;
 import net.doge.ui.theme.ThemeManager;
+import net.doge.ui.typography.Fonts;
 import net.doge.ui.widget.base.ExtendedOpacitySupported;
 import net.doge.ui.widget.base.OpacityTransition;
 import net.doge.ui.widget.border.HDEmptyBorder;
 import net.doge.ui.widget.menu.ui.CustomMenuItemUI;
-import net.doge.infra.image.GraphicsUtil;
-import net.doge.infra.image.ScaleUtil;
-import net.doge.ui.core.SwingUtil;
+import net.doge.ui.widget.tooltip.CustomToolTip;
 
 import javax.swing.*;
 import java.awt.*;
@@ -26,7 +27,7 @@ public class CustomMenuItem extends JMenuItem implements ExtendedOpacitySupporte
     private final int VERTICAL_INSET = ScaleUtil.scale(2);
     @Getter
     private float extendedOpacity = 1f;
-    private static final HDEmptyBorder BORDER = new HDEmptyBorder(6, 0, 6, -10);
+    private static final HDEmptyBorder BORDER = new HDEmptyBorder(6, 4, 6, 4);
 
     public CustomMenuItem() {
         this(null);
@@ -38,10 +39,8 @@ public class CustomMenuItem extends JMenuItem implements ExtendedOpacitySupporte
     }
 
     private void init() {
-        setOpaque(false);
         setFont(Fonts.NORMAL);
         setIconTextGap(ScaleUtil.scale(10));
-        setBorder(BORDER);
         setForeground(ThemeManager.target().text);
         // 菜单模型同时处理鼠标、拖动和键盘导航，避免进入和退出事件独立控制动画。
         addChangeListener(e -> transitionDrawBg(isArmed()));
@@ -54,6 +53,8 @@ public class CustomMenuItem extends JMenuItem implements ExtendedOpacitySupporte
     @Override
     public void updateUI() {
         setUI(new CustomMenuItemUI());
+        setBorder(BORDER);
+        setOpaque(false);
     }
 
     public void transitionDrawBg(boolean active) {
@@ -90,5 +91,10 @@ public class CustomMenuItem extends JMenuItem implements ExtendedOpacitySupporte
         }
         GraphicsUtil.srcOver(g, extendedOpacity);
         super.paintComponent(g);
+    }
+
+    @Override
+    public JToolTip createToolTip() {
+        return CustomToolTip.forComponent(this);
     }
 }

@@ -1,19 +1,20 @@
 package net.doge.sdk.service.music.tag;
 
 import net.doge.catalog.tag.Tags;
-import net.doge.sdk.service.tag.TagLoader;
 import net.doge.sdk.service.music.tag.impl.hotsongtag.KgHotSongTagReq;
 import net.doge.sdk.service.music.tag.impl.hotsongtag.NcHotSongTagReq;
+import net.doge.sdk.service.tag.TagLoader;
 
 public class HotSongTagReq {
-    private static HotSongTagReq instance;
+    private static final class Holder {
+        static final HotSongTagReq INSTANCE = new HotSongTagReq();
+    }
 
     private HotSongTagReq() {
     }
 
     public static HotSongTagReq getInstance() {
-        if (instance == null) instance = new HotSongTagReq();
-        return instance;
+        return Holder.INSTANCE;
     }
 
     /**

@@ -3,9 +3,10 @@ package net.doge.sdk.util;
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
 import net.doge.infra.image.ImageConstants;
-import net.doge.util.core.img.ImageUtil;
-import net.doge.util.core.json.JsonUtil;
+import net.doge.infra.image.ImageFiles;
+import net.doge.infra.image.ImageUtil;
 import net.doge.infra.image.ScaleUtil;
+import net.doge.util.core.json.JsonUtil;
 
 import java.awt.image.BufferedImage;
 import java.util.StringJoiner;
@@ -90,7 +91,7 @@ public class SdkUtil {
      * 根据链接获取图片
      */
     public static BufferedImage getImageFromUrl(String url) {
-        BufferedImage img = ImageUtil.readFromUrl(url);
+        BufferedImage img = ImageFiles.readFromUrl(url);
         return img == null ? ImageConstants.DEFAULT_IMG : img;
     }
 
@@ -101,7 +102,7 @@ public class SdkUtil {
      * @return
      */
     public static BufferedImage extractProfile(String imgUrl) {
-        BufferedImage img = ImageUtil.width(ImageUtil.readFromUrl(imgUrl), ImageConstants.PROFILE_WIDTH);
+        BufferedImage img = ImageUtil.width(ImageFiles.readFromUrl(imgUrl), ImageConstants.PROFILE_WIDTH);
         if (img == null) img = ImageUtil.width(ImageConstants.DEFAULT_IMG, ImageConstants.PROFILE_WIDTH);
         return ImageUtil.radius(img, ARC);
     }
@@ -116,13 +117,18 @@ public class SdkUtil {
         return small != null || cover == null ? small : cover.getString("small_url");
     }
 
+    // 仅为省略协议的封面地址补全 HTTPS。
+    public static String artworkUrl(String value) {
+        return value != null && value.startsWith("//") ? "https:" + value : value;
+    }
+
     // 方形封面与宽屏封面分别按实际显示比例取样，圆角由最终视图统一绘制。
     public static BufferedImage extractCover(String imgUrl) {
-        return listCover(ImageUtil.readFromUrl(imgUrl), false);
+        return listCover(ImageFiles.readFromUrl(imgUrl), false);
     }
 
     public static BufferedImage extractMvCover(String imgUrl) {
-        return listCover(ImageUtil.readFromUrl(imgUrl), true);
+        return listCover(ImageFiles.readFromUrl(imgUrl), true);
     }
 
     // 先在原图取居中区域再缩小，避免极宽图片中间结果过大或纵向采样不足。

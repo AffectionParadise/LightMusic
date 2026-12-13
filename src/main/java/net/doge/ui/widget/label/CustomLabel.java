@@ -1,19 +1,19 @@
 package net.doge.ui.widget.label;
 
-import net.doge.ui.typography.SwingText;
-import net.doge.ui.theme.ThemeIcon;
-
 import lombok.Getter;
 import lombok.Setter;
 import net.doge.i18n.I18n;
-import net.doge.ui.typography.Fonts;
-import net.doge.ui.theme.ThemeManager;
-import net.doge.ui.widget.base.ExtendedOpacitySupported;
-import net.doge.ui.widget.base.VerticalEdgeFade;
-import net.doge.util.core.StringUtil;
 import net.doge.infra.image.GraphicsUtil;
 import net.doge.infra.image.ScaleUtil;
 import net.doge.ui.core.SwingUtil;
+import net.doge.ui.theme.ThemeIcon;
+import net.doge.ui.theme.ThemeManager;
+import net.doge.ui.typography.Fonts;
+import net.doge.ui.typography.SwingText;
+import net.doge.ui.widget.base.ExtendedOpacitySupported;
+import net.doge.ui.widget.base.VerticalEdgeFade;
+import net.doge.ui.widget.tooltip.CustomToolTip;
+import net.doge.util.core.StringUtil;
 
 import javax.swing.*;
 import java.awt.*;
@@ -82,6 +82,7 @@ public class CustomLabel extends JLabel implements ExtendedOpacitySupported {
     public CustomLabel(String text, Icon icon) {
         super(text, icon, CENTER);
         setFont(Fonts.NORMAL);
+        setForeground(ThemeManager.target().text);
         setVerticalAlignment(CENTER);
 
         opacityTimer = new Timer(0, e -> {
@@ -152,5 +153,10 @@ public class CustomLabel extends JLabel implements ExtendedOpacitySupported {
     private void paintContent(Graphics g) {
         GraphicsUtil.srcOver(g, extendedOpacity * opacity);
         super.paintComponent(g);
+    }
+
+    @Override
+    public JToolTip createToolTip() {
+        return CustomToolTip.forComponent(this);
     }
 }

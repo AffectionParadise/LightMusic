@@ -12,14 +12,15 @@ import java.util.List;
 import java.util.Map;
 
 public class DtAlbumMenuReq {
-    private static DtAlbumMenuReq instance;
+    private static final class Holder {
+        static final DtAlbumMenuReq INSTANCE = new DtAlbumMenuReq();
+    }
 
     private DtAlbumMenuReq() {
     }
 
     public static DtAlbumMenuReq getInstance() {
-        if (instance == null) instance = new DtAlbumMenuReq();
-        return instance;
+        return Holder.INSTANCE;
     }
 
     // 获取专辑照片 API (堆糖)

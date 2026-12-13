@@ -178,6 +178,7 @@ public class NetUserInfo implements NetResource {
     }
 
     private void callback() {
+        ArtworkUpdates.publish(this);
         if (invokeLater == null) return;
         invokeLater.run();
         // 调用后丢弃
@@ -185,6 +186,7 @@ public class NetUserInfo implements NetResource {
     }
 
     private void callback2() {
+        ArtworkUpdates.publish(this);
         if (invokeLater2 != null) {
             invokeLater2.run();
             // 调用后丢弃

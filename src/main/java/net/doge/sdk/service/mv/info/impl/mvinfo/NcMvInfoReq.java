@@ -1,26 +1,27 @@
 package net.doge.sdk.service.mv.info.impl.mvinfo;
 
 import com.alibaba.fastjson2.JSONObject;
-import net.doge.sdk.common.concurrent.SdkTasks;
 import net.doge.catalog.model.NetMvInfo;
+import net.doge.infra.http.constant.Method;
 import net.doge.sdk.common.SdkCommon;
+import net.doge.sdk.common.concurrent.SdkTasks;
 import net.doge.sdk.provider.nc.NcReqOptEnum;
 import net.doge.sdk.provider.nc.NcReqOptsBuilder;
 import net.doge.sdk.util.SdkUtil;
-import net.doge.infra.http.constant.Method;
 
 import java.awt.image.BufferedImage;
 import java.util.Map;
 
 public class NcMvInfoReq {
-    private static NcMvInfoReq instance;
+    private static final class Holder {
+        static final NcMvInfoReq INSTANCE = new NcMvInfoReq();
+    }
 
     private NcMvInfoReq() {
     }
 
     public static NcMvInfoReq getInstance() {
-        if (instance == null) instance = new NcMvInfoReq();
-        return instance;
+        return Holder.INSTANCE;
     }
 
     // MV 信息 API (网易云)

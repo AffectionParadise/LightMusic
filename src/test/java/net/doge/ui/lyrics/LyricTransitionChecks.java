@@ -1,12 +1,12 @@
 package net.doge.ui.lyrics;
 
-import net.doge.ui.typography.Fonts;
+import net.doge.infra.image.ScaleUtil;
 import net.doge.lyrics.Statement;
 import net.doge.ui.UIPreProcessor;
 import net.doge.ui.theme.ThemeManager;
+import net.doge.ui.typography.Fonts;
 import net.doge.ui.widget.slider.CustomSlider;
 import net.doge.ui.widget.tooltip.CustomToolTip;
-import net.doge.infra.image.ScaleUtil;
 
 import javax.swing.*;
 import java.awt.*;
@@ -21,6 +21,8 @@ public final class LyricTransitionChecks {
             boolean saved = ThemeManager.reduceMotion;
             try {
                 timing();
+                frameClock();
+                longLine();
                 rowMotion();
                 transition();
                 preview();
@@ -44,6 +46,44 @@ public final class LyricTransitionChecks {
     }
 
     // 桌面歌词隐藏时不生成图像，带时间戳的歌词仍按相同字宽计算进度。
+    // 40 毫秒媒体采样之间保持位移连续，并限制暂停、卡流和定位后的时间。
+    private static void frameClock() {
+        LyricFrameClock clock = new LyricFrameClock();
+        clock.reset(3, 0);
+        double first = clock.position(16_000_000, 1.5, true);
+        double second = clock.position(32_000_000, 1.5, true);
+        check(Math.abs(first - 3.024) < 1e-8 && second > first, "speed interpolation");
+        clock.accept(3.06, 40_000_000);
+        double third = clock.position(48_000_000, 1.5, true);
+        check(third > second && clock.position(80_000_000, 1.5, false) == third, "pause");
+        check(clock.position(900_000_000, 1.5, true) <= 3.143, "stalled clock");
+        clock.reset(.8, 920_000_000);
+        check(clock.position(930_000_000, 1, false) == .8, "paused seek");
+    }
+
+    // 将滚动窗口逐像素对比整行裁切，覆盖双向文字、可变字距和逐字位移。
+    private static void longLine() {
+        JLabel label = new JLabel();
+        label.setFont(Fonts.NORMAL.deriveFont(30f));
+        for (String text : new String[]{"流动的长句 ABC 和弦 🎵 再见，昨天", "مرحبا بالعالم مرة أخرى", "Hello 世界 مرحبا"}) {
+            Statement line = new Statement(text);
+            HighlightLyric full = new HighlightLyric(label, line, Color.WHITE, Color.GRAY, 0, false, 4096, false);
+            HighlightLyric window = new HighlightLyric(label, line, Color.WHITE, Color.GRAY, 0, false, 102, false);
+            for (int i = 0; i < full.wordDrops.length; i++) full.wordDrops[i] = window.wordDrops[i] = i % 4;
+            for (double ratio : new double[]{0, .12, .42, .5, .91, 1}) {
+                full.setRatio(ratio);
+                window.setRatio(ratio);
+                BufferedImage source = full.getImg(), part = window.getImg();
+                int end = source.getWidth() - part.getWidth();
+                int left = Math.max(0, Math.min((int) Math.round(source.getWidth() * ratio) - part.getWidth() / 2, end));
+                if (full.isRightToLeft()) left = end - left;
+                for (int y = 0; y < part.getHeight(); y++)
+                    for (int x = 0; x < part.getWidth(); x++)
+                        check(source.getRGB(left + x, y) == part.getRGB(x, y), "scroll crop");
+            }
+        }
+    }
+
     private static void timing() {
         Statement line = new Statement(3, "<0,500>向<500,900>前 🌙<1400,0>！");
         JLabel label = new JLabel();

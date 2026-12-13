@@ -1,13 +1,13 @@
 package net.doge.sdk.service.user.menu.impl;
 
-import net.doge.sdk.common.concurrent.SdkTasks;
-import net.doge.catalog.source.NetResourceSource;
 import net.doge.catalog.model.NetUserInfo;
 import net.doge.catalog.query.CommonResult;
+import net.doge.catalog.source.NetResourceSource;
+import net.doge.infra.http.HttpRequest;
+import net.doge.sdk.common.concurrent.SdkTasks;
 import net.doge.sdk.util.SdkUtil;
 import net.doge.util.core.RegexUtil;
 import net.doge.util.core.StringUtil;
-import net.doge.infra.http.HttpRequest;
 import org.jsoup.Jsoup;
 import org.jsoup.nodes.Document;
 import org.jsoup.nodes.Element;
@@ -18,14 +18,15 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class FsUserMenuReq {
-    private static FsUserMenuReq instance;
+    private static final class Holder {
+        static final FsUserMenuReq INSTANCE = new FsUserMenuReq();
+    }
 
     private FsUserMenuReq() {
     }
 
     public static FsUserMenuReq getInstance() {
-        if (instance == null) instance = new FsUserMenuReq();
-        return instance;
+        return Holder.INSTANCE;
     }
 
     // 用户关注 API (5sing)

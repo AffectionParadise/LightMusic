@@ -2,13 +2,13 @@ package net.doge.sdk.service.artist.menu.impl;
 
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
-import net.doge.sdk.common.concurrent.SdkTasks;
-import net.doge.catalog.source.NetResourceSource;
 import net.doge.catalog.model.NetAlbumInfo;
 import net.doge.catalog.model.NetArtistInfo;
 import net.doge.catalog.query.CommonResult;
-import net.doge.sdk.util.SdkUtil;
+import net.doge.catalog.source.NetResourceSource;
 import net.doge.infra.http.HttpRequest;
+import net.doge.sdk.common.concurrent.SdkTasks;
+import net.doge.sdk.util.SdkUtil;
 
 import java.awt.image.BufferedImage;
 import java.util.ArrayList;
@@ -17,14 +17,15 @@ import java.util.List;
 import java.util.Map;
 
 public class MgArtistMenuReq {
-    private static MgArtistMenuReq instance;
+    private static final class Holder {
+        static final MgArtistMenuReq INSTANCE = new MgArtistMenuReq();
+    }
 
     private MgArtistMenuReq() {
     }
 
     public static MgArtistMenuReq getInstance() {
-        if (instance == null) instance = new MgArtistMenuReq();
-        return instance;
+        return Holder.INSTANCE;
     }
 
     // 歌手专辑 API (咪咕)
@@ -100,7 +101,7 @@ public class MgArtistMenuReq {
             albumInfo.setArtist(artist);
             albumInfo.setPublishTime(publishTime);
             albumInfo.setCoverImgThumbUrl(coverImgThumbUrl);
-            SdkTasks.loadImage(() -> {
+            SdkTasks.loadImage(albumInfo, () -> {
                 BufferedImage coverImgThumb = SdkUtil.extractCover(coverImgThumbUrl);
                 albumInfo.setCoverImgThumb(coverImgThumb);
             });

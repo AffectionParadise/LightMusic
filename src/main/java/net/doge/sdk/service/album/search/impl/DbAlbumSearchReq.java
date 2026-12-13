@@ -2,14 +2,14 @@ package net.doge.sdk.service.album.search.impl;
 
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
-import net.doge.sdk.common.concurrent.SdkTasks;
-import net.doge.catalog.source.NetResourceSource;
 import net.doge.catalog.model.NetAlbumInfo;
 import net.doge.catalog.query.CommonResult;
+import net.doge.catalog.source.NetResourceSource;
+import net.doge.infra.http.HttpRequest;
+import net.doge.sdk.common.concurrent.SdkTasks;
 import net.doge.sdk.util.SdkUtil;
 import net.doge.util.core.PageUtil;
 import net.doge.util.core.RegexUtil;
-import net.doge.infra.http.HttpRequest;
 import net.doge.util.core.json.JsonUtil;
 import org.jsoup.Jsoup;
 import org.jsoup.nodes.Document;
@@ -22,14 +22,15 @@ import java.util.List;
 import java.util.Map;
 
 public class DbAlbumSearchReq {
-    private static DbAlbumSearchReq instance;
+    private static final class Holder {
+        static final DbAlbumSearchReq INSTANCE = new DbAlbumSearchReq();
+    }
 
     private DbAlbumSearchReq() {
     }
 
     public static DbAlbumSearchReq getInstance() {
-        if (instance == null) instance = new DbAlbumSearchReq();
-        return instance;
+        return Holder.INSTANCE;
     }
 
     // 关键词搜索专辑 API (豆瓣)
@@ -71,7 +72,7 @@ public class DbAlbumSearchReq {
                 albumInfo.setName(albumName);
                 albumInfo.setArtist(artist);
                 albumInfo.setCoverImgThumbUrl(coverImgThumbUrl);
-                SdkTasks.loadImage(() -> {
+                SdkTasks.loadImage(albumInfo, () -> {
                     BufferedImage coverImgThumb = SdkUtil.extractCover(coverImgThumbUrl);
                     albumInfo.setCoverImgThumb(coverImgThumb);
                 });

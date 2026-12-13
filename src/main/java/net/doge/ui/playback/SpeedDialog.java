@@ -1,13 +1,18 @@
 package net.doge.ui.playback;
 
-import net.doge.ui.theme.ThemeIcon;
 import net.doge.i18n.I18n;
+import net.doge.infra.image.ColorUtil;
+import net.doge.infra.image.GraphicsUtil;
+import net.doge.infra.image.ScaleUtil;
 import net.doge.playback.PlaybackSpeed;
-import net.doge.ui.typography.Fonts;
-import net.doge.ui.theme.ThemeManager;
 import net.doge.playback.audio.AudioEffectSettings;
-import net.doge.ui.shell.MainFrame;
+import net.doge.ui.core.PopupPlacement;
 import net.doge.ui.core.dimension.HDDimension;
+import net.doge.ui.playback.video.VideoDialog;
+import net.doge.ui.shell.MainFrame;
+import net.doge.ui.theme.ThemeIcon;
+import net.doge.ui.theme.ThemeManager;
+import net.doge.ui.typography.Fonts;
 import net.doge.ui.widget.base.OpacityTransition;
 import net.doge.ui.widget.border.HDEmptyBorder;
 import net.doge.ui.widget.border.InputFocusOutline;
@@ -21,10 +26,6 @@ import net.doge.ui.widget.menu.CustomSeparator;
 import net.doge.ui.widget.panel.CustomPanel;
 import net.doge.ui.widget.slider.CustomSlider;
 import net.doge.ui.widget.slider.ui.TrackSliderUI;
-import net.doge.infra.image.ColorUtil;
-import net.doge.infra.image.GraphicsUtil;
-import net.doge.ui.core.PopupPlacement;
-import net.doge.infra.image.ScaleUtil;
 
 import javax.swing.*;
 import java.awt.*;
@@ -42,11 +43,11 @@ public final class SpeedDialog extends AbstractShadowDialog<MainFrame> {
 
     private final VideoDialog video;
     private final Component anchor;
-    private final CustomLabel heading = new CustomLabel(I18n.getText("playbackSpeed"));
+    private final CustomLabel heading = new CustomLabel(I18n.getText("player.speed.title"));
     private final CustomLabel valueLabel = new CustomLabel();
     private final CustomLabel modeLabel = new CustomLabel();
     private final CustomLabel pitchLabel = new CustomLabel();
-    private final DialogButton reset = new DialogButton(I18n.getText("reset"), null);
+    private final DialogButton reset = new DialogButton(I18n.getText("action.reset"), null);
     private final CustomButton closeButton = new CustomButton();
     private final SpeedButton slower = new SpeedButton(null, true);
     private final SpeedButton faster = new SpeedButton(null, true);
@@ -59,7 +60,7 @@ public final class SpeedDialog extends AbstractShadowDialog<MainFrame> {
         super(video == null ? frame : video, frame, false);
         this.video = video;
         this.anchor = anchor;
-        setTitle(I18n.getText("playbackSpeed"));
+        setTitle(I18n.getText("player.speed.title"));
         initView();
         addWindowFocusListener(new WindowAdapter() {
             @Override
@@ -110,6 +111,7 @@ public final class SpeedDialog extends AbstractShadowDialog<MainFrame> {
                 reset.transitionHighlightBg(false);
             }
         });
+        reset.setThemedIcon(ThemeIcon.load("action.reset", 15));
         reset.addActionListener(e -> slider.setValue(PlaybackSpeed.NORMAL));
         CustomPanel header = new CustomPanel(new BorderLayout());
         CustomPanel headerActions = new CustomPanel(new BorderLayout(ScaleUtil.scale(6), 0));
@@ -159,7 +161,7 @@ public final class SpeedDialog extends AbstractShadowDialog<MainFrame> {
         slider.setSnapToTicks(true);
         slider.setFocusable(true);
         slider.setPreferredSize(new HDDimension(218, 52));
-        slider.getAccessibleContext().setAccessibleName(I18n.getText("playbackSpeed"));
+        slider.getAccessibleContext().setAccessibleName(I18n.getText("player.speed.title"));
         slider.setUI(new TrackSliderUI(slider));
         for (int percent : new int[]{PlaybackSpeed.MIN, PlaybackSpeed.NORMAL, PlaybackSpeed.MAX}) {
             CustomLabel marker = new CustomLabel(format(percent));
@@ -174,8 +176,8 @@ public final class SpeedDialog extends AbstractShadowDialog<MainFrame> {
             if (!slider.getValueIsAdjusting()) applySpeed(PlaybackSpeed.toMultiplier(slider.getValue()));
         });
 
-        slower.setToolTipText(I18n.getText("speedDecrease"));
-        faster.setToolTipText(I18n.getText("speedIncrease"));
+        slower.setToolTipText(I18n.getText("player.speed.decrease"));
+        faster.setToolTipText(I18n.getText("player.speed.increase"));
         slower.getAccessibleContext().setAccessibleName(slower.getToolTipText());
         faster.getAccessibleContext().setAccessibleName(faster.getToolTipText());
         slower.addActionListener(e -> slider.setValue(slider.getValue() - PlaybackSpeed.STEP));
@@ -215,15 +217,15 @@ public final class SpeedDialog extends AbstractShadowDialog<MainFrame> {
     private void updateSelection() {
         int percent = slider.getValue();
         AudioEffectSettings effects = f.getAudioEffects();
-        String pitchMessage = "speedPitchPreserved";
+        String pitchMessage = "player.speed.pitchPreserved";
         if (effects.enabled(ENABLED)) {
-            if (effects.enabled(TAPE)) pitchMessage = "effectsTape";
-            else if (effects.get(PITCH) != 0) pitchMessage = "effectsPitchShifted";
+            if (effects.enabled(TAPE)) pitchMessage = "effects.tape";
+            else if (effects.get(PITCH) != 0) pitchMessage = "effects.pitchShifted";
         }
         pitchLabel.setLocalizedHtml("", I18n.getText(pitchMessage));
         valueLabel.setText(format(percent));
-        modeLabel.setText(I18n.getText(percent < PlaybackSpeed.NORMAL ? "speedSlow"
-                : percent == PlaybackSpeed.NORMAL ? "speedNormal" : "speedFast"));
+        modeLabel.setText(I18n.getText(percent < PlaybackSpeed.NORMAL ? "player.speed.slow"
+                : percent == PlaybackSpeed.NORMAL ? "player.speed.normal" : "player.speed.fast"));
         for (int i = 0; i < PRESETS.length; i++) {
             boolean selected = percent == PRESETS[i];
             presets[i].setSelected(selected);

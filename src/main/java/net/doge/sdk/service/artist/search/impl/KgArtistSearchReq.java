@@ -19,14 +19,15 @@ import java.util.Map;
 import java.util.TreeMap;
 
 public class KgArtistSearchReq {
-    private static KgArtistSearchReq instance;
+    private static final class Holder {
+        static final KgArtistSearchReq INSTANCE = new KgArtistSearchReq();
+    }
 
     private KgArtistSearchReq() {
     }
 
     public static KgArtistSearchReq getInstance() {
-        if (instance == null) instance = new KgArtistSearchReq();
-        return instance;
+        return Holder.INSTANCE;
     }
 
     // 关键词搜索歌手 API (酷狗)
@@ -73,7 +74,7 @@ public class KgArtistSearchReq {
             artistInfo.setAlbumNum(albumNum);
             artistInfo.setMvNum(mvNum);
             artistInfo.setCoverImgThumbUrl(coverImgThumbUrl);
-            SdkTasks.loadImage(() -> {
+            SdkTasks.loadImage(artistInfo, () -> {
                 BufferedImage coverImgThumb = SdkUtil.extractCover(coverImgThumbUrl);
                 artistInfo.setCoverImgThumb(coverImgThumb);
             });

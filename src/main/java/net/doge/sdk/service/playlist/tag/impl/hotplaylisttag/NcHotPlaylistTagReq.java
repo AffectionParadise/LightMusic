@@ -4,22 +4,23 @@ import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
 import net.doge.catalog.tag.TagModule;
 import net.doge.catalog.tag.TagTable;
+import net.doge.infra.http.constant.Method;
 import net.doge.sdk.common.SdkCommon;
 import net.doge.sdk.provider.nc.NcReqOptEnum;
 import net.doge.sdk.provider.nc.NcReqOptsBuilder;
-import net.doge.infra.http.constant.Method;
 
 import java.util.Map;
 
 public class NcHotPlaylistTagReq {
-    private static NcHotPlaylistTagReq instance;
+    private static final class Holder {
+        static final NcHotPlaylistTagReq INSTANCE = new NcHotPlaylistTagReq();
+    }
 
     private NcHotPlaylistTagReq() {
     }
 
     public static NcHotPlaylistTagReq getInstance() {
-        if (instance == null) instance = new NcHotPlaylistTagReq();
-        return instance;
+        return Holder.INSTANCE;
     }
 
     // 精品歌单标签 API (网易云)

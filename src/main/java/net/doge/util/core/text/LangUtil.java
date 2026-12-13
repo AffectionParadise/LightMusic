@@ -3,7 +3,6 @@ package net.doge.util.core.text;
 import com.github.houbb.opencc4j.util.ZhConverterUtil;
 import net.doge.util.core.StringUtil;
 import net.doge.util.core.text.comparator.NameComparator;
-import net.doge.lyrics.JapaneseRomanizerHelper;
 
 import java.text.Normalizer;
 import java.util.Locale;
@@ -49,16 +48,6 @@ public class LangUtil {
      */
     public static String toSimplifiedChinese(String s) {
         return ZhConverterUtil.toSimple(s);
-    }
-
-    /**
-     * 日语转为罗马音
-     *
-     * @param s
-     * @return
-     */
-    public static String toRomaji(String s) {
-        return JapaneseRomanizerHelper.toRomaji(s);
     }
 
     /**

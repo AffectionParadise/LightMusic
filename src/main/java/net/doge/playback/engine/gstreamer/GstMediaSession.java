@@ -1,19 +1,14 @@
 package net.doge.playback.engine.gstreamer;
 
-import net.doge.playback.engine.BufferedRange;
-import net.doge.playback.engine.PlaybackPolicy;
-import net.doge.playback.engine.PlaybackClock;
-import net.doge.playback.audio.AudioEffectSettings;
-import net.doge.playback.engine.AudioOutputSettings;
-import net.doge.playback.engine.MediaNetworkSettings;
-
 import com.sun.jna.Library;
 import com.sun.jna.Platform;
 import com.sun.jna.Pointer;
 import com.sun.jna.ptr.PointerByReference;
-import net.doge.playback.engine.gstreamer.GstMediaException.Kind;
-import net.doge.playback.cache.PlaybackCache;
 import net.doge.infra.log.LogUtil;
+import net.doge.playback.audio.AudioEffectSettings;
+import net.doge.playback.cache.PlaybackCache;
+import net.doge.playback.engine.*;
+import net.doge.playback.engine.gstreamer.GstMediaException.Kind;
 import net.doge.util.core.math.MathUtil;
 import org.freedesktop.gstreamer.*;
 import org.freedesktop.gstreamer.elements.AppSink;
@@ -40,6 +35,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicLong;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Consumer;
+import java.util.function.Supplier;
 
 import static org.freedesktop.gstreamer.lowlevel.GlibAPI.GLIB_API;
 import static org.freedesktop.gstreamer.lowlevel.GstMessageAPI.GSTMESSAGE_API;
@@ -443,6 +439,61 @@ public final class GstMediaSession implements AutoCloseable, PlaybackClock {
                 + String.format(Locale.ROOT, " · %.3f s", position);
     }
 
+    // 视频管线在媒体命令队列中构建。接收任务后，成功和失败路径均由引擎负责释放 sink。
+    public static void openVideo(String source, boolean referer, Supplier<Element> createSink, AudioOutputSettings output,
+                                 MediaNetworkSettings network, boolean adaptive, String cacheKey, long cacheLimit, Executor callbacks,
+                                 Consumer<GstMediaSession> ready, Consumer<GstMediaException> failed) {
+        MEDIA_THREAD.execute(() -> {
+            GstMediaSession session;
+            Element sink = null;
+            PlaybackCache.Lease lease = null;
+            try {
+                initialize();
+                sink = createSink.get();
+                PlaybackCache.Entry entry = !adaptive && network.diskCache && cacheKey != null
+                        ? PlaybackCache.media(cacheKey, cacheLimit) : null;
+                if (entry != null) lease = entry.open();
+                String uri = lease == null ? source : lease.path.toUri().toASCIIString();
+                session = new GstMediaSession(uri, referer, sink, output, network, entry, lease, adaptive, callbacks);
+            } catch (RuntimeException | LinkageError failure) {
+                if (lease != null) lease.close();
+                if (sink != null) sink.dispose();
+                callbacks.execute(() -> failed.accept(new GstMediaException(Kind.RUNTIME, "Video pipeline", failure)));
+                return;
+            }
+            callbacks.execute(() -> ready.accept(session));
+        });
+    }
+
+    public void readVideoStreams(Consumer<VideoStreams> callback) {
+        if (videoSink == null) return;
+        submit(() -> {
+            try {
+                VideoStreams streams = VideoStreams.read(pipeline, videoSink);
+                post(() -> callback.accept(streams));
+            } catch (RuntimeException | LinkageError error) {
+                LogUtil.error("读取视频流信息失败", error);
+            }
+        });
+    }
+
+    // 只对提供轨道接口的 playbin 操作。关闭字幕需要清除显示标志，-1 表示自动选择。
+    public void selectVideoTrack(boolean audio, int index) {
+        if (!(pipeline instanceof PlayBin) || videoSink == null) return;
+        submit(() -> {
+            PlayBin bin = (PlayBin) pipeline;
+            if (audio) {
+                if (index >= 0 && index < bin.getNAudio()) bin.setCurrentAudio(index);
+            } else if (index < bin.getNText()) {
+                Set<PlayFlags> flags = EnumSet.copyOf(bin.getFlags());
+                if (index < 0) flags.remove(PlayFlags.TEXT);
+                else flags.add(PlayFlags.TEXT);
+                bin.setFlags(flags);
+                if (index >= 0) bin.setCurrentText(index);
+            }
+        });
+    }
+
     public void setListener(Listener listener) {
         this.listener = listener;
     }
@@ -450,7 +501,7 @@ public final class GstMediaSession implements AutoCloseable, PlaybackClock {
     // 原生完整下载消息与解码成功同时满足后才将临时数据提交到缓存
     private void storeCompletedDownload() {
         PlaybackCache.Entry entry = cacheEntry;
-        if (entry == null || !prepared || completeCachePath == null || detectedHls || cacheSubmitted
+        if (entry == null || !prepared || completeCachePath == null || detectedHls || live || cacheSubmitted
                 || !currentUri.equals(downloadUri)) return;
         String location = completeCachePath;
         completeCachePath = null;
@@ -464,7 +515,7 @@ public final class GstMediaSession implements AutoCloseable, PlaybackClock {
 
     // 部分源在传完整段后直接结束，使用上游总字节数和磁盘连续区间确认完成
     private void checkCompleteDownload() throws IOException {
-        if (cacheEntry == null || !prepared || cacheSubmitted || detectedHls || downloadBuffer == null
+        if (cacheEntry == null || !prepared || cacheSubmitted || detectedHls || live || downloadBuffer == null
                 || !currentUri.equals(downloadUri)) return;
         Pad input = downloadBuffer.getStaticPad("sink");
         if (input == null) return;
@@ -897,17 +948,30 @@ public final class GstMediaSession implements AutoCloseable, PlaybackClock {
     }
 
     private volatile boolean seekable;
+    private volatile double seekStart, seekEnd;
+    private long nextSeekQuery;
+
+    public double getSeekStartSeconds() {
+        return seekStart;
+    }
+
+    public double getSeekEndSeconds() {
+        return seekEnd > seekStart ? seekEnd : duration;
+    }
 
     @Override
     public boolean canSeek() {
-        return prepared && !live && seekable;
+        return prepared && seekable && (!live || videoSink != null && seekEnd > seekStart);
     }
 
     // 在媒体线程查询实际时间定位能力，避免 UI 为直播或不可定位的流提交 Seek。
     private void querySeekability() {
         org.freedesktop.gstreamer.query.SeekingQuery query = new org.freedesktop.gstreamer.query.SeekingQuery(Format.TIME);
         try {
-            seekable = pipeline.query(query) && query.isSeekable();
+            boolean supported = pipeline.query(query) && query.isSeekable();
+            seekStart = supported ? Math.max(0, query.getStart() / NANOS_PER_SECOND) : 0;
+            seekEnd = supported ? Math.max(0, query.getEnd() / NANOS_PER_SECOND) : 0;
+            seekable = supported;
         } finally {
             query.dispose();
         }
@@ -1117,6 +1181,10 @@ public final class GstMediaSession implements AutoCloseable, PlaybackClock {
             double previousPosition = position, previousDuration = duration;
             BufferedRange previousBuffer = bufferedRange;
             if (prepared) {
+                if (videoSink != null && (live || !seekable || duration <= 0) && System.nanoTime() >= nextSeekQuery) {
+                    querySeekability();
+                    nextSeekQuery = System.nanoTime() + TimeUnit.SECONDS.toNanos(2);
+                }
                 long length = pipeline.queryDuration(Format.TIME);
                 long time = pipeline.queryPosition(Format.TIME);
                 if (length > 0) duration = length / NANOS_PER_SECOND;

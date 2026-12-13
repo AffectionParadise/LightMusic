@@ -1,22 +1,23 @@
 package net.doge.sdk.service.music.info.impl.musicurl;
 
 import com.alibaba.fastjson2.JSONObject;
-import net.doge.playback.AudioQuality;
 import net.doge.catalog.model.NetMusicInfo;
 import net.doge.infra.http.HttpRequest;
+import net.doge.playback.AudioQuality;
 
 import java.util.HashMap;
 import java.util.Map;
 
 public class MeMusicUrlReq {
-    private static MeMusicUrlReq instance;
+    private static final class Holder {
+        static final MeMusicUrlReq INSTANCE = new MeMusicUrlReq();
+    }
 
     private MeMusicUrlReq() {
     }
 
     public static MeMusicUrlReq getInstance() {
-        if (instance == null) instance = new MeMusicUrlReq();
-        return instance;
+        return Holder.INSTANCE;
     }
 
     // 歌曲信息 API (猫耳)

@@ -19,7 +19,8 @@ public class SoftInfo {
     // GNU AGPL v3 许可证正文
     public static final String LICENSE = "https://www.gnu.org/licenses/agpl-3.0.html";
     // 发布网址
-    public static final String RELEASE = "https://github.com/AffectionParadise/LightMusic/releases/tag/application";
+    public static final String RELEASE = WEBSITE + "/releases/tag/application";
+    public static final String RELEASE_API = "https://api.github.com/repos/AffectionParadise/LightMusic/releases/tags/application";
     // 邮箱
     public static final String MAIL = "239937115@qq.com";
 

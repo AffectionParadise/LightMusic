@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="36" height="20" viewBox="0 0 36 20">
+    <title>MP4</title>
+    <rect x=".5" y=".5" width="35" height="19" rx="4.5" stroke="#ACB9CA" fill="#F9FBFF" fill-opacity=".76"/>
+    <g fill="none" stroke="#47556C" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round">
+        <path transform="translate(4.75 5)" d="M0 10V0L3.25 5.7 6.5 0V10"/>
+        <path transform="translate(14.75 5)" d="M0 10V0H3.6C7.4 0 7.4 5.6 3.6 5.6H0"/>
+        <path transform="translate(24.75 5)" d="M4.9 10V0L0 7H6.7"/>
+    </g>
+</svg>

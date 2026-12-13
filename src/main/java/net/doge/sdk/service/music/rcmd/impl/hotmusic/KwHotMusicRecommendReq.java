@@ -1,19 +1,20 @@
 package net.doge.sdk.service.music.rcmd.impl.hotmusic;
 
-import net.doge.catalog.source.NetResourceSource;
 import net.doge.catalog.model.NetMusicInfo;
 import net.doge.catalog.query.CommonResult;
+import net.doge.catalog.source.NetResourceSource;
 import net.doge.sdk.service.rank.info.RankInfoReq;
 
 public class KwHotMusicRecommendReq {
-    private static KwHotMusicRecommendReq instance;
+    private static final class Holder {
+        static final KwHotMusicRecommendReq INSTANCE = new KwHotMusicRecommendReq();
+    }
 
     private KwHotMusicRecommendReq() {
     }
 
     public static KwHotMusicRecommendReq getInstance() {
-        if (instance == null) instance = new KwHotMusicRecommendReq();
-        return instance;
+        return Holder.INSTANCE;
     }
 
     // 飙升榜 API (酷我)

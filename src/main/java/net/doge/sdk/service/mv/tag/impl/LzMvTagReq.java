@@ -9,14 +9,15 @@ import org.jsoup.nodes.Element;
 import org.jsoup.select.Elements;
 
 public class LzMvTagReq {
-    private static LzMvTagReq instance;
+    private static final class Holder {
+        static final LzMvTagReq INSTANCE = new LzMvTagReq();
+    }
 
     private LzMvTagReq() {
     }
 
     public static LzMvTagReq getInstance() {
-        if (instance == null) instance = new LzMvTagReq();
-        return instance;
+        return Holder.INSTANCE;
     }
 
     // 视频标签 API (李志)

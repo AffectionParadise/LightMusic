@@ -18,14 +18,15 @@ import java.util.Map;
 import java.util.TreeMap;
 
 public class QiNewAlbumReq {
-    private static QiNewAlbumReq instance;
+    private static final class Holder {
+        static final QiNewAlbumReq INSTANCE = new QiNewAlbumReq();
+    }
 
     private QiNewAlbumReq() {
     }
 
     public static QiNewAlbumReq getInstance() {
-        if (instance == null) instance = new QiNewAlbumReq();
-        return instance;
+        return Holder.INSTANCE;
     }
 
     // 首页最新专辑 API (千千)

@@ -4,18 +4,19 @@ import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
 import net.doge.catalog.tag.TagModule;
 import net.doge.catalog.tag.TagTable;
-import net.doge.sdk.common.SdkCommon;
 import net.doge.infra.http.HttpRequest;
+import net.doge.sdk.common.SdkCommon;
 
 public class QqArtistTagReq {
-    private static QqArtistTagReq instance;
+    private static final class Holder {
+        static final QqArtistTagReq INSTANCE = new QqArtistTagReq();
+    }
 
     private QqArtistTagReq() {
     }
 
     public static QqArtistTagReq getInstance() {
-        if (instance == null) instance = new QqArtistTagReq();
-        return instance;
+        return Holder.INSTANCE;
     }
 
     /**

@@ -35,13 +35,13 @@ public final class PlaybackDiagnosticsView {
 
     public PlaybackDiagnosticsView(Color textColor, Supplier<GstMediaSession> currentSession) {
         this.currentSession = currentSession;
-        engineVersion = new CustomLabel(getText("unknown"));
+        engineVersion = new CustomLabel(getText("common.unknown"));
         engineVersion.setForeground(textColor);
-        pipelineState = new CustomLabel(getText("unknown"));
+        pipelineState = new CustomLabel(getText("common.unknown"));
         pipelineState.setForeground(textColor);
-        scanPlugins = new DialogButton(getText("diagnosticsScanPlugins"), textColor);
+        scanPlugins = new DialogButton(getText("diagnostics.scanPlugins"), textColor);
         scanPlugins.addActionListener(event -> scan());
-        copyLog = new DialogButton(getText("diagnosticsCopyLog"), textColor);
+        copyLog = new DialogButton(getText("diagnostics.copyLog"), textColor);
         copyLog.addActionListener(event -> {
             Toolkit.getDefaultToolkit().getSystemClipboard().setContents(new StringSelection(GstDiagnostics.recentLog()), null);
         });
@@ -81,7 +81,7 @@ public final class PlaybackDiagnosticsView {
     private void scan() {
         if (worker != null) return;
         scanPlugins.setEnabled(false);
-        updateText(plugins, getText("diagnosticsScanning"));
+        updateText(plugins, getText("diagnostics.scanning"));
         worker = new SwingWorker<GstDiagnostics.Engine, Void>() {
             @Override
             protected GstDiagnostics.Engine doInBackground() {
@@ -98,8 +98,8 @@ public final class PlaybackDiagnosticsView {
                 } catch (InterruptedException interrupted) {
                     Thread.currentThread().interrupt();
                 } catch (ExecutionException failure) {
-                    engineVersion.setText(getText("unknown"));
-                    updateText(plugins, getText("diagnosticsEngineUnavailable"));
+                    engineVersion.setText(getText("common.unknown"));
+                    updateText(plugins, getText("diagnostics.engineUnavailable"));
                 }
                 refreshLog();
             }
@@ -110,11 +110,11 @@ public final class PlaybackDiagnosticsView {
     private void showEngine(GstDiagnostics.Engine engine) {
         engineVersion.setText(engine.version);
         StringBuilder report = new StringBuilder();
-        report.append(getText("diagnosticsPluginMissing")).append(" (").append(engine.missing.size()).append(")\n");
+        report.append(getText("diagnostics.pluginMissing")).append(" (").append(engine.missing.size()).append(")\n");
         if (!engine.missing.isEmpty()) report.append(String.join(", ", engine.missing)).append('\n');
-        report.append('\n').append(getText("diagnosticsPluginUnloadable")).append(" (").append(engine.unloadable.size()).append(")\n");
+        report.append('\n').append(getText("diagnostics.pluginUnloadable")).append(" (").append(engine.unloadable.size()).append(")\n");
         if (!engine.unloadable.isEmpty()) report.append(String.join(", ", engine.unloadable)).append('\n');
-        report.append('\n').append(getText("diagnosticsPluginAvailable")).append(" (").append(engine.available.size()).append(")\n");
+        report.append('\n').append(getText("diagnostics.pluginAvailable")).append(" (").append(engine.available.size()).append(")\n");
         engine.available.forEach((factory, plugin) -> {
             report.append(factory);
             if (!plugin.isEmpty()) report.append("  ·  ").append(plugin);
@@ -128,9 +128,9 @@ public final class PlaybackDiagnosticsView {
         GstMediaSession session = currentSession.get();
         if (lastSession != session || pipeline.getText().isEmpty()) {
             lastSession = session;
-            pipelineState.setText(getText("unknown"));
-            updateText(pipeline, getText(session == null ? "diagnosticsNoPipeline" : "diagnosticsReadingPipeline"));
-            updateText(effects, getText(session == null ? "diagnosticsNoPipeline" : "diagnosticsReadingPipeline"));
+            pipelineState.setText(getText("common.unknown"));
+            updateText(pipeline, getText(session == null ? "diagnostics.noPipeline" : "diagnostics.readingPipeline"));
+            updateText(effects, getText(session == null ? "diagnostics.noPipeline" : "diagnostics.readingPipeline"));
         }
         if (session == null || reading) return;
         reading = true;
@@ -142,35 +142,35 @@ public final class PlaybackDiagnosticsView {
 
     private void showSession(GstDiagnostics.Session snapshot) {
         if (snapshot == null) {
-            pipelineState.setText(getText("unknown"));
-            updateText(pipeline, getText("diagnosticsPipelineUnavailable"));
-            updateText(effects, getText("diagnosticsPipelineUnavailable"));
+            pipelineState.setText(getText("common.unknown"));
+            updateText(pipeline, getText("diagnostics.pipelineUnavailable"));
+            updateText(effects, getText("diagnostics.pipelineUnavailable"));
             return;
         }
-        String state = snapshot.failed ? getText("diagnosticsFailed") : snapshot.buffering && snapshot.requested
-                ? getText("diagnosticsBuffering") : snapshot.state.toString();
+        String state = snapshot.failed ? getText("diagnostics.failed") : snapshot.buffering && snapshot.requested
+                ? getText("diagnostics.buffering") : snapshot.state.toString();
         String context = state + "  ·  " + String.format(Locale.ROOT, "%.2f s", snapshot.position);
         pipelineState.setText(context);
         updateText(pipeline, snapshot.pipeline);
         if (!snapshot.prepared) {
-            updateText(effects, getText("diagnosticsNoNegotiatedAudio"));
+            updateText(effects, getText("diagnostics.noNegotiatedAudio"));
             return;
         }
         StringBuilder report = new StringBuilder();
-        report.append(getText("effectsSpeedMultiplier")).append("  ·  ");
-        report.append(Double.isFinite(snapshot.speed) ? String.format(Locale.ROOT, "%.2f×", snapshot.speed) : getText("unknown"));
-        if (snapshot.outputBypass) report.append('\n').append(getText("diagnosticsOutputBypass"));
+        report.append(getText("effects.speedMultiplier")).append("  ·  ");
+        report.append(Double.isFinite(snapshot.speed) ? String.format(Locale.ROOT, "%.2f×", snapshot.speed) : getText("common.unknown"));
+        if (snapshot.outputBypass) report.append('\n').append(getText("diagnostics.outputBypass"));
         snapshot.effects.forEach((effect, status) -> {
             String key;
             switch (status) {
                 case ACTIVE:
-                    key = "diagnosticsEffectActive";
+                    key = "diagnostics.effectActive";
                     break;
                 case BYPASSED:
-                    key = "diagnosticsEffectBypassed";
+                    key = "diagnostics.effectBypassed";
                     break;
                 default:
-                    key = "diagnosticsEffectUnavailable";
+                    key = "diagnostics.effectUnavailable";
             }
             report.append('\n').append(getText(effect)).append("  ·  ").append(getText(key));
         });
@@ -179,7 +179,7 @@ public final class PlaybackDiagnosticsView {
 
     private void refreshLog() {
         String recent = GstDiagnostics.recentLog();
-        updateText(log, recent.isEmpty() ? getText("diagnosticsNoLog") : recent);
+        updateText(log, recent.isEmpty() ? getText("diagnostics.noLog") : recent);
         copyLog.setEnabled(!recent.isEmpty());
     }
 

@@ -2,22 +2,23 @@ package net.doge.sdk.service.mv.info.impl.mvurl;
 
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
-import net.doge.playback.VideoQuality;
 import net.doge.catalog.model.NetMvInfo;
 import net.doge.infra.http.HttpRequest;
+import net.doge.playback.VideoQuality;
 
 import java.util.HashMap;
 import java.util.Map;
 
 public class YyMvUrlReq {
-    private static YyMvUrlReq instance;
+    private static final class Holder {
+        static final YyMvUrlReq INSTANCE = new YyMvUrlReq();
+    }
 
     private YyMvUrlReq() {
     }
 
     public static YyMvUrlReq getInstance() {
-        if (instance == null) instance = new YyMvUrlReq();
-        return instance;
+        return Holder.INSTANCE;
     }
 
     // MV 视频链接获取 API (音悦台)
@@ -27,6 +28,10 @@ public class YyMvUrlReq {
      * 根据 MV id 获取 MV 视频链接
      */
     public String fetchMvUrl(NetMvInfo mvInfo, boolean forDownload) {
+        return fetchMvUrl(mvInfo, VideoQuality.request(forDownload).quality);
+    }
+
+    public String fetchMvUrl(NetMvInfo mvInfo, int requestedQuality) {
         String id = mvInfo.getId();
         Map<String, Object> params = new HashMap<>();
         params.put("id", id);
@@ -35,7 +40,7 @@ public class YyMvUrlReq {
                 .executeAsStr();
         JSONObject data = JSONObject.parseObject(mvBody).getJSONObject("data");
         JSONArray urlArray = data.getJSONObject("fullClip").getJSONArray("urls");
-        int quality = forDownload ? VideoQuality.downQuality : VideoQuality.playQuality;
+        int quality = requestedQuality;
         for (int i = 0, s = urlArray.size(); i < s; i++) {
             JSONObject urlJson = urlArray.getJSONObject(i);
             int streamType = urlJson.getIntValue("streamType");

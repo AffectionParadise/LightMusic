@@ -1,27 +1,28 @@
 package net.doge.sdk.service.playlist.search;
 
-import net.doge.catalog.source.NetResourceSource;
 import net.doge.catalog.model.NetPlaylistInfo;
 import net.doge.catalog.query.CommonResult;
+import net.doge.catalog.source.NetResourceSource;
 import net.doge.sdk.common.concurrent.MultiCommonResultCallableExecutor;
 import net.doge.sdk.service.playlist.search.impl.*;
 
 public class PlaylistSearchReq {
-    private static PlaylistSearchReq instance;
+    private static final class Holder {
+        static final PlaylistSearchReq INSTANCE = new PlaylistSearchReq();
+    }
 
     private PlaylistSearchReq() {
     }
 
     public static PlaylistSearchReq getInstance() {
-        if (instance == null) instance = new PlaylistSearchReq();
-        return instance;
+        return Holder.INSTANCE;
     }
 
     /**
      * 根据关键词获取歌单
      */
     public CommonResult<NetPlaylistInfo> searchPlaylists(int src, String keyword, int page, int limit) {
-        MultiCommonResultCallableExecutor<NetPlaylistInfo> executor = new MultiCommonResultCallableExecutor<>();
+        MultiCommonResultCallableExecutor<NetPlaylistInfo> executor = MultiCommonResultCallableExecutor.search(src == NetResourceSource.ALL);
         if (src == NetResourceSource.NC || src == NetResourceSource.ALL)
             executor.submit(() -> NcPlaylistSearchReq.getInstance().searchPlaylists(keyword, page, limit));
         if (src == NetResourceSource.KG || src == NetResourceSource.ALL)

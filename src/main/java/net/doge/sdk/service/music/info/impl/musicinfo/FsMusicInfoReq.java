@@ -2,24 +2,25 @@ package net.doge.sdk.service.music.info.impl.musicinfo;
 
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
-import net.doge.sdk.common.concurrent.SdkTasks;
 import net.doge.catalog.model.NetMusicInfo;
-import net.doge.sdk.util.SdkUtil;
 import net.doge.infra.http.HttpRequest;
+import net.doge.sdk.common.concurrent.SdkTasks;
+import net.doge.sdk.util.SdkUtil;
 
 import java.awt.image.BufferedImage;
 import java.util.HashMap;
 import java.util.Map;
 
 public class FsMusicInfoReq {
-    private static FsMusicInfoReq instance;
+    private static final class Holder {
+        static final FsMusicInfoReq INSTANCE = new FsMusicInfoReq();
+    }
 
     private FsMusicInfoReq() {
     }
 
     public static FsMusicInfoReq getInstance() {
-        if (instance == null) instance = new FsMusicInfoReq();
-        return instance;
+        return Holder.INSTANCE;
     }
 
     // 歌曲信息 API (5sing)

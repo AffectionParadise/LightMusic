@@ -9,14 +9,15 @@ import org.jsoup.nodes.Element;
 import org.jsoup.select.Elements;
 
 public class FsHotPlaylistTagReq {
-    private static FsHotPlaylistTagReq instance;
+    private static final class Holder {
+        static final FsHotPlaylistTagReq INSTANCE = new FsHotPlaylistTagReq();
+    }
 
     private FsHotPlaylistTagReq() {
     }
 
     public static FsHotPlaylistTagReq getInstance() {
-        if (instance == null) instance = new FsHotPlaylistTagReq();
-        return instance;
+        return Holder.INSTANCE;
     }
 
     // 歌单标签 API (5sing)

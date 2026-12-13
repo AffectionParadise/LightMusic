@@ -2,15 +2,15 @@ package net.doge.sdk.service.album.info.impl;
 
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
-import net.doge.sdk.common.concurrent.SdkTasks;
-import net.doge.playback.AudioQuality;
-import net.doge.catalog.source.NetResourceSource;
 import net.doge.catalog.model.NetAlbumInfo;
 import net.doge.catalog.model.NetMusicInfo;
-import net.doge.sdk.common.SdkCommon;
 import net.doge.catalog.query.CommonResult;
-import net.doge.sdk.util.SdkUtil;
+import net.doge.catalog.source.NetResourceSource;
 import net.doge.infra.http.HttpRequest;
+import net.doge.playback.AudioQuality;
+import net.doge.sdk.common.SdkCommon;
+import net.doge.sdk.common.concurrent.SdkTasks;
+import net.doge.sdk.util.SdkUtil;
 
 import java.awt.image.BufferedImage;
 import java.util.ArrayList;
@@ -19,14 +19,15 @@ import java.util.List;
 import java.util.Map;
 
 public class QqAlbumInfoReq {
-    private static QqAlbumInfoReq instance;
+    private static final class Holder {
+        static final QqAlbumInfoReq INSTANCE = new QqAlbumInfoReq();
+    }
 
     private QqAlbumInfoReq() {
     }
 
     public static QqAlbumInfoReq getInstance() {
-        if (instance == null) instance = new QqAlbumInfoReq();
-        return instance;
+        return Holder.INSTANCE;
     }
 
     // 专辑信息 API (QQ)

@@ -2,15 +2,15 @@ package net.doge.sdk.service.music.rcmd.impl.program;
 
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
-import net.doge.catalog.source.NetResourceSource;
-import net.doge.catalog.tag.TagModule;
-import net.doge.catalog.tag.Tags;
-import net.doge.catalog.tag.TagTable;
 import net.doge.catalog.model.NetMusicInfo;
 import net.doge.catalog.query.CommonResult;
+import net.doge.catalog.source.NetResourceSource;
+import net.doge.catalog.tag.TagModule;
+import net.doge.catalog.tag.TagTable;
+import net.doge.catalog.tag.Tags;
+import net.doge.infra.http.HttpRequest;
 import net.doge.util.core.RegexUtil;
 import net.doge.util.core.StringUtil;
-import net.doge.infra.http.HttpRequest;
 import net.doge.util.media.DurationUtil;
 import org.jsoup.Jsoup;
 import org.jsoup.nodes.Document;
@@ -23,14 +23,15 @@ import java.util.List;
 import java.util.Map;
 
 public class MeRecommendProgramReq {
-    private static MeRecommendProgramReq instance;
+    private static final class Holder {
+        static final MeRecommendProgramReq INSTANCE = new MeRecommendProgramReq();
+    }
 
     private MeRecommendProgramReq() {
     }
 
     public static MeRecommendProgramReq getInstance() {
-        if (instance == null) instance = new MeRecommendProgramReq();
-        return instance;
+        return Holder.INSTANCE;
     }
 
     // 推荐节目 API (猫耳)

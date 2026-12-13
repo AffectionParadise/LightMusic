@@ -2,13 +2,13 @@ package net.doge.sdk.service.rank.info.impl;
 
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
-import net.doge.sdk.common.concurrent.SdkTasks;
-import net.doge.catalog.source.NetResourceSource;
 import net.doge.catalog.model.NetMusicInfo;
 import net.doge.catalog.model.NetRankInfo;
 import net.doge.catalog.query.CommonResult;
-import net.doge.sdk.util.SdkUtil;
+import net.doge.catalog.source.NetResourceSource;
 import net.doge.infra.http.HttpRequest;
+import net.doge.sdk.common.concurrent.SdkTasks;
+import net.doge.sdk.util.SdkUtil;
 import net.doge.util.core.text.HtmlUtil;
 
 import java.util.ArrayList;
@@ -17,14 +17,15 @@ import java.util.List;
 import java.util.Map;
 
 public class MeRankInfoReq {
-    private static MeRankInfoReq instance;
+    private static final class Holder {
+        static final MeRankInfoReq INSTANCE = new MeRankInfoReq();
+    }
 
     private MeRankInfoReq() {
     }
 
     public static MeRankInfoReq getInstance() {
-        if (instance == null) instance = new MeRankInfoReq();
-        return instance;
+        return Holder.INSTANCE;
     }
 
     // 榜单信息 API (猫耳)

@@ -1,16 +1,15 @@
 package net.doge.catalog.model;
 
 import lombok.Data;
-import net.doge.playback.AudioQuality;
-import net.doge.platform.Format;
-import net.doge.platform.SimplePath;
-import net.doge.catalog.source.NetResourceSource;
 import net.doge.catalog.model.base.Downloadable;
 import net.doge.catalog.model.base.MusicResource;
 import net.doge.catalog.model.base.NetResource;
-import net.doge.util.core.StringUtil;
-import net.doge.util.core.img.ImageUtil;
+import net.doge.catalog.source.NetResourceSource;
+import net.doge.infra.image.ImageFiles;
 import net.doge.infra.io.FileUtil;
+import net.doge.platform.Format;
+import net.doge.platform.SimplePath;
+import net.doge.util.core.StringUtil;
 
 import java.awt.image.BufferedImage;
 import java.io.File;
@@ -44,7 +43,7 @@ public class NetMusicInfo implements MusicResource, NetResource, Downloadable {
     // 时长(秒)
     private double duration;
     // 音质类型
-    private int qualityType = AudioQuality.UNKNOWN;
+    private int qualityType = -1;
     // 当前使用的播放音质
     private int playQuality;
     // 当前使用的下载音质
@@ -59,6 +58,8 @@ public class NetMusicInfo implements MusicResource, NetResource, Downloadable {
     private String albumName;
     // 专辑 id
     private String albumId;
+    // 列表预览仅使用接口随歌曲返回的地址，不写入歌曲缓存或播放配置。
+    private transient String albumThumbUrl;
     // 歌词
     private String lyric;
     // 歌词匹配
@@ -74,14 +75,15 @@ public class NetMusicInfo implements MusicResource, NetResource, Downloadable {
     private static final String SEPARATOR = " - ";
 
     public BufferedImage getAlbumImage() {
-        return ImageUtil.read(albumImageFile());
+        return ImageFiles.read(albumImageFile());
     }
 
     // 将封面写入当前缓存目录，并按实际文件路径创建父目录
     public void cacheAlbumImage(BufferedImage albumImage) {
         File file = albumImageFile();
         FileUtil.mkDir(file.getParentFile());
-        ImageUtil.toFile(albumImage, file);
+        ImageFiles.toFile(albumImage, file);
+        if (albumImage != null && file.isFile()) ArtworkUpdates.publish(this);
     }
 
     // 封面读写使用同一个文件路径
@@ -102,8 +104,8 @@ public class NetMusicInfo implements MusicResource, NetResource, Downloadable {
     }
 
     // 判断当前播放音质是否与设置的匹配
-    public boolean isPlayQualityMatch() {
-        return playQuality == AudioQuality.preferredPlaybackQuality();
+    public boolean isPlayQualityMatch(int requested) {
+        return playQuality == requested;
     }
 
     // 为异步换源建立单独的请求对象，结果仅在原会话仍有效时应用
@@ -116,14 +118,29 @@ public class NetMusicInfo implements MusicResource, NetResource, Downloadable {
         copy.name = name;
         copy.artist = artist;
         copy.albumName = albumName;
+        copy.albumThumbUrl = albumThumbUrl;
         copy.duration = duration;
         copy.qualityType = qualityType;
         return copy;
     }
 
+    // 下载元数据单独补齐，不共享地址、质量缓存和界面回调。
+    public NetMusicInfo copyForDownload() {
+        NetMusicInfo copy = copyForPlaybackUrl();
+        copy.artistId = artistId;
+        copy.albumId = albumId;
+        copy.mvId = mvId;
+        copy.lyric = lyric;
+        copy.lyricMatch = lyricMatch;
+        copy.trans = trans;
+        copy.roma = roma;
+        copy.downFormat = downFormat;
+        return copy;
+    }
+
     // 判断当前下载音质是否与设置的匹配
-    public boolean isDownQualityMatch() {
-        return downQuality == AudioQuality.downQuality;
+    public boolean isDownQualityMatch(int requested) {
+        return downQuality == requested;
     }
 
     public boolean hasProgramId() {
@@ -171,7 +188,7 @@ public class NetMusicInfo implements MusicResource, NetResource, Downloadable {
     }
 
     public boolean hasQualityType() {
-        return qualityType != AudioQuality.UNKNOWN;
+        return qualityType != -1;
     }
 
     public boolean hasPlayUrl() {
@@ -223,7 +240,7 @@ public class NetMusicInfo implements MusicResource, NetResource, Downloadable {
     public boolean equals(Object o) {
         if (o instanceof NetMusicInfo) {
             NetMusicInfo musicInfo = (NetMusicInfo) o;
-            return hashCode() == musicInfo.hashCode();
+            return source == musicInfo.source && Objects.equals(id, musicInfo.id);
         }
         return false;
     }

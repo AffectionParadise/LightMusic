@@ -11,14 +11,15 @@ import java.util.List;
 import java.util.Map;
 
 public class QqSearchSuggestionReq {
-    private static QqSearchSuggestionReq instance;
+    private static final class Holder {
+        static final QqSearchSuggestionReq INSTANCE = new QqSearchSuggestionReq();
+    }
 
     private QqSearchSuggestionReq() {
     }
 
     public static QqSearchSuggestionReq getInstance() {
-        if (instance == null) instance = new QqSearchSuggestionReq();
-        return instance;
+        return Holder.INSTANCE;
     }
 
     // 搜索建议 API (QQ)

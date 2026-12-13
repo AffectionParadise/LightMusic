@@ -2,14 +2,14 @@ package net.doge.sdk.service.user.menu.impl;
 
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
-import net.doge.sdk.common.concurrent.SdkTasks;
-import net.doge.catalog.source.NetResourceSource;
 import net.doge.catalog.model.NetMvInfo;
 import net.doge.catalog.model.NetUserInfo;
-import net.doge.sdk.common.SdkCommon;
 import net.doge.catalog.query.CommonResult;
-import net.doge.sdk.util.SdkUtil;
+import net.doge.catalog.source.NetResourceSource;
 import net.doge.infra.http.HttpRequest;
+import net.doge.sdk.common.SdkCommon;
+import net.doge.sdk.common.concurrent.SdkTasks;
+import net.doge.sdk.util.SdkUtil;
 import net.doge.util.core.json.JsonUtil;
 import net.doge.util.core.time.TimeUtil;
 import net.doge.util.media.DurationUtil;
@@ -18,14 +18,15 @@ import java.awt.image.BufferedImage;
 import java.util.*;
 
 public class BiUserMenuReq {
-    private static BiUserMenuReq instance;
+    private static final class Holder {
+        static final BiUserMenuReq INSTANCE = new BiUserMenuReq();
+    }
 
     private BiUserMenuReq() {
     }
 
     public static BiUserMenuReq getInstance() {
-        if (instance == null) instance = new BiUserMenuReq();
-        return instance;
+        return Holder.INSTANCE;
     }
 
     // 用户视频 API (哔哩哔哩)
@@ -81,7 +82,7 @@ public class BiUserMenuReq {
                 mvInfo.setPlayCount(playCount);
                 mvInfo.setDuration(duration);
                 mvInfo.setPubTime(pubTime);
-                SdkTasks.loadImage(() -> {
+                SdkTasks.loadImage(mvInfo, () -> {
                     BufferedImage coverImgThumb = SdkUtil.extractMvCover(coverImgUrl);
                     mvInfo.setCoverImgThumb(coverImgThumb);
                 });
@@ -129,7 +130,7 @@ public class BiUserMenuReq {
                 userInfo.setName(userName);
                 userInfo.setAvatarThumbUrl(avatarThumbUrl);
 
-                SdkTasks.loadImage(() -> {
+                SdkTasks.loadImage(userInfo, () -> {
                     BufferedImage avatarThumb = SdkUtil.extractCover(avatarThumbUrl);
                     userInfo.setAvatarThumb(avatarThumb);
                 });
@@ -177,7 +178,7 @@ public class BiUserMenuReq {
                 userInfo.setName(userName);
                 userInfo.setAvatarThumbUrl(avatarThumbUrl);
 
-                SdkTasks.loadImage(() -> {
+                SdkTasks.loadImage(userInfo, () -> {
                     BufferedImage avatarThumb = SdkUtil.extractCover(avatarThumbUrl);
                     userInfo.setAvatarThumb(avatarThumb);
                 });

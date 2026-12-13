@@ -1,19 +1,20 @@
 package net.doge.sdk.service.music.rcmd.impl.newmusic;
 
-import net.doge.catalog.source.NetResourceSource;
 import net.doge.catalog.model.NetMusicInfo;
 import net.doge.catalog.query.CommonResult;
+import net.doge.catalog.source.NetResourceSource;
 import net.doge.sdk.service.rank.info.RankInfoReq;
 
 public class KwNewMusicReq {
-    private static KwNewMusicReq instance;
+    private static final class Holder {
+        static final KwNewMusicReq INSTANCE = new KwNewMusicReq();
+    }
 
     private KwNewMusicReq() {
     }
 
     public static KwNewMusicReq getInstance() {
-        if (instance == null) instance = new KwNewMusicReq();
-        return instance;
+        return Holder.INSTANCE;
     }
 
     // 新歌榜 API (酷我)

@@ -8,14 +8,15 @@ import java.util.HashMap;
 import java.util.Map;
 
 public class XmMusicUrlReq {
-    private static XmMusicUrlReq instance;
+    private static final class Holder {
+        static final XmMusicUrlReq INSTANCE = new XmMusicUrlReq();
+    }
 
     private XmMusicUrlReq() {
     }
 
     public static XmMusicUrlReq getInstance() {
-        if (instance == null) instance = new XmMusicUrlReq();
-        return instance;
+        return Holder.INSTANCE;
     }
 
     // 歌曲 URL 获取 API (喜马拉雅)

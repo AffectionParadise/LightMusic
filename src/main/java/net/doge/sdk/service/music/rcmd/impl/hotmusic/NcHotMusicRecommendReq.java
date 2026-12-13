@@ -2,20 +2,20 @@ package net.doge.sdk.service.music.rcmd.impl.hotmusic;
 
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
-import net.doge.playback.AudioQuality;
+import net.doge.catalog.model.NetMusicInfo;
+import net.doge.catalog.query.CommonResult;
 import net.doge.catalog.source.NetResourceSource;
 import net.doge.catalog.tag.TagModule;
-import net.doge.catalog.tag.Tags;
 import net.doge.catalog.tag.TagTable;
-import net.doge.catalog.model.NetMusicInfo;
+import net.doge.catalog.tag.Tags;
+import net.doge.infra.http.constant.Method;
+import net.doge.playback.AudioQuality;
 import net.doge.sdk.common.SdkCommon;
-import net.doge.catalog.query.CommonResult;
 import net.doge.sdk.provider.nc.NcReqOptEnum;
 import net.doge.sdk.provider.nc.NcReqOptsBuilder;
 import net.doge.sdk.service.playlist.info.PlaylistInfoReq;
 import net.doge.sdk.util.SdkUtil;
 import net.doge.util.core.StringUtil;
-import net.doge.infra.http.constant.Method;
 import net.doge.util.core.json.JsonUtil;
 
 import java.util.ArrayList;
@@ -23,14 +23,15 @@ import java.util.List;
 import java.util.Map;
 
 public class NcHotMusicRecommendReq {
-    private static NcHotMusicRecommendReq instance;
+    private static final class Holder {
+        static final NcHotMusicRecommendReq INSTANCE = new NcHotMusicRecommendReq();
+    }
 
     private NcHotMusicRecommendReq() {
     }
 
     public static NcHotMusicRecommendReq getInstance() {
-        if (instance == null) instance = new NcHotMusicRecommendReq();
-        return instance;
+        return Holder.INSTANCE;
     }
 
     // 曲风歌曲(最热) API (网易云)
@@ -96,6 +97,7 @@ public class NcHotMusicRecommendReq {
                 musicInfo.setArtistId(artistId);
                 musicInfo.setAlbumName(albumName);
                 musicInfo.setAlbumId(albumId);
+                musicInfo.setAlbumThumbUrl(albumJson.getString("picUrl"));
                 musicInfo.setDuration(duration);
                 musicInfo.setMvId(mvId);
                 musicInfo.setQualityType(qualityType);

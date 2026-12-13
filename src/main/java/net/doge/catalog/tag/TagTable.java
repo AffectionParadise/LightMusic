@@ -15,7 +15,7 @@ public final class TagTable {
     }
 
     public static String defaultName() {
-        return I18n.getText("defaultTag");
+        return I18n.getText("filter.defaultTag");
     }
 
     // 默认项只在展示时翻译，语言切换不重建服务端标签和请求参数。
@@ -71,6 +71,10 @@ public final class TagTable {
             if (module.group != group) throw new IllegalArgumentException(module + " / " + group);
             if (name == null || value == null || value.isEmpty()) return;
             rows.computeIfAbsent(name, ignored -> new EnumMap<>(TagModule.class)).put(module, value);
+        }
+
+        public boolean isEmpty() {
+            return rows.isEmpty();
         }
 
         public void merge(Builder other) {

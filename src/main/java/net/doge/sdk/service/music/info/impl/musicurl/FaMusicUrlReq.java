@@ -14,14 +14,15 @@ import java.util.HashMap;
 import java.util.Map;
 
 public class FaMusicUrlReq {
-    private static FaMusicUrlReq instance;
+    private static final class Holder {
+        static final FaMusicUrlReq INSTANCE = new FaMusicUrlReq();
+    }
 
     private FaMusicUrlReq() {
     }
 
     public static FaMusicUrlReq getInstance() {
-        if (instance == null) instance = new FaMusicUrlReq();
-        return instance;
+        return Holder.INSTANCE;
     }
 
     // 歌曲 URL 获取 API (发姐)

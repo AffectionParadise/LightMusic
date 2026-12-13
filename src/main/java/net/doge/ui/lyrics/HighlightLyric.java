@@ -1,15 +1,14 @@
 package net.doge.ui.lyrics;
 
-import net.doge.ui.theme.ThemeManager;
-
 import lombok.Data;
-import net.doge.ui.theme.Colors;
-import net.doge.lyrics.Statement;
-import net.doge.util.core.img.ImageUtil;
-import net.doge.util.core.math.MathUtil;
 import net.doge.infra.image.ColorUtil;
 import net.doge.infra.image.GraphicsUtil;
+import net.doge.infra.image.ImageUtil;
 import net.doge.infra.image.ScaleUtil;
+import net.doge.lyrics.Statement;
+import net.doge.ui.theme.Colors;
+import net.doge.ui.theme.ThemeManager;
+import net.doge.util.core.math.MathUtil;
 
 import javax.swing.*;
 import java.awt.*;
@@ -402,26 +401,39 @@ public class HighlightLyric {
         else return (1 - t) / (1 - y);
     }
 
-    // 画 imgL 作为左侧
-    private void paintImgL(Graphics2D g2d, int t) {
-        int paintEnd = t + fadeWidth;
+    // 二分定位与可视范围相交的第一个字，保留在左边缘只露出一部分的字。
+    private int firstVisibleWord(int left) {
+        int low = 0, high = wordWidths.length;
+        while (low < high) {
+            int mid = (low + high) >>> 1;
+            if (shadowHOffset + wordWidthPrefixSums[mid] + wordWidths[mid] <= left) low = mid + 1;
+            else high = mid;
+        }
+        return low;
+    }
+
+    // 只绘制可见片段，垂直偏移相同的连续文字合成一次图像拷贝。
+    private void paintWords(Graphics2D g, BufferedImage layer, int left, int right) {
+        if (left >= right) return;
         if (mixedDirections) {
-            int right = Math.min(width, paintEnd);
-            g2d.drawImage(imgL, 0, 0, right, height, 0, 0, right, height, null);
+            g.drawImage(layer, left, 0, right, height, left, 0, right, height, null);
             return;
         }
-        for (int i = 0, len = wordDrops.length; i < len; i++) {
-            int wordDrop = wordDrops[i];
-            int wordWidth = wordWidths[i];
-            int prefix = wordWidthPrefixSums[i];
-            int dx1 = shadowHOffset + prefix, dy1 = wordDrop, dx2 = Math.min(dx1 + wordWidth, paintEnd), dy2 = height + wordDrop;
-            if (dx1 >= paintEnd) break;
-            int sx1 = dx1, sy1 = 0, sx2 = dx2, sy2 = height;
-            g2d.drawImage(imgL, dx1, dy1, dx2, dy2, sx1, sy1, sx2, sy2, null);
+        int i = firstVisibleWord(left);
+        while (i < wordWidths.length) {
+            int start = Math.max(left, shadowHOffset + wordWidthPrefixSums[i]);
+            if (start >= right) break;
+            int drop = wordDrops[i], end;
+            do {
+                end = shadowHOffset + wordWidthPrefixSums[i] + wordWidths[i];
+                i++;
+            } while (i < wordWidths.length && end < right && wordDrops[i] == drop);
+            end = Math.min(end, right);
+            if (start < end) g.drawImage(layer, start, drop, end, height + drop, start, 0, end, height, null);
         }
     }
 
-    // 画 imgL 右侧渐隐
+    // 在高亮与未唱部分的交界处渐隐。
     private void paintImgLFade(Graphics2D g2d, int t) {
         // 创建渐变覆盖层（使用透明到黑色的渐变，然后使用 DST_IN）
         GradientPaint fadeOverlay = new GradientPaint(t, 0, Colors.BLACK, t + fadeWidth, 0, Colors.TRANSPARENT, false);
@@ -432,10 +444,10 @@ public class HighlightLyric {
     }
 
     // 叠加左右渐隐的光辉，并限制在逐字高亮的绘制范围内
-    private void paintWordGlows(Graphics2D g2d, int t) {
+    private void paintWordGlows(Graphics2D g2d, int left, int paintEnd) {
         if (wordGlowImages == null) return;
-        int fadeDistance = Math.max(1, height / 6), paintEnd = t + fadeWidth;
-        for (int i = 0, len = wordWidths.length; i < len; i++) {
+        int fadeDistance = Math.max(1, height / 6);
+        for (int i = firstVisibleWord(left - fadeDistance), len = wordWidths.length; i < len; i++) {
             int wordLeft = shadowHOffset + wordWidthPrefixSums[i];
             int glowLeft = Math.max(0, wordLeft - fadeDistance);
             if (glowLeft >= paintEnd) break;
@@ -479,23 +491,7 @@ public class HighlightLyric {
         return glow;
     }
 
-    // 画 ImgR 作为右侧
-    private void paintImgR(Graphics2D g2d, int t) {
-        if (mixedDirections) {
-            g2d.drawImage(imgR, t, 0, width, height, t, 0, width, height, null);
-            return;
-        }
-        for (int i = wordDrops.length - 1; i >= 0; i--) {
-            int wordDrop = wordDrops[i];
-            int wordWidth = wordWidths[i];
-            int prefix = wordWidthPrefixSums[i];
-            int dx1 = Math.max(t, shadowHOffset + prefix), dy1 = wordDrop, dx2 = shadowHOffset + prefix + wordWidth, dy2 = height + wordDrop;
-            if (dx2 < t) break;
-            int sx1 = dx1, sy1 = 0, sx2 = dx2, sy2 = height;
-            g2d.drawImage(imgR, dx1, dy1, dx2, dy2, sx1, sy1, sx2, sy2, null);
-        }
-    }
-
+    // 复用可视窗口缓冲，长句滚动时只改变绘制范围。
     public void setRatio(double ratio) {
         if (width == 0 || height == 0) return;
         int pw = width - 2 * shadowHOffset, t = (int) Math.round(shadowHOffset + pw * ratio);
@@ -516,17 +512,15 @@ public class HighlightLyric {
         }
         g2d.translate(-viewStart, 0);
         if (ratio > 0) {
-            // 绘制 imgL 左半部分
-            paintImgL(g2d, t);
-            // 绘制光辉效果
-            paintWordGlows(g2d, t);
-            // 应用 imgL 右侧渐隐部分
+            int end = Math.min(viewStart + viewWidth, t + fadeWidth);
+            paintWords(g2d, imgL, viewStart, end);
+            paintWordGlows(g2d, viewStart, end);
             paintImgLFade(g2d, t);
             // 背景覆盖前景的模式
             g2d.setComposite(AlphaComposite.DstOver);
         }
         // 绘制 imgR 右半部分
-        paintImgR(g2d, t);
+        paintWords(g2d, imgR, Math.max(viewStart, t), viewStart + viewWidth);
         g2d.dispose();
 
         this.ratio = ratio;

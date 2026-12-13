@@ -5,14 +5,19 @@ import net.doge.util.core.collection.ListUtil;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.concurrent.CompletionException;
 import java.util.concurrent.Callable;
+import java.util.concurrent.CompletionException;
 import java.util.concurrent.Executor;
 import java.util.concurrent.TimeUnit;
 
 // 平台请求的提交、超时与取消由 RequestBatch 统一管理。
 public class MultiCommonResultCallableExecutor<T> {
     private final RequestBatch<CommonResult<T>> batch;
+
+    // 多平台搜索限时汇总，保留已经返回的结果，单个平台允许更长的网络等待。
+    public static <T> MultiCommonResultCallableExecutor<T> search(boolean allSources) {
+        return new MultiCommonResultCallableExecutor<>(SdkTasks::request, allSources ? 6 : 12, TimeUnit.SECONDS);
+    }
 
     public MultiCommonResultCallableExecutor() {
         batch = new RequestBatch<>();

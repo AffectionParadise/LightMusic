@@ -1,14 +1,16 @@
 package net.doge.ui.catalog.renderer;
 
-import net.doge.ui.theme.ThemeManager;
-import net.doge.playback.AudioQuality;
-import net.doge.ui.typography.Fonts;
-import net.doge.catalog.source.NetResourceSource;
-import net.doge.playback.MusicPlayer;
-import net.doge.library.model.AudioFile;
 import net.doge.catalog.model.NetMusicInfo;
 import net.doge.catalog.model.base.MusicResource;
-import net.doge.ui.widget.list.*;
+import net.doge.library.model.AudioFile;
+import net.doge.playback.MusicPlayer;
+import net.doge.ui.catalog.detail.TrackPageModel;
+import net.doge.ui.theme.ThemeManager;
+import net.doge.ui.typography.Fonts;
+import net.doge.ui.widget.list.CustomList;
+import net.doge.ui.widget.list.ListAction;
+import net.doge.ui.widget.list.ListLayoutMetrics;
+import net.doge.ui.widget.list.MusicColumnLayout;
 import net.doge.ui.widget.list.renderer.base.ListCellView;
 import net.doge.util.media.DurationUtil;
 
@@ -17,8 +19,8 @@ import java.util.function.BooleanSupplier;
 import java.util.function.IntSupplier;
 import java.util.function.Predicate;
 
-import static net.doge.ui.widget.list.ListAction.*;
 import static net.doge.infra.image.ScaleUtil.scale;
+import static net.doge.ui.widget.list.ListAction.*;
 
 // 本地、在线和队列共用一套歌曲行及热区
 public class MusicListRenderer extends ListCellView {
@@ -35,12 +37,37 @@ public class MusicListRenderer extends ListCellView {
         this.player = player;
     }
 
+    // 根据当前行按需读取完整名称，不在滚动时重复创建辅助文本。
+    @Override
+    public javax.accessibility.AccessibleContext getAccessibleContext() {
+        if (accessibleContext == null) accessibleContext = new AccessibleJLabel() {
+            @Override
+            public String getAccessibleName() {
+                if (!(item instanceof MusicResource)) return super.getAccessibleName();
+                NetMusicInfo track = item instanceof NetMusicInfo ? (NetMusicInfo) item : null;
+                String suffix = item instanceof AudioFile ? TrackBadges.fileFormat((AudioFile) item) : TrackBadges.resolvedFormat(track);
+                return details(track == null ? item.toString() : track.toSimpleString(), TrackBadges.description(track), suffix);
+            }
+        };
+        return accessibleContext;
+    }
+
     public void setCurrentIndex(IntSupplier index) {
         currentIndex = index;
     }
 
     public void setFavorite(Predicate<MusicResource> favorite) {
         this.favorite = favorite;
+    }
+
+    @Override
+    public void artworkChanged(CustomList<?> list, Object item) {
+        if (item instanceof NetMusicInfo) covers.invalidate(list, (NetMusicInfo) item);
+    }
+
+    @Override
+    public void modelChanged() {
+        covers.modelChanged();
     }
 
     public void refreshCovers() {
@@ -94,12 +121,14 @@ public class MusicListRenderer extends ListCellView {
                     : active && player.isPaused() && hover <= .15f ? "player.pause" : "player.play";
             button(g, c.number, symbol, 1);
         } else
-            line(g, String.valueOf(row + 1), c.number.x, y, c.number.width, Fonts.NORMAL_TINY, textColor, .6f, CENTER);
+            line(g, String.valueOf(owner.getModel() instanceof TrackPageModel
+                            ? ((TrackPageModel) owner.getModel()).number(row) : row + 1),
+                    c.number.x, y, c.number.width, Fonts.NORMAL_TINY, textColor, .6f, CENTER);
 
         if (c.cover.width > 0) {
             String icon = net != null && net.hasMv() ? "media.videoTrack" : net != null && net.isProgram() ? "media.podcast" : "media.track";
             java.awt.image.BufferedImage image = active ? player.getMetaMusicInfo().getAlbumImage() : null;
-            if (image == null && net != null) image = covers.get(owner, row, net);
+            if (image == null && net != null) image = covers.get(owner, net);
             artwork(g, c.cover, image, icon, false, 1);
             if (net != null && net.hasMv() && pointer != null && c.cover.contains(pointer)) {
                 ink(g, Color.BLACK, .45f);
@@ -110,18 +139,25 @@ public class MusicListRenderer extends ListCellView {
         String name = net != null ? net.getName() : file.hasSongName() ? file.getSongName() : file.toString();
         String artist = net != null ? net.getArtist() : file.getArtist();
         String album = net != null ? net.getAlbumName() : file.getAlbum();
-        String meta = net != null ? NetResourceSource.NAMES[net.getSource()]
-                + (net.hasQualityType() ? "  " + AudioQuality.QT_NAMES[net.getQualityType()] : "") : file.getFormat();
         String lyric = net != null && net.hasLyricMatch() ? net.getLyricMatch() : null;
-        String detail = c.stacked ? details(artist, lyric != null ? lyric : meta) : lyric != null ? lyric : meta;
-        boolean two = getHeight() >= scale(56) && detail != null && !detail.isEmpty();
+        String detail = details(c.stacked ? artist : null, lyric);
+        boolean two = getHeight() >= scale(56);
+        boolean badges = TrackBadges.source(net) != null || TrackBadges.quality(net) != null
+                || TrackBadges.resolvedFormat(net) != null;
+        two &= badges || !detail.isEmpty();
+        int titleX = c.title.x, detailX = c.title.x;
+        int right = c.title.x + c.title.width;
+        ink(g, textColor, 1);
+        if (two) detailX = TrackBadges.paint(g, net, file, detailX, y + scale(11), c.title.width);
+        else
+            titleX = TrackBadges.paint(g, net, file, titleX, y, Math.min(c.title.width * 2 / 5, c.title.width - scale(48)));
         if (active) {
             ink(g, iconColor == null ? textColor : iconColor, .95f);
             g.fillRoundRect(scale(2), y - scale(12), scale(3), scale(24), scale(3), scale(3));
         }
-        line(g, name, c.title.x, two ? y - scale(10) : y, c.title.width, Fonts.NORMAL,
+        line(g, name, titleX, two ? y - scale(11) : y, right - titleX, Fonts.NORMAL,
                 active ? ThemeManager.colors().playing : textColor, 1, LEFT);
-        if (two) text(g, detail, c.title.x, y + scale(11), c.title.width, Fonts.NORMAL_TINY, .68f);
+        if (two && right > detailX) text(g, detail, detailX, y + scale(11), right - detailX, Fonts.NORMAL_TINY, .72f);
         text(g, artist, c.artist.x, y, c.artist.width, Fonts.NAVIGATION, hot(c.artist, artist) ? 1 : .8f);
         text(g, album, c.album.x, y, c.album.width, Fonts.NAVIGATION, hot(c.album, album) ? 1 : .7f);
         double duration = net != null ? net.getDuration() : file.getDuration();

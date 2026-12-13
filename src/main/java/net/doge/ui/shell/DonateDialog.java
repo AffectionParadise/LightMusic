@@ -1,17 +1,17 @@
 package net.doge.ui.shell;
 
-import net.doge.ui.theme.ThemeIcon;
-import net.doge.i18n.I18n;
 import net.doge.app.SoftInfo;
-import net.doge.ui.theme.ThemeManager;
+import net.doge.i18n.I18n;
+import net.doge.infra.image.ScaleUtil;
+import net.doge.platform.DesktopUtil;
 import net.doge.ui.core.layout.HDFlowLayout;
+import net.doge.ui.theme.ThemeIcon;
+import net.doge.ui.theme.ThemeManager;
 import net.doge.ui.widget.border.HDEmptyBorder;
 import net.doge.ui.widget.button.DialogButton;
 import net.doge.ui.widget.dialog.base.AbstractTitledDialog;
 import net.doge.ui.widget.label.CustomLabel;
 import net.doge.ui.widget.panel.CustomPanel;
-import net.doge.platform.DesktopUtil;
-import net.doge.infra.image.ScaleUtil;
 
 import javax.swing.*;
 import java.awt.*;
@@ -47,18 +47,18 @@ public class DonateDialog extends AbstractTitledDialog<MainFrame> {
     private final CustomPanel centerPanel = new CustomPanel();
     private final CustomPanel cPanel = new CustomPanel();
     private final CustomPanel leftPanel = new CustomPanel();
-    private final CustomLabel weixinLabel = new CustomLabel(I18n.getText("weixin"));
+    private final CustomLabel weixinLabel = new CustomLabel(I18n.getText("support.wechatPay"));
     private final CustomPanel rightPanel = new CustomPanel();
-    private final CustomLabel alipayLabel = new CustomLabel(I18n.getText("alipay"));
+    private final CustomLabel alipayLabel = new CustomLabel(I18n.getText("support.alipay"));
     private final CustomPanel thankPanel = new CustomPanel();
-    private final CustomLabel thankTitleLabel = new CustomLabel(I18n.getText("openSourceThanks"));
+    private final CustomLabel thankTitleLabel = new CustomLabel(I18n.getText("support.openSourceThanks"));
     private final CustomPanel buttonPanel = new CustomPanel();
 
     public DonateDialog(MainFrame f) {
-        super(f, I18n.getText("donateTitle"));
+        super(f, I18n.getText("support.title"));
 
         Color textColor = ThemeManager.target().text;
-        yes = new DialogButton(I18n.getText("ok"), textColor);
+        yes = new DialogButton(I18n.getText("action.ok"), textColor);
     }
 
     public void showDialog() {

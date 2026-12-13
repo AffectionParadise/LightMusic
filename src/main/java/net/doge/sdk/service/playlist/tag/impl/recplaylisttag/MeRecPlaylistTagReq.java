@@ -7,14 +7,15 @@ import net.doge.catalog.tag.TagTable;
 import net.doge.infra.http.HttpRequest;
 
 public class MeRecPlaylistTagReq {
-    private static MeRecPlaylistTagReq instance;
+    private static final class Holder {
+        static final MeRecPlaylistTagReq INSTANCE = new MeRecPlaylistTagReq();
+    }
 
     private MeRecPlaylistTagReq() {
     }
 
     public static MeRecPlaylistTagReq getInstance() {
-        if (instance == null) instance = new MeRecPlaylistTagReq();
-        return instance;
+        return Holder.INSTANCE;
     }
 
     // 歌单标签 API (猫耳)

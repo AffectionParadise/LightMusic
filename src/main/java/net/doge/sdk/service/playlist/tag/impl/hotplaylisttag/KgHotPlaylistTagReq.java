@@ -4,24 +4,25 @@ import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
 import net.doge.catalog.tag.TagModule;
 import net.doge.catalog.tag.TagTable;
+import net.doge.infra.http.HttpRequest;
 import net.doge.sdk.common.SdkCommon;
 import net.doge.sdk.provider.kg.KgReqOptEnum;
 import net.doge.sdk.provider.kg.KgReqOptsBuilder;
 import net.doge.util.core.RegexUtil;
-import net.doge.infra.http.HttpRequest;
 
 import java.util.HashMap;
 import java.util.Map;
 
 public class KgHotPlaylistTagReq {
-    private static KgHotPlaylistTagReq instance;
+    private static final class Holder {
+        static final KgHotPlaylistTagReq INSTANCE = new KgHotPlaylistTagReq();
+    }
 
     private KgHotPlaylistTagReq() {
     }
 
     public static KgHotPlaylistTagReq getInstance() {
-        if (instance == null) instance = new KgHotPlaylistTagReq();
-        return instance;
+        return Holder.INSTANCE;
     }
 
     // 歌单标签 API (酷狗)

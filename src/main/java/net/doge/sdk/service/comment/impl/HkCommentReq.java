@@ -2,13 +2,13 @@ package net.doge.sdk.service.comment.impl;
 
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
-import net.doge.sdk.common.concurrent.SdkTasks;
-import net.doge.catalog.source.NetResourceSource;
 import net.doge.catalog.model.NetCommentInfo;
 import net.doge.catalog.model.base.NetResource;
 import net.doge.catalog.query.CommonResult;
-import net.doge.sdk.util.SdkUtil;
+import net.doge.catalog.source.NetResourceSource;
 import net.doge.infra.http.HttpRequest;
+import net.doge.sdk.common.concurrent.SdkTasks;
+import net.doge.sdk.util.SdkUtil;
 import net.doge.util.core.time.TimeUtil;
 
 import java.awt.image.BufferedImage;
@@ -18,14 +18,15 @@ import java.util.List;
 import java.util.Map;
 
 public class HkCommentReq {
-    private static HkCommentReq instance;
+    private static final class Holder {
+        static final HkCommentReq INSTANCE = new HkCommentReq();
+    }
 
     private HkCommentReq() {
     }
 
     public static HkCommentReq getInstance() {
-        if (instance == null) instance = new HkCommentReq();
-        return instance;
+        return Holder.INSTANCE;
     }
 
     // 评论 API (好看)

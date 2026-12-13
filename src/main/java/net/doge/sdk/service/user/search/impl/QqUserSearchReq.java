@@ -16,14 +16,15 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class QqUserSearchReq {
-    private static QqUserSearchReq instance;
+    private static final class Holder {
+        static final QqUserSearchReq INSTANCE = new QqUserSearchReq();
+    }
 
     private QqUserSearchReq() {
     }
 
     public static QqUserSearchReq getInstance() {
-        if (instance == null) instance = new QqUserSearchReq();
-        return instance;
+        return Holder.INSTANCE;
     }
 
     /**
@@ -58,7 +59,7 @@ public class QqUserSearchReq {
             userInfo.setAvatarUrl(avatarThumbUrl);
             userInfo.setFan(fan);
             userInfo.setPlaylistCount(playlistCount);
-            SdkTasks.loadImage(() -> {
+            SdkTasks.loadImage(userInfo, () -> {
                 BufferedImage avatarThumb = SdkUtil.extractCover(avatarThumbUrl);
                 userInfo.setAvatarThumb(avatarThumb);
             });

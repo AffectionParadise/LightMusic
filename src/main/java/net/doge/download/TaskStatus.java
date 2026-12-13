@@ -9,11 +9,11 @@ import net.doge.i18n.I18n;
  */
 public class TaskStatus {
     public static final String[] NAMES = I18n.options(() -> new String[]{
-            I18n.getText("downloading"),
-            I18n.getText("completed"),
-            I18n.getText("interrupted"),
-            I18n.getText("failed"),
-            I18n.getText("waiting")
+            I18n.getText("download.state.downloading"),
+            I18n.getText("download.state.completed"),
+            I18n.getText("download.state.interrupted"),
+            I18n.getText("download.state.failed"),
+            I18n.getText("download.state.waiting")
     });
 
     public static final int RUNNING = 0;

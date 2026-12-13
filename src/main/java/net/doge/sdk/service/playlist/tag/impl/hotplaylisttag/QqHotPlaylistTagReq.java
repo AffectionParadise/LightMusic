@@ -7,14 +7,15 @@ import net.doge.catalog.tag.TagTable;
 import net.doge.sdk.common.SdkCommon;
 
 public class QqHotPlaylistTagReq {
-    private static QqHotPlaylistTagReq instance;
+    private static final class Holder {
+        static final QqHotPlaylistTagReq INSTANCE = new QqHotPlaylistTagReq();
+    }
 
     private QqHotPlaylistTagReq() {
     }
 
     public static QqHotPlaylistTagReq getInstance() {
-        if (instance == null) instance = new QqHotPlaylistTagReq();
-        return instance;
+        return Holder.INSTANCE;
     }
 
     /**

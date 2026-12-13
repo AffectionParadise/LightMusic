@@ -2,16 +2,16 @@ package net.doge.sdk.service.radio.rcmd.impl.hotradio;
 
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
-import net.doge.sdk.common.concurrent.SdkTasks;
-import net.doge.catalog.source.NetResourceSource;
-import net.doge.catalog.tag.TagModule;
-import net.doge.catalog.tag.Tags;
-import net.doge.catalog.tag.TagTable;
 import net.doge.catalog.model.NetRadioInfo;
 import net.doge.catalog.query.CommonResult;
+import net.doge.catalog.source.NetResourceSource;
+import net.doge.catalog.tag.TagModule;
+import net.doge.catalog.tag.TagTable;
+import net.doge.catalog.tag.Tags;
+import net.doge.infra.http.HttpRequest;
+import net.doge.sdk.common.concurrent.SdkTasks;
 import net.doge.sdk.util.SdkUtil;
 import net.doge.util.core.StringUtil;
-import net.doge.infra.http.HttpRequest;
 
 import java.awt.image.BufferedImage;
 import java.util.ArrayList;
@@ -20,14 +20,15 @@ import java.util.List;
 import java.util.Map;
 
 public class XmHotRadioReq {
-    private static XmHotRadioReq instance;
+    private static final class Holder {
+        static final XmHotRadioReq INSTANCE = new XmHotRadioReq();
+    }
 
     private XmHotRadioReq() {
     }
 
     public static XmHotRadioReq getInstance() {
-        if (instance == null) instance = new XmHotRadioReq();
-        return instance;
+        return Holder.INSTANCE;
     }
 
     // 分类电台 API (喜马拉雅)

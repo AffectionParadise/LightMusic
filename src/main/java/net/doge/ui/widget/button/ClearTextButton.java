@@ -1,14 +1,14 @@
 package net.doge.ui.widget.button;
 
-import net.doge.ui.theme.ThemeIcon;
 import net.doge.i18n.I18n;
-import net.doge.ui.theme.ThemeManager;
-import net.doge.ui.core.dimension.HDDimension;
-import net.doge.ui.widget.textfield.CustomTextField;
 import net.doge.infra.image.GraphicsUtil;
 import net.doge.infra.image.ScaleUtil;
+import net.doge.ui.core.dimension.HDDimension;
+import net.doge.ui.theme.ThemeIcon;
+import net.doge.ui.theme.ThemeManager;
+import net.doge.ui.widget.textfield.CustomTextField;
 
-import javax.swing.ImageIcon;
+import javax.swing.*;
 import javax.swing.event.DocumentEvent;
 import javax.swing.event.DocumentListener;
 import javax.swing.text.Document;
@@ -45,7 +45,7 @@ public final class ClearTextButton extends CustomButton {
         setPreferredSize(new HDDimension(22, 22));
         setFocusable(false);
         setRequestFocusEnabled(false);
-        setToolTipText(I18n.getText("clearInputTip"));
+        setToolTipText(I18n.getText("toolbar.clearInput"));
         getAccessibleContext().setAccessibleName(getToolTipText());
         addActionListener(e -> {
             if (!isVisible()) return;

@@ -36,7 +36,7 @@ public class CustomRadioButtonMenuItem extends CustomMenuItem {
     }
 
     public CustomRadioButtonMenuItem(String text) {
-        this(text, false);
+        this(text, true);
     }
 
     // 动态切换选中项时可保留圆点的占位，避免菜单文字重新对齐
@@ -54,8 +54,12 @@ public class CustomRadioButtonMenuItem extends CustomMenuItem {
 
     public void updateIconTheme() {
         if (isSelected()) {
-            Color iconColor = ThemeManager.target().icon;
+            Color iconColor = ThemeManager.target().accent;
+            setDisabledIcon(ThemeIcon.dye(dotIcon, ThemeManager.target().disabled));
             setIcon(ThemeIcon.dye(dotIcon, iconColor));
-        } else setIcon(reserveIconSpace ? EMPTY_DOT : null);
+        } else {
+            setIcon(reserveIconSpace ? EMPTY_DOT : null);
+            setDisabledIcon(getIcon());
+        }
     }
 }

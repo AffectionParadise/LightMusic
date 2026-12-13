@@ -5,14 +5,15 @@ import net.doge.catalog.query.CommonResult;
 import net.doge.sdk.service.playlist.info.PlaylistInfoReq;
 
 public class NcRankInfoReq {
-    private static NcRankInfoReq instance;
+    private static final class Holder {
+        static final NcRankInfoReq INSTANCE = new NcRankInfoReq();
+    }
 
     private NcRankInfoReq() {
     }
 
     public static NcRankInfoReq getInstance() {
-        if (instance == null) instance = new NcRankInfoReq();
-        return instance;
+        return Holder.INSTANCE;
     }
 
     /**

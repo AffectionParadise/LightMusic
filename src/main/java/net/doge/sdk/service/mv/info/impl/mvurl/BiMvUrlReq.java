@@ -2,24 +2,25 @@ package net.doge.sdk.service.mv.info.impl.mvurl;
 
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
-import net.doge.playback.VideoQuality;
 import net.doge.catalog.model.NetMvInfo;
-import net.doge.sdk.common.SdkCommon;
 import net.doge.infra.http.HttpRequest;
+import net.doge.playback.VideoQuality;
+import net.doge.sdk.common.SdkCommon;
 
 import java.util.HashMap;
 import java.util.Map;
 import java.util.TreeMap;
 
 public class BiMvUrlReq {
-    private static BiMvUrlReq instance;
+    private static final class Holder {
+        static final BiMvUrlReq INSTANCE = new BiMvUrlReq();
+    }
 
     private BiMvUrlReq() {
     }
 
     public static BiMvUrlReq getInstance() {
-        if (instance == null) instance = new BiMvUrlReq();
-        return instance;
+        return Holder.INSTANCE;
     }
 
     // 视频 bvid 获取 cid (哔哩哔哩)
@@ -31,6 +32,10 @@ public class BiMvUrlReq {
      * 根据 MV id 获取 MV 视频链接
      */
     public String fetchMvUrl(NetMvInfo mvInfo, boolean forDownload) {
+        return fetchMvUrl(mvInfo, VideoQuality.request(forDownload).quality);
+    }
+
+    public String fetchMvUrl(NetMvInfo mvInfo, int requestedQuality) {
         String bvId = mvInfo.getBvId();
         // 先通过 bvid 获取 cid
         Map<String, Object> cidParams = new HashMap<>();
@@ -42,7 +47,7 @@ public class BiMvUrlReq {
         String cid = JSONObject.parseObject(cidBody).getJSONArray("data").getJSONObject(0).getString("cid");
 
         String quality;
-        switch (forDownload ? VideoQuality.downQuality : VideoQuality.playQuality) {
+        switch (requestedQuality) {
             case VideoQuality.UHD:
             case VideoQuality.FHD:
                 quality = "116";

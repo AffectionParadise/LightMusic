@@ -1,5 +1,7 @@
 package net.doge.ui.theme.editor;
 
+import net.doge.ui.theme.ThemeIcon;
+
 import lombok.Getter;
 import net.doge.ui.typography.Fonts;
 import net.doge.ui.shell.MainFrame;
@@ -46,7 +48,7 @@ public class ColorChooserDialog extends AbstractTitledDialog<MainFrame> implemen
     private final CustomSlider[] sliders = new CustomSlider[3];
     private final CustomSlider hue = new CustomSlider();
     private final CustomLabel error = new CustomLabel();
-    private final DialogButton ok = new DialogButton(getText("ok"), ThemeManager.target().text);
+    private final DialogButton ok = new DialogButton(getText("action.ok"), ThemeManager.target().text);
     private final CustomPanel presets = new CustomPanel(new GridLayout(2, 12, scale(7), scale(7)));
     private final ColorPlane plane = new ColorPlane();
     private final ColorTile current;
@@ -57,10 +59,10 @@ public class ColorChooserDialog extends AbstractTitledDialog<MainFrame> implemen
     private Color result;
 
     public ColorChooserDialog(MainFrame f, Color color) {
-        super(f, getText("chooseColor"));
+        super(f, getText("theme.chooseColor"));
         source = new Color(color.getRGB());
         selection = new ColorSelection(source);
-        current = new ColorTile(source, getText("colorCurrent"));
+        current = new ColorTile(source, getText("color.current"));
     }
 
     public void showDialog() {
@@ -74,18 +76,19 @@ public class ColorChooserDialog extends AbstractTitledDialog<MainFrame> implemen
         body.add(editor, BorderLayout.CENTER);
         CustomPanel bottom = new CustomPanel(new BorderLayout(0, scale(14)));
         RoundedCard palette = card();
-        palette.add(label(getText("presets")), BorderLayout.NORTH);
+        palette.add(label(getText("theme.presets")), BorderLayout.NORTH);
         for (int rgb : PRESETS) presets.add(new ColorTile(new Color(rgb), ""));
         presets.setPreferredSize(new HDDimension(1, 59));
         palette.add(presets, BorderLayout.CENTER);
         bottom.add(palette, BorderLayout.CENTER);
         CustomPanel actions = new CustomPanel(new BorderLayout(scale(10), 0));
-        DialogButton reset = new DialogButton(getText("reset"), ThemeManager.target().text);
+        DialogButton reset = new DialogButton(getText("action.reset"), ThemeManager.target().text);
+        reset.setThemedIcon(ThemeIcon.load("action.reset", 15));
         reset.addActionListener(e -> choose(source));
         actions.add(reset, BorderLayout.WEST);
         actions.add(error, BorderLayout.CENTER);
         CustomPanel buttons = new CustomPanel(new HDFlowLayout(FlowLayout.RIGHT, 4, 0));
-        DialogButton cancel = new DialogButton(getText("cancel"), ThemeManager.target().text);
+        DialogButton cancel = new DialogButton(getText("action.cancel"), ThemeManager.target().text);
         cancel.addActionListener(e -> close());
         ok.addActionListener(e -> {
             if (!ok.isEnabled()) return;
@@ -125,12 +128,12 @@ public class ColorChooserDialog extends AbstractTitledDialog<MainFrame> implemen
 
     private JComponent visualEditor() {
         RoundedCard card = card();
-        card.add(label(getText("colorPlane")), BorderLayout.NORTH);
+        card.add(label(getText("color.plane")), BorderLayout.NORTH);
         card.add(plane, BorderLayout.CENTER);
         hue.setMaximum(359);
         hue.setUI(new ColorSliderUI(hue, h -> Color.getHSBColor(h / 360f, 1, 1)));
         hue.setPreferredSize(new HDDimension(1, 26));
-        hue.getAccessibleContext().setAccessibleName(getText("colorHue"));
+        hue.getAccessibleContext().setAccessibleName(getText("color.hue"));
         hue.addChangeListener(e -> {
             if (updating) return;
             selection.setHsv(hue.getValue(), selection.saturation(), selection.value());
@@ -144,7 +147,7 @@ public class ColorChooserDialog extends AbstractTitledDialog<MainFrame> implemen
         RoundedCard card = card();
         CustomPanel compare = new CustomPanel(new GridLayout(1, 2, scale(6), 0));
         compare.setPreferredSize(new HDDimension(1, 46));
-        compare.add(new ColorTile(source, getText("colorOriginal")));
+        compare.add(new ColorTile(source, getText("color.original")));
         compare.add(current);
         card.add(compare, BorderLayout.NORTH);
         CustomPanel fields = new CustomPanel(new GridLayout(5, 1, 0, scale(5)));
@@ -232,7 +235,7 @@ public class ColorChooserDialog extends AbstractTitledDialog<MainFrame> implemen
                 if (updating) return;
                 String text = field.getText().trim();
                 if (text.isEmpty() || channel < 0 && !text.matches("#?[0-9a-fA-F]{6}")) {
-                    error.setText(getText(channel < 0 ? "colorInvalidHex" : "colorMissingChannel"));
+                    error.setText(getText(channel < 0 ? "color.invalidHex" : "color.missingChannel"));
                     ok.setEnabled(false);
                     return;
                 }
@@ -279,7 +282,7 @@ public class ColorChooserDialog extends AbstractTitledDialog<MainFrame> implemen
         ColorPlane() {
             setCursor(Cursor.getPredefinedCursor(Cursor.CROSSHAIR_CURSOR));
             setFocusable(true);
-            getAccessibleContext().setAccessibleName(getText("colorPlane"));
+            getAccessibleContext().setAccessibleName(getText("color.plane"));
             MouseAdapter input = new MouseAdapter() {
                 @Override
                 public void mousePressed(MouseEvent e) {

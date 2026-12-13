@@ -9,26 +9,26 @@ import net.doge.i18n.I18n;
  */
 public class NetResourceSource {
     public static final String[] NAMES = I18n.options(() -> new String[]{
-            I18n.getText("nc"),
-            I18n.getText("kg"),
-            I18n.getText("qq"),
-            I18n.getText("kw"),
-            I18n.getText("mg"),
-            I18n.getText("xm"),
-            I18n.getText("qi"),
-            I18n.getText("me"),
-            I18n.getText("hk"),
-            I18n.getText("db"),
-            I18n.getText("dt"),
-            I18n.getText("bi"),
-            I18n.getText("hf"),
-            I18n.getText("gg"),
-            I18n.getText("fs"),
-            I18n.getText("yy"),
-            I18n.getText("fa"),
-            I18n.getText("lz"),
-            I18n.getText("qs"),
-            I18n.getText("all")
+            I18n.getText("source.NC"),
+            I18n.getText("source.KG"),
+            I18n.getText("source.QQ"),
+            I18n.getText("source.KW"),
+            I18n.getText("source.MG"),
+            I18n.getText("source.XM"),
+            I18n.getText("source.QI"),
+            I18n.getText("source.ME"),
+            I18n.getText("source.HK"),
+            I18n.getText("source.DB"),
+            I18n.getText("source.DT"),
+            I18n.getText("source.BI"),
+            I18n.getText("source.HF"),
+            I18n.getText("source.GG"),
+            I18n.getText("source.FS"),
+            I18n.getText("source.YY"),
+            I18n.getText("source.FA"),
+            I18n.getText("source.LZ"),
+            I18n.getText("source.QS"),
+            I18n.getText("source.all")
     });
 
     public static final int NC = 0;

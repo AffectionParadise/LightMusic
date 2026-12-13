@@ -2,24 +2,25 @@ package net.doge.sdk.service.music.info.impl.musicurl;
 
 import com.alibaba.fastjson2.JSONObject;
 import net.doge.catalog.model.NetMusicInfo;
+import net.doge.infra.http.HttpRequest;
+import net.doge.infra.http.HttpUtil;
 import net.doge.util.core.RegexUtil;
 import net.doge.util.core.StringUtil;
 import net.doge.util.core.crypto.CryptoUtil;
-import net.doge.infra.http.HttpRequest;
-import net.doge.infra.http.HttpUtil;
 import net.doge.util.core.net.UrlUtil;
 import org.jsoup.Jsoup;
 import org.jsoup.nodes.Document;
 
 public class GgMusicUrlReq {
-    private static GgMusicUrlReq instance;
+    private static final class Holder {
+        static final GgMusicUrlReq INSTANCE = new GgMusicUrlReq();
+    }
 
     private GgMusicUrlReq() {
     }
 
     public static GgMusicUrlReq getInstance() {
-        if (instance == null) instance = new GgMusicUrlReq();
-        return instance;
+        return Holder.INSTANCE;
     }
 
     // 歌曲信息 API (咕咕咕音乐)

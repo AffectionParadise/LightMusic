@@ -17,10 +17,16 @@ public final class DownloadColumnLayout {
         status = new Rectangle(primary.x - scale(82), 0, scale(80), height);
         int end = stacked ? primary.x : status.x;
         percent = new Rectangle(end - scale(64), 0, scale(54), height);
-        int bar = stacked ? Math.min(scale(140), Math.max(0, width / 4)) : Math.min(scale(180), width / 6);
+        int bar = Math.min(scale(180), width / 6);
+        if (stacked) {
+            // 第二行先容纳来源和最长的格式图标，再为文件大小和进度条分配余量。
+            int available = percent.x - gap - x - scale(8);
+            int remaining = Math.max(0, available - scale(72));
+            bar = Math.min(remaining, Math.min(scale(140), Math.max(scale(44), remaining - scale(120))));
+        }
         progress = new Rectangle(percent.x - gap - bar, 0, bar, height);
         size = new Rectangle(Math.max(x, progress.x - scale(154)), 0, scale(144), height);
-        type = new Rectangle(size.x - scale(74), 0, scale(64), height);
+        type = new Rectangle(size.x - scale(82), 0, scale(72), height);
         title = new Rectangle(x, 0, (stacked ? status.x : type.x) - x - gap, height);
         icon = new Rectangle(scale(8), 0, scale(32), height);
     }

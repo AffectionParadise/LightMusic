@@ -1,21 +1,22 @@
 package net.doge.sdk.service.playlist.rcmd;
 
-import net.doge.catalog.tag.TagTable;
-import net.doge.catalog.source.NetResourceSource;
 import net.doge.catalog.model.NetPlaylistInfo;
 import net.doge.catalog.query.CommonResult;
+import net.doge.catalog.source.NetResourceSource;
+import net.doge.catalog.tag.TagTable;
 import net.doge.sdk.common.concurrent.MultiCommonResultCallableExecutor;
 import net.doge.sdk.service.playlist.rcmd.impl.highqualityplaylist.*;
 
 public class HighQualityPlaylistReq {
-    private static HighQualityPlaylistReq instance;
+    private static final class Holder {
+        static final HighQualityPlaylistReq INSTANCE = new HighQualityPlaylistReq();
+    }
 
     private HighQualityPlaylistReq() {
     }
 
     public static HighQualityPlaylistReq getInstance() {
-        if (instance == null) instance = new HighQualityPlaylistReq();
-        return instance;
+        return Holder.INSTANCE;
     }
 
     /**

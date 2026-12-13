@@ -9,14 +9,15 @@ import java.util.HashMap;
 import java.util.Map;
 
 public class KwMvUrlReq {
-    private static KwMvUrlReq instance;
+    private static final class Holder {
+        static final KwMvUrlReq INSTANCE = new KwMvUrlReq();
+    }
 
     private KwMvUrlReq() {
     }
 
     public static KwMvUrlReq getInstance() {
-        if (instance == null) instance = new KwMvUrlReq();
-        return instance;
+        return Holder.INSTANCE;
     }
 
     // MV 视频链接获取 API (酷我)

@@ -2,12 +2,12 @@ package net.doge.sdk.service.artist.search.impl;
 
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
-import net.doge.sdk.common.concurrent.SdkTasks;
-import net.doge.catalog.source.NetResourceSource;
 import net.doge.catalog.model.NetArtistInfo;
-import net.doge.sdk.common.SdkCommon;
-import net.doge.sdk.provider.mg.MgSearchType;
 import net.doge.catalog.query.CommonResult;
+import net.doge.catalog.source.NetResourceSource;
+import net.doge.sdk.common.SdkCommon;
+import net.doge.sdk.common.concurrent.SdkTasks;
+import net.doge.sdk.provider.mg.MgSearchType;
 import net.doge.sdk.util.SdkUtil;
 import net.doge.util.core.json.JsonUtil;
 
@@ -16,14 +16,15 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class MgArtistSearchReq {
-    private static MgArtistSearchReq instance;
+    private static final class Holder {
+        static final MgArtistSearchReq INSTANCE = new MgArtistSearchReq();
+    }
 
     private MgArtistSearchReq() {
     }
 
     public static MgArtistSearchReq getInstance() {
-        if (instance == null) instance = new MgArtistSearchReq();
-        return instance;
+        return Holder.INSTANCE;
     }
 
     /**
@@ -58,7 +59,7 @@ public class MgArtistSearchReq {
                 artistInfo.setSongNum(songNum);
                 artistInfo.setAlbumNum(albumNum);
                 artistInfo.setMvNum(mvNum);
-                SdkTasks.loadImage(() -> {
+                SdkTasks.loadImage(artistInfo, () -> {
                     BufferedImage coverImgThumb = SdkUtil.extractCover(coverImgThumbUrl);
                     artistInfo.setCoverImgThumb(coverImgThumb);
                 });

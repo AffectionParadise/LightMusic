@@ -11,14 +11,15 @@ import java.util.Map;
 import java.util.TreeMap;
 
 public class QiSearchSuggestionReq {
-    private static QiSearchSuggestionReq instance;
+    private static final class Holder {
+        static final QiSearchSuggestionReq INSTANCE = new QiSearchSuggestionReq();
+    }
 
     private QiSearchSuggestionReq() {
     }
 
     public static QiSearchSuggestionReq getInstance() {
-        if (instance == null) instance = new QiSearchSuggestionReq();
-        return instance;
+        return Holder.INSTANCE;
     }
 
     // 搜索建议 API (千千)

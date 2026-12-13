@@ -1,22 +1,23 @@
 package net.doge.sdk.service.motto;
 
 import com.alibaba.fastjson2.JSONObject;
-import net.doge.util.core.StringUtil;
 import net.doge.infra.http.HttpRequest;
+import net.doge.util.core.StringUtil;
 
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.Map;
 
 public class MottoReq {
-    private static MottoReq instance;
+    private static final class Holder {
+        static final MottoReq INSTANCE = new MottoReq();
+    }
 
     private MottoReq() {
     }
 
     public static MottoReq getInstance() {
-        if (instance == null) instance = new MottoReq();
-        return instance;
+        return Holder.INSTANCE;
     }
 
     // 格言 API

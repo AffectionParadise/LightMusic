@@ -2,10 +2,10 @@ package net.doge.sdk.service.music.search.impl.hotsearch;
 
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
+import net.doge.infra.http.HttpRequest;
 import net.doge.sdk.common.SdkCommon;
 import net.doge.sdk.provider.kg.KgReqOptEnum;
 import net.doge.sdk.provider.kg.KgReqOptsBuilder;
-import net.doge.infra.http.HttpRequest;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -13,14 +13,15 @@ import java.util.Map;
 import java.util.TreeMap;
 
 public class KgHotSearchReq {
-    private static KgHotSearchReq instance;
+    private static final class Holder {
+        static final KgHotSearchReq INSTANCE = new KgHotSearchReq();
+    }
 
     private KgHotSearchReq() {
     }
 
     public static KgHotSearchReq getInstance() {
-        if (instance == null) instance = new KgHotSearchReq();
-        return instance;
+        return Holder.INSTANCE;
     }
 
     // 热搜 API (酷狗)

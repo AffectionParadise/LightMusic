@@ -1,8 +1,8 @@
 package net.doge.sdk.service.radio.rcmd;
 
-import net.doge.catalog.source.NetResourceSource;
 import net.doge.catalog.model.NetRadioInfo;
 import net.doge.catalog.query.CommonResult;
+import net.doge.catalog.source.NetResourceSource;
 import net.doge.sdk.common.concurrent.MultiCommonResultCallableExecutor;
 import net.doge.sdk.service.radio.rcmd.impl.newradio.MeNewRadioReq;
 import net.doge.sdk.service.radio.rcmd.impl.newradio.MgNewRadioReq;
@@ -10,14 +10,15 @@ import net.doge.sdk.service.radio.rcmd.impl.newradio.NcNewRadioReq;
 import net.doge.sdk.service.radio.rcmd.impl.newradio.QqNewRadioReq;
 
 public class NewRadioReq {
-    private static NewRadioReq instance;
+    private static final class Holder {
+        static final NewRadioReq INSTANCE = new NewRadioReq();
+    }
 
     private NewRadioReq() {
     }
 
     public static NewRadioReq getInstance() {
-        if (instance == null) instance = new NewRadioReq();
-        return instance;
+        return Holder.INSTANCE;
     }
 
     /**

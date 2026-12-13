@@ -2,14 +2,14 @@ package net.doge.sdk.service.playlist.rcmd.impl.highqualityplaylist;
 
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
-import net.doge.sdk.common.concurrent.SdkTasks;
+import net.doge.catalog.model.NetPlaylistInfo;
+import net.doge.catalog.query.CommonResult;
 import net.doge.catalog.source.NetResourceSource;
 import net.doge.catalog.tag.TagModule;
-import net.doge.catalog.tag.Tags;
 import net.doge.catalog.tag.TagTable;
-import net.doge.catalog.model.NetPlaylistInfo;
+import net.doge.catalog.tag.Tags;
 import net.doge.sdk.common.SdkCommon;
-import net.doge.catalog.query.CommonResult;
+import net.doge.sdk.common.concurrent.SdkTasks;
 import net.doge.sdk.util.SdkUtil;
 import net.doge.util.core.StringUtil;
 
@@ -20,14 +20,15 @@ import java.util.Map;
 import java.util.TreeMap;
 
 public class QiHighQualityPlaylistReq {
-    private static QiHighQualityPlaylistReq instance;
+    private static final class Holder {
+        static final QiHighQualityPlaylistReq INSTANCE = new QiHighQualityPlaylistReq();
+    }
 
     private QiHighQualityPlaylistReq() {
     }
 
     public static QiHighQualityPlaylistReq getInstance() {
-        if (instance == null) instance = new QiHighQualityPlaylistReq();
-        return instance;
+        return Holder.INSTANCE;
     }
 
     // 分类歌单 API (千千)

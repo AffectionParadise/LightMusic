@@ -10,21 +10,22 @@ import net.doge.sdk.service.radio.search.impl.NcRadioSearchReq;
 import net.doge.sdk.service.radio.search.impl.XmRadioSearchReq;
 
 public class RadioSearchReq {
-    private static RadioSearchReq instance;
+    private static final class Holder {
+        static final RadioSearchReq INSTANCE = new RadioSearchReq();
+    }
 
     private RadioSearchReq() {
     }
 
     public static RadioSearchReq getInstance() {
-        if (instance == null) instance = new RadioSearchReq();
-        return instance;
+        return Holder.INSTANCE;
     }
 
     /**
      * 根据关键词获取电台
      */
     public CommonResult<NetRadioInfo> searchRadios(int src, String keyword, int page, int limit) {
-        MultiCommonResultCallableExecutor<NetRadioInfo> executor = new MultiCommonResultCallableExecutor<>();
+        MultiCommonResultCallableExecutor<NetRadioInfo> executor = MultiCommonResultCallableExecutor.search(src == NetResourceSource.ALL);
         if (src == NetResourceSource.NC || src == NetResourceSource.ALL)
             executor.submit(() -> NcRadioSearchReq.getInstance().searchRadios(keyword, page, limit));
         if (src == NetResourceSource.XM || src == NetResourceSource.ALL)

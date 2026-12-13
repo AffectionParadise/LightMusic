@@ -1,12 +1,12 @@
 package net.doge.sdk.service.album.menu.impl;
 
-import net.doge.sdk.common.concurrent.SdkTasks;
-import net.doge.catalog.source.NetResourceSource;
 import net.doge.catalog.model.NetAlbumInfo;
 import net.doge.catalog.query.CommonResult;
+import net.doge.catalog.source.NetResourceSource;
+import net.doge.infra.http.HttpRequest;
+import net.doge.sdk.common.concurrent.SdkTasks;
 import net.doge.sdk.util.SdkUtil;
 import net.doge.util.core.RegexUtil;
-import net.doge.infra.http.HttpRequest;
 import org.jsoup.Jsoup;
 import org.jsoup.nodes.Document;
 import org.jsoup.nodes.Element;
@@ -17,14 +17,15 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class DbAlbumMenuReq {
-    private static DbAlbumMenuReq instance;
+    private static final class Holder {
+        static final DbAlbumMenuReq INSTANCE = new DbAlbumMenuReq();
+    }
 
     private DbAlbumMenuReq() {
     }
 
     public static DbAlbumMenuReq getInstance() {
-        if (instance == null) instance = new DbAlbumMenuReq();
-        return instance;
+        return Holder.INSTANCE;
     }
 
     // 相似专辑 API (豆瓣)

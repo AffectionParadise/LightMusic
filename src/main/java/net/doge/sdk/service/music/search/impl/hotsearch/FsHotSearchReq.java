@@ -1,14 +1,15 @@
 package net.doge.sdk.service.music.search.impl.hotsearch;
 
 public class FsHotSearchReq {
-    private static FsHotSearchReq instance;
+    private static final class Holder {
+        static final FsHotSearchReq INSTANCE = new FsHotSearchReq();
+    }
 
     private FsHotSearchReq() {
     }
 
     public static FsHotSearchReq getInstance() {
-        if (instance == null) instance = new FsHotSearchReq();
-        return instance;
+        return Holder.INSTANCE;
     }
 
     // 热搜 API (5sing)

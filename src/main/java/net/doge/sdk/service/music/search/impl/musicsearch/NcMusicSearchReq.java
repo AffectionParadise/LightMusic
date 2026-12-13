@@ -2,15 +2,15 @@ package net.doge.sdk.service.music.search.impl.musicsearch;
 
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
-import net.doge.playback.AudioQuality;
 import net.doge.catalog.model.NetMusicInfo;
-import net.doge.sdk.common.SdkCommon;
 import net.doge.catalog.query.CommonResult;
+import net.doge.infra.http.constant.Method;
+import net.doge.playback.AudioQuality;
+import net.doge.sdk.common.SdkCommon;
 import net.doge.sdk.provider.nc.NcReqOptEnum;
 import net.doge.sdk.provider.nc.NcReqOptsBuilder;
 import net.doge.sdk.util.SdkUtil;
 import net.doge.util.core.PageUtil;
-import net.doge.infra.http.constant.Method;
 import net.doge.util.core.json.JsonUtil;
 import net.doge.util.core.text.HtmlUtil;
 
@@ -20,14 +20,15 @@ import java.util.Map;
 import java.util.StringJoiner;
 
 public class NcMusicSearchReq {
-    private static NcMusicSearchReq instance;
+    private static final class Holder {
+        static final NcMusicSearchReq INSTANCE = new NcMusicSearchReq();
+    }
 
     private NcMusicSearchReq() {
     }
 
     public static NcMusicSearchReq getInstance() {
-        if (instance == null) instance = new NcMusicSearchReq();
-        return instance;
+        return Holder.INSTANCE;
     }
 
     // 关键词搜索歌曲/声音/歌词 API (网易云)
@@ -77,6 +78,7 @@ public class NcMusicSearchReq {
                     musicInfo.setArtistId(artistId);
                     musicInfo.setAlbumName(albumName);
                     musicInfo.setAlbumId(albumId);
+                    musicInfo.setAlbumThumbUrl(albumJson.getString("picUrl"));
                     musicInfo.setDuration(duration);
                     musicInfo.setMvId(mvId);
                     musicInfo.setQualityType(qualityType);
@@ -141,6 +143,7 @@ public class NcMusicSearchReq {
                     musicInfo.setArtistId(artistId);
                     musicInfo.setAlbumName(albumName);
                     musicInfo.setAlbumId(albumId);
+                    musicInfo.setAlbumThumbUrl(albumJson.getString("picUrl"));
                     musicInfo.setDuration(duration);
                     musicInfo.setMvId(mvId);
                     musicInfo.setQualityType(qualityType);

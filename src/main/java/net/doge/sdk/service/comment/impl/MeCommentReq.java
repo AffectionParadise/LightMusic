@@ -2,17 +2,17 @@ package net.doge.sdk.service.comment.impl;
 
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
-import net.doge.sdk.common.concurrent.SdkTasks;
-import net.doge.i18n.I18n;
-import net.doge.catalog.source.NetResourceSource;
 import net.doge.catalog.model.NetCommentInfo;
 import net.doge.catalog.model.NetMusicInfo;
 import net.doge.catalog.model.NetPlaylistInfo;
 import net.doge.catalog.model.base.NetResource;
 import net.doge.catalog.query.CommonResult;
+import net.doge.catalog.source.NetResourceSource;
+import net.doge.i18n.I18n;
+import net.doge.infra.http.HttpRequest;
+import net.doge.sdk.common.concurrent.SdkTasks;
 import net.doge.sdk.util.SdkUtil;
 import net.doge.util.core.StringUtil;
-import net.doge.infra.http.HttpRequest;
 import net.doge.util.core.time.TimeUtil;
 
 import java.awt.image.BufferedImage;
@@ -22,14 +22,15 @@ import java.util.List;
 import java.util.Map;
 
 public class MeCommentReq {
-    private static MeCommentReq instance;
+    private static final class Holder {
+        static final MeCommentReq INSTANCE = new MeCommentReq();
+    }
 
     private MeCommentReq() {
     }
 
     public static MeCommentReq getInstance() {
-        if (instance == null) instance = new MeCommentReq();
-        return instance;
+        return Holder.INSTANCE;
     }
 
     // 节目评论 API (猫耳)
@@ -44,7 +45,7 @@ public class MeCommentReq {
 
         String id = resource.getId();
         String typeStr = null;
-        boolean hotOnly = I18n.getText("hotComment").equals(type);
+        boolean hotOnly = I18n.getText("filter.hotComment").equals(type);
         if (resource instanceof NetMusicInfo) typeStr = "1";
         else if (resource instanceof NetPlaylistInfo) typeStr = "2";
 

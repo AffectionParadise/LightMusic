@@ -1,27 +1,28 @@
 package net.doge.sdk.service.album.search;
 
-import net.doge.catalog.source.NetResourceSource;
 import net.doge.catalog.model.NetAlbumInfo;
 import net.doge.catalog.query.CommonResult;
+import net.doge.catalog.source.NetResourceSource;
 import net.doge.sdk.common.concurrent.MultiCommonResultCallableExecutor;
 import net.doge.sdk.service.album.search.impl.*;
 
 public class AlbumSearchReq {
-    private static AlbumSearchReq instance;
+    private static final class Holder {
+        static final AlbumSearchReq INSTANCE = new AlbumSearchReq();
+    }
 
     private AlbumSearchReq() {
     }
 
     public static AlbumSearchReq getInstance() {
-        if (instance == null) instance = new AlbumSearchReq();
-        return instance;
+        return Holder.INSTANCE;
     }
 
     /**
      * 根据关键词获取专辑
      */
     public CommonResult<NetAlbumInfo> searchAlbums(int src, String keyword, int page, int limit) {
-        MultiCommonResultCallableExecutor<NetAlbumInfo> executor = new MultiCommonResultCallableExecutor<>();
+        MultiCommonResultCallableExecutor<NetAlbumInfo> executor = MultiCommonResultCallableExecutor.search(src == NetResourceSource.ALL);
         if (src == NetResourceSource.NC || src == NetResourceSource.ALL)
             executor.submit(() -> NcAlbumSearchReq.getInstance().searchAlbums(keyword, page, limit));
         if (src == NetResourceSource.KG || src == NetResourceSource.ALL)

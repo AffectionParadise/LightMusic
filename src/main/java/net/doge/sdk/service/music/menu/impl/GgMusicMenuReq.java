@@ -1,10 +1,10 @@
 package net.doge.sdk.service.music.menu.impl;
 
-import net.doge.catalog.source.NetResourceSource;
 import net.doge.catalog.model.NetMusicInfo;
 import net.doge.catalog.query.CommonResult;
-import net.doge.util.core.RegexUtil;
+import net.doge.catalog.source.NetResourceSource;
 import net.doge.infra.http.HttpRequest;
+import net.doge.util.core.RegexUtil;
 import org.jsoup.Jsoup;
 import org.jsoup.nodes.Document;
 import org.jsoup.nodes.Element;
@@ -14,14 +14,15 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class GgMusicMenuReq {
-    private static GgMusicMenuReq instance;
+    private static final class Holder {
+        static final GgMusicMenuReq INSTANCE = new GgMusicMenuReq();
+    }
 
     private GgMusicMenuReq() {
     }
 
     public static GgMusicMenuReq getInstance() {
-        if (instance == null) instance = new GgMusicMenuReq();
-        return instance;
+        return Holder.INSTANCE;
     }
 
     // 歌曲信息 API (咕咕咕音乐)

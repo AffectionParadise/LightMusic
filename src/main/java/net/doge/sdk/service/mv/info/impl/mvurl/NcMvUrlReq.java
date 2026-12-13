@@ -2,26 +2,27 @@ package net.doge.sdk.service.mv.info.impl.mvurl;
 
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
-import net.doge.playback.VideoQuality;
 import net.doge.catalog.model.MvInfoType;
 import net.doge.catalog.model.NetMvInfo;
+import net.doge.infra.http.constant.Method;
+import net.doge.playback.VideoQuality;
 import net.doge.sdk.common.SdkCommon;
 import net.doge.sdk.provider.nc.NcReqOptEnum;
 import net.doge.sdk.provider.nc.NcReqOptsBuilder;
 import net.doge.util.core.StringUtil;
-import net.doge.infra.http.constant.Method;
 
 import java.util.Map;
 
 public class NcMvUrlReq {
-    private static NcMvUrlReq instance;
+    private static final class Holder {
+        static final NcMvUrlReq INSTANCE = new NcMvUrlReq();
+    }
 
     private NcMvUrlReq() {
     }
 
     public static NcMvUrlReq getInstance() {
-        if (instance == null) instance = new NcMvUrlReq();
-        return instance;
+        return Holder.INSTANCE;
     }
 
     // mlog id 转视频 id API (网易云)
@@ -37,11 +38,15 @@ public class NcMvUrlReq {
      * 根据 MV id 获取 MV 视频链接
      */
     public String fetchMvUrl(NetMvInfo mvInfo, boolean forDownload) {
+        return fetchMvUrl(mvInfo, VideoQuality.request(forDownload).quality);
+    }
+
+    public String fetchMvUrl(NetMvInfo mvInfo, int requestedQuality) {
         String id = mvInfo.getId();
         boolean isVideo = mvInfo.isVideo();
         boolean isMlog = mvInfo.isMlog();
         String quality;
-        switch (forDownload ? VideoQuality.downQuality : VideoQuality.playQuality) {
+        switch (requestedQuality) {
             case VideoQuality.UHD:
             case VideoQuality.FHD:
                 quality = "1080";

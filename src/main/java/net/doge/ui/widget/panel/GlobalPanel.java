@@ -1,12 +1,12 @@
 package net.doge.ui.widget.panel;
 
 import lombok.Getter;
-import net.doge.ui.theme.Colors;
+import net.doge.infra.image.ImageUtil;
 import net.doge.ui.background.animation.BackgroundAnimator.Pose;
 import net.doge.ui.core.layout.BackgroundBorderLayout;
+import net.doge.ui.theme.Colors;
 import net.doge.ui.theme.ThemeManager;
 import net.doge.ui.widget.panel.base.BasePanel;
-import net.doge.util.core.img.ImageUtil;
 
 import javax.swing.*;
 import java.awt.*;

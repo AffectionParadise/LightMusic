@@ -1,12 +1,12 @@
 package net.doge.ui.widget.button.base;
 
-import net.doge.ui.theme.ThemeIcon;
+import net.doge.infra.image.ScaleUtil;
 import net.doge.ui.UiAppearance;
-import net.doge.ui.typography.Fonts;
+import net.doge.ui.theme.ThemeIcon;
 import net.doge.ui.theme.ThemeManager;
+import net.doge.ui.typography.Fonts;
 import net.doge.ui.widget.border.HDEmptyBorder;
 import net.doge.ui.widget.tooltip.CustomToolTip;
-import net.doge.infra.image.ScaleUtil;
 
 import javax.swing.*;
 import java.awt.*;
@@ -41,6 +41,7 @@ public class BaseButton extends JButton {
         setFocusable(false);
         setFocusPainted(false);
         setFont(Fonts.NORMAL);
+        setForeground(ThemeManager.target().text);
         setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
     }
 

@@ -1,12 +1,12 @@
 package net.doge.ui.widget.dialog.base;
 
-import net.doge.ui.theme.ThemeIcon;
 import net.doge.i18n.I18n;
-import net.doge.ui.theme.ThemeManager;
+import net.doge.infra.image.ScaleUtil;
 import net.doge.ui.core.dimension.HDDimension;
+import net.doge.ui.theme.ThemeIcon;
+import net.doge.ui.theme.ThemeManager;
 import net.doge.ui.widget.button.CustomButton;
 import net.doge.ui.widget.panel.CustomPanel;
-import net.doge.infra.image.ScaleUtil;
 
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
@@ -64,7 +64,7 @@ public abstract class AbstractShadowDialog<W extends Window> extends BaseDialog 
     protected final CustomPanel createCloseSlot(CustomButton button) {
         button.setPreferredSize(new HDDimension(34, 34));
         button.setThemedIcon(ThemeIcon.load("window.close"));
-        button.setToolTipText(I18n.getText("closeWindowTip"));
+        button.setToolTipText(I18n.getText("window.close"));
         button.getAccessibleContext().setAccessibleName(button.getToolTipText());
         button.addActionListener(e -> close());
         CustomPanel slot = new CustomPanel(new GridBagLayout());

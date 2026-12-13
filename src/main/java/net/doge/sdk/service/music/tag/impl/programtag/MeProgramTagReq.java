@@ -9,14 +9,15 @@ import org.jsoup.nodes.Element;
 import org.jsoup.select.Elements;
 
 public class MeProgramTagReq {
-    private static MeProgramTagReq instance;
+    private static final class Holder {
+        static final MeProgramTagReq INSTANCE = new MeProgramTagReq();
+    }
 
     private MeProgramTagReq() {
     }
 
     public static MeProgramTagReq getInstance() {
-        if (instance == null) instance = new MeProgramTagReq();
-        return instance;
+        return Holder.INSTANCE;
     }
 
     // 探索节目标签 API (猫耳)

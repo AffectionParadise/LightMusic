@@ -1,5 +1,8 @@
 package net.doge.ui;
 
+import net.doge.ui.widget.list.ListLayoutMetrics;
+import net.doge.ui.widget.scrollpane.CustomScrollPane;
+
 import com.alibaba.fastjson2.JSONObject;
 import net.doge.infra.image.ImageConstants;
 import net.doge.catalog.model.NetArtistInfo;
@@ -27,6 +30,7 @@ public final class ResourceViewChecks {
         UIPreProcessor.process();
         SwingUtilities.invokeAndWait(() -> {
             checkSampling();
+            checkGridStability();
             checkCard(false);
             checkCard(true);
             checkHoverTheme();
@@ -50,6 +54,30 @@ public final class ResourceViewChecks {
     }
 
     // 缩略图保持矩形，成品尺寸足够悬停放大，小图不会被提前插值。
+    // 反复排版跨过自动滚动条的临界高度，列宽、卡片高度和滚动条状态应当收敛。
+    private static void checkGridStability() {
+        DefaultListModel<Object> items = new DefaultListModel<>();
+        for (int i = 0; i < 12; i++) items.addElement(new NetPlaylistInfo());
+        CustomList<Object> grid = new CustomList<>(items);
+        grid.setCellRenderer(new ItemRecommendListRenderer());
+        grid.setHorizontalCardLayout();
+        CustomScrollPane pane = new CustomScrollPane(grid);
+        for (int width : new int[]{scale(448), scale(576), scale(710)}) {
+            Dimension cell = ListLayoutMetrics.COVER.measure(width, false);
+            int rows = (items.size() - 1) / (width / cell.width) + 1;
+            for (int height = rows * cell.height - scale(26); height <= rows * cell.height + scale(4); height += 2) {
+                pane.setSize(width, height);
+                int stable = -1;
+                for (int i = 0; i < 9; i++) {
+                    pane.doLayout();
+                    pane.getViewport().doLayout();
+                    if (i >= 5) require(stable == grid.getWidth(), "Grid oscillation " + width + "x" + height);
+                    stable = grid.getWidth();
+                }
+            }
+        }
+    }
+
     private static void checkSampling() {
         JSONObject item = new JSONObject();
         item.put("cover_url_small", "small");

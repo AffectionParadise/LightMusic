@@ -20,14 +20,15 @@ import java.util.List;
 import java.util.Map;
 
 public class GgNewMusicReq {
-    private static GgNewMusicReq instance;
+    private static final class Holder {
+        static final GgNewMusicReq INSTANCE = new GgNewMusicReq();
+    }
 
     private GgNewMusicReq() {
     }
 
     public static GgNewMusicReq getInstance() {
-        if (instance == null) instance = new GgNewMusicReq();
-        return instance;
+        return Holder.INSTANCE;
     }
 
     // 推荐新歌 API (咕咕咕音乐)

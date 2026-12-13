@@ -2,13 +2,13 @@ package net.doge.sdk.service.rank.fetch.impl;
 
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
-import net.doge.sdk.common.concurrent.SdkTasks;
-import net.doge.catalog.source.NetResourceSource;
 import net.doge.catalog.model.NetRankInfo;
 import net.doge.catalog.query.CommonResult;
+import net.doge.catalog.source.NetResourceSource;
+import net.doge.infra.http.HttpRequest;
+import net.doge.sdk.common.concurrent.SdkTasks;
 import net.doge.sdk.util.SdkUtil;
 import net.doge.util.core.StringUtil;
-import net.doge.infra.http.HttpRequest;
 import net.doge.util.core.json.JsonUtil;
 
 import java.awt.image.BufferedImage;
@@ -16,14 +16,15 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class MgRankFetchReq {
-    private static MgRankFetchReq instance;
+    private static final class Holder {
+        static final MgRankFetchReq INSTANCE = new MgRankFetchReq();
+    }
 
     private MgRankFetchReq() {
     }
 
     public static MgRankFetchReq getInstance() {
-        if (instance == null) instance = new MgRankFetchReq();
-        return instance;
+        return Holder.INSTANCE;
     }
 
     // 获取榜单 API (咪咕)

@@ -2,15 +2,15 @@ package net.doge.sdk.service.comment.impl;
 
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
-import net.doge.sdk.common.concurrent.SdkTasks;
-import net.doge.i18n.I18n;
-import net.doge.catalog.source.NetResourceSource;
 import net.doge.catalog.model.NetCommentInfo;
 import net.doge.catalog.model.NetMusicInfo;
 import net.doge.catalog.model.base.NetResource;
 import net.doge.catalog.query.CommonResult;
-import net.doge.sdk.util.SdkUtil;
+import net.doge.catalog.source.NetResourceSource;
+import net.doge.i18n.I18n;
 import net.doge.infra.http.HttpRequest;
+import net.doge.sdk.common.concurrent.SdkTasks;
+import net.doge.sdk.util.SdkUtil;
 import net.doge.util.core.json.JsonUtil;
 import net.doge.util.core.time.TimeUtil;
 
@@ -21,14 +21,15 @@ import java.util.List;
 import java.util.Map;
 
 public class MgCommentReq {
-    private static MgCommentReq instance;
+    private static final class Holder {
+        static final MgCommentReq INSTANCE = new MgCommentReq();
+    }
 
     private MgCommentReq() {
     }
 
     public static MgCommentReq getInstance() {
-        if (instance == null) instance = new MgCommentReq();
-        return instance;
+        return Holder.INSTANCE;
     }
 
     // 热门评论 API (咪咕)
@@ -47,7 +48,7 @@ public class MgCommentReq {
         int total = 0;
 
         String id = resource.getId();
-        boolean hotOnly = I18n.getText("hotComment").equals(type);
+        boolean hotOnly = I18n.getText("filter.hotComment").equals(type);
 
         // 咪咕
         if (resource instanceof NetMusicInfo) {

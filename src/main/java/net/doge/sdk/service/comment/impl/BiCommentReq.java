@@ -23,14 +23,15 @@ import java.util.List;
 import java.util.Map;
 
 public class BiCommentReq {
-    private static BiCommentReq instance;
+    private static final class Holder {
+        static final BiCommentReq INSTANCE = new BiCommentReq();
+    }
 
     private BiCommentReq() {
     }
 
     public static BiCommentReq getInstance() {
-        if (instance == null) instance = new BiCommentReq();
-        return instance;
+        return Holder.INSTANCE;
     }
 
     // 评论 API (哔哩哔哩)
@@ -45,7 +46,7 @@ public class BiCommentReq {
 
         boolean isVideo = resource instanceof NetMvInfo;
         String id = resource.getId();
-        boolean hotOnly = I18n.getText("hotComment").equals(type);
+        boolean hotOnly = I18n.getText("filter.hotComment").equals(type);
 
         int lim = Math.min(20, limit);
         Map<String, Object> params = new HashMap<>();

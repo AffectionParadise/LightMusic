@@ -1,26 +1,18 @@
 package net.doge.sdk.service.comment.impl;
 
-import net.doge.catalog.model.NetAlbumInfo;
-import net.doge.catalog.model.NetCommentInfo;
-import net.doge.catalog.model.NetMusicInfo;
-import net.doge.catalog.model.NetMvInfo;
-import net.doge.catalog.model.NetPlaylistInfo;
-import net.doge.catalog.model.NetRadioInfo;
-import net.doge.catalog.model.NetRankInfo;
-
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
-import net.doge.sdk.common.concurrent.SdkTasks;
-import net.doge.i18n.I18n;
-import net.doge.catalog.model.MvInfoType;
+import net.doge.catalog.model.*;
 import net.doge.catalog.model.base.NetResource;
-import net.doge.sdk.common.SdkCommon;
 import net.doge.catalog.query.CommonResult;
+import net.doge.i18n.I18n;
+import net.doge.infra.http.constant.Method;
+import net.doge.sdk.common.SdkCommon;
+import net.doge.sdk.common.concurrent.SdkTasks;
 import net.doge.sdk.provider.nc.NcReqOptEnum;
 import net.doge.sdk.provider.nc.NcReqOptsBuilder;
 import net.doge.sdk.util.SdkUtil;
 import net.doge.util.core.StringUtil;
-import net.doge.infra.http.constant.Method;
 import net.doge.util.core.json.JsonUtil;
 import net.doge.util.core.time.TimeUtil;
 
@@ -30,14 +22,15 @@ import java.util.List;
 import java.util.Map;
 
 public class NcCommentReq {
-    private static NcCommentReq instance;
+    private static final class Holder {
+        static final NcCommentReq INSTANCE = new NcCommentReq();
+    }
 
     private NcCommentReq() {
     }
 
     public static NcCommentReq getInstance() {
-        if (instance == null) instance = new NcCommentReq();
-        return instance;
+        return Holder.INSTANCE;
     }
 
     // 评论 API (网易云)
@@ -55,7 +48,7 @@ public class NcCommentReq {
 
         String id = resource.getId();
         String typeStr = null;
-        boolean hotOnly = I18n.getText("hotComment").equals(type);
+        boolean hotOnly = I18n.getText("filter.hotComment").equals(type);
         if (resource instanceof NetMusicInfo) {
             NetMusicInfo musicInfo = (NetMusicInfo) resource;
             // 网易云电台节目 id

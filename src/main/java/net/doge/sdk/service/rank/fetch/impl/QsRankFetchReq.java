@@ -2,10 +2,10 @@ package net.doge.sdk.service.rank.fetch.impl;
 
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
-import net.doge.sdk.common.concurrent.SdkTasks;
-import net.doge.catalog.source.NetResourceSource;
 import net.doge.catalog.model.NetRankInfo;
 import net.doge.catalog.query.CommonResult;
+import net.doge.catalog.source.NetResourceSource;
+import net.doge.sdk.common.concurrent.SdkTasks;
 import net.doge.sdk.util.SdkUtil;
 
 import java.awt.image.BufferedImage;
@@ -13,14 +13,15 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class QsRankFetchReq {
-    private static QsRankFetchReq instance;
+    private static final class Holder {
+        static final QsRankFetchReq INSTANCE = new QsRankFetchReq();
+    }
 
     private QsRankFetchReq() {
     }
 
     public static QsRankFetchReq getInstance() {
-        if (instance == null) instance = new QsRankFetchReq();
-        return instance;
+        return Holder.INSTANCE;
     }
 
     /**

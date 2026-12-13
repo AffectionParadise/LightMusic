@@ -1,5 +1,7 @@
 package net.doge.sdk.common.concurrent;
 
+import net.doge.catalog.model.ArtworkQueue;
+
 import java.util.Objects;
 import java.util.concurrent.Executor;
 import java.util.concurrent.ForkJoinPool;
@@ -16,6 +18,11 @@ public final class SdkTasks {
 
     public static void request(Runnable request) {
         requests.execute(request);
+    }
+
+    // 列表缩略图允许按当前可见性调整尚未开始的任务顺序。
+    public static void loadImage(Object item, Runnable image) {
+        if (!Thread.currentThread().isInterrupted()) ArtworkQueue.submit(images, item, image);
     }
 
     public static void loadImage(Runnable image) {

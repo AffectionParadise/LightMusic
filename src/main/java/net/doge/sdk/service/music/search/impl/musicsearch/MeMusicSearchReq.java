@@ -2,14 +2,14 @@ package net.doge.sdk.service.music.search.impl.musicsearch;
 
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
-import net.doge.catalog.source.NetResourceSource;
-import net.doge.catalog.tag.TagModule;
-import net.doge.catalog.tag.Tags;
-import net.doge.catalog.tag.TagTable;
 import net.doge.catalog.model.NetMusicInfo;
 import net.doge.catalog.query.CommonResult;
-import net.doge.util.core.StringUtil;
+import net.doge.catalog.source.NetResourceSource;
+import net.doge.catalog.tag.TagModule;
+import net.doge.catalog.tag.TagTable;
+import net.doge.catalog.tag.Tags;
 import net.doge.infra.http.HttpRequest;
+import net.doge.util.core.StringUtil;
 import net.doge.util.core.text.HtmlUtil;
 
 import java.util.ArrayList;
@@ -18,14 +18,15 @@ import java.util.List;
 import java.util.Map;
 
 public class MeMusicSearchReq {
-    private static MeMusicSearchReq instance;
+    private static final class Holder {
+        static final MeMusicSearchReq INSTANCE = new MeMusicSearchReq();
+    }
 
     private MeMusicSearchReq() {
     }
 
     public static MeMusicSearchReq getInstance() {
-        if (instance == null) instance = new MeMusicSearchReq();
-        return instance;
+        return Holder.INSTANCE;
     }
 
     // 关键词搜索节目 API (猫耳)

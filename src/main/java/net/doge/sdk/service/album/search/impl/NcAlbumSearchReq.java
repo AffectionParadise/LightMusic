@@ -2,14 +2,14 @@ package net.doge.sdk.service.album.search.impl;
 
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
-import net.doge.sdk.common.concurrent.SdkTasks;
 import net.doge.catalog.model.NetAlbumInfo;
-import net.doge.sdk.common.SdkCommon;
 import net.doge.catalog.query.CommonResult;
+import net.doge.infra.http.constant.Method;
+import net.doge.sdk.common.SdkCommon;
+import net.doge.sdk.common.concurrent.SdkTasks;
 import net.doge.sdk.provider.nc.NcReqOptEnum;
 import net.doge.sdk.provider.nc.NcReqOptsBuilder;
 import net.doge.sdk.util.SdkUtil;
-import net.doge.infra.http.constant.Method;
 import net.doge.util.core.json.JsonUtil;
 import net.doge.util.core.time.TimeUtil;
 
@@ -19,14 +19,15 @@ import java.util.List;
 import java.util.Map;
 
 public class NcAlbumSearchReq {
-    private static NcAlbumSearchReq instance;
+    private static final class Holder {
+        static final NcAlbumSearchReq INSTANCE = new NcAlbumSearchReq();
+    }
 
     private NcAlbumSearchReq() {
     }
 
     public static NcAlbumSearchReq getInstance() {
-        if (instance == null) instance = new NcAlbumSearchReq();
-        return instance;
+        return Holder.INSTANCE;
     }
 
     // 关键词搜索专辑 API (网易云)
@@ -67,7 +68,7 @@ public class NcAlbumSearchReq {
                 albumInfo.setCoverImgThumbUrl(coverImgThumbUrl);
                 albumInfo.setPublishTime(publishTime);
                 albumInfo.setSongNum(songNum);
-                SdkTasks.loadImage(() -> {
+                SdkTasks.loadImage(albumInfo, () -> {
                     BufferedImage coverImgThumb = SdkUtil.extractCover(coverImgThumbUrl);
                     albumInfo.setCoverImgThumb(coverImgThumb);
                 });

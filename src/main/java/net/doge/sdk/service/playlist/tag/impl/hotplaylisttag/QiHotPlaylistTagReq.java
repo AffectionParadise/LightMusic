@@ -7,14 +7,15 @@ import net.doge.catalog.tag.TagTable;
 import net.doge.sdk.common.SdkCommon;
 
 public class QiHotPlaylistTagReq {
-    private static QiHotPlaylistTagReq instance;
+    private static final class Holder {
+        static final QiHotPlaylistTagReq INSTANCE = new QiHotPlaylistTagReq();
+    }
 
     private QiHotPlaylistTagReq() {
     }
 
     public static QiHotPlaylistTagReq getInstance() {
-        if (instance == null) instance = new QiHotPlaylistTagReq();
-        return instance;
+        return Holder.INSTANCE;
     }
 
     // 歌单标签 API (千千)

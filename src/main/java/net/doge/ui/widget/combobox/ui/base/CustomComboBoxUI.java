@@ -1,17 +1,16 @@
 package net.doge.ui.widget.combobox.ui.base;
 
-import net.doge.ui.theme.ThemeIcon;
-
 import lombok.Getter;
-import net.doge.ui.theme.ThemeManager;
-import net.doge.ui.theme.Theme;
-import net.doge.ui.widget.base.PopupHost;
+import net.doge.infra.image.GraphicsUtil;
+import net.doge.infra.image.ScaleUtil;
 import net.doge.ui.core.dimension.HDDimension;
+import net.doge.ui.theme.Theme;
+import net.doge.ui.theme.ThemeIcon;
+import net.doge.ui.theme.ThemeManager;
+import net.doge.ui.widget.base.PopupHost;
 import net.doge.ui.widget.button.CustomButton;
 import net.doge.ui.widget.combobox.CustomComboBox;
 import net.doge.ui.widget.combobox.popup.CustomComboPopup;
-import net.doge.infra.image.GraphicsUtil;
-import net.doge.infra.image.ScaleUtil;
 
 import javax.swing.*;
 import javax.swing.event.ListDataEvent;
@@ -115,18 +114,37 @@ public class CustomComboBoxUI extends BasicComboBoxUI {
     @Override
     public void paintCurrentValueBackground(Graphics g, Rectangle bounds, boolean hasFocus) {
         // 画背景
-        Graphics2D g2d = GraphicsUtil.setup(g);
-        g2d.setColor(ThemeManager.target().text);
-        float extendedOpacity = comboBox.getExtendedOpacity(), bgAlpha = comboBox.getBgAlpha();
-        GraphicsUtil.srcOver(g2d, extendedOpacity * bgAlpha);
-        int arc = ScaleUtil.scale(10);
-        g2d.fillRoundRect(bounds.x, bounds.y, bounds.width, bounds.height, arc, arc);
-        GraphicsUtil.srcOver(g2d, extendedOpacity);
+        Graphics2D canvas = GraphicsUtil.setup(g.create());
+        try {
+            int arc = ScaleUtil.scale(10);
+            int width = comboBox.getWidth(), height = comboBox.getHeight();
+            float alpha = comboBox.getExtendedOpacity();
+            canvas.setColor(ThemeManager.colors().text);
+            GraphicsUtil.srcOver(canvas, alpha * comboBox.getBgAlpha());
+            canvas.fillRoundRect(0, 0, width, height, arc, arc);
+            if (comboBox.isEnabled() && (hasFocus || comboBox.isPopupVisible())) {
+                GraphicsUtil.srcOver(canvas, alpha);
+                canvas.setColor(ThemeManager.colors().focus);
+                canvas.drawRoundRect(0, 0, width - 1, height - 1, arc, arc);
+            }
+        } finally {
+            canvas.dispose();
+        }
+    }
+
+    // 避免 BasicComboBoxUI 在禁用和键盘焦点状态覆盖主题色。
+    @Override
+    public void paintCurrentValue(Graphics g, Rectangle bounds, boolean hasFocus) {
+        Component label = listBox.getCellRenderer().getListCellRendererComponent(
+                listBox, comboBox.getSelectedItem(), -1, false, false);
+        label.setForeground(comboBox.isEnabled() ? ThemeManager.colors().text : ThemeManager.colors().disabled);
+        currentValuePane.paintComponent(g, label, comboBox, bounds.x, bounds.y, bounds.width, bounds.height, true);
     }
 
     @Override
     protected JButton createArrowButton() {
         arrowButton = new CustomButton(arrowIcon);
+        arrowButton.setDisabledIcon(ThemeIcon.dye(arrowIcon, ThemeManager.target().disabled));
         arrowButton.addMouseListener(new MouseAdapter() {
             @Override
             public void mouseEntered(MouseEvent e) {
@@ -137,9 +155,7 @@ public class CustomComboBoxUI extends BasicComboBoxUI {
             @Override
             public void mouseExited(MouseEvent e) {
                 // 将侧边箭头按钮的相对坐标转为 Combobox 整体坐标
-                Point p = SwingUtilities.convertPoint((Component) e.getSource(), e.getPoint(), comboBox);
-                if (comboBox.contains(p)) return;
-                comboBox.transitionHighlightBg(false);
+                comboBox.leaveControl(e);
             }
         });
         return arrowButton;
@@ -150,18 +166,8 @@ public class CustomComboBoxUI extends BasicComboBoxUI {
         popup = new CustomComboPopup(comboBox, host);
         popup.addMouseListener(new MouseAdapter() {
             @Override
-            public void mouseEntered(MouseEvent e) {
-                validateHiding(e);
-            }
-
-            @Override
             public void mouseExited(MouseEvent e) {
-                validateHiding(e);
-            }
-
-            private void validateHiding(MouseEvent e) {
-                if (popup.contains(e.getPoint())) return;
-                comboBox.hidePopup();
+                comboBox.leaveControl(e);
             }
         });
         return popup;

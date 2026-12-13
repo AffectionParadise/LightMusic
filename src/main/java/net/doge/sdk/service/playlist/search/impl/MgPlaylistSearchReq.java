@@ -2,12 +2,12 @@ package net.doge.sdk.service.playlist.search.impl;
 
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
-import net.doge.sdk.common.concurrent.SdkTasks;
-import net.doge.catalog.source.NetResourceSource;
 import net.doge.catalog.model.NetPlaylistInfo;
-import net.doge.sdk.common.SdkCommon;
-import net.doge.sdk.provider.mg.MgSearchType;
 import net.doge.catalog.query.CommonResult;
+import net.doge.catalog.source.NetResourceSource;
+import net.doge.sdk.common.SdkCommon;
+import net.doge.sdk.common.concurrent.SdkTasks;
+import net.doge.sdk.provider.mg.MgSearchType;
 import net.doge.sdk.util.SdkUtil;
 import net.doge.util.core.json.JsonUtil;
 
@@ -16,14 +16,15 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class MgPlaylistSearchReq {
-    private static MgPlaylistSearchReq instance;
+    private static final class Holder {
+        static final MgPlaylistSearchReq INSTANCE = new MgPlaylistSearchReq();
+    }
 
     private MgPlaylistSearchReq() {
     }
 
     public static MgPlaylistSearchReq getInstance() {
-        if (instance == null) instance = new MgPlaylistSearchReq();
-        return instance;
+        return Holder.INSTANCE;
     }
 
     /**
@@ -59,7 +60,7 @@ public class MgPlaylistSearchReq {
                 playlistInfo.setCoverImgThumbUrl(coverImgThumbUrl);
                 playlistInfo.setPlayCount(playCount);
                 playlistInfo.setTrackCount(trackCount);
-                SdkTasks.loadImage(() -> {
+                SdkTasks.loadImage(playlistInfo, () -> {
                     BufferedImage coverImgThumb = SdkUtil.extractCover(coverImgThumbUrl);
                     playlistInfo.setCoverImgThumb(coverImgThumb);
                 });

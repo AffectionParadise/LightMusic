@@ -2,17 +2,17 @@ package net.doge.sdk.service.mv.rcmd.impl;
 
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
-import net.doge.sdk.common.concurrent.SdkTasks;
+import net.doge.catalog.model.NetMvInfo;
+import net.doge.catalog.query.CommonResult;
 import net.doge.catalog.source.NetResourceSource;
 import net.doge.catalog.tag.TagModule;
-import net.doge.catalog.tag.Tags;
 import net.doge.catalog.tag.TagTable;
-import net.doge.catalog.model.NetMvInfo;
+import net.doge.catalog.tag.Tags;
+import net.doge.infra.http.HttpResponse;
 import net.doge.sdk.common.SdkCommon;
-import net.doge.catalog.query.CommonResult;
+import net.doge.sdk.common.concurrent.SdkTasks;
 import net.doge.sdk.util.SdkUtil;
 import net.doge.util.core.StringUtil;
-import net.doge.infra.http.HttpResponse;
 
 import java.awt.image.BufferedImage;
 import java.util.ArrayList;
@@ -21,14 +21,15 @@ import java.util.List;
 import java.util.Map;
 
 public class KwRecommendMvReq {
-    private static KwRecommendMvReq instance;
+    private static final class Holder {
+        static final KwRecommendMvReq INSTANCE = new KwRecommendMvReq();
+    }
 
     private KwRecommendMvReq() {
     }
 
     public static KwRecommendMvReq getInstance() {
-        if (instance == null) instance = new KwRecommendMvReq();
-        return instance;
+        return Holder.INSTANCE;
     }
 
     // 推荐 MV API (酷我)

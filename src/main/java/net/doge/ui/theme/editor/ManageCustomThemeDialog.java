@@ -1,59 +1,63 @@
 package net.doge.ui.theme.editor;
 
-import net.doge.ui.widget.dialog.ConfirmDialog;
-import net.doge.ui.shell.MainFrame;
+import net.doge.infra.image.ScaleUtil;
+import net.doge.infra.log.LogUtil;
+import net.doge.platform.chooser.PathChooser;
 import net.doge.ui.core.dimension.HDDimension;
 import net.doge.ui.core.layout.HDFlowLayout;
+import net.doge.ui.shell.MainFrame;
 import net.doge.ui.theme.*;
 import net.doge.ui.theme.resource.ThemeRepository;
 import net.doge.ui.widget.border.HDEmptyBorder;
 import net.doge.ui.widget.button.DialogButton;
+import net.doge.ui.widget.dialog.ConfirmDialog;
+import net.doge.ui.widget.dialog.ConfirmDialogOptions;
 import net.doge.ui.widget.dialog.base.AbstractTitledDialog;
 import net.doge.ui.widget.label.CustomLabel;
-import net.doge.ui.widget.panel.*;
-import net.doge.platform.chooser.PathChooser;
+import net.doge.ui.widget.list.CustomList;
+import net.doge.ui.widget.menu.CustomMenuItem;
+import net.doge.ui.widget.menu.CustomPopupMenu;
+import net.doge.ui.widget.panel.CustomPanel;
+import net.doge.ui.widget.panel.SegmentedControl;
 import net.doge.ui.widget.scrollpane.CustomScrollPane;
-import net.doge.infra.log.LogUtil;
-import net.doge.infra.image.ScaleUtil;
 
 import javax.swing.*;
 import java.awt.*;
-import java.awt.event.*;
+import java.awt.event.ActionEvent;
+import java.awt.event.KeyEvent;
+import java.awt.event.MouseAdapter;
+import java.awt.event.MouseEvent;
 import java.io.File;
-import java.util.concurrent.*;
-
-import static net.doge.i18n.I18n.getText;
-
-import net.doge.ui.widget.dialog.ConfirmDialogOptions;
-import net.doge.ui.widget.list.CustomList;
-import net.doge.ui.widget.menu.*;
-
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.Callable;
+
+import static net.doge.i18n.I18n.getText;
 
 // 主题库使用独立的选中项，预览和提交分开处理
 public class ManageCustomThemeDialog extends AbstractTitledDialog<MainFrame> implements ThemeAware {
     private final CustomList<Theme> list = new CustomList<>();
     private final DefaultListModel<Theme> model = new DefaultListModel<>();
-    private final SegmentedControl filter = new SegmentedControl(getText("all"), getText("preset"),
-            getText("custom"), getText("themeFavorites"), getText("themeRecent"));
-    private final CustomLabel note = new CustomLabel(getText("themePreviewHelp"));
-    private final DialogButton edit = button("themeEdit", () -> edit(true));
-    private final DialogButton duplicate = button("themeCopy", () -> edit(false));
-    private final DialogButton archive = button("themeArchive", this::archive);
-    private final DialogButton favorite = button("themeStar", this::toggleFavorite);
-    private final DialogButton export = button("themeExport", this::exportTheme);
-    private final DialogButton apply = button("themeApply", this::apply);
-    private final DialogButton load = button("themeImport", this::importTheme);
+    private final SegmentedControl filter = new SegmentedControl(getText("source.all"), getText("theme.preset"),
+            getText("theme.custom"), getText("theme.favorites"), getText("theme.recent"));
+    private final CustomLabel note = new CustomLabel(getText("theme.preview.help"));
+    private final DialogButton edit = button("theme.edit", "action.edit", () -> edit(true));
+    private final DialogButton duplicate = button("theme.copy", "action.copy", () -> edit(false));
+    private final DialogButton archive = button("theme.archive", "action.archive", this::archive);
+    private final DialogButton favorite = button("theme.star", "action.favorite", this::toggleFavorite);
+    private final DialogButton export = button("theme.export", "action.export", this::exportTheme);
+    private final DialogButton apply = button("theme.apply", "action.apply", this::apply);
+    private final DialogButton load = button("theme.import", "action.open", this::importTheme);
     private boolean busy;
     private boolean rebuilding;
 
     public ManageCustomThemeDialog(MainFrame owner) {
-        super(owner, getText("manageThemeTitle"));
+        super(owner, getText("theme.managerTitle"));
     }
 
-    private DialogButton button(String key, Runnable action) {
+    private DialogButton button(String key, String icon, Runnable action) {
         DialogButton result = new DialogButton(getText(key), ThemeManager.colors().text);
+        result.setThemedIcon(ThemeIcon.load(icon, 15));
         result.addActionListener(e -> action.run());
         return result;
     }
@@ -115,6 +119,7 @@ public class ManageCustomThemeDialog extends AbstractTitledDialog<MainFrame> imp
                     for (DialogButton button : new DialogButton[]{apply, favorite, duplicate, edit, export, archive}) {
                         CustomMenuItem item = new CustomMenuItem(button.getText());
                         item.setForeground(ThemeManager.target().text);
+                        item.setIcon(button.getIcon());
                         item.setEnabled(button.isEnabled());
                         item.addActionListener(event -> button.doClick(0));
                         popup.add(item);
@@ -150,7 +155,7 @@ public class ManageCustomThemeDialog extends AbstractTitledDialog<MainFrame> imp
         }
         items.forEach(model::addElement);
         if (model.contains(target)) list.setSelectedValue(target, true);
-        note.setText(getText(model.isEmpty() ? "themeNoResults" : "themePreviewHelp"));
+        note.setText(getText(model.isEmpty() ? "theme.noResults" : "theme.preview.help"));
         rebuilding = false;
         updateButtons();
     }
@@ -162,7 +167,9 @@ public class ManageCustomThemeDialog extends AbstractTitledDialog<MainFrame> imp
         edit.setEnabled(custom);
         archive.setEnabled(custom);
         favorite.setEnabled(enabled);
-        favorite.setText(getText(enabled && ThemeManager.favorites().contains(selected.id) ? "themeUnstar" : "themeStar"));
+        boolean saved = enabled && ThemeManager.favorites().contains(selected.id);
+        favorite.setText(getText(saved ? "theme.unstar" : "theme.star"));
+        favorite.setThemedIcon(ThemeIcon.load(saved ? "action.favorited" : "action.favorite", 15));
         duplicate.setEnabled(enabled);
         export.setEnabled(enabled);
         apply.setEnabled(enabled);
@@ -202,7 +209,7 @@ public class ManageCustomThemeDialog extends AbstractTitledDialog<MainFrame> imp
     private void archive() {
         Theme theme = list.getSelectedValue();
         if (theme == null || !theme.isCustom()) return;
-        ConfirmDialog confirm = new ConfirmDialog(f, getText("themeArchiveAsk"), getText("yes"), getText("no"));
+        ConfirmDialog confirm = new ConfirmDialog(f, getText("theme.archiveAsk"), getText("action.yes"), getText("action.no"));
         confirm.showDialog();
         if (confirm.getResponse() != ConfirmDialogOptions.YES) return;
         execute(() -> {
@@ -215,7 +222,7 @@ public class ManageCustomThemeDialog extends AbstractTitledDialog<MainFrame> imp
     }
 
     private void importTheme() {
-        File file = PathChooser.openFile(this, getText("themeImport"), "LightMusic", "lmt");
+        File file = PathChooser.openFile(this, getText("theme.import"), "LightMusic", "lmt");
         if (file != null) execute(() -> {
             Theme value = ThemeRepository.importTheme(file.toPath());
             return () -> saved(value);
@@ -224,10 +231,10 @@ public class ManageCustomThemeDialog extends AbstractTitledDialog<MainFrame> imp
 
     private void exportTheme() {
         Theme value = list.getSelectedValue();
-        File file = PathChooser.saveFile(this, getText("themeExport"), "LightMusic", "lmt");
+        File file = PathChooser.saveFile(this, getText("theme.export"), "LightMusic", "lmt");
         if (file != null) execute(() -> {
             ThemeRepository.exportTheme(value, file.toPath());
-            return () -> note.setText(getText("themeExported"));
+            return () -> note.setText(getText("theme.exported"));
         });
     }
 
@@ -241,7 +248,7 @@ public class ManageCustomThemeDialog extends AbstractTitledDialog<MainFrame> imp
                 SwingUtilities.invokeLater(success);
             } catch (Exception ex) {
                 LogUtil.error("主题文件操作失败", ex);
-                SwingUtilities.invokeLater(() -> note.setText(getText("themeFileError")));
+                SwingUtilities.invokeLater(() -> note.setText(getText("theme.fileError")));
             } finally {
                 SwingUtilities.invokeLater(() -> {
                     busy = false;

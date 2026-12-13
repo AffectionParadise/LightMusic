@@ -1,11 +1,11 @@
 package net.doge.sdk.service.user.info.impl;
 
-import net.doge.sdk.common.concurrent.SdkTasks;
 import net.doge.catalog.model.NetUserInfo;
+import net.doge.infra.http.HttpRequest;
+import net.doge.sdk.common.concurrent.SdkTasks;
 import net.doge.sdk.util.SdkUtil;
 import net.doge.util.core.RegexUtil;
 import net.doge.util.core.StringUtil;
-import net.doge.infra.http.HttpRequest;
 import org.jsoup.Jsoup;
 import org.jsoup.nodes.Document;
 import org.jsoup.select.Elements;
@@ -14,14 +14,15 @@ import java.util.HashMap;
 import java.util.Map;
 
 public class DtUserInfoReq {
-    private static DtUserInfoReq instance;
+    private static final class Holder {
+        static final DtUserInfoReq INSTANCE = new DtUserInfoReq();
+    }
 
     private DtUserInfoReq() {
     }
 
     public static DtUserInfoReq getInstance() {
-        if (instance == null) instance = new DtUserInfoReq();
-        return instance;
+        return Holder.INSTANCE;
     }
 
     // 用户信息 API (堆糖)

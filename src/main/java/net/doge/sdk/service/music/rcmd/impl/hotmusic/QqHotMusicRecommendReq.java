@@ -2,26 +2,27 @@ package net.doge.sdk.service.music.rcmd.impl.hotmusic;
 
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
-import net.doge.playback.AudioQuality;
-import net.doge.catalog.source.NetResourceSource;
 import net.doge.catalog.model.NetMusicInfo;
-import net.doge.sdk.common.SdkCommon;
 import net.doge.catalog.query.CommonResult;
-import net.doge.sdk.util.SdkUtil;
+import net.doge.catalog.source.NetResourceSource;
 import net.doge.infra.http.HttpRequest;
+import net.doge.playback.AudioQuality;
+import net.doge.sdk.common.SdkCommon;
+import net.doge.sdk.util.SdkUtil;
 
 import java.util.ArrayList;
 import java.util.List;
 
 public class QqHotMusicRecommendReq {
-    private static QqHotMusicRecommendReq instance;
+    private static final class Holder {
+        static final QqHotMusicRecommendReq INSTANCE = new QqHotMusicRecommendReq();
+    }
 
     private QqHotMusicRecommendReq() {
     }
 
     public static QqHotMusicRecommendReq getInstance() {
-        if (instance == null) instance = new QqHotMusicRecommendReq();
-        return instance;
+        return Holder.INSTANCE;
     }
 
     /**

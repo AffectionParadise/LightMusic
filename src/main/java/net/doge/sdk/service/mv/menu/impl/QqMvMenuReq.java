@@ -2,14 +2,14 @@ package net.doge.sdk.service.mv.menu.impl;
 
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
-import net.doge.sdk.common.concurrent.SdkTasks;
-import net.doge.catalog.source.NetResourceSource;
 import net.doge.catalog.model.NetMusicInfo;
 import net.doge.catalog.model.NetMvInfo;
-import net.doge.sdk.common.SdkCommon;
 import net.doge.catalog.query.CommonResult;
-import net.doge.sdk.util.SdkUtil;
+import net.doge.catalog.source.NetResourceSource;
 import net.doge.infra.http.HttpRequest;
+import net.doge.sdk.common.SdkCommon;
+import net.doge.sdk.common.concurrent.SdkTasks;
+import net.doge.sdk.util.SdkUtil;
 import net.doge.util.core.time.TimeUtil;
 
 import java.awt.image.BufferedImage;
@@ -17,14 +17,15 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class QqMvMenuReq {
-    private static QqMvMenuReq instance;
+    private static final class Holder {
+        static final QqMvMenuReq INSTANCE = new QqMvMenuReq();
+    }
 
     private QqMvMenuReq() {
     }
 
     public static QqMvMenuReq getInstance() {
-        if (instance == null) instance = new QqMvMenuReq();
-        return instance;
+        return Holder.INSTANCE;
     }
 
     /**

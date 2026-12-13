@@ -2,15 +2,15 @@ package net.doge.sdk.service.radio.menu.impl;
 
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
-import net.doge.sdk.common.concurrent.SdkTasks;
 import net.doge.catalog.model.NetRadioInfo;
 import net.doge.catalog.model.NetUserInfo;
-import net.doge.sdk.common.SdkCommon;
 import net.doge.catalog.query.CommonResult;
+import net.doge.infra.http.constant.Method;
+import net.doge.sdk.common.SdkCommon;
+import net.doge.sdk.common.concurrent.SdkTasks;
 import net.doge.sdk.provider.nc.NcReqOptEnum;
 import net.doge.sdk.provider.nc.NcReqOptsBuilder;
 import net.doge.sdk.util.SdkUtil;
-import net.doge.infra.http.constant.Method;
 
 import java.awt.image.BufferedImage;
 import java.util.ArrayList;
@@ -18,14 +18,15 @@ import java.util.List;
 import java.util.Map;
 
 public class NcRadioMenuReq {
-    private static NcRadioMenuReq instance;
+    private static final class Holder {
+        static final NcRadioMenuReq INSTANCE = new NcRadioMenuReq();
+    }
 
     private NcRadioMenuReq() {
     }
 
     public static NcRadioMenuReq getInstance() {
-        if (instance == null) instance = new NcRadioMenuReq();
-        return instance;
+        return Holder.INSTANCE;
     }
 
     // 电台订阅者 API (网易云)

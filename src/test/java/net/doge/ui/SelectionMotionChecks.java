@@ -31,6 +31,18 @@ public final class SelectionMotionChecks {
             return selection(i, isSelectedIndex(i));
         }
 
+        // 直接读取行背景中心像素，排除只推进计时却没有绘制过渡的情况。
+        int alpha(int i) {
+            Component row = getCellRenderer().getListCellRendererComponent(this, getModel().getElementAt(i),
+                    i, isSelectedIndex(i), false);
+            row.setSize(160, 48);
+            BufferedImage image = new BufferedImage(160, 48, BufferedImage.TYPE_INT_ARGB);
+            Graphics2D g = image.createGraphics();
+            row.paint(g);
+            g.dispose();
+            return image.getRGB(80, 24) >>> 24;
+        }
+
         void mouse(int id, int index) {
             Rectangle r = getCellBounds(index, index);
             int x = r.width / 2, y = r.y + r.height / 2;
@@ -70,6 +82,7 @@ public final class SelectionMotionChecks {
     private Rows list;
     private Item item;
     private int[] normal;
+    private int selectedAlpha;
 
     private void run() throws Exception {
         SwingUtilities.invokeAndWait(() -> {
@@ -86,24 +99,35 @@ public final class SelectionMotionChecks {
                 protected void paintContent(Graphics2D g) {
                 }
             });
-            list.setSelectedIndex(0);
-            list.visible = true;
-            list.mouse(MouseEvent.MOUSE_PRESSED, 1);
-            require(list.getValueIsAdjusting() && list.isSelectedIndex(1), "mouse press");
-            require(list.opacity(0) > .5f && list.opacity(1) < .5f, "selection jumped on press");
-            require(list.focus(0, false) > .5f && list.focus(1, true) < .5f, "focus jumped on press");
-
+            // 首次绘制菜单会加载字体，须在选区动画计时之前完成。
             item = new Item();
             item.setText("背景效果   Playback settings 123");
             item.setSize(480, 48);
             item.setForeground(Color.WHITE);
             require(item.getUI() instanceof CustomMenuItemUI, "menu UI");
             normal = item.pixels();
+            list.setSelectedIndex(0);
+            selectedAlpha = list.alpha(0);
+            require(selectedAlpha > 0 && list.alpha(1) == 0, "selection background");
+            list.visible = true;
+            list.mouse(MouseEvent.MOUSE_PRESSED, 1);
+            require(list.getValueIsAdjusting() && list.isSelectedIndex(1), "mouse press");
+            require(list.opacity(0) > .5f && list.opacity(1) < .5f, "selection jumped on press");
+            require(list.focus(0, false) > .5f && list.focus(1, true) < .5f, "focus jumped on press");
+
             item.setArmed(true);
             require(Arrays.equals(normal, item.pixels()), "text changed at hover start");
         });
 
-        Thread.sleep(300);
+        Thread.sleep(85);
+        SwingUtilities.invokeAndWait(() -> {
+            float leaving = list.opacity(0), entering = list.opacity(1);
+            require(leaving > 0 && leaving < 1 && entering > 0 && entering < 1, "missing simultaneous fades");
+            int oldAlpha = list.alpha(0), newAlpha = list.alpha(1);
+            require(oldAlpha > 0 && oldAlpha < selectedAlpha && newAlpha > 0 && newAlpha < selectedAlpha,
+                    "missing selection background transition");
+        });
+        Thread.sleep(215);
         SwingUtilities.invokeAndWait(() -> {
             require(list.opacity(1) == 1, "held selection did not settle");
             list.mouse(MouseEvent.MOUSE_RELEASED, 1);

@@ -13,8 +13,8 @@ public class CloseWindowOptions {
     public static final int EXIT = 2;
 
     public static final String[] NAMES = I18n.options(() -> new String[]{
-            I18n.getText("closingAsk"),
-            I18n.getText("closingHide"),
-            I18n.getText("closingExit")
+            I18n.getText("window.close.ask"),
+            I18n.getText("window.close.hide"),
+            I18n.getText("window.close.exit")
     });
 }

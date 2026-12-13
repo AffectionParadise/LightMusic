@@ -2,20 +2,20 @@ package net.doge.sdk.service.playlist.rcmd.impl.recommendplaylist;
 
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
-import net.doge.sdk.common.concurrent.SdkTasks;
-import net.doge.catalog.tag.TagModule;
-import net.doge.catalog.tag.Tags;
-import net.doge.catalog.tag.TagTable;
 import net.doge.catalog.model.NetPlaylistInfo;
-import net.doge.sdk.common.SdkCommon;
 import net.doge.catalog.query.CommonResult;
+import net.doge.catalog.tag.TagModule;
+import net.doge.catalog.tag.TagTable;
+import net.doge.catalog.tag.Tags;
+import net.doge.infra.http.HttpRequest;
+import net.doge.infra.http.constant.Method;
+import net.doge.sdk.common.SdkCommon;
+import net.doge.sdk.common.concurrent.SdkTasks;
 import net.doge.sdk.provider.nc.NcReqOptEnum;
 import net.doge.sdk.provider.nc.NcReqOptsBuilder;
 import net.doge.sdk.util.SdkUtil;
 import net.doge.util.core.RegexUtil;
 import net.doge.util.core.StringUtil;
-import net.doge.infra.http.HttpRequest;
-import net.doge.infra.http.constant.Method;
 import net.doge.util.core.text.LangUtil;
 import org.jsoup.Jsoup;
 import org.jsoup.nodes.Document;
@@ -29,14 +29,15 @@ import java.util.List;
 import java.util.Map;
 
 public class NcRecommendPlaylistReq {
-    private static NcRecommendPlaylistReq instance;
+    private static final class Holder {
+        static final NcRecommendPlaylistReq INSTANCE = new NcRecommendPlaylistReq();
+    }
 
     private NcRecommendPlaylistReq() {
     }
 
     public static NcRecommendPlaylistReq getInstance() {
-        if (instance == null) instance = new NcRecommendPlaylistReq();
-        return instance;
+        return Holder.INSTANCE;
     }
 
     // 推荐歌单 API (网易云)

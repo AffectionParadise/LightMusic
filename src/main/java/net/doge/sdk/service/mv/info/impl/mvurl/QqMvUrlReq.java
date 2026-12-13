@@ -10,20 +10,25 @@ import net.doge.infra.http.HttpRequest;
 import net.doge.util.core.json.JsonUtil;
 
 public class QqMvUrlReq {
-    private static QqMvUrlReq instance;
+    private static final class Holder {
+        static final QqMvUrlReq INSTANCE = new QqMvUrlReq();
+    }
 
     private QqMvUrlReq() {
     }
 
     public static QqMvUrlReq getInstance() {
-        if (instance == null) instance = new QqMvUrlReq();
-        return instance;
+        return Holder.INSTANCE;
     }
 
     /**
      * 根据 MV id 获取 MV 视频链接
      */
     public String fetchMvUrl(NetMvInfo mvInfo, boolean forDownload) {
+        return fetchMvUrl(mvInfo, VideoQuality.request(forDownload).quality);
+    }
+
+    public String fetchMvUrl(NetMvInfo mvInfo, int requestedQuality) {
         String id = mvInfo.getId();
         String mvBody = HttpRequest.post(SdkCommon.MAIN_QQ_API)
                 .jsonBody(String.format("{\"getMvUrl\":{\"module\":\"gosrf.Stream.MvUrlProxy\",\"method\":\"GetMvUrls\"," +
@@ -33,7 +38,7 @@ public class QqMvUrlReq {
         JSONArray mp4Array = data.getJSONArray("mp4");
         String quality;
         String[] qs = {"50", "40", "30", "20", "10"};
-        switch (forDownload ? VideoQuality.downQuality : VideoQuality.playQuality) {
+        switch (requestedQuality) {
             case VideoQuality.UHD:
                 quality = "50";
                 break;

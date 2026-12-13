@@ -1,10 +1,10 @@
 package net.doge.ui.widget.list;
 
-import net.doge.ui.theme.ThemeIcon;
-import net.doge.ui.download.DownloadColumnLayout;
 import net.doge.i18n.I18n;
-import net.doge.ui.typography.Fonts;
+import net.doge.ui.download.DownloadColumnLayout;
+import net.doge.ui.theme.ThemeIcon;
 import net.doge.ui.theme.ThemeManager;
+import net.doge.ui.typography.Fonts;
 import net.doge.ui.widget.button.CustomButton;
 import net.doge.ui.widget.label.CustomLabel;
 import net.doge.ui.widget.panel.CustomPanel;
@@ -46,14 +46,14 @@ public final class ListHeader extends CustomPanel {
             labels[0].setHorizontalAlignment(SwingConstants.CENTER);
             labels[4].setHorizontalAlignment(SwingConstants.RIGHT);
         }
-        compact = download ? null : button("player.queue", "listDensity", density);
-        option(ListAction.NEXT, "player.playNext", "nextPlayMenuItem");
-        option(ListAction.FAVORITE, "action.favorite", "collectMenuItem");
-        option(ListAction.DOWNLOAD, "action.download", "downloadMenuItem");
-        option(ListAction.CANCEL, "action.cancelTask", "cancelTaskMenuItem");
-        option(ListAction.RETRY, "action.refresh", "restartTaskMenuItem");
-        option(ListAction.REMOVE, "action.remove", "removeMenuItem");
-        button("action.clear", "listClearSelection", list::clearSelection);
+        compact = download ? null : button("player.queue", "list.density", density);
+        option(ListAction.NEXT, "player.playNext", "menu.playNext");
+        option(ListAction.FAVORITE, "action.favorite", "menu.addFavorite");
+        option(ListAction.DOWNLOAD, "action.download", "menu.download");
+        option(ListAction.CANCEL, "action.cancelTask", "menu.cancelTask");
+        option(ListAction.RETRY, "action.refresh", "menu.restartTask");
+        option(ListAction.REMOVE, "action.remove", "menu.remove");
+        button("action.clear", "list.clearSelection", list::clearSelection);
         list.addPropertyChangeListener("fixedCellHeight", e -> {
             revalidate();
             repaint();
@@ -101,7 +101,7 @@ public final class ListHeader extends CustomPanel {
         boolean multi = n > 1;
         for (CustomLabel label : labels) label.setVisible(!multi);
         count.setVisible(multi);
-        count.setFormattedText("listSelected", n);
+        count.setFormattedText("list.selected", n);
         for (CustomButton button : buttons) {
             button.setVisible(button == compact ? !multi : multi);
             ListAction action = (ListAction) button.getClientProperty("listAction");

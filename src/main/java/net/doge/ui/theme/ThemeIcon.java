@@ -1,11 +1,12 @@
 package net.doge.ui.theme;
 
+import net.doge.infra.image.ImageUtil;
 import net.doge.infra.resources.manager.LMIconManager;
-import net.doge.util.core.img.ImageUtil;
 
 import javax.swing.*;
 import java.awt.*;
-import java.util.*;
+import java.util.LinkedHashMap;
+import java.util.Map;
 
 // 仅由外部 SVG 生成，始终对原始遮罩着色，避免误染专辑图片
 public final class ThemeIcon extends ImageIcon {

@@ -1,20 +1,21 @@
 package net.doge.sdk.service.sheet;
 
-import net.doge.catalog.source.NetResourceSource;
 import net.doge.catalog.model.NetMusicInfo;
 import net.doge.catalog.model.NetSheetInfo;
 import net.doge.catalog.query.CommonResult;
+import net.doge.catalog.source.NetResourceSource;
 import net.doge.sdk.service.sheet.impl.NcSheetReq;
 
 public class SheetReq {
-    private static SheetReq instance;
+    private static final class Holder {
+        static final SheetReq INSTANCE = new SheetReq();
+    }
 
     private SheetReq() {
     }
 
     public static SheetReq getInstance() {
-        if (instance == null) instance = new SheetReq();
-        return instance;
+        return Holder.INSTANCE;
     }
 
     /**

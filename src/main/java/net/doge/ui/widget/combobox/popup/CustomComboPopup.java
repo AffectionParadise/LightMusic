@@ -1,16 +1,15 @@
 package net.doge.ui.widget.combobox.popup;
 
+import lombok.Getter;
+import net.doge.infra.image.ColorUtil;
 import net.doge.infra.image.GraphicsUtil;
 import net.doge.infra.image.ScaleUtil;
 import net.doge.ui.core.PopupPlacement;
 import net.doge.ui.core.SwingUtil;
-import net.doge.infra.image.ColorUtil;
-import net.doge.ui.theme.ThemeManager;
-
-import lombok.Getter;
 import net.doge.ui.theme.Colors;
-import net.doge.ui.widget.base.PopupHost;
+import net.doge.ui.theme.ThemeManager;
 import net.doge.ui.widget.base.ExtendedOpacitySupported;
+import net.doge.ui.widget.base.PopupHost;
 import net.doge.ui.widget.combobox.CustomComboBox;
 import net.doge.ui.widget.list.CustomList;
 import net.doge.ui.widget.menu.ui.CustomPopupMenuUI;
@@ -147,9 +146,16 @@ public class CustomComboPopup extends BasicComboPopup implements ExtendedOpacity
 
     @Override
     public void setVisible(boolean b) {
-        if (b && !isVisible()) fadeIn();
+        boolean changed = isVisible() != b;
+        if (changed && b) {
+            if (ThemeManager.reduceMotion) setTreeExtendedOpacity(1f);
+            else fadeIn();
+        } else if (!b && fadingInTimer != null) fadingInTimer.stop();
         super.setVisible(b);
-        host.popupVisibilityChanged(this, b);
+        if (!changed) return;
+        if (comboBox instanceof CustomComboBox) ((CustomComboBox<?>) comboBox).transitionHighlightBg(b);
+        comboBox.repaint();
+        if (host != null) host.popupVisibilityChanged(this, b);
     }
 
     @Override

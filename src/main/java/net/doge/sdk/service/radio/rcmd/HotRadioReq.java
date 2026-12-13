@@ -1,21 +1,22 @@
 package net.doge.sdk.service.radio.rcmd;
 
-import net.doge.catalog.tag.TagTable;
-import net.doge.catalog.source.NetResourceSource;
 import net.doge.catalog.model.NetRadioInfo;
 import net.doge.catalog.query.CommonResult;
+import net.doge.catalog.source.NetResourceSource;
+import net.doge.catalog.tag.TagTable;
 import net.doge.sdk.common.concurrent.MultiCommonResultCallableExecutor;
 import net.doge.sdk.service.radio.rcmd.impl.hotradio.*;
 
 public class HotRadioReq {
-    private static HotRadioReq instance;
+    private static final class Holder {
+        static final HotRadioReq INSTANCE = new HotRadioReq();
+    }
 
     private HotRadioReq() {
     }
 
     public static HotRadioReq getInstance() {
-        if (instance == null) instance = new HotRadioReq();
-        return instance;
+        return Holder.INSTANCE;
     }
 
     /**

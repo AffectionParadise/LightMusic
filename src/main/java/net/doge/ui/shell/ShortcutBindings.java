@@ -8,8 +8,8 @@ import java.util.*;
 // 主窗口与视频窗口共用一套快捷键。配置和按键状态均只在 Swing 事件线程修改。
 public final class ShortcutBindings {
     public enum Action {
-        PLAY_PAUSE("playOrPause"), PREVIOUS("playLast"), NEXT("playNext"),
-        BACKWARD("backward"), FORWARD("forward"), VIDEO_FULLSCREEN("videoFullScreen");
+        PLAY_PAUSE("shortcut.playOrPause"), PREVIOUS("shortcut.playLast"), NEXT("shortcut.playNext"),
+        BACKWARD("shortcut.backward"), FORWARD("shortcut.forward"), VIDEO_FULLSCREEN("shortcut.videoFullScreen");
 
         public final String labelKey;
 

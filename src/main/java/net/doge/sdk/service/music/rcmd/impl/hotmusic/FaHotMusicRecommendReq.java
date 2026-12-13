@@ -2,11 +2,11 @@ package net.doge.sdk.service.music.rcmd.impl.hotmusic;
 
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
-import net.doge.catalog.source.NetResourceSource;
 import net.doge.catalog.model.NetMusicInfo;
-import net.doge.sdk.common.SdkCommon;
 import net.doge.catalog.query.CommonResult;
+import net.doge.catalog.source.NetResourceSource;
 import net.doge.infra.http.HttpRequest;
+import net.doge.sdk.common.SdkCommon;
 import org.jsoup.Jsoup;
 import org.jsoup.nodes.Document;
 import org.jsoup.select.Elements;
@@ -17,14 +17,15 @@ import java.util.List;
 import java.util.Map;
 
 public class FaHotMusicRecommendReq {
-    private static FaHotMusicRecommendReq instance;
+    private static final class Holder {
+        static final FaHotMusicRecommendReq INSTANCE = new FaHotMusicRecommendReq();
+    }
 
     private FaHotMusicRecommendReq() {
     }
 
     public static FaHotMusicRecommendReq getInstance() {
-        if (instance == null) instance = new FaHotMusicRecommendReq();
-        return instance;
+        return Holder.INSTANCE;
     }
 
     // 发姐歌曲 API (发姐)

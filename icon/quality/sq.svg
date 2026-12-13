@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="30" height="20" viewBox="0 0 30 20">
+    <title>SQ</title>
+    <rect width="30" height="20" rx="5" fill="#153F39"/>
+    <g fill="none" stroke="#5CE0BC" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+        <path transform="translate(6.75 5)"
+              d="M6 1C4.3 -.7 .3 -.3 .3 2.5C.3 5.7 6.2 4.2 6.2 7.5C6.2 10.6 1.8 10.7 .1 8.8"/>
+        <path transform="translate(16.75 5)"
+              d="M0 3.5C0 -1.2 6.5 -1.2 6.5 3.5V6.5C6.5 11.2 0 11.2 0 6.5ZM4.4 7.5 7.3 10.5"/>
+    </g>
+</svg>

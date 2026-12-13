@@ -9,14 +9,15 @@ import java.util.Map;
 import java.util.TreeMap;
 
 public class QiMusicUrlReq {
-    private static QiMusicUrlReq instance;
+    private static final class Holder {
+        static final QiMusicUrlReq INSTANCE = new QiMusicUrlReq();
+    }
 
     private QiMusicUrlReq() {
     }
 
     public static QiMusicUrlReq getInstance() {
-        if (instance == null) instance = new QiMusicUrlReq();
-        return instance;
+        return Holder.INSTANCE;
     }
 
     // 歌曲 URL 获取 API (千千)

@@ -122,6 +122,7 @@ public class NetRadioInfo implements NetResource {
     }
 
     private void callback() {
+        ArtworkUpdates.publish(this);
         if (invokeLater == null) return;
         invokeLater.run();
         // 调用后丢弃

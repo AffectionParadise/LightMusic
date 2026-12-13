@@ -1,12 +1,12 @@
 package net.doge.sdk.service.music.search.impl.musicsearch;
 
-import net.doge.catalog.source.NetResourceSource;
 import net.doge.catalog.model.NetMusicInfo;
-import net.doge.sdk.common.SdkCommon;
 import net.doge.catalog.query.CommonResult;
+import net.doge.catalog.source.NetResourceSource;
+import net.doge.infra.http.HttpRequest;
+import net.doge.sdk.common.SdkCommon;
 import net.doge.util.core.RegexUtil;
 import net.doge.util.core.StringUtil;
-import net.doge.infra.http.HttpRequest;
 import net.doge.util.core.net.UrlUtil;
 import org.jsoup.Jsoup;
 import org.jsoup.nodes.Document;
@@ -17,14 +17,15 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class HfMusicSearchReq {
-    private static HfMusicSearchReq instance;
+    private static final class Holder {
+        static final HfMusicSearchReq INSTANCE = new HfMusicSearchReq();
+    }
 
     private HfMusicSearchReq() {
     }
 
     public static HfMusicSearchReq getInstance() {
-        if (instance == null) instance = new HfMusicSearchReq();
-        return instance;
+        return Holder.INSTANCE;
     }
 
     // 关键词搜索歌曲 API (音乐磁场)

@@ -1,13 +1,18 @@
 package net.doge.ui.theme.editor;
 
+import net.doge.infra.image.ImageUtil;
+import net.doge.infra.image.ScaleUtil;
+import net.doge.infra.log.LogUtil;
 import net.doge.platform.Format;
-import net.doge.ui.typography.Fonts;
-import net.doge.ui.shell.MainFrame;
+import net.doge.platform.chooser.PathChooser;
 import net.doge.ui.core.dimension.HDDimension;
 import net.doge.ui.core.layout.HDFlowLayout;
+import net.doge.ui.shell.MainFrame;
 import net.doge.ui.theme.*;
-import net.doge.ui.theme.color.*;
+import net.doge.ui.theme.color.AlbumColorExtractor;
+import net.doge.ui.theme.color.ColorContrast;
 import net.doge.ui.theme.resource.ThemeRepository;
+import net.doge.ui.typography.Fonts;
 import net.doge.ui.widget.border.HDEmptyBorder;
 import net.doge.ui.widget.box.CustomBox;
 import net.doge.ui.widget.button.DialogButton;
@@ -15,19 +20,17 @@ import net.doge.ui.widget.combobox.CustomComboBox;
 import net.doge.ui.widget.combobox.ui.StringComboBoxUI;
 import net.doge.ui.widget.dialog.base.AbstractTitledDialog;
 import net.doge.ui.widget.label.CustomLabel;
-import net.doge.ui.widget.panel.*;
-import net.doge.platform.chooser.PathChooser;
+import net.doge.ui.widget.panel.CustomPanel;
+import net.doge.ui.widget.panel.RoundedCard;
+import net.doge.ui.widget.panel.SegmentedControl;
 import net.doge.ui.widget.scrollpane.CustomScrollPane;
 import net.doge.ui.widget.slider.CustomSlider;
 import net.doge.ui.widget.slider.ui.TrackSliderUI;
 import net.doge.ui.widget.textfield.CustomTextField;
-import net.doge.util.core.img.ImageUtil;
-import net.doge.infra.log.LogUtil;
-import net.doge.infra.image.ScaleUtil;
 
 import javax.swing.*;
 import java.awt.*;
-import java.awt.event.*;
+import java.awt.event.KeyEvent;
 import java.awt.image.BufferedImage;
 import java.io.File;
 import java.util.*;
@@ -42,17 +45,17 @@ public class CustomThemeDialog extends AbstractTitledDialog<MainFrame> implement
     private final Consumer<Theme> onSave;
     private final Map<String, Color> overrides = new LinkedHashMap<>();
     private final CustomTextField name = new CustomTextField(16);
-    private final SegmentedControl mode = new SegmentedControl(getText("themeAuto"), getText("themeLight"),
-            getText("themeDark"), getText("themeSystem"));
+    private final SegmentedControl mode = new SegmentedControl(getText("theme.auto"), getText("theme.light"),
+            getText("theme.dark"), getText("theme.system"));
     private final CustomComboBox<String> role = new CustomComboBox<>();
     private final CustomSlider opacity = slider(10, 90);
     private final CustomSlider alpha = slider(0, 100);
     private final CustomLabel opacityValue = new CustomLabel();
     private final CustomLabel alphaValue = new CustomLabel();
     private final CustomLabel message = new CustomLabel();
-    private final DialogButton pick = button("themeColor", this::pick);
-    private final DialogButton save = button("save", this::save);
-    private final DialogButton extract = button("themeExtract", this::extract);
+    private final DialogButton pick = button("theme.color", this::pick);
+    private final DialogButton save = button("action.save", this::save);
+    private final DialogButton extract = button("theme.extract", this::extract);
     private final CustomPanel swatches = new CustomPanel(new HDFlowLayout(FlowLayout.RIGHT, 4, 0));
     private final ThemePreviewPanel preview = new ThemePreviewPanel();
     private Color background;
@@ -61,12 +64,12 @@ public class CustomThemeDialog extends AbstractTitledDialog<MainFrame> implement
     private boolean adjusting, saving, loading, missingImage;
 
     public CustomThemeDialog(MainFrame owner, Theme source, boolean editing, Consumer<Theme> onSave) {
-        super(owner, getText("customThemeTitle"));
+        super(owner, getText("theme.editorTitle"));
         this.onSave = onSave;
         id = editing && source.isCustom() ? source.id : ThemeRepository.newId();
         name.updateTheme();
         name.setCaretColor(ThemeManager.target().text);
-        name.setText(editing ? source.getName() : source.getName() + " " + getText("themeCopyName"));
+        name.setText(editing ? source.getName() : source.getName() + " " + getText("theme.copyName"));
         background = source.background;
         overrides.putAll(source.colors);
         mode.setSelectedIndex(Math.max(0, source.mode.ordinal() - 1));
@@ -120,20 +123,20 @@ public class CustomThemeDialog extends AbstractTitledDialog<MainFrame> implement
     public void showDialog() {
         initTitleBar();
         role.setUI(new StringComboBoxUI(role, f));
-        for (String key : ThemeColors.ROLES) role.addItem(getText("themeRole." + key));
+        for (String key : ThemeColors.ROLES) role.addItem(getText("theme.role." + key));
         CustomBox rows = CustomBox.createVerticalBox();
         rows.setBorder(new HDEmptyBorder(0, 0, 0, 8));
         opacityValue.setPreferredSize(new HDDimension(51, 32));
         alphaValue.setPreferredSize(new HDDimension(51, 32));
         swatches.setPreferredSize(new HDDimension(312, 34));
-        group(rows, "themeIdentity", row("themeName", name), row("themeMode", mode));
-        group(rows, "themeEditorSurface", row("themeBackground", button("themeSolid", this::solid),
-                button("browseImg", this::browse), extract), row("themeOpacity", opacity, opacityValue));
-        group(rows, "themePalette", row("themeRole", role, pick),
-                row("themeAlpha", alpha, alphaValue, button("reset", () -> {
+        group(rows, "theme.identity", row("theme.name", name), row("theme.mode", mode));
+        group(rows, "theme.editorSurface", row("theme.background", button("theme.solid", this::solid),
+                button("theme.browseImage", this::browse), extract), row("theme.opacity", opacity, opacityValue));
+        group(rows, "theme.palette", row("theme.role", role, pick),
+                row("theme.alpha", alpha, alphaValue, button("action.reset", () -> {
                     overrides.remove(key());
                     refresh();
-                })), row("themeRecentColors", swatches));
+                })), row("theme.recentColors", swatches));
         CustomScrollPane scroll = new CustomScrollPane(rows);
         scroll.setHorizontalScrollBarPolicy(ScrollPaneConstants.HORIZONTAL_SCROLLBAR_NEVER);
         scroll.setVerticalScrollBarPolicy(ScrollPaneConstants.VERTICAL_SCROLLBAR_AS_NEEDED);
@@ -201,7 +204,7 @@ public class CustomThemeDialog extends AbstractTitledDialog<MainFrame> implement
         save.setEnabled(!loading && !saving && !missingImage);
         opacityValue.setText(opacity.getValue() + "%");
         alphaValue.setText(alpha.getValue() + "%");
-        message.setText(missingImage && !loading ? getText("themeFileError") : loading ? getText("themeLoading") : getText("themeContrast") + " " +
+        message.setText(missingImage && !loading ? getText("theme.fileError") : loading ? getText("theme.loading") : getText("theme.contrast") + " " +
                 String.format(Locale.ROOT, "%.2f : 1", ColorContrast.ratio(colors.text, colors.background)));
     }
 
@@ -227,7 +230,7 @@ public class CustomThemeDialog extends AbstractTitledDialog<MainFrame> implement
             swatches.add(chip);
         }
         if (recent.isEmpty()) {
-            CustomLabel hint = new CustomLabel(getText("themeNoColors"));
+            CustomLabel hint = new CustomLabel(getText("theme.noColors"));
             hint.setForeground(ThemeManager.target().tertiary);
             swatches.add(hint);
         }
@@ -262,7 +265,7 @@ public class CustomThemeDialog extends AbstractTitledDialog<MainFrame> implement
     }
 
     private void browse() {
-        File file = PathChooser.openFile(this, getText("chooseImg"), getText("imgFile"), Format.READ_IMAGE_TYPE_SUPPORTED);
+        File file = PathChooser.openFile(this, getText("theme.chooseImage"), getText("theme.imageFiles"), Format.READ_IMAGE_TYPE_SUPPORTED);
         if (file == null) return;
         loadImage(new Theme(id, "", file.getAbsolutePath(), ThemeMode.AUTO, background, overrides, .42));
         refresh();
@@ -288,7 +291,7 @@ public class CustomThemeDialog extends AbstractTitledDialog<MainFrame> implement
                 refresh();
                 missingImage = image == null;
                 if (missingImage) save.setEnabled(false);
-                message.setText(getText("themeFileError"));
+                message.setText(getText("theme.fileError"));
             });
             return null;
         });
@@ -307,12 +310,12 @@ public class CustomThemeDialog extends AbstractTitledDialog<MainFrame> implement
         if (saving || loading || missingImage) return;
         Theme draft = draft();
         if (draft.nameKey.isEmpty() || draft.nameKey.length() > 100) {
-            message.setText(getText("themeNameError"));
+            message.setText(getText("theme.nameError"));
             return;
         }
         for (Theme existing : ThemeManager.themes())
             if (!existing.id.equals(id) && existing.getName().equalsIgnoreCase(draft.nameKey)) {
-                message.setText(getText("themeNameDuplicateMsg"));
+                message.setText(getText("theme.duplicateName"));
                 return;
             }
         saving = true;
@@ -333,7 +336,7 @@ public class CustomThemeDialog extends AbstractTitledDialog<MainFrame> implement
                     saving = false;
                     closeButton.setEnabled(true);
                     save.setEnabled(true);
-                    message.setText(getText("themeFileError"));
+                    message.setText(getText("theme.fileError"));
                 });
             }
         });

@@ -8,14 +8,15 @@ import java.util.LinkedHashSet;
 import java.util.Set;
 
 public class SearchSuggestionReq {
-    private static SearchSuggestionReq instance;
+    private static final class Holder {
+        static final SearchSuggestionReq INSTANCE = new SearchSuggestionReq();
+    }
 
     private SearchSuggestionReq() {
     }
 
     public static SearchSuggestionReq getInstance() {
-        if (instance == null) instance = new SearchSuggestionReq();
-        return instance;
+        return Holder.INSTANCE;
     }
 
     /**

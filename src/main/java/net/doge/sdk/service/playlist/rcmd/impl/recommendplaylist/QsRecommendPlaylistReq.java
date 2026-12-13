@@ -2,12 +2,12 @@ package net.doge.sdk.service.playlist.rcmd.impl.recommendplaylist;
 
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
-import net.doge.sdk.common.concurrent.SdkTasks;
-import net.doge.catalog.source.NetResourceSource;
 import net.doge.catalog.model.NetPlaylistInfo;
 import net.doge.catalog.query.CommonResult;
-import net.doge.sdk.util.SdkUtil;
+import net.doge.catalog.source.NetResourceSource;
 import net.doge.infra.http.HttpRequest;
+import net.doge.sdk.common.concurrent.SdkTasks;
+import net.doge.sdk.util.SdkUtil;
 import net.doge.util.core.json.JsonUtil;
 
 import java.awt.image.BufferedImage;
@@ -15,14 +15,15 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class QsRecommendPlaylistReq {
-    private static QsRecommendPlaylistReq instance;
+    private static final class Holder {
+        static final QsRecommendPlaylistReq INSTANCE = new QsRecommendPlaylistReq();
+    }
 
     private QsRecommendPlaylistReq() {
     }
 
     public static QsRecommendPlaylistReq getInstance() {
-        if (instance == null) instance = new QsRecommendPlaylistReq();
-        return instance;
+        return Holder.INSTANCE;
     }
 
     // 推荐歌单 API (汽水)

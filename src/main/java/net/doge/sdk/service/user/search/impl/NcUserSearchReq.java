@@ -2,14 +2,14 @@ package net.doge.sdk.service.user.search.impl;
 
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
-import net.doge.sdk.common.concurrent.SdkTasks;
 import net.doge.catalog.model.NetUserInfo;
-import net.doge.sdk.common.SdkCommon;
 import net.doge.catalog.query.CommonResult;
+import net.doge.infra.http.constant.Method;
+import net.doge.sdk.common.SdkCommon;
+import net.doge.sdk.common.concurrent.SdkTasks;
 import net.doge.sdk.provider.nc.NcReqOptEnum;
 import net.doge.sdk.provider.nc.NcReqOptsBuilder;
 import net.doge.sdk.util.SdkUtil;
-import net.doge.infra.http.constant.Method;
 import net.doge.util.core.json.JsonUtil;
 
 import java.awt.image.BufferedImage;
@@ -18,14 +18,15 @@ import java.util.List;
 import java.util.Map;
 
 public class NcUserSearchReq {
-    private static NcUserSearchReq instance;
+    private static final class Holder {
+        static final NcUserSearchReq INSTANCE = new NcUserSearchReq();
+    }
 
     private NcUserSearchReq() {
     }
 
     public static NcUserSearchReq getInstance() {
-        if (instance == null) instance = new NcUserSearchReq();
-        return instance;
+        return Holder.INSTANCE;
     }
 
     // 关键词搜索用户 API (网易云)
@@ -47,6 +48,7 @@ public class NcUserSearchReq {
         if (JsonUtil.notEmpty(result)) {
             t = result.getIntValue("userprofileCount");
             JSONArray userArray = result.getJSONArray("userprofiles");
+            if (userArray == null) return CommonResult.create();
             for (int i = 0, len = userArray.size(); i < len; i++) {
                 JSONObject userJson = userArray.getJSONObject(i);
 
@@ -67,7 +69,7 @@ public class NcUserSearchReq {
                 userInfo.setFollow(follow);
                 userInfo.setFan(fan);
                 userInfo.setPlaylistCount(playlistCount);
-                SdkTasks.loadImage(() -> {
+                SdkTasks.loadImage(userInfo, () -> {
                     BufferedImage avatarThumb = SdkUtil.extractCover(avatarThumbUrl);
                     userInfo.setAvatarThumb(avatarThumb);
                 });

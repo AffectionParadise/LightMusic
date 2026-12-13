@@ -1,20 +1,21 @@
 package net.doge.sdk.service.rank.fetch;
 
-import net.doge.catalog.source.NetResourceSource;
 import net.doge.catalog.model.NetRankInfo;
 import net.doge.catalog.query.CommonResult;
+import net.doge.catalog.source.NetResourceSource;
 import net.doge.sdk.common.concurrent.MultiCommonResultCallableExecutor;
 import net.doge.sdk.service.rank.fetch.impl.*;
 
 public class RankFetchReq {
-    private static RankFetchReq instance;
+    private static final class Holder {
+        static final RankFetchReq INSTANCE = new RankFetchReq();
+    }
 
     private RankFetchReq() {
     }
 
     public static RankFetchReq getInstance() {
-        if (instance == null) instance = new RankFetchReq();
-        return instance;
+        return Holder.INSTANCE;
     }
 
     /**

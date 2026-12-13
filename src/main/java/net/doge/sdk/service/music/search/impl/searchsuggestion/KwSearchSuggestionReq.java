@@ -2,9 +2,9 @@ package net.doge.sdk.service.music.search.impl.searchsuggestion;
 
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
+import net.doge.infra.http.HttpResponse;
 import net.doge.sdk.common.SdkCommon;
 import net.doge.util.core.RegexUtil;
-import net.doge.infra.http.HttpResponse;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -12,14 +12,15 @@ import java.util.List;
 import java.util.Map;
 
 public class KwSearchSuggestionReq {
-    private static KwSearchSuggestionReq instance;
+    private static final class Holder {
+        static final KwSearchSuggestionReq INSTANCE = new KwSearchSuggestionReq();
+    }
 
     private KwSearchSuggestionReq() {
     }
 
     public static KwSearchSuggestionReq getInstance() {
-        if (instance == null) instance = new KwSearchSuggestionReq();
-        return instance;
+        return Holder.INSTANCE;
     }
 
     // 搜索建议 API (酷我)

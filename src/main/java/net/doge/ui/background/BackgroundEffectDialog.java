@@ -1,33 +1,37 @@
 package net.doge.ui.background;
 
-import net.doge.ui.settings.SettingExplanation;
-import net.doge.ui.settings.SettingHeading;
-import net.doge.ui.theme.editor.ColorChooserDialog;
-import net.doge.ui.widget.base.OpacityTransition;
-import net.doge.util.core.StringUtil;
 import net.doge.platform.Format;
-import net.doge.ui.typography.Fonts;
-import net.doge.ui.shell.MainFrame;
+import net.doge.platform.chooser.PathChooser;
 import net.doge.ui.background.BackgroundSettings.Motion;
 import net.doge.ui.background.BackgroundSettings.Param;
 import net.doge.ui.core.dimension.HDDimension;
+import net.doge.ui.settings.SettingExplanation;
+import net.doge.ui.settings.SettingHeading;
+import net.doge.ui.shell.MainFrame;
 import net.doge.ui.theme.ThemeManager;
 import net.doge.ui.theme.color.ColorContrast;
+import net.doge.ui.theme.editor.ColorChooserDialog;
 import net.doge.ui.theme.resource.ThemeRepository;
+import net.doge.ui.typography.Fonts;
+import net.doge.ui.widget.base.OpacityTransition;
 import net.doge.ui.widget.border.HDEmptyBorder;
 import net.doge.ui.widget.box.CustomBox;
-import net.doge.ui.widget.button.*;
+import net.doge.ui.widget.button.CustomToggleButton;
+import net.doge.ui.widget.button.DialogButton;
 import net.doge.ui.widget.checkbox.CustomCheckBox;
 import net.doge.ui.widget.combobox.CustomComboBox;
 import net.doge.ui.widget.combobox.ui.StringComboBoxUI;
+import net.doge.ui.widget.dialog.PresetDialog;
 import net.doge.ui.widget.dialog.base.AbstractTitledDialog;
 import net.doge.ui.widget.label.CustomLabel;
-import net.doge.ui.widget.panel.*;
-import net.doge.platform.chooser.PathChooser;
+import net.doge.ui.widget.panel.CustomPanel;
+import net.doge.ui.widget.panel.RoundedCard;
+import net.doge.ui.widget.panel.SegmentedControl;
 import net.doge.ui.widget.scrollpane.CustomScrollPane;
 import net.doge.ui.widget.slider.CustomSlider;
 import net.doge.ui.widget.slider.ui.TrackSliderUI;
 import net.doge.ui.widget.toolbar.WrappingToolBar;
+import net.doge.util.core.StringUtil;
 
 import javax.swing.*;
 import java.awt.*;
@@ -38,8 +42,8 @@ import java.io.File;
 import java.util.EnumMap;
 
 import static net.doge.i18n.I18n.getText;
-import static net.doge.ui.background.BackgroundSettings.Param.*;
 import static net.doge.infra.image.ScaleUtil.scale;
+import static net.doge.ui.background.BackgroundSettings.Param.*;
 
 // 场景与预设共用一个编辑草稿，关闭或取消时恢复进入前的背景。
 public class BackgroundEffectDialog extends AbstractTitledDialog<MainFrame> {
@@ -48,14 +52,14 @@ public class BackgroundEffectDialog extends AbstractTitledDialog<MainFrame> {
     private final Color text = ThemeManager.target().text;
     private final CustomComboBox<String> scenes = combo(), presets = combo(), motion = combo();
     private final CustomCheckBox inherit = toggle(), adaptive = toggle();
-    private final SegmentedControl source = new SegmentedControl(options("bgSource", BackgroundSource.values()));
+    private final SegmentedControl source = new SegmentedControl(options("background.source", BackgroundSource.values()));
     private final EnumMap<Param, CustomSlider> sliders = new EnumMap<>(Param.class);
     private final EnumMap<Param, CustomPanel> sliderRows = new EnumMap<>(Param.class);
     private final EnumMap<BackgroundStyle, StyleTile> tiles = new EnumMap<>(BackgroundStyle.class);
-    private final DialogButton browse = button("chooseImg", this::browse);
-    private final DialogButton color = button("bgPick", this::pickColor);
-    private final DialogButton update = button("bgUpdate", this::updatePreset);
-    private final DialogButton delete = button("bgDelete", this::deletePreset);
+    private final DialogButton browse = button("theme.chooseImage", this::browse);
+    private final DialogButton color = button("background.pick", this::pickColor);
+    private final DialogButton update = button("background.update", this::updatePreset);
+    private final DialogButton delete = button("background.delete", this::deletePreset);
     private final CustomPanel pages = new CustomPanel(new CardLayout());
     private final CustomPanel preview = new CustomPanel() {
         @Override
@@ -75,7 +79,7 @@ public class BackgroundEffectDialog extends AbstractTitledDialog<MainFrame> {
     private volatile int generation;
 
     public BackgroundEffectDialog(MainFrame frame) {
-        super(frame, getText("settingsBackground"));
+        super(frame, getText("settings.background"));
         manager = frame.backgrounds;
         draft = manager.edit();
         if (!draft.inherits(manager.scene())) scene = manager.scene();
@@ -103,12 +107,12 @@ public class BackgroundEffectDialog extends AbstractTitledDialog<MainFrame> {
         globalPanel.add(body, BorderLayout.CENTER);
         CustomPanel footer = new CustomPanel(new FlowLayout(FlowLayout.TRAILING, scale(8), scale(8)));
         footer.setBorder(new HDEmptyBorder(0, 0, 4, 12));
-        footer.add(button("bgReset", () -> {
+        footer.add(button("background.reset", () -> {
             presets.setSelectedIndex(0);
             replace(new BackgroundSettings());
         }));
-        footer.add(button("cancel", this::close));
-        footer.add(button("save", () -> {
+        footer.add(button("action.cancel", this::close));
+        footer.add(button("action.save", () -> {
             finished = true;
             manager.finish(draft);
             close();
@@ -139,8 +143,8 @@ public class BackgroundEffectDialog extends AbstractTitledDialog<MainFrame> {
     private CustomPanel sidebar() {
         CustomBox left = CustomBox.createVerticalBox();
         preview.setPreferredSize(new HDDimension(210, 130));
-        left.add(card("bgPreview", preview));
-        for (String name : options("bgScene", BackgroundScene.values())) scenes.addItem(name);
+        left.add(card("background.preview", preview));
+        for (String name : options("background.scene", BackgroundScene.values())) scenes.addItem(name);
         scenes.setSelectedIndex(scene.ordinal());
         scenes.addActionListener(e -> {
             if (refreshing || scenes.getSelectedIndex() < 0) return;
@@ -148,13 +152,13 @@ public class BackgroundEffectDialog extends AbstractTitledDialog<MainFrame> {
             presets.setSelectedIndex(0);
             refresh();
         });
-        inheritRow = row("bgInherit", inherit, false);
+        inheritRow = row("background.inherit", inherit, false);
         inherit.addActionListener(e -> {
             draft.set(scene, inherit.isSelected() ? null : settings().copy());
             presets.setSelectedIndex(0);
             refresh();
         });
-        left.add(card("bgScene", scenes, inheritRow));
+        left.add(card("background.scene", scenes, inheritRow));
         presets.addActionListener(e -> {
             if (refreshing) return;
             int i = presets.getSelectedIndex();
@@ -164,12 +168,12 @@ public class BackgroundEffectDialog extends AbstractTitledDialog<MainFrame> {
             updateActions();
         });
         CustomPanel actions = new CustomPanel(new GridLayout(1, 3, scale(4), 0));
-        actions.add(button("bgNew", this::savePreset));
+        actions.add(button("background.new", this::savePreset));
         actions.add(update);
         actions.add(delete);
         for (Component action : actions.getComponents())
             ((JComponent) action).setBorder(new HDEmptyBorder(5, 3, 5, 3));
-        left.add(card("bgPreset", presets, actions));
+        left.add(card("background.preset", presets, actions));
         CustomPanel side = new CustomPanel(new BorderLayout());
         side.setPreferredSize(new HDDimension(244, 460));
         side.add(scroll(left), BorderLayout.CENTER);
@@ -178,8 +182,7 @@ public class BackgroundEffectDialog extends AbstractTitledDialog<MainFrame> {
 
     private CustomPanel editor() {
         WrappingToolBar tabs = new WrappingToolBar();
-        ButtonGroup group = new ButtonGroup();
-        for (String name : options("bgMotion", Motion.values())) motion.addItem(name);
+        for (String name : options("background.motion", Motion.values())) motion.addItem(name);
         motion.addActionListener(e -> {
             if (refreshing || motion.getSelectedIndex() < 0) return;
             writable().motion = Motion.values()[motion.getSelectedIndex()];
@@ -210,35 +213,26 @@ public class BackgroundEffectDialog extends AbstractTitledDialog<MainFrame> {
         choices.add(imageStatus, BorderLayout.SOUTH);
         choices.add(source, BorderLayout.CENTER);
         choices.add(browse, BorderLayout.LINE_END);
-        tab(tabs, group, "bgStyles", card("bgSource", choices, color), card("bgTexture", grid));
-        tab(tabs, group, "bgPicture", card("bgComposition", slider(ZOOM), slider(BLUR), slider(VIGNETTE), slider(GRAIN)),
-                card("bgTone", slider(BRIGHTNESS), slider(CONTRAST), slider(SATURATION), slider(TEMPERATURE)));
+        tab(tabs, "background.styles", card("background.source", choices, color), card("background.texture", grid));
+        tab(tabs, "background.picture", card("background.composition", slider(ZOOM), slider(BLUR), slider(VIGNETTE), slider(GRAIN)),
+                card("background.tone", slider(BRIGHTNESS), slider(CONTRAST), slider(SATURATION), slider(TEMPERATURE)));
         motionStatus.setForeground(ThemeManager.target().secondary);
         motionStatus.setHorizontalAlignment(SwingConstants.LEADING);
-        transitionCard = card("bgSwitch", slider(FADE));
-        tab(tabs, group, "bgMovement", card("bgMovement", row("bgMotion", motion, true), slider(SPEED), slider(STRENGTH), motionStatus),
+        transitionCard = card("background.switch", slider(FADE));
+        tab(tabs, "background.movement", card("background.movement", row("background.motion", motion, true), slider(SPEED), slider(STRENGTH), motionStatus),
                 transitionCard);
-        tab(tabs, group, "bgAdvanced", card("bgLegibility", row("bgAdaptive", adaptive, true), slider(OVERLAY)),
-                card("bgPerformance", slider(FPS), explanation("bgResources", pages)));
+        tab(tabs, "background.advanced", card("background.legibility", row("background.adaptive", adaptive, true), slider(OVERLAY)),
+                card("background.performance", slider(FPS), explanation("background.resources", pages)));
         CustomPanel editor = new CustomPanel(new BorderLayout());
         editor.add(tabs, BorderLayout.NORTH);
         editor.add(pages, BorderLayout.CENTER);
         return editor;
     }
 
-    private void tab(WrappingToolBar tabs, ButtonGroup group, String key, JComponent... content) {
-        NavigationButton tab = new NavigationButton(getText(key), null, true);
+    private void tab(WrappingToolBar tabs, String key, JComponent... content) {
         CustomBox body = CustomBox.createVerticalBox();
         for (JComponent card : content) body.add(card);
-        pages.add(scroll(body), key);
-        tabs.add(tab);
-        group.add(tab);
-        tab.addActionListener(e -> {
-            tab.setSelected(true);
-            tabs.setUnderlineTarget(tab);
-            ((CardLayout) pages.getLayout()).show(pages, key);
-        });
-        if (group.getButtonCount() == 1) tab.doClick(0);
+        tabs.addPage(pages, key, getText(key), scroll(body));
     }
 
     private CustomScrollPane scroll(CustomBox body) {
@@ -285,7 +279,7 @@ public class BackgroundEffectDialog extends AbstractTitledDialog<MainFrame> {
         line.add(heading, BorderLayout.LINE_START);
         line.add(control, BorderLayout.LINE_END);
         if (help) {
-            SettingExplanation info = new SettingExplanation(getText(key), getText(key + "Help"), text, line::getWidth);
+            SettingExplanation info = new SettingExplanation(getText(key), getText(key + ".help"), text, line::getWidth);
             heading.add(info.getButton(), BorderLayout.LINE_END);
             line.add(info, BorderLayout.SOUTH);
         }
@@ -295,7 +289,7 @@ public class BackgroundEffectDialog extends AbstractTitledDialog<MainFrame> {
     private CustomPanel explanation(String key, JComponent control) {
         CustomPanel row = new CustomPanel(new BorderLayout());
         SettingHeading heading = new SettingHeading(getText(key), control, text);
-        SettingExplanation info = new SettingExplanation(getText(key), getText(key + "Help"), text, row::getWidth);
+        SettingExplanation info = new SettingExplanation(getText(key), getText(key + ".help"), text, row::getWidth);
         heading.add(info.getButton(), BorderLayout.LINE_END);
         row.add(heading, BorderLayout.LINE_START);
         row.add(info, BorderLayout.SOUTH);
@@ -311,7 +305,7 @@ public class BackgroundEffectDialog extends AbstractTitledDialog<MainFrame> {
         slider.setUI(new TrackSliderUI(slider));
         slider.setFocusable(true);
         sliders.put(key, slider);
-        CustomLabel title = new CustomLabel(getText("bgParam" + key.name()));
+        CustomLabel title = new CustomLabel(getText("background.param." + key.name()));
         title.setForeground(text);
         title.setLabelFor(slider);
         title.setHorizontalAlignment(SwingConstants.LEADING);
@@ -320,7 +314,7 @@ public class BackgroundEffectDialog extends AbstractTitledDialog<MainFrame> {
         value.setForeground(ThemeManager.target().secondary);
         value.setHorizontalAlignment(SwingConstants.RIGHT);
         value.setPreferredSize(new HDDimension(76, 32));
-        DialogButton reset = button("reset", () -> slider.setValue(key.initial));
+        DialogButton reset = button("action.reset", () -> slider.setValue(key.initial));
         CustomPanel right = new CustomPanel(new BorderLayout(scale(8), 0));
         right.add(value, BorderLayout.CENTER);
         right.add(reset, BorderLayout.LINE_END);
@@ -372,13 +366,13 @@ public class BackgroundEffectDialog extends AbstractTitledDialog<MainFrame> {
         browse.setVisible(s.source == BackgroundSource.IMAGE);
         imageStatus();
         motionStatus.setVisible(ThemeManager.reduceMotion || scene.motion == 0);
-        motionStatus.setText(getText(ThemeManager.reduceMotion ? "bgReduced" : "bgStaticScene"));
+        motionStatus.setText(getText(ThemeManager.reduceMotion ? "background.reduced" : "background.staticScene"));
         motion.setEnabled(scene.motion > 0);
         for (Param param : new Param[]{SPEED, STRENGTH, FPS})
             sliderRows.get(param).setVisible(scene.motion > 0);
         transitionCard.setVisible(scene != BackgroundScene.DIALOG);
         color.setVisible(s.source == BackgroundSource.COLOR);
-        color.setText(getText("bgPick") + "   " + ColorContrast.hex(new Color(s.color)));
+        color.setText(getText("background.pick") + "   " + ColorContrast.hex(new Color(s.color)));
         tiles.get(s.style).setSelected(true);
         motion.setSelectedIndex(s.motion.ordinal());
         adaptive.setSelected(s.adaptive);
@@ -420,11 +414,11 @@ public class BackgroundEffectDialog extends AbstractTitledDialog<MainFrame> {
         BackgroundSettings s = settings();
         imageStatus.setVisible(s.source == BackgroundSource.IMAGE);
         boolean missing = s.image.isEmpty() || Boolean.TRUE.equals(preview.getClientProperty("backgroundFallback"));
-        imageStatus.setText(missing ? getText("bgFallback") : StringUtil.shorten(new File(s.image).getName(), 34));
+        imageStatus.setText(missing ? getText("background.fallback") : StringUtil.shorten(new File(s.image).getName(), 34));
     }
 
     private void browse() {
-        File file = PathChooser.openFile(this, getText("chooseImg"), getText("imgFile"), Format.READ_IMAGE_TYPE_SUPPORTED);
+        File file = PathChooser.openFile(this, getText("theme.chooseImage"), getText("theme.imageFiles"), Format.READ_IMAGE_TYPE_SUPPORTED);
         if (file == null) return;
         writable().image = file.getAbsolutePath();
         refresh();
@@ -441,8 +435,8 @@ public class BackgroundEffectDialog extends AbstractTitledDialog<MainFrame> {
     private void reloadPresets(String name) {
         refreshing = true;
         presets.removeAllItems();
-        presets.addItem(getText("bgCurrent"));
-        for (String item : options("bgPreset", BackgroundPreset.values())) presets.addItem(item);
+        presets.addItem(getText("background.current"));
+        for (String item : options("background.preset", BackgroundPreset.values())) presets.addItem(item);
         draft.presets.keySet().forEach(presets::addItem);
         if (name != null) presets.setSelectedItem(name);
         else presets.setSelectedIndex(0);
@@ -460,14 +454,12 @@ public class BackgroundEffectDialog extends AbstractTitledDialog<MainFrame> {
     }
 
     private void savePreset() {
-        String name = JOptionPane.showInputDialog(this, getText("effectsEqName"));
-        if (name == null || (name = name.trim()).isEmpty()) return;
-        for (int i = 0; i < presets.getItemCount(); i++) {
-            if (name.equals(presets.getItemAt(i))) {
-                JOptionPane.showMessageDialog(this, getText("effectsEqDuplicate"));
-                return;
-            }
-        }
+        String name = PresetDialog.create(this, f, getText("background.preset.create"), candidate -> {
+            for (int i = 0; i < presets.getItemCount(); i++)
+                if (candidate.equalsIgnoreCase(presets.getItemAt(i))) return true;
+            return false;
+        });
+        if (name == null) return;
         draft.presets.put(name, settings().copy());
         reloadPresets(name);
     }
@@ -477,15 +469,15 @@ public class BackgroundEffectDialog extends AbstractTitledDialog<MainFrame> {
     }
 
     private void deletePreset() {
-        if (customName() == null || JOptionPane.showConfirmDialog(this, getText("effectsEqDeletePrompt"),
-                getText("bgPreset"), JOptionPane.YES_NO_OPTION) != JOptionPane.YES_OPTION) return;
-        draft.presets.remove(customName());
+        String name = customName();
+        if (!PresetDialog.confirmDelete(this, f, getText("background.preset.delete"), name)) return;
+        draft.presets.remove(name);
         reloadPresets(null);
     }
 
     private String[] options(String key, Enum<?>[] values) {
         String[] names = new String[values.length];
-        for (int i = 0; i < names.length; i++) names[i] = getText(key + values[i].name());
+        for (int i = 0; i < names.length; i++) names[i] = getText(key + "." + values[i].name());
         return names;
     }
 
@@ -516,7 +508,7 @@ public class BackgroundEffectDialog extends AbstractTitledDialog<MainFrame> {
         private final OpacityTransition hover = new OpacityTransition(this);
 
         StyleTile(BackgroundStyle style) {
-            super(net.doge.i18n.I18n.getText("bgStyle" + style.name()));
+            super(net.doge.i18n.I18n.getText("background.style." + style.name()));
             setPreferredSize(new HDDimension(112, 87));
             getModel().addChangeListener(e -> animate());
             addActionListener(e -> {

@@ -6,25 +6,26 @@ import net.doge.playback.engine.gstreamer.AudioDevices;
 import net.doge.ui.widget.box.CustomBox;
 import net.doge.ui.widget.checkbox.CustomCheckBox;
 import net.doge.ui.widget.combobox.CustomComboBox;
-import net.doge.ui.widget.panel.*;
+import net.doge.ui.widget.panel.CustomPanel;
+import net.doge.ui.widget.panel.SegmentedControl;
 import net.doge.ui.widget.spinner.CustomSpinner;
 
+import javax.swing.*;
 import java.awt.*;
 import java.util.List;
-import javax.swing.*;
 
 // 音频输出页维护设备列表、选择草稿和格式选项。轮询仅在对话框可见时运行。
 final class OutputSettingsPage {
     private static final int[] OUTPUT_RATES = {0, 44100, 48000, 88200, 96000, 176400, 192000};
     private static final int[] OUTPUT_BITS = {0, 16, 24, 32};
     private final CustomComboBox<String> outputDevice = new CustomComboBox<>();
-    private final SegmentedControl outputMode = new SegmentedControl(I18n.getText("settingsAudioAutoShort"),
-            I18n.getText("settingsAudioWasapi"), I18n.getText("settingsAudioExclusive"));
+    private final SegmentedControl outputMode = new SegmentedControl(I18n.getText("settings.audioAutoShort"),
+            I18n.getText("settings.audioWasapi"), I18n.getText("settings.audioExclusive"));
     private final CustomComboBox<String> outputRate = new CustomComboBox<>();
-    private final SegmentedControl outputBits = new SegmentedControl(outputChoices(OUTPUT_BITS, " bit", "settingsAudioAutoShort"));
+    private final SegmentedControl outputBits = new SegmentedControl(outputChoices(OUTPUT_BITS, " bit", "settings.audioAutoShort"));
     private final CustomSpinner resampleQuality = new CustomSpinner(4, 0, 10, 1);
-    private final CustomCheckBox lowLatency = new CustomCheckBox(I18n.getText("settingsAudioLowLatency"));
-    private final CustomCheckBox bypassEffects = new CustomCheckBox(I18n.getText("settingsAudioBypass"));
+    private final CustomCheckBox lowLatency = new CustomCheckBox(I18n.getText("settings.audioLowLatency"));
+    private final CustomCheckBox bypassEffects = new CustomCheckBox(I18n.getText("settings.audioBypass"));
     private List<AudioDevices.Device> audioDevices = java.util.Collections.emptyList();
     private boolean offeredWasapi;
 
@@ -49,16 +50,16 @@ final class OutputSettingsPage {
     }
 
     void build(SettingDialog form, SettingsPage page, AudioOutputSettings output, Color textColor) {
-        CustomBox device = form.addCard(page, "settingsAudioDevice").rows;
-        form.addDescribedComboRow(device, new CustomPanel(), "settingsAudioDeviceHelp", SettingDialog.label("settingsAudioDevice", textColor), outputDevice);
-        form.addDescribedSettingRow(device, new CustomPanel(), "settingsAudioExclusiveHint", SettingDialog.label("settingsAudioMode", textColor), outputMode);
-        form.addDescribedSettingRow(device, new CustomPanel(), "settingsAudioLowLatencyHelp", lowLatency);
-        form.addDescribedSettingRow(device, new CustomPanel(), "settingsAudioBypassHelp", bypassEffects);
-        CustomBox format = form.addCard(page, "settingsAudioFormat").rows;
-        form.addDescribedComboRow(format, new CustomPanel(), "settingsAudioRateHelp", SettingDialog.label("settingsAudioRate", textColor), outputRate,
-                outputChoices(OUTPUT_RATES, " Hz", "settingsAudioAuto"));
-        form.addDescribedSettingRow(format, new CustomPanel(), "settingsAudioDepthHelp", SettingDialog.label("settingsAudioDepth", textColor), outputBits);
-        form.addDescribedSettingRow(format, new CustomPanel(), "settingsAudioQualityHelp", SettingDialog.label("settingsAudioQuality", textColor), resampleQuality);
+        CustomBox device = form.addCard(page, "settings.audioDevice").rows;
+        form.addDescribedComboRow(device, new CustomPanel(), "settings.audioDevice.help", SettingDialog.label("settings.audioDevice", textColor), outputDevice);
+        form.addDescribedSettingRow(device, new CustomPanel(), "settings.audioExclusiveHint", SettingDialog.label("settings.audioMode", textColor), outputMode);
+        form.addDescribedSettingRow(device, new CustomPanel(), "settings.audioLowLatency.help", lowLatency);
+        form.addDescribedSettingRow(device, new CustomPanel(), "settings.audioBypass.help", bypassEffects);
+        CustomBox format = form.addCard(page, "settings.audioFormat").rows;
+        form.addDescribedComboRow(format, new CustomPanel(), "settings.audioRate.help", SettingDialog.label("settings.audioRate", textColor), outputRate,
+                outputChoices(OUTPUT_RATES, " Hz", "settings.audioAuto"));
+        form.addDescribedSettingRow(format, new CustomPanel(), "settings.audioDepth.help", SettingDialog.label("settings.audioDepth", textColor), outputBits);
+        form.addDescribedSettingRow(format, new CustomPanel(), "settings.audioQuality.help", SettingDialog.label("settings.audioQuality", textColor), resampleQuality);
         refreshAudioDeviceOptions(output.deviceId, output.mode);
         outputRate.setSelectedIndex(optionIndex(OUTPUT_RATES, output.rate));
         outputBits.setSelectedIndex(optionIndex(OUTPUT_BITS, output.bits));
@@ -79,7 +80,7 @@ final class OutputSettingsPage {
         audioDevices = AudioDevices.getDevices();
         offeredWasapi = AudioDevices.supportsWasapi();
         DefaultComboBoxModel<String> devices = new DefaultComboBoxModel<>();
-        devices.addElement(I18n.getText("settingsAudioDefault"));
+        devices.addElement(I18n.getText("settings.audioDefault"));
         int index = 0;
         for (AudioDevices.Device device : audioDevices) {
             devices.addElement(device.name);
@@ -87,7 +88,7 @@ final class OutputSettingsPage {
         }
         outputDevice.setModel(devices);
         outputDevice.setSelectedIndex(index);
-        String unsupported = I18n.getText("settingsAudioWasapiUnavailable");
+        String unsupported = I18n.getText("settings.audioWasapiUnavailable");
         outputMode.setOptionEnabled(AudioOutputSettings.Mode.WASAPI.ordinal(), offeredWasapi, unsupported);
         outputMode.setOptionEnabled(AudioOutputSettings.Mode.EXCLUSIVE.ordinal(), offeredWasapi, unsupported);
         outputMode.setSelectedIndex(offeredWasapi ? mode.ordinal() : 0);

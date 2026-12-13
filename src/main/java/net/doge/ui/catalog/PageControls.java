@@ -14,11 +14,11 @@ import java.util.function.Supplier;
 
 // 收藏、音乐馆和推荐共用的分页控件。每次操作按当前页面选择列表或详情的分页状态。
 public final class PageControls {
-    private final CustomButton first = button("page.first", "startPageTip");
-    private final CustomButton previous = button("page.previous", "lastPageTip");
-    private final CustomButton next = button("page.next", "nextPageTip");
-    private final CustomButton last = button("page.last", "endPageTip");
-    private final CustomButton jump = button("page.jump", "goTip");
+    private final CustomButton first = button("page.first", "toolbar.firstPage");
+    private final CustomButton previous = button("page.previous", "toolbar.previousPage");
+    private final CustomButton next = button("page.next", "toolbar.nextPage");
+    private final CustomButton last = button("page.last", "toolbar.lastPage");
+    private final CustomButton jump = button("page.jump", "toolbar.goToPage");
     private final CustomTextField number = new CustomTextField(3);
 
     // 只在创建控件时读取图标，沿用公共主题和语言刷新机制。
@@ -83,13 +83,13 @@ public final class PageControls {
             switch (move) {
                 case FIRST:
                 case PREVIOUS:
-                    if (current <= 1) return "firstPageMsg";
+                    if (current <= 1) return "page.first";
                     target = move == Move.FIRST ? 1 : current - 1;
                     break;
                 case LAST:
                 case NEXT:
-                    if (maximum > 0 && current >= maximum || current == Integer.MAX_VALUE) return "lastPageMsg";
-                    if (move == Move.LAST && maximum <= 0) return "unknownPageCount";
+                    if (maximum > 0 && current >= maximum || current == Integer.MAX_VALUE) return "page.last";
+                    if (move == Move.LAST && maximum <= 0) return "page.unknownTotal";
                     target = move == Move.LAST ? maximum : current + 1;
                     break;
                 case JUMP:
@@ -97,13 +97,13 @@ public final class PageControls {
                     try {
                         target = Integer.parseInt(input);
                     } catch (NumberFormatException invalid) {
-                        return "illegalPageMsg";
+                        return "page.invalid";
                     }
                     break;
                 default:
                     throw new AssertionError(move);
             }
-            if (target < 1 || maximum > 0 && target > maximum) return "illegalPageMsg";
+            if (target < 1 || maximum > 0 && target > maximum) return "page.invalid";
             load.accept(target);
             return null;
         }

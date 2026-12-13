@@ -2,11 +2,11 @@ package net.doge.sdk.service.user.search.impl;
 
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
-import net.doge.sdk.common.concurrent.SdkTasks;
-import net.doge.catalog.source.NetResourceSource;
 import net.doge.catalog.model.NetUserInfo;
-import net.doge.sdk.common.SdkCommon;
 import net.doge.catalog.query.CommonResult;
+import net.doge.catalog.source.NetResourceSource;
+import net.doge.sdk.common.SdkCommon;
+import net.doge.sdk.common.concurrent.SdkTasks;
 import net.doge.sdk.util.SdkUtil;
 import net.doge.util.core.json.JsonUtil;
 
@@ -17,14 +17,15 @@ import java.util.Map;
 import java.util.TreeMap;
 
 public class BiUserSearchReq {
-    private static BiUserSearchReq instance;
+    private static final class Holder {
+        static final BiUserSearchReq INSTANCE = new BiUserSearchReq();
+    }
 
     private BiUserSearchReq() {
     }
 
     public static BiUserSearchReq getInstance() {
-        if (instance == null) instance = new BiUserSearchReq();
-        return instance;
+        return Holder.INSTANCE;
     }
 
     // 关键词搜索用户 API (哔哩哔哩)
@@ -84,7 +85,8 @@ public class BiUserSearchReq {
         String userInfoBody = SdkCommon.biRequest(SEARCH_USER_BI_API, params)
                 .executeAsStr();
         JSONObject userInfoJson = JSONObject.parseObject(userInfoBody);
-        JSONObject data = userInfoJson.getJSONObject("data");
+        JSONObject data = userInfoJson == null ? null : userInfoJson.getJSONObject("data");
+        if (data == null) return CommonResult.create();
         JSONArray userArray = data.getJSONArray("result");
         if (JsonUtil.notEmpty(userArray)) {
             t = data.getIntValue("numResults");
@@ -95,7 +97,7 @@ public class BiUserSearchReq {
                 String userName = userJson.getString("uname");
                 int gen = userJson.getIntValue("gender");
                 String gender = gen == 1 ? "♂ 男" : gen == 2 ? "♀ 女" : "保密";
-                String avatarThumbUrl = "https:" + userJson.getString("upic");
+                String avatarThumbUrl = SdkUtil.artworkUrl(userJson.getString("upic"));
                 Integer programCount = userJson.getIntValue("videos");
                 Integer fan = userJson.getIntValue("fans");
 
@@ -108,7 +110,7 @@ public class BiUserSearchReq {
                 userInfo.setProgramCount(programCount);
                 userInfo.setFan(fan);
 
-                SdkTasks.loadImage(() -> {
+                SdkTasks.loadImage(userInfo, () -> {
                     BufferedImage avatarThumb = SdkUtil.extractCover(avatarThumbUrl);
                     userInfo.setAvatarThumb(avatarThumb);
                 });

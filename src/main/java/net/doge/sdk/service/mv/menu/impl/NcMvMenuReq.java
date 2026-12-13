@@ -2,18 +2,18 @@ package net.doge.sdk.service.mv.menu.impl;
 
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
-import net.doge.sdk.common.concurrent.SdkTasks;
 import net.doge.catalog.model.MvInfoType;
 import net.doge.catalog.model.NetMusicInfo;
 import net.doge.catalog.model.NetMvInfo;
-import net.doge.sdk.common.SdkCommon;
 import net.doge.catalog.query.CommonResult;
+import net.doge.infra.http.constant.Method;
+import net.doge.sdk.common.SdkCommon;
+import net.doge.sdk.common.concurrent.SdkTasks;
 import net.doge.sdk.provider.nc.NcReqOptEnum;
 import net.doge.sdk.provider.nc.NcReqOptsBuilder;
 import net.doge.sdk.util.SdkUtil;
 import net.doge.util.core.RegexUtil;
 import net.doge.util.core.StringUtil;
-import net.doge.infra.http.constant.Method;
 import net.doge.util.core.time.TimeUtil;
 
 import java.awt.image.BufferedImage;
@@ -22,14 +22,15 @@ import java.util.List;
 import java.util.Map;
 
 public class NcMvMenuReq {
-    private static NcMvMenuReq instance;
+    private static final class Holder {
+        static final NcMvMenuReq INSTANCE = new NcMvMenuReq();
+    }
 
     private NcMvMenuReq() {
     }
 
     public static NcMvMenuReq getInstance() {
-        if (instance == null) instance = new NcMvMenuReq();
-        return instance;
+        return Holder.INSTANCE;
     }
 
     // 相似 MV API (网易云)

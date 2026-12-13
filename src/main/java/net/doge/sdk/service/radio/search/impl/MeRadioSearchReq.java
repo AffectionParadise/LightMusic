@@ -2,12 +2,12 @@ package net.doge.sdk.service.radio.search.impl;
 
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
-import net.doge.sdk.common.concurrent.SdkTasks;
-import net.doge.catalog.source.NetResourceSource;
 import net.doge.catalog.model.NetRadioInfo;
 import net.doge.catalog.query.CommonResult;
-import net.doge.sdk.util.SdkUtil;
+import net.doge.catalog.source.NetResourceSource;
 import net.doge.infra.http.HttpRequest;
+import net.doge.sdk.common.concurrent.SdkTasks;
+import net.doge.sdk.util.SdkUtil;
 
 import java.awt.image.BufferedImage;
 import java.util.ArrayList;
@@ -16,14 +16,15 @@ import java.util.List;
 import java.util.Map;
 
 public class MeRadioSearchReq {
-    private static MeRadioSearchReq instance;
+    private static final class Holder {
+        static final MeRadioSearchReq INSTANCE = new MeRadioSearchReq();
+    }
 
     private MeRadioSearchReq() {
     }
 
     public static MeRadioSearchReq getInstance() {
-        if (instance == null) instance = new MeRadioSearchReq();
-        return instance;
+        return Holder.INSTANCE;
     }
 
     // 关键词搜索电台 API(猫耳)
@@ -65,7 +66,7 @@ public class MeRadioSearchReq {
             radioInfo.setPlayCount(playCount);
             radioInfo.setCategory(category);
             radioInfo.setCoverImgThumbUrl(coverImgThumbUrl);
-            SdkTasks.loadImage(() -> {
+            SdkTasks.loadImage(radioInfo, () -> {
                 BufferedImage coverImgThumb = SdkUtil.extractCover(coverImgThumbUrl);
                 radioInfo.setCoverImgThumb(coverImgThumb);
             });

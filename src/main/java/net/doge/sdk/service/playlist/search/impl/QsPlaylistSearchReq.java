@@ -17,14 +17,15 @@ import java.util.List;
 import java.util.Map;
 
 public class QsPlaylistSearchReq {
-    private static QsPlaylistSearchReq instance;
+    private static final class Holder {
+        static final QsPlaylistSearchReq INSTANCE = new QsPlaylistSearchReq();
+    }
 
     private QsPlaylistSearchReq() {
     }
 
     public static QsPlaylistSearchReq getInstance() {
-        if (instance == null) instance = new QsPlaylistSearchReq();
-        return instance;
+        return Holder.INSTANCE;
     }
 
     // 搜索歌单 API (汽水)
@@ -73,7 +74,7 @@ public class QsPlaylistSearchReq {
                 playlistInfo.setCoverImgThumbUrl(coverImgThumbUrl);
                 playlistInfo.setPlayCount(playCount);
                 playlistInfo.setTrackCount(trackCount);
-                SdkTasks.loadImage(() -> {
+                SdkTasks.loadImage(playlistInfo, () -> {
                     BufferedImage coverImgThumb = SdkUtil.extractCover(coverImgThumbUrl);
                     playlistInfo.setCoverImgThumb(coverImgThumb);
                 });

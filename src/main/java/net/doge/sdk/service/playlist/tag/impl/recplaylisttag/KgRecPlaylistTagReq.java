@@ -10,14 +10,15 @@ import java.util.HashMap;
 import java.util.Map;
 
 public class KgRecPlaylistTagReq {
-    private static KgRecPlaylistTagReq instance;
+    private static final class Holder {
+        static final KgRecPlaylistTagReq INSTANCE = new KgRecPlaylistTagReq();
+    }
 
     private KgRecPlaylistTagReq() {
     }
 
     public static KgRecPlaylistTagReq getInstance() {
-        if (instance == null) instance = new KgRecPlaylistTagReq();
-        return instance;
+        return Holder.INSTANCE;
     }
 
     // 歌单标签 API (酷狗)

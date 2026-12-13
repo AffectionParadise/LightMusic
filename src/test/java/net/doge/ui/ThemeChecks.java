@@ -1,24 +1,28 @@
 package net.doge.ui;
 
-import net.doge.config.keys.AppearanceKeys;
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
+import net.doge.config.keys.AppearanceKeys;
 import net.doge.i18n.I18n;
+import net.doge.infra.image.ImageUtil;
 import net.doge.ui.theme.*;
-import net.doge.ui.theme.color.*;
-import net.doge.ui.theme.resource.*;
 import net.doge.ui.theme.background.BackgroundReadability;
-import net.doge.util.core.img.ImageUtil;
+import net.doge.ui.theme.color.AlbumColorExtractor;
+import net.doge.ui.theme.resource.ThemeRepository;
 
 import javax.swing.*;
 import java.awt.*;
 import java.awt.image.BufferedImage;
-import java.io.*;
-import java.nio.file.*;
+import java.io.File;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.util.*;
-import java.util.zip.*;
+import java.util.zip.ZipEntry;
+import java.util.zip.ZipOutputStream;
 
-import static net.doge.ui.theme.color.ColorContrast.*;
+import static net.doge.ui.theme.color.ColorContrast.ratio;
 
 // 无需启动播放器。文件往返测试使用独立临时工作目录，避免改动用户主题库。
 public final class ThemeChecks {
@@ -49,7 +53,7 @@ public final class ThemeChecks {
         Set<String> ids = new HashSet<>();
         for (Theme theme : ThemeManager.themes()) {
             require(ids.add(theme.id), "duplicate preset");
-            require(theme.getName() != null, theme.id);
+            require(!theme.getName().equals("theme.builtin." + theme.nameKey), "Missing preset name: " + theme.id);
             BufferedImage thumb = ThemeRepository.loadImage(theme, true).get();
             require(thumb.getWidth() == 360 && thumb.getHeight() == 225, theme.id);
             for (boolean light : new boolean[]{false, true})
@@ -57,7 +61,7 @@ public final class ThemeChecks {
                     ThemeColors colors = theme.resolve(light, Color.ORANGE, source);
                     for (String role : ThemeColors.ROLES) {
                         require(colors.get(role) != null, role);
-                        require(!I18n.getText("themeRole." + role).equals("themeRole." + role), role);
+                        require(!I18n.getText("theme.role." + role).equals("theme.role." + role), role);
                     }
                     require(ratio(colors.text, colors.background) >= 4.5, theme.id);
                     require(ratio(colors.secondary, colors.background) >= 4.5, theme.id);

@@ -2,23 +2,24 @@ package net.doge.sdk.service.music.search.impl.searchsuggestion;
 
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
+import net.doge.infra.http.HttpRequest;
 import net.doge.sdk.common.SdkCommon;
 import net.doge.sdk.provider.kg.KgReqOptEnum;
 import net.doge.sdk.provider.kg.KgReqOptsBuilder;
-import net.doge.infra.http.HttpRequest;
 import net.doge.util.core.json.JsonUtil;
 
 import java.util.*;
 
 public class KgSearchSuggestionReq {
-    private static KgSearchSuggestionReq instance;
+    private static final class Holder {
+        static final KgSearchSuggestionReq INSTANCE = new KgSearchSuggestionReq();
+    }
 
     private KgSearchSuggestionReq() {
     }
 
     public static KgSearchSuggestionReq getInstance() {
-        if (instance == null) instance = new KgSearchSuggestionReq();
-        return instance;
+        return Holder.INSTANCE;
     }
 
     // 搜索建议 API (酷狗)

@@ -2,23 +2,24 @@ package net.doge.sdk.service.music.info.impl.musicurl;
 
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
-import net.doge.playback.AudioQuality;
 import net.doge.catalog.model.NetMusicInfo;
 import net.doge.infra.http.HttpRequest;
+import net.doge.playback.AudioQuality;
 import net.doge.util.core.json.JsonUtil;
 import org.jsoup.Jsoup;
 import org.jsoup.nodes.Document;
 import org.jsoup.select.Elements;
 
 public class LzMusicUrlReq {
-    private static LzMusicUrlReq instance;
+    private static final class Holder {
+        static final LzMusicUrlReq INSTANCE = new LzMusicUrlReq();
+    }
 
     private LzMusicUrlReq() {
     }
 
     public static LzMusicUrlReq getInstance() {
-        if (instance == null) instance = new LzMusicUrlReq();
-        return instance;
+        return Holder.INSTANCE;
     }
 
     // 歌曲 URL 获取 API (李志)

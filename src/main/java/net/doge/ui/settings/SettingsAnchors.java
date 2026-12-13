@@ -1,11 +1,11 @@
 package net.doge.ui.settings;
 
-import net.doge.ui.widget.base.SlidingUnderline;
 import net.doge.ui.widget.scrollpane.CustomScrollPane;
+import net.doge.ui.widget.toolbar.WrappingToolBar;
 
+import javax.swing.*;
 import java.awt.*;
 import java.util.function.BiConsumer;
-import javax.swing.*;
 
 // 锚点滚动、选中跟随和卡片强调共享同一套生命周期。
 final class SettingsAnchors {
@@ -23,15 +23,15 @@ final class SettingsAnchors {
     private long cardEmphasisStart;
 
     private final CustomScrollPane settingsScrollPane;
-    private final SlidingUnderline anchorUnderline;
+    private final WrappingToolBar anchorBar;
     private final Runnable validateLayout;
     private final BiConsumer<SettingsPage, Rectangle> onVisible;
     private SettingsPage currentPage;
 
-    SettingsAnchors(CustomScrollPane scroll, SlidingUnderline underline, Runnable validateLayout,
+    SettingsAnchors(CustomScrollPane scroll, WrappingToolBar anchorBar, Runnable validateLayout,
                     BiConsumer<SettingsPage, Rectangle> onVisible) {
         settingsScrollPane = scroll;
-        anchorUnderline = underline;
+        this.anchorBar = anchorBar;
         this.validateLayout = validateLayout;
         this.onVisible = onVisible;
         settingsScrollPane.getViewport().addChangeListener(e -> updateActiveAnchor());
@@ -155,7 +155,6 @@ final class SettingsAnchors {
 
     // 锚点文字状态独立过渡，底部指示线在组内移动
     private void selectAnchor(SettingsCard active) {
-        for (SettingsCard card : currentPage.cards) card.anchor.setSelected(card == active);
-        anchorUnderline.select(active == null ? null : active.anchor);
+        anchorBar.select(active == null ? null : active.anchor);
     }
 }

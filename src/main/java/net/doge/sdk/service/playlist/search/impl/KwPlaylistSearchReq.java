@@ -2,12 +2,12 @@ package net.doge.sdk.service.playlist.search.impl;
 
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
-import net.doge.sdk.common.concurrent.SdkTasks;
-import net.doge.catalog.source.NetResourceSource;
 import net.doge.catalog.model.NetPlaylistInfo;
 import net.doge.catalog.query.CommonResult;
-import net.doge.sdk.util.SdkUtil;
+import net.doge.catalog.source.NetResourceSource;
 import net.doge.infra.http.HttpRequest;
+import net.doge.sdk.common.concurrent.SdkTasks;
+import net.doge.sdk.util.SdkUtil;
 import net.doge.util.core.text.HtmlUtil;
 
 import java.awt.image.BufferedImage;
@@ -17,14 +17,15 @@ import java.util.List;
 import java.util.Map;
 
 public class KwPlaylistSearchReq {
-    private static KwPlaylistSearchReq instance;
+    private static final class Holder {
+        static final KwPlaylistSearchReq INSTANCE = new KwPlaylistSearchReq();
+    }
 
     private KwPlaylistSearchReq() {
     }
 
     public static KwPlaylistSearchReq getInstance() {
-        if (instance == null) instance = new KwPlaylistSearchReq();
-        return instance;
+        return Holder.INSTANCE;
     }
 
     // 关键词搜索歌单 API (酷我)
@@ -108,7 +109,7 @@ public class KwPlaylistSearchReq {
             playlistInfo.setCoverImgThumbUrl(coverImgThumbUrl);
             playlistInfo.setPlayCount(playCount);
             playlistInfo.setTrackCount(trackCount);
-            SdkTasks.loadImage(() -> {
+            SdkTasks.loadImage(playlistInfo, () -> {
                 BufferedImage coverImgThumb = SdkUtil.extractCover(coverImgThumbUrl);
                 playlistInfo.setCoverImgThumb(coverImgThumb);
             });

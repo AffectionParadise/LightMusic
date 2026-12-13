@@ -2,11 +2,11 @@ package net.doge.sdk.service.mv.rcmd.impl;
 
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
-import net.doge.sdk.common.concurrent.SdkTasks;
-import net.doge.catalog.source.NetResourceSource;
 import net.doge.catalog.model.NetMvInfo;
-import net.doge.sdk.common.SdkCommon;
 import net.doge.catalog.query.CommonResult;
+import net.doge.catalog.source.NetResourceSource;
+import net.doge.sdk.common.SdkCommon;
+import net.doge.sdk.common.concurrent.SdkTasks;
 import net.doge.sdk.util.SdkUtil;
 
 import java.awt.image.BufferedImage;
@@ -16,14 +16,15 @@ import java.util.Map;
 import java.util.TreeMap;
 
 public class QiRecommendMvReq {
-    private static QiRecommendMvReq instance;
+    private static final class Holder {
+        static final QiRecommendMvReq INSTANCE = new QiRecommendMvReq();
+    }
 
     private QiRecommendMvReq() {
     }
 
     public static QiRecommendMvReq getInstance() {
-        if (instance == null) instance = new QiRecommendMvReq();
-        return instance;
+        return Holder.INSTANCE;
     }
 
     // 推荐 MV API (千千)

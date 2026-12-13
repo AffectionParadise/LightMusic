@@ -1,14 +1,12 @@
 package net.doge.ui.widget.list.renderer.base;
 
-import net.doge.catalog.model.NetAlbumInfo;
-import net.doge.catalog.model.NetArtistInfo;
-import net.doge.catalog.model.NetMvInfo;
-import net.doge.catalog.model.NetRankInfo;
-import net.doge.catalog.model.NetSheetInfo;
-import net.doge.catalog.model.NetUserInfo;
-import net.doge.ui.typography.Fonts;
+import net.doge.catalog.model.*;
 import net.doge.catalog.model.base.NetResource;
-import net.doge.ui.widget.list.*;
+import net.doge.ui.catalog.CatalogText;
+import net.doge.ui.typography.Fonts;
+import net.doge.ui.widget.list.CustomList;
+import net.doge.ui.widget.list.ListAction;
+import net.doge.ui.widget.list.ListLayoutMetrics;
 
 import java.awt.*;
 import java.awt.image.BufferedImage;
@@ -26,15 +24,42 @@ public abstract class CoverListCellRenderer extends ListCellView {
 
     public static final class Card {
         final BufferedImage image;
-        final String placeholder, title, subtitle, detail, extra;
+        final String placeholder, title, plays;
+        private final String[] fields;
 
-        public Card(BufferedImage image, String placeholder, String title, String subtitle, String detail, String extra) {
+        public Card(BufferedImage image, String placeholder, String title, String... fields) {
+            this(image, placeholder, title, null, fields);
+        }
+
+        public Card(BufferedImage image, String placeholder, String title, Long playCount, String... fields) {
             this.image = image;
             this.placeholder = placeholder;
             this.title = title;
-            this.subtitle = subtitle;
-            this.detail = detail;
-            this.extra = extra;
+            this.plays = playCount == null ? "" : CatalogText.number(playCount);
+            this.fields = fields;
+        }
+
+        // 按实际字宽逐项装入当前行，跳过缺失字段，超长单项交由文本渲染器截断。
+        String[] rows(FontMetrics metrics, int width, int limit) {
+            String[] rows = new String[limit];
+            String separator = "  ·  ";
+            int gap = metrics.stringWidth(separator);
+            int index = 0, used = 0;
+            for (String field : fields) {
+                if (field == null || field.trim().isEmpty()) continue;
+                int size = metrics.stringWidth(field);
+                if (rows[index] != null && used + gap + size > width) {
+                    if (++index == limit) break;
+                }
+                if (rows[index] == null) {
+                    rows[index] = field;
+                    used = size;
+                } else {
+                    rows[index] += separator + field;
+                    used += gap + size;
+                }
+            }
+            return rows;
         }
     }
 
@@ -66,6 +91,13 @@ public abstract class CoverListCellRenderer extends ListCellView {
     }
 
     // 圆形头像的按钮沿对角线内收，点击、悬停和绘制共用同一组坐标。
+    // 获取当前封面在列表中的实际绘制区域，供进入详情时复用。
+    public Rectangle artworkBounds(CustomList<?> list, Rectangle cell) {
+        Rectangle art = artBounds(cell.width, metrics(list));
+        art.translate(cell.x, cell.y);
+        return art;
+    }
+
     private Rectangle control(Rectangle art, Object value, boolean open) {
         boolean round = value instanceof NetArtistInfo || value instanceof NetUserInfo;
         int size = Math.min(scale(32), Math.min(art.width, art.height / 2));
@@ -91,6 +123,7 @@ public abstract class CoverListCellRenderer extends ListCellView {
     protected void paintContent(Graphics2D g) {
         Card data = describe(item);
         if (data == null) return;
+        if (data.image == null) ArtworkQueue.prioritize(item);
         ListLayoutMetrics type = metrics(owner);
         boolean horizontal = type == ListLayoutMetrics.RANK || type == ListLayoutMetrics.SHEET;
         boolean round = item instanceof NetArtistInfo || item instanceof NetUserInfo;
@@ -107,9 +140,10 @@ public abstract class CoverListCellRenderer extends ListCellView {
         int y = horizontal ? scale(27) : art.y + art.height + scale(18);
         int align = round ? CENTER : LEFT;
         line(g, data.title, x, y, w, Fonts.NAVIGATION, textColor, 1, align);
-        line(g, data.subtitle, x, y + scale(22), w, Fonts.NORMAL_TINY, textColor, .78f, align);
-        line(g, data.detail, x, y + scale(42), w, Fonts.NORMAL_TINY, textColor, .62f, align);
-        if (horizontal) text(g, data.extra, x, y + scale(63), w, Fonts.NORMAL_TINY, .68f);
+        String[] rows = data.rows(g.getFontMetrics(Fonts.NORMAL_TINY), w, horizontal ? 3 : 2);
+        for (int i = 0; i < rows.length && rows[i] != null; i++)
+            line(g, rows[i], x, y + scale(22 + 20 * i), w, Fonts.NORMAL_TINY, textColor, i == 0 ? .78f : .64f, align);
+        if (!data.plays.isEmpty()) paintPlays(g, art, data.plays);
         if (hover > 0) {
             if (owner.supports(ListAction.PLAY))
                 overlay(g, control(art, item, true), item instanceof NetMvInfo || primary(owner, item) == ListAction.PLAY_ALL ? "player.play" : "action.open");
@@ -117,6 +151,22 @@ public abstract class CoverListCellRenderer extends ListCellView {
                 overlay(g, control(art, item, false), favorite.test((NetResource) item) ? "action.favorited" : "action.favorite");
         }
         decorate(g, art);
+    }
+
+    // 左上角的播放量避开底部播放按钮，小封面悬停时为右上角收藏按钮让位。
+    private void paintPlays(Graphics2D g, Rectangle art, String plays) {
+        Font font = Fonts.NORMAL_TINY.deriveFont(Font.BOLD, (float) scale(11));
+        int pad = scale(6), size = scale(12), gap = scale(3), height = scale(21);
+        int width = Math.min(art.width - 2 * pad, 2 * pad + size + gap + g.getFontMetrics(font).stringWidth(plays));
+        if (width < 2 * pad + size + gap + scale(7) || art.height < height + 2 * pad) return;
+        int x = art.x + pad, y = art.y + pad;
+        float alpha = owner.supports(ListAction.FAVORITE) && x + width > control(art, item, false).x ? 1f - hover : 1f;
+        if (alpha <= 0) return;
+        ink(g, Color.BLACK, .62f * alpha);
+        g.fillRoundRect(x, y, width, height, height, height);
+        icon(g, "player.play", 12, x + pad + size / 2, y + height / 2, alpha, Color.WHITE);
+        line(g, plays, x + pad + size + gap, y + height / 2, width - 2 * pad - size - gap,
+                font, Color.WHITE, alpha, LEFT);
     }
 
     protected void decorate(Graphics2D g, Rectangle art) {

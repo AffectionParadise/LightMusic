@@ -1,16 +1,7 @@
 package net.doge.sdk.service;
 
 import net.doge.catalog.detail.ResourceDetails;
-import net.doge.catalog.model.NetAlbumInfo;
-import net.doge.catalog.model.NetArtistInfo;
-import net.doge.catalog.model.NetCommentInfo;
-import net.doge.catalog.model.NetMusicInfo;
-import net.doge.catalog.model.NetMvInfo;
-import net.doge.catalog.model.NetPlaylistInfo;
-import net.doge.catalog.model.NetRadioInfo;
-import net.doge.catalog.model.NetRankInfo;
-import net.doge.catalog.model.NetSheetInfo;
-import net.doge.catalog.model.NetUserInfo;
+import net.doge.catalog.model.*;
 import net.doge.catalog.model.base.NetResource;
 import net.doge.catalog.query.CommonResult;
 import net.doge.sdk.service.album.info.AlbumInfoReq;
@@ -141,6 +132,11 @@ public final class SdkResourceDetails implements ResourceDetails {
     @Override
     public void fillMvInfo(NetMvInfo mvInfo, boolean forDownload) {
         MvInfoReq.getInstance().fillMvInfo(mvInfo, forDownload);
+    }
+
+    @Override
+    public void fillMvInfo(NetMvInfo mvInfo, net.doge.catalog.source.MediaRequest request) {
+        MvInfoReq.getInstance().fillMvInfo(mvInfo, request);
     }
 
     @Override

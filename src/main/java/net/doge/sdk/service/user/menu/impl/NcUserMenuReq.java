@@ -2,17 +2,17 @@ package net.doge.sdk.service.user.menu.impl;
 
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
-import net.doge.sdk.common.concurrent.SdkTasks;
 import net.doge.catalog.model.NetPlaylistInfo;
 import net.doge.catalog.model.NetRadioInfo;
 import net.doge.catalog.model.NetUserInfo;
-import net.doge.sdk.common.SdkCommon;
 import net.doge.catalog.query.CommonResult;
+import net.doge.infra.http.constant.Method;
+import net.doge.sdk.common.SdkCommon;
+import net.doge.sdk.common.concurrent.SdkTasks;
 import net.doge.sdk.provider.nc.NcReqOptEnum;
 import net.doge.sdk.provider.nc.NcReqOptsBuilder;
 import net.doge.sdk.util.SdkUtil;
 import net.doge.util.core.StringUtil;
-import net.doge.infra.http.constant.Method;
 import net.doge.util.core.json.JsonUtil;
 
 import java.awt.image.BufferedImage;
@@ -21,14 +21,15 @@ import java.util.List;
 import java.util.Map;
 
 public class NcUserMenuReq {
-    private static NcUserMenuReq instance;
+    private static final class Holder {
+        static final NcUserMenuReq INSTANCE = new NcUserMenuReq();
+    }
 
     private NcUserMenuReq() {
     }
 
     public static NcUserMenuReq getInstance() {
-        if (instance == null) instance = new NcUserMenuReq();
-        return instance;
+        return Holder.INSTANCE;
     }
 
     // 用户歌单 API (网易云)
@@ -77,7 +78,7 @@ public class NcUserMenuReq {
             playlistInfo.setCoverImgThumbUrl(coverImgThumbUrl);
             playlistInfo.setPlayCount(playCount);
             playlistInfo.setTrackCount(trackCount);
-            SdkTasks.loadImage(() -> {
+            SdkTasks.loadImage(playlistInfo, () -> {
                 BufferedImage coverImgThumb = SdkUtil.extractCover(coverImgThumbUrl);
                 playlistInfo.setCoverImgThumb(coverImgThumb);
             });
@@ -129,7 +130,7 @@ public class NcUserMenuReq {
             radioInfo.setTrackCount(trackCount);
             radioInfo.setCategory(category);
 //                radioInfo.setCreateTime(createTime);
-            SdkTasks.loadImage(() -> {
+            SdkTasks.loadImage(radioInfo, () -> {
                 BufferedImage coverImgThumb = SdkUtil.extractCover(coverImgThumbUrl);
                 radioInfo.setCoverImgThumb(coverImgThumb);
             });
@@ -180,7 +181,7 @@ public class NcUserMenuReq {
                 userInfo.setFollow(follow);
                 userInfo.setFan(fan);
                 userInfo.setPlaylistCount(playlistCount);
-                SdkTasks.loadImage(() -> {
+                SdkTasks.loadImage(userInfo, () -> {
                     BufferedImage avatarThumb = SdkUtil.extractCover(avatarThumbUrl);
                     userInfo.setAvatarThumb(avatarThumb);
                 });
@@ -230,7 +231,7 @@ public class NcUserMenuReq {
                 userInfo.setFollow(follow);
                 userInfo.setFan(fan);
                 userInfo.setPlaylistCount(playlistCount);
-                SdkTasks.loadImage(() -> {
+                SdkTasks.loadImage(userInfo, () -> {
                     BufferedImage avatarThumb = SdkUtil.extractCover(avatarThumbUrl);
                     userInfo.setAvatarThumb(avatarThumb);
                 });

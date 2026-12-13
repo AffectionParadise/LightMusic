@@ -2,17 +2,17 @@ package net.doge.sdk.service.artist.rcmd.impl;
 
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
-import net.doge.sdk.common.concurrent.SdkTasks;
+import net.doge.catalog.model.NetArtistInfo;
+import net.doge.catalog.query.CommonResult;
 import net.doge.catalog.source.NetResourceSource;
 import net.doge.catalog.tag.TagModule;
-import net.doge.catalog.tag.Tags;
 import net.doge.catalog.tag.TagTable;
-import net.doge.catalog.model.NetArtistInfo;
+import net.doge.catalog.tag.Tags;
+import net.doge.infra.http.HttpResponse;
 import net.doge.sdk.common.SdkCommon;
-import net.doge.catalog.query.CommonResult;
+import net.doge.sdk.common.concurrent.SdkTasks;
 import net.doge.sdk.util.SdkUtil;
 import net.doge.util.core.StringUtil;
-import net.doge.infra.http.HttpResponse;
 import net.doge.util.core.json.JsonUtil;
 
 import java.awt.image.BufferedImage;
@@ -22,14 +22,15 @@ import java.util.Map;
 import java.util.TreeMap;
 
 public class QiArtistListReq {
-    private static QiArtistListReq instance;
+    private static final class Holder {
+        static final QiArtistListReq INSTANCE = new QiArtistListReq();
+    }
 
     private QiArtistListReq() {
     }
 
     public static QiArtistListReq getInstance() {
-        if (instance == null) instance = new QiArtistListReq();
-        return instance;
+        return Holder.INSTANCE;
     }
 
     // 推荐歌手 API (千千)

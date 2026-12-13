@@ -2,15 +2,15 @@ package net.doge.sdk.service.user.menu.impl;
 
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
-import net.doge.sdk.common.concurrent.SdkTasks;
-import net.doge.catalog.source.NetResourceSource;
 import net.doge.catalog.model.NetPlaylistInfo;
 import net.doge.catalog.model.NetRadioInfo;
 import net.doge.catalog.model.NetUserInfo;
 import net.doge.catalog.query.CommonResult;
-import net.doge.sdk.common.concurrent.MultiCommonResultCallableExecutor;
-import net.doge.sdk.util.SdkUtil;
+import net.doge.catalog.source.NetResourceSource;
 import net.doge.infra.http.HttpRequest;
+import net.doge.sdk.common.concurrent.MultiCommonResultCallableExecutor;
+import net.doge.sdk.common.concurrent.SdkTasks;
+import net.doge.sdk.util.SdkUtil;
 import net.doge.util.core.json.JsonUtil;
 
 import java.awt.image.BufferedImage;
@@ -21,14 +21,15 @@ import java.util.Map;
 import java.util.concurrent.Callable;
 
 public class MeUserMenuReq {
-    private static MeUserMenuReq instance;
+    private static final class Holder {
+        static final MeUserMenuReq INSTANCE = new MeUserMenuReq();
+    }
 
     private MeUserMenuReq() {
     }
 
     public static MeUserMenuReq getInstance() {
-        if (instance == null) instance = new MeUserMenuReq();
-        return instance;
+        return Holder.INSTANCE;
     }
 
     // 用户创建音单 API (猫耳)
@@ -85,7 +86,7 @@ public class MeUserMenuReq {
                     playlistInfo.setCreator(creator);
                     playlistInfo.setCoverImgThumbUrl(coverImgThumbUrl);
                     playlistInfo.setTrackCount(trackCount);
-                    SdkTasks.loadImage(() -> {
+                    SdkTasks.loadImage(playlistInfo, () -> {
                         BufferedImage coverImgThumb = SdkUtil.extractCover(coverImgThumbUrl);
                         playlistInfo.setCoverImgThumb(coverImgThumb);
                     });
@@ -130,7 +131,7 @@ public class MeUserMenuReq {
                     playlistInfo.setCreator(creator);
                     playlistInfo.setCoverImgThumbUrl(coverImgThumbUrl);
                     playlistInfo.setTrackCount(trackCount);
-                    SdkTasks.loadImage(() -> {
+                    SdkTasks.loadImage(playlistInfo, () -> {
                         BufferedImage coverImgThumb = SdkUtil.extractCover(coverImgThumbUrl);
                         playlistInfo.setCoverImgThumb(coverImgThumb);
                     });
@@ -190,7 +191,7 @@ public class MeUserMenuReq {
                 radioInfo.setCoverImgThumbUrl(coverImgThumbUrl);
                 radioInfo.setPlayCount(playCount);
 //                    radioInfo.setCategory(category);
-                SdkTasks.loadImage(() -> {
+                SdkTasks.loadImage(radioInfo, () -> {
                     BufferedImage coverImgThumb = SdkUtil.extractCover(coverImgThumbUrl);
                     radioInfo.setCoverImgThumb(coverImgThumb);
                 });
@@ -230,7 +231,7 @@ public class MeUserMenuReq {
                     radioInfo.setName(radioName);
                     radioInfo.setCoverImgThumbUrl(coverImgThumbUrl);
 //                    radioInfo.setCategory(category);
-                    SdkTasks.loadImage(() -> {
+                    SdkTasks.loadImage(radioInfo, () -> {
                         BufferedImage coverImgThumb = SdkUtil.extractCover(coverImgThumbUrl);
                         radioInfo.setCoverImgThumb(coverImgThumb);
                     });
@@ -290,7 +291,7 @@ public class MeUserMenuReq {
             userInfo.setProgramCount(programCount);
 //                userInfo.setSign(sign);
 
-            SdkTasks.loadImage(() -> {
+            SdkTasks.loadImage(userInfo, () -> {
                 BufferedImage avatarThumb = SdkUtil.extractCover(avatarThumbUrl);
                 userInfo.setAvatarThumb(avatarThumb);
             });
@@ -344,7 +345,7 @@ public class MeUserMenuReq {
             userInfo.setProgramCount(programCount);
 //                userInfo.setSign(sign);
 
-            SdkTasks.loadImage(() -> {
+            SdkTasks.loadImage(userInfo, () -> {
                 BufferedImage avatarThumb = SdkUtil.extractCover(avatarThumbUrl);
                 userInfo.setAvatarThumb(avatarThumb);
             });

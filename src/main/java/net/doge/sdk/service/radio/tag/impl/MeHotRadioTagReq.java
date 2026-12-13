@@ -8,14 +8,15 @@ import net.doge.infra.http.HttpRequest;
 import net.doge.util.core.json.JsonUtil;
 
 public class MeHotRadioTagReq {
-    private static MeHotRadioTagReq instance;
+    private static final class Holder {
+        static final MeHotRadioTagReq INSTANCE = new MeHotRadioTagReq();
+    }
 
     private MeHotRadioTagReq() {
     }
 
     public static MeHotRadioTagReq getInstance() {
-        if (instance == null) instance = new MeHotRadioTagReq();
-        return instance;
+        return Holder.INSTANCE;
     }
 
     // 广播剧标签 API (猫耳)

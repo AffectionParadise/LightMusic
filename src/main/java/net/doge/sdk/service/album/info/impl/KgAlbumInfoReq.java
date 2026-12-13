@@ -22,14 +22,15 @@ import java.util.List;
 import java.util.Map;
 
 public class KgAlbumInfoReq {
-    private static KgAlbumInfoReq instance;
+    private static final class Holder {
+        static final KgAlbumInfoReq INSTANCE = new KgAlbumInfoReq();
+    }
 
     private KgAlbumInfoReq() {
     }
 
     public static KgAlbumInfoReq getInstance() {
-        if (instance == null) instance = new KgAlbumInfoReq();
-        return instance;
+        return Holder.INSTANCE;
     }
 
     // 专辑信息 API (酷狗)

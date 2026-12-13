@@ -1,22 +1,23 @@
 package net.doge.sdk.service.playlist.info;
 
-import net.doge.sdk.common.concurrent.SdkTasks;
-import net.doge.catalog.source.NetResourceSource;
 import net.doge.catalog.model.NetMusicInfo;
 import net.doge.catalog.model.NetPlaylistInfo;
 import net.doge.catalog.query.CommonResult;
+import net.doge.catalog.source.NetResourceSource;
+import net.doge.sdk.common.concurrent.SdkTasks;
 import net.doge.sdk.service.playlist.info.impl.*;
 import net.doge.sdk.util.SdkUtil;
 
 public class PlaylistInfoReq {
-    private static PlaylistInfoReq instance;
+    private static final class Holder {
+        static final PlaylistInfoReq INSTANCE = new PlaylistInfoReq();
+    }
 
     private PlaylistInfoReq() {
     }
 
     public static PlaylistInfoReq getInstance() {
-        if (instance == null) instance = new PlaylistInfoReq();
-        return instance;
+        return Holder.INSTANCE;
     }
 
     /**

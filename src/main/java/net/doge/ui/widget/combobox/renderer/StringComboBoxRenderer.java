@@ -1,5 +1,6 @@
 package net.doge.ui.widget.combobox.renderer;
 
+import net.doge.ui.theme.ThemeManager;
 import net.doge.ui.widget.combobox.CustomComboBox;
 import net.doge.ui.widget.combobox.renderer.base.CustomComboBoxRenderer;
 import net.doge.ui.widget.label.CustomLabel;
@@ -38,13 +39,13 @@ public class StringComboBoxRenderer extends CustomComboBoxRenderer {
 
     @Override
     public Component getListCellRendererComponent(JList<?> list, Object value, int index, boolean isSelected, boolean cellHasFocus) {
-        CustomLabel label = getLabel(index);
+        CustomLabel label = getLabel(list, index, isSelected);
         String text = (String) value;
 
-        label.setDrawBg(isSelected);
         label.setText(text);
         // combobox 当前值 index < 0
-        label.setOpacity(!opacitySensitive || indicesSupported.contains(index) || index < 0 ? 1f : 0.5f);
+        if (opacitySensitive && index >= 0 && !indicesSupported.contains(index))
+            label.setForeground(ThemeManager.colors().disabled);
 
         return label;
     }

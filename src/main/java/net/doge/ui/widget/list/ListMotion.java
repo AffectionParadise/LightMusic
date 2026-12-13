@@ -11,7 +11,7 @@ final class ListMotion {
     private final CustomList<?> list;
     private final Map<Integer, Fade> hover = new HashMap<>(), selection = new HashMap<>();
     private final Map<Integer, Fade> focus = new HashMap<>(), toggles = new HashMap<>();
-    private final Timer timer = new Timer(16, e -> tick());
+    private final Timer timer = new Timer(10, e -> tick());
     private int hot = -1, lead = -1;
     private Point pointer;
 
@@ -33,6 +33,7 @@ final class ListMotion {
 
     void selectionChanged(int first, int last) {
         if (!SwingUtilities.isEventDispatchThread()) return;
+        if (first < 0 || last < first) return;
         int previous = lead;
         lead = list.getLeadSelectionIndex();
         if (!list.isShowing()) return;
@@ -43,6 +44,13 @@ final class ListMotion {
         }
         int start = Math.max(first, list.getFirstVisibleIndex());
         int end = Math.min(last, list.getLastVisibleIndex());
+        if (end < start && list.getModel().getSize() > 0) {
+            // 网格末行留白时 Swing 可能无法返回可见末项，仍处理视口内的选区。
+            Rectangle visible = list.getVisibleRect();
+            if (visible.isEmpty()) return;
+            int bottom = list.locationToIndex(new Point(visible.x + visible.width - 1, visible.y + visible.height - 1));
+            end = Math.min(last, bottom);
+        }
         for (int i = start; i <= end; i++) {
             boolean on = list.isSelectedIndex(i);
             if (on != list.wasSelected(i)) fade(selection, i, on);
@@ -60,7 +68,8 @@ final class ListMotion {
         // 松开鼠标时的汇总事件不能重启动画，快速反选从当前帧接续。
         if (old != null && old.target == (on ? 1f : 0f)) return;
         float from = old == null ? on ? 0 : 1 : old.value();
-        map.put(i, new Fade(from, on, on && map == hover ? 140 : 180));
+        int duration = map == selection || map == focus ? (on ? 235 : 255) : on ? 140 : 180;
+        map.put(i, new Fade(from, on, duration));
         if (!timer.isRunning()) timer.start();
     }
 
@@ -149,7 +158,8 @@ final class ListMotion {
 
         float value() {
             float t = Math.min(1, (System.nanoTime() - start) / (float) duration);
-            return target + (from - target) * (1 - t) * (1 - t);
+            // 两端速度归零，选中和落选都保留可见的中间帧。
+            return from + (target - from) * t * t * (3 - 2 * t);
         }
     }
 }

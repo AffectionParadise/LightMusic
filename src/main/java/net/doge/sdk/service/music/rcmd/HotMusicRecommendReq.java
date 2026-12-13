@@ -1,21 +1,22 @@
 package net.doge.sdk.service.music.rcmd;
 
-import net.doge.catalog.tag.TagTable;
-import net.doge.catalog.source.NetResourceSource;
 import net.doge.catalog.model.NetMusicInfo;
 import net.doge.catalog.query.CommonResult;
+import net.doge.catalog.source.NetResourceSource;
+import net.doge.catalog.tag.TagTable;
 import net.doge.sdk.common.concurrent.MultiCommonResultCallableExecutor;
 import net.doge.sdk.service.music.rcmd.impl.hotmusic.*;
 
 public class HotMusicRecommendReq {
-    private static HotMusicRecommendReq instance;
+    private static final class Holder {
+        static final HotMusicRecommendReq INSTANCE = new HotMusicRecommendReq();
+    }
 
     private HotMusicRecommendReq() {
     }
 
     public static HotMusicRecommendReq getInstance() {
-        if (instance == null) instance = new HotMusicRecommendReq();
-        return instance;
+        return Holder.INSTANCE;
     }
 
     /**

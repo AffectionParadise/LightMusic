@@ -2,8 +2,8 @@ package net.doge.ui.settings;
 
 import net.doge.i18n.I18n;
 import net.doge.platform.KeyUtil;
-import net.doge.ui.shell.ShortcutBindings.Action;
 import net.doge.ui.shell.ShortcutBindings;
+import net.doge.ui.shell.ShortcutBindings.Action;
 import net.doge.ui.widget.box.CustomBox;
 import net.doge.ui.widget.checkbox.CustomCheckBox;
 import net.doge.ui.widget.label.CustomLabel;
@@ -20,15 +20,15 @@ import java.util.List;
 
 // 每个输入框保存独立草稿。关闭时丢弃修改，应用时一次写回快捷键配置。
 final class ShortcutSettings {
-    private final CustomCheckBox enabled = new CustomCheckBox(I18n.getText("key"));
+    private final CustomCheckBox enabled = new CustomCheckBox(I18n.getText("shortcut.title"));
     private final List<Binding> bindings = new ArrayList<>();
     private final List<Integer> pressed = new ArrayList<>();
 
     void build(SettingDialog form, SettingsPage page, ShortcutBindings shortcuts) {
         enabled.setSelected(shortcuts.isEnabled());
-        form.addSettingRow(form.addCard(page, "settingsShortcutGeneral").rows, new CustomPanel(), enabled);
-        CustomBox playback = form.addCard(page, "settingsPlaybackControls").rows;
-        CustomBox video = form.addCard(page, "settingsVideoShortcuts").rows;
+        form.addSettingRow(form.addCard(page, "settings.shortcutGeneral").rows, new CustomPanel(), enabled);
+        CustomBox playback = form.addCard(page, "settings.playbackControls").rows;
+        CustomBox video = form.addCard(page, "settings.videoShortcuts").rows;
         for (Action action : Action.values()) {
             Binding binding = new Binding(action, shortcuts.keys(action));
             bind(form, action == Action.VIDEO_FULLSCREEN ? video : playback, binding);

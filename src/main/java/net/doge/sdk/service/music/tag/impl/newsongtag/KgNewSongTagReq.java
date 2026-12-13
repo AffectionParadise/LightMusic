@@ -13,14 +13,15 @@ import java.util.Map;
 import java.util.TreeMap;
 
 public class KgNewSongTagReq {
-    private static KgNewSongTagReq instance;
+    private static final class Holder {
+        static final KgNewSongTagReq INSTANCE = new KgNewSongTagReq();
+    }
 
     private KgNewSongTagReq() {
     }
 
     public static KgNewSongTagReq getInstance() {
-        if (instance == null) instance = new KgNewSongTagReq();
-        return instance;
+        return Holder.INSTANCE;
     }
 
     // 风格标签 API (酷狗)

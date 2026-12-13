@@ -2,18 +2,18 @@ package net.doge.sdk.service.radio.rcmd.impl.hotradio;
 
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
-import net.doge.sdk.common.concurrent.SdkTasks;
-import net.doge.catalog.tag.TagModule;
-import net.doge.catalog.tag.Tags;
-import net.doge.catalog.tag.TagTable;
 import net.doge.catalog.model.NetRadioInfo;
-import net.doge.sdk.common.SdkCommon;
 import net.doge.catalog.query.CommonResult;
+import net.doge.catalog.tag.TagModule;
+import net.doge.catalog.tag.TagTable;
+import net.doge.catalog.tag.Tags;
+import net.doge.infra.http.constant.Method;
+import net.doge.sdk.common.SdkCommon;
+import net.doge.sdk.common.concurrent.SdkTasks;
 import net.doge.sdk.provider.nc.NcReqOptEnum;
 import net.doge.sdk.provider.nc.NcReqOptsBuilder;
 import net.doge.sdk.util.SdkUtil;
 import net.doge.util.core.StringUtil;
-import net.doge.infra.http.constant.Method;
 
 import java.awt.image.BufferedImage;
 import java.util.ArrayList;
@@ -21,14 +21,15 @@ import java.util.List;
 import java.util.Map;
 
 public class NcHotRadioReq {
-    private static NcHotRadioReq instance;
+    private static final class Holder {
+        static final NcHotRadioReq INSTANCE = new NcHotRadioReq();
+    }
 
     private NcHotRadioReq() {
     }
 
     public static NcHotRadioReq getInstance() {
-        if (instance == null) instance = new NcHotRadioReq();
-        return instance;
+        return Holder.INSTANCE;
     }
 
     //    // 个性电台推荐 API (网易云)

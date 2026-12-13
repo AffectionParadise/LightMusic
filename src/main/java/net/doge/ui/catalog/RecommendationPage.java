@@ -161,7 +161,7 @@ public final class RecommendationPage {
                                               BiConsumer<Integer, CommonResult<? extends T>> show) {
         int source = sources.getSelectedIndex();
         String name = (String) tags.getSelectedItem();
-        boolean needsTags = section.tags != null && !section.tags.ready();
+        boolean needsTags = section.tags != null && section.tags.needsRefresh();
         pendingPage = page;
         requests.submitRelated(() -> {
             if (needsTags) section.initialize.accept(service);

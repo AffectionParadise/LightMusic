@@ -12,14 +12,15 @@ import net.doge.util.core.RegexUtil;
 import java.util.Map;
 
 public class KgNewAlbumTagReq {
-    private static KgNewAlbumTagReq instance;
+    private static final class Holder {
+        static final KgNewAlbumTagReq INSTANCE = new KgNewAlbumTagReq();
+    }
 
     private KgNewAlbumTagReq() {
     }
 
     public static KgNewAlbumTagReq getInstance() {
-        if (instance == null) instance = new KgNewAlbumTagReq();
-        return instance;
+        return Holder.INSTANCE;
     }
 
     // 编辑精选标签 API (酷狗)

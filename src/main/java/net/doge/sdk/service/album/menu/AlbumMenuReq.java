@@ -1,20 +1,21 @@
 package net.doge.sdk.service.album.menu;
 
-import net.doge.catalog.source.NetResourceSource;
 import net.doge.catalog.model.NetAlbumInfo;
 import net.doge.catalog.query.CommonResult;
+import net.doge.catalog.source.NetResourceSource;
 import net.doge.sdk.service.album.menu.impl.DbAlbumMenuReq;
 import net.doge.sdk.service.album.menu.impl.DtAlbumMenuReq;
 
 public class AlbumMenuReq {
-    private static AlbumMenuReq instance;
+    private static final class Holder {
+        static final AlbumMenuReq INSTANCE = new AlbumMenuReq();
+    }
 
     private AlbumMenuReq() {
     }
 
     public static AlbumMenuReq getInstance() {
-        if (instance == null) instance = new AlbumMenuReq();
-        return instance;
+        return Holder.INSTANCE;
     }
 
     /**

@@ -1,15 +1,17 @@
 package net.doge.ui.library;
 
-import net.doge.i18n.I18n;
-import net.doge.ui.theme.ThemeManager;
-import net.doge.ui.shell.PersonalMusicTabIndex;
-import net.doge.ui.theme.Theme;
-import net.doge.library.model.AudioFile;
-import net.doge.library.model.LocalPlaylist;
 import net.doge.catalog.model.NetMusicInfo;
 import net.doge.catalog.model.base.MusicResource;
-import net.doge.ui.shell.MainFrame;
+import net.doge.i18n.I18n;
+import net.doge.infra.image.ScaleUtil;
+import net.doge.library.model.AudioFile;
+import net.doge.library.model.LocalPlaylist;
+import net.doge.ui.core.SwingUtil;
 import net.doge.ui.core.dimension.HDDimension;
+import net.doge.ui.shell.MainFrame;
+import net.doge.ui.shell.PersonalMusicTabIndex;
+import net.doge.ui.theme.Theme;
+import net.doge.ui.theme.ThemeManager;
 import net.doge.ui.widget.border.HDEmptyBorder;
 import net.doge.ui.widget.box.CustomBox;
 import net.doge.ui.widget.button.DialogButton;
@@ -17,18 +19,15 @@ import net.doge.ui.widget.dialog.base.AbstractTitledDialog;
 import net.doge.ui.widget.label.CustomLabel;
 import net.doge.ui.widget.list.CustomList;
 import net.doge.ui.widget.list.ListAction;
-import net.doge.ui.widget.textfield.CustomTextField;
-
-import javax.swing.event.DocumentEvent;
-import javax.swing.event.DocumentListener;
 import net.doge.ui.widget.list.entity.ChoosableListItem;
 import net.doge.ui.widget.panel.CustomPanel;
 import net.doge.ui.widget.scrollpane.CustomScrollPane;
+import net.doge.ui.widget.textfield.CustomTextField;
 import net.doge.util.core.collection.ListUtil;
-import net.doge.infra.image.ScaleUtil;
-import net.doge.ui.core.SwingUtil;
 
 import javax.swing.*;
+import javax.swing.event.DocumentEvent;
+import javax.swing.event.DocumentListener;
 import java.awt.*;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
@@ -42,8 +41,8 @@ import java.util.List;
 public class AddToFavoritesDialog extends AbstractTitledDialog<MainFrame> {
     private final int WIDTH = ScaleUtil.scale(600);
     private final int HEIGHT = ScaleUtil.scale(500);
-    private final String TIP_MSG = I18n.getText("addToFavoritesTip");
-    private final String MULTI_TIP_MSG = I18n.getText("addMultiToFavoritesTip");
+    private final String TIP_MSG = I18n.getText("favorites.addOne");
+    private final String MULTI_TIP_MSG = I18n.getText("favorites.addMultiple");
 
     private final CustomPanel centerPanel = new CustomPanel();
     private final CustomPanel bottomPanel = new CustomPanel();
@@ -72,16 +71,16 @@ public class AddToFavoritesDialog extends AbstractTitledDialog<MainFrame> {
     }
 
     public AddToFavoritesDialog(MainFrame f, List<MusicResource> resources) {
-        super(f, I18n.getText("addToFavoritesTitle"));
+        super(f, I18n.getText("favorites.title"));
         this.playlists = f.collectionPlaylists;
         this.resources = resources;
         firstResource = resources.get(0);
 
         Color textColor = ThemeManager.target().text;
-        newButton = new DialogButton(I18n.getText("dialogNew"), textColor);
-        allSelectButton = new DialogButton(I18n.getText("dialogAll"), textColor);
-        nonSelectButton = new DialogButton(I18n.getText("dialogInvert"), textColor);
-        addButton = new DialogButton(I18n.getText("dialogAdd"), textColor);
+        newButton = new DialogButton(I18n.getText("action.new"), textColor);
+        allSelectButton = new DialogButton(I18n.getText("action.all"), textColor);
+        nonSelectButton = new DialogButton(I18n.getText("action.invert"), textColor);
+        addButton = new DialogButton(I18n.getText("action.add"), textColor);
     }
 
     public void showDialog() {
@@ -128,7 +127,7 @@ public class AddToFavoritesDialog extends AbstractTitledDialog<MainFrame> {
         else tipLabel.setText(String.format(MULTI_TIP_MSG, name, size));
         CustomPanel top = new CustomPanel(new BorderLayout());
         top.add(tipLabel, BorderLayout.NORTH);
-        search.setHintText(I18n.getText("listSearchFavorites"));
+        search.setHintText(I18n.getText("list.searchFavorites"));
         search.addDocumentListener(new DocumentListener() {
             public void insertUpdate(DocumentEvent e) {
                 filterPlaylists();
@@ -260,7 +259,7 @@ public class AddToFavoritesDialog extends AbstractTitledDialog<MainFrame> {
     private void updateSelectionCount() {
         int count = 0;
         for (int i = 0; i < localPlaylistListModel.size(); i++) if (localPlaylistListModel.get(i).isSelected()) count++;
-        addButton.setText(I18n.getText("dialogAdd") + " (" + count + ")");
+        addButton.setText(I18n.getText("action.add") + " (" + count + ")");
     }
 
     // 复选

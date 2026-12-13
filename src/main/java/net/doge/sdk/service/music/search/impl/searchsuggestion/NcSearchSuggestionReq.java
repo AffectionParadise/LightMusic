@@ -2,10 +2,10 @@ package net.doge.sdk.service.music.search.impl.searchsuggestion;
 
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
+import net.doge.infra.http.constant.Method;
 import net.doge.sdk.common.SdkCommon;
 import net.doge.sdk.provider.nc.NcReqOptEnum;
 import net.doge.sdk.provider.nc.NcReqOptsBuilder;
-import net.doge.infra.http.constant.Method;
 import net.doge.util.core.json.JsonUtil;
 
 import java.util.ArrayList;
@@ -13,14 +13,15 @@ import java.util.List;
 import java.util.Map;
 
 public class NcSearchSuggestionReq {
-    private static NcSearchSuggestionReq instance;
+    private static final class Holder {
+        static final NcSearchSuggestionReq INSTANCE = new NcSearchSuggestionReq();
+    }
 
     private NcSearchSuggestionReq() {
     }
 
     public static NcSearchSuggestionReq getInstance() {
-        if (instance == null) instance = new NcSearchSuggestionReq();
-        return instance;
+        return Holder.INSTANCE;
     }
 
     // 搜索建议(简单) API (网易云)

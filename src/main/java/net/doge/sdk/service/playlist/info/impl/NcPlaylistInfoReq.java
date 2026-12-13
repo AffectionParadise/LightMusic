@@ -2,17 +2,17 @@ package net.doge.sdk.service.playlist.info.impl;
 
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
-import net.doge.sdk.common.concurrent.SdkTasks;
-import net.doge.playback.AudioQuality;
 import net.doge.catalog.model.NetMusicInfo;
 import net.doge.catalog.model.NetPlaylistInfo;
-import net.doge.sdk.common.SdkCommon;
 import net.doge.catalog.query.CommonResult;
+import net.doge.infra.http.constant.Method;
+import net.doge.playback.AudioQuality;
+import net.doge.sdk.common.SdkCommon;
+import net.doge.sdk.common.concurrent.SdkTasks;
 import net.doge.sdk.provider.nc.NcReqOptEnum;
 import net.doge.sdk.provider.nc.NcReqOptsBuilder;
 import net.doge.sdk.util.SdkUtil;
 import net.doge.util.core.StringUtil;
-import net.doge.infra.http.constant.Method;
 import net.doge.util.core.json.JsonUtil;
 
 import java.awt.image.BufferedImage;
@@ -22,14 +22,15 @@ import java.util.Map;
 import java.util.StringJoiner;
 
 public class NcPlaylistInfoReq {
-    private static NcPlaylistInfoReq instance;
+    private static final class Holder {
+        static final NcPlaylistInfoReq INSTANCE = new NcPlaylistInfoReq();
+    }
 
     private NcPlaylistInfoReq() {
     }
 
     public static NcPlaylistInfoReq getInstance() {
-        if (instance == null) instance = new NcPlaylistInfoReq();
-        return instance;
+        return Holder.INSTANCE;
     }
 
     // 歌单信息 API (网易云)
@@ -155,6 +156,7 @@ public class NcPlaylistInfoReq {
             musicInfo.setArtistId(artistId);
             musicInfo.setAlbumName(albumName);
             musicInfo.setAlbumId(albumId);
+            musicInfo.setAlbumThumbUrl(albumJson.getString("picUrl"));
             musicInfo.setDuration(duration);
             musicInfo.setMvId(mvId);
             musicInfo.setQualityType(qualityType);

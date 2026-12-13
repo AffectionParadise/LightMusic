@@ -2,12 +2,12 @@ package net.doge.sdk.service.radio.rcmd.impl.newradio;
 
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
-import net.doge.sdk.common.concurrent.SdkTasks;
-import net.doge.catalog.source.NetResourceSource;
 import net.doge.catalog.model.NetRadioInfo;
 import net.doge.catalog.query.CommonResult;
-import net.doge.sdk.util.SdkUtil;
+import net.doge.catalog.source.NetResourceSource;
 import net.doge.infra.http.HttpRequest;
+import net.doge.sdk.common.concurrent.SdkTasks;
+import net.doge.sdk.util.SdkUtil;
 import net.doge.util.core.json.JsonUtil;
 
 import java.awt.image.BufferedImage;
@@ -17,14 +17,15 @@ import java.util.List;
 import java.util.Map;
 
 public class MgNewRadioReq {
-    private static MgNewRadioReq instance;
+    private static final class Holder {
+        static final MgNewRadioReq INSTANCE = new MgNewRadioReq();
+    }
 
     private MgNewRadioReq() {
     }
 
     public static MgNewRadioReq getInstance() {
-        if (instance == null) instance = new MgNewRadioReq();
-        return instance;
+        return Holder.INSTANCE;
     }
 
     // 时序电台 API (咪咕)

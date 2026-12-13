@@ -2,12 +2,12 @@ package net.doge.sdk.service.user.search.impl;
 
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
-import net.doge.sdk.common.concurrent.SdkTasks;
-import net.doge.catalog.source.NetResourceSource;
 import net.doge.catalog.model.NetUserInfo;
 import net.doge.catalog.query.CommonResult;
-import net.doge.sdk.util.SdkUtil;
+import net.doge.catalog.source.NetResourceSource;
 import net.doge.infra.http.HttpRequest;
+import net.doge.sdk.common.concurrent.SdkTasks;
+import net.doge.sdk.util.SdkUtil;
 import net.doge.util.core.json.JsonUtil;
 
 import java.awt.image.BufferedImage;
@@ -17,14 +17,15 @@ import java.util.List;
 import java.util.Map;
 
 public class XmUserSearchReq {
-    private static XmUserSearchReq instance;
+    private static final class Holder {
+        static final XmUserSearchReq INSTANCE = new XmUserSearchReq();
+    }
 
     private XmUserSearchReq() {
     }
 
     public static XmUserSearchReq getInstance() {
-        if (instance == null) instance = new XmUserSearchReq();
-        return instance;
+        return Holder.INSTANCE;
     }
 
     // 关键词搜索用户 API (喜马拉雅)
@@ -79,7 +80,7 @@ public class XmUserSearchReq {
                 userInfo.setProgramCount(programCount);
 
                 String finalAvatarThumbUrl = avatarThumbUrl;
-                SdkTasks.loadImage(() -> {
+                SdkTasks.loadImage(userInfo, () -> {
                     BufferedImage avatarThumb = SdkUtil.extractCover(finalAvatarThumbUrl);
                     userInfo.setAvatarThumb(avatarThumb);
                 });

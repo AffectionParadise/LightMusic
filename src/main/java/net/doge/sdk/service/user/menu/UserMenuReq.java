@@ -1,24 +1,20 @@
 package net.doge.sdk.service.user.menu;
 
-import net.doge.catalog.model.NetAlbumInfo;
-import net.doge.catalog.model.NetCommentInfo;
-import net.doge.catalog.model.NetMvInfo;
-import net.doge.catalog.model.NetPlaylistInfo;
-import net.doge.catalog.model.NetRadioInfo;
-import net.doge.catalog.model.NetUserInfo;
-import net.doge.catalog.source.NetResourceSource;
+import net.doge.catalog.model.*;
 import net.doge.catalog.query.CommonResult;
+import net.doge.catalog.source.NetResourceSource;
 import net.doge.sdk.service.user.menu.impl.*;
 
 public class UserMenuReq {
-    private static UserMenuReq instance;
+    private static final class Holder {
+        static final UserMenuReq INSTANCE = new UserMenuReq();
+    }
 
     private UserMenuReq() {
     }
 
     public static UserMenuReq getInstance() {
-        if (instance == null) instance = new UserMenuReq();
-        return instance;
+        return Holder.INSTANCE;
     }
 
     /**

@@ -1,23 +1,20 @@
 package net.doge.sdk.service.artist.menu;
 
-import net.doge.catalog.model.NetAlbumInfo;
-import net.doge.catalog.model.NetArtistInfo;
-import net.doge.catalog.model.NetMvInfo;
-import net.doge.catalog.model.NetRadioInfo;
-import net.doge.catalog.model.NetUserInfo;
-import net.doge.catalog.source.NetResourceSource;
+import net.doge.catalog.model.*;
 import net.doge.catalog.query.CommonResult;
+import net.doge.catalog.source.NetResourceSource;
 import net.doge.sdk.service.artist.menu.impl.*;
 
 public class ArtistMenuReq {
-    private static ArtistMenuReq instance;
+    private static final class Holder {
+        static final ArtistMenuReq INSTANCE = new ArtistMenuReq();
+    }
 
     private ArtistMenuReq() {
     }
 
     public static ArtistMenuReq getInstance() {
-        if (instance == null) instance = new ArtistMenuReq();
-        return instance;
+        return Holder.INSTANCE;
     }
 
     /**

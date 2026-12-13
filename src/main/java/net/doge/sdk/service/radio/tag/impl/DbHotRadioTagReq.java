@@ -2,22 +2,23 @@ package net.doge.sdk.service.radio.tag.impl;
 
 import net.doge.catalog.tag.TagModule;
 import net.doge.catalog.tag.TagTable;
-import net.doge.util.core.RegexUtil;
 import net.doge.infra.http.HttpRequest;
+import net.doge.util.core.RegexUtil;
 import org.jsoup.Jsoup;
 import org.jsoup.nodes.Document;
 import org.jsoup.nodes.Element;
 import org.jsoup.select.Elements;
 
 public class DbHotRadioTagReq {
-    private static DbHotRadioTagReq instance;
+    private static final class Holder {
+        static final DbHotRadioTagReq INSTANCE = new DbHotRadioTagReq();
+    }
 
     private DbHotRadioTagReq() {
     }
 
     public static DbHotRadioTagReq getInstance() {
-        if (instance == null) instance = new DbHotRadioTagReq();
-        return instance;
+        return Holder.INSTANCE;
     }
 
     // 电台标签 API (豆瓣)

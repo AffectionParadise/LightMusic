@@ -21,14 +21,15 @@ import java.util.List;
 import java.util.Map;
 
 public class NcRecommendMvReq {
-    private static NcRecommendMvReq instance;
+    private static final class Holder {
+        static final NcRecommendMvReq INSTANCE = new NcRecommendMvReq();
+    }
 
     private NcRecommendMvReq() {
     }
 
     public static NcRecommendMvReq getInstance() {
-        if (instance == null) instance = new NcRecommendMvReq();
-        return instance;
+        return Holder.INSTANCE;
     }
 
     // MV 排行 API (网易云)

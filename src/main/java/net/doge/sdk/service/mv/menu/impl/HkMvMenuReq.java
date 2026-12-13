@@ -17,14 +17,15 @@ import java.util.List;
 import java.util.Map;
 
 public class HkMvMenuReq {
-    private static HkMvMenuReq instance;
+    private static final class Holder {
+        static final HkMvMenuReq INSTANCE = new HkMvMenuReq();
+    }
 
     private HkMvMenuReq() {
     }
 
     public static HkMvMenuReq getInstance() {
-        if (instance == null) instance = new HkMvMenuReq();
-        return instance;
+        return Holder.INSTANCE;
     }
 
     // 相似视频 API (好看)

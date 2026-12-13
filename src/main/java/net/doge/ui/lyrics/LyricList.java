@@ -1,17 +1,13 @@
 package net.doge.ui.lyrics;
 
+import net.doge.i18n.I18n;
+import net.doge.infra.image.ScaleUtil;
 import net.doge.ui.theme.ThemeIcon;
 import net.doge.ui.theme.ThemeManager;
-import net.doge.ui.widget.list.CustomList;
-import net.doge.i18n.I18n;
 import net.doge.ui.typography.Fonts;
 import net.doge.ui.widget.button.CustomButton;
+import net.doge.ui.widget.list.CustomList;
 import net.doge.ui.widget.list.renderer.base.StableCellHeightProvider;
-
-import java.awt.event.MouseEvent;
-import java.util.function.Function;
-
-import net.doge.infra.image.ScaleUtil;
 
 import javax.swing.*;
 import javax.swing.event.ChangeListener;
@@ -20,9 +16,11 @@ import javax.swing.event.ListDataListener;
 import java.awt.*;
 import java.awt.event.ComponentAdapter;
 import java.awt.event.ComponentEvent;
+import java.awt.event.MouseEvent;
 import java.awt.event.MouseWheelListener;
 import java.beans.PropertyChangeListener;
 import java.util.Arrays;
+import java.util.function.Function;
 
 /**
  * 与 Renderer 解耦、支持 JScrollPane 外部滚动的歌词列表。
@@ -68,7 +66,7 @@ public class LyricList<E> extends CustomList<E> {
         this.timestamp = timestamp;
         follow = new CustomButton(ThemeIcon.load("action.findTrack", 20));
         follow.setVisible(false);
-        follow.setToolTipText(I18n.getText("listReturnLyric"));
+        follow.setToolTipText(I18n.getText("list.returnLyric"));
         follow.addActionListener(e -> resume.run());
         add(follow);
     }

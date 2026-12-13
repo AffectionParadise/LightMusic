@@ -2,14 +2,14 @@ package net.doge.sdk.service.user.info.impl;
 
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
-import net.doge.sdk.common.concurrent.SdkTasks;
-import net.doge.catalog.source.NetResourceSource;
 import net.doge.catalog.model.NetMusicInfo;
 import net.doge.catalog.model.NetUserInfo;
 import net.doge.catalog.query.CommonResult;
+import net.doge.catalog.source.NetResourceSource;
+import net.doge.infra.http.HttpRequest;
+import net.doge.sdk.common.concurrent.SdkTasks;
 import net.doge.sdk.util.SdkUtil;
 import net.doge.util.core.StringUtil;
-import net.doge.infra.http.HttpRequest;
 
 import java.awt.image.BufferedImage;
 import java.util.ArrayList;
@@ -18,14 +18,15 @@ import java.util.List;
 import java.util.Map;
 
 public class XmUserInfoReq {
-    private static XmUserInfoReq instance;
+    private static final class Holder {
+        static final XmUserInfoReq INSTANCE = new XmUserInfoReq();
+    }
 
     private XmUserInfoReq() {
     }
 
     public static XmUserInfoReq getInstance() {
-        if (instance == null) instance = new XmUserInfoReq();
-        return instance;
+        return Holder.INSTANCE;
     }
 
     // 用户信息 API (喜马拉雅)

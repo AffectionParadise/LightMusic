@@ -10,14 +10,15 @@ import java.util.HashMap;
 import java.util.Map;
 
 public class KwHotPlaylistTagReq {
-    private static KwHotPlaylistTagReq instance;
+    private static final class Holder {
+        static final KwHotPlaylistTagReq INSTANCE = new KwHotPlaylistTagReq();
+    }
 
     private KwHotPlaylistTagReq() {
     }
 
     public static KwHotPlaylistTagReq getInstance() {
-        if (instance == null) instance = new KwHotPlaylistTagReq();
-        return instance;
+        return Holder.INSTANCE;
     }
 
     // 歌单标签 API (酷我)

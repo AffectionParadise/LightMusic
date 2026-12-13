@@ -2,15 +2,15 @@ package net.doge.sdk.service.music.rcmd.impl.hotmusic;
 
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
-import net.doge.playback.AudioQuality;
+import net.doge.catalog.model.NetMusicInfo;
+import net.doge.catalog.query.CommonResult;
 import net.doge.catalog.source.NetResourceSource;
 import net.doge.catalog.tag.TagModule;
-import net.doge.catalog.tag.Tags;
 import net.doge.catalog.tag.TagTable;
-import net.doge.catalog.model.NetMusicInfo;
+import net.doge.catalog.tag.Tags;
+import net.doge.playback.AudioQuality;
 import net.doge.sdk.common.SdkCommon;
 import net.doge.sdk.provider.kg.KgReqBuilder;
-import net.doge.catalog.query.CommonResult;
 import net.doge.sdk.provider.kg.KgReqOptEnum;
 import net.doge.sdk.provider.kg.KgReqOptsBuilder;
 import net.doge.sdk.service.rank.info.RankInfoReq;
@@ -23,14 +23,15 @@ import java.util.Map;
 import java.util.TreeMap;
 
 public class KgHotMusicRecommendReq {
-    private static KgHotMusicRecommendReq instance;
+    private static final class Holder {
+        static final KgHotMusicRecommendReq INSTANCE = new KgHotMusicRecommendReq();
+    }
 
     private KgHotMusicRecommendReq() {
     }
 
     public static KgHotMusicRecommendReq getInstance() {
-        if (instance == null) instance = new KgHotMusicRecommendReq();
-        return instance;
+        return Holder.INSTANCE;
     }
 
     // 歌曲推荐 API (酷狗)

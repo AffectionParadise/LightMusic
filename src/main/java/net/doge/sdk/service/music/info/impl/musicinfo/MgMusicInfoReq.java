@@ -2,11 +2,11 @@ package net.doge.sdk.service.music.info.impl.musicinfo;
 
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
-import net.doge.sdk.common.concurrent.SdkTasks;
 import net.doge.catalog.model.NetMusicInfo;
+import net.doge.infra.http.HttpRequest;
+import net.doge.sdk.common.concurrent.SdkTasks;
 import net.doge.sdk.service.music.info.impl.musicinfo.lyric.mg.MgLyricReq;
 import net.doge.sdk.util.SdkUtil;
-import net.doge.infra.http.HttpRequest;
 import net.doge.util.core.json.JsonUtil;
 import net.doge.util.media.DurationUtil;
 
@@ -15,14 +15,15 @@ import java.util.HashMap;
 import java.util.Map;
 
 public class MgMusicInfoReq {
-    private static MgMusicInfoReq instance;
+    private static final class Holder {
+        static final MgMusicInfoReq INSTANCE = new MgMusicInfoReq();
+    }
 
     private MgMusicInfoReq() {
     }
 
     public static MgMusicInfoReq getInstance() {
-        if (instance == null) instance = new MgMusicInfoReq();
-        return instance;
+        return Holder.INSTANCE;
     }
 
     // 歌曲信息 API (咪咕) (下面那个接口能获取无版权音乐的信息)

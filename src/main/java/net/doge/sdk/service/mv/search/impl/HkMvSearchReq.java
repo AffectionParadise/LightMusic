@@ -2,14 +2,14 @@ package net.doge.sdk.service.mv.search.impl;
 
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
-import net.doge.sdk.common.concurrent.SdkTasks;
-import net.doge.catalog.source.NetResourceSource;
 import net.doge.catalog.model.NetMvInfo;
-import net.doge.sdk.common.SdkCommon;
 import net.doge.catalog.query.CommonResult;
-import net.doge.sdk.util.SdkUtil;
+import net.doge.catalog.source.NetResourceSource;
 import net.doge.infra.http.HttpRequest;
 import net.doge.infra.http.HttpResponse;
+import net.doge.sdk.common.SdkCommon;
+import net.doge.sdk.common.concurrent.SdkTasks;
+import net.doge.sdk.util.SdkUtil;
 import net.doge.util.core.text.LangUtil;
 import net.doge.util.media.DurationUtil;
 
@@ -20,14 +20,15 @@ import java.util.List;
 import java.util.Map;
 
 public class HkMvSearchReq {
-    private static HkMvSearchReq instance;
+    private static final class Holder {
+        static final HkMvSearchReq INSTANCE = new HkMvSearchReq();
+    }
 
     private HkMvSearchReq() {
     }
 
     public static HkMvSearchReq getInstance() {
-        if (instance == null) instance = new HkMvSearchReq();
-        return instance;
+        return Holder.INSTANCE;
     }
 
     // 关键词搜索 MV API (好看)
@@ -51,10 +52,12 @@ public class HkMvSearchReq {
                 .execute();
         String mvInfoBody = resp.body();
         JSONObject mvInfoJson = JSONObject.parseObject(mvInfoBody);
-        JSONObject data = mvInfoJson.getJSONObject("data");
+        JSONObject data = mvInfoJson == null ? null : mvInfoJson.getJSONObject("data");
+        if (data == null) return CommonResult.create();
         t = page * limit;
         if (data.getIntValue("has_more") == 1) t++;
         JSONArray mvArray = data.getJSONArray("list");
+        if (mvArray == null) return CommonResult.create();
         for (int i = 0, len = mvArray.size(); i < len; i++) {
             JSONObject mvJson = mvArray.getJSONObject(i);
 
@@ -77,7 +80,7 @@ public class HkMvSearchReq {
             mvInfo.setDuration(duration);
             mvInfo.setPubTime(pubTime);
             mvInfo.setCoverImgUrl(coverImgUrl);
-            SdkTasks.loadImage(() -> {
+            SdkTasks.loadImage(mvInfo, () -> {
                 BufferedImage coverImgThumb = SdkUtil.extractMvCover(coverImgUrl);
                 mvInfo.setCoverImgThumb(coverImgThumb);
             });

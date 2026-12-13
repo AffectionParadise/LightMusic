@@ -29,12 +29,12 @@ import java.awt.event.KeyEvent;
 public class CreateLocalPlaylistDialog extends AbstractTitledDialog<MainFrame> {
     private final int WIDTH = ScaleUtil.scale(560);
     private final int HEIGHT = ScaleUtil.scale(180);
-    private final String NAME_NOT_NULL_MSG = I18n.getText("localPlaylistNameNotNullMsg");
+    private final String NAME_NOT_NULL_MSG = I18n.getText("favorites.nameRequired");
 
     private final CustomPanel centerPanel = new CustomPanel();
     private final CustomPanel buttonPanel = new CustomPanel();
 
-    private final CustomLabel label = new CustomLabel(I18n.getText("localPlaylistName"));
+    private final CustomLabel label = new CustomLabel(I18n.getText("favorites.name"));
     private final CustomTextField textField = new CustomTextField(20);
 
     private final DialogButton okButton;
@@ -47,11 +47,11 @@ public class CreateLocalPlaylistDialog extends AbstractTitledDialog<MainFrame> {
 
     // 父窗口
     public CreateLocalPlaylistDialog(MainFrame f) {
-        super(f, I18n.getText("createLocalPlaylist"));
+        super(f, I18n.getText("favorites.create"));
 
         Color textColor = ThemeManager.target().text;
-        okButton = new DialogButton(I18n.getText("save"), textColor);
-        cancelButton = new DialogButton(I18n.getText("cancel"), textColor);
+        okButton = new DialogButton(I18n.getText("action.save"), textColor);
+        cancelButton = new DialogButton(I18n.getText("action.cancel"), textColor);
     }
 
     public void showDialog() {

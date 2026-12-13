@@ -2,12 +2,12 @@ package net.doge.sdk.service.rank.info.impl;
 
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
-import net.doge.playback.AudioQuality;
-import net.doge.catalog.source.NetResourceSource;
 import net.doge.catalog.model.NetMusicInfo;
 import net.doge.catalog.query.CommonResult;
-import net.doge.sdk.util.SdkUtil;
+import net.doge.catalog.source.NetResourceSource;
 import net.doge.infra.http.HttpRequest;
+import net.doge.playback.AudioQuality;
+import net.doge.sdk.util.SdkUtil;
 import net.doge.util.core.json.JsonUtil;
 
 import java.util.ArrayList;
@@ -16,14 +16,15 @@ import java.util.List;
 import java.util.Map;
 
 public class KgRankInfoReq {
-    private static KgRankInfoReq instance;
+    private static final class Holder {
+        static final KgRankInfoReq INSTANCE = new KgRankInfoReq();
+    }
 
     private KgRankInfoReq() {
     }
 
     public static KgRankInfoReq getInstance() {
-        if (instance == null) instance = new KgRankInfoReq();
-        return instance;
+        return Holder.INSTANCE;
     }
 
     // 榜单信息 API (酷狗)

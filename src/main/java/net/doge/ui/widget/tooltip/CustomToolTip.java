@@ -29,6 +29,13 @@ public class CustomToolTip extends JToolTip {
         maxTextWidth = Math.max(1, Math.min(ScaleUtil.scale(420), width - insets.left - insets.right - ScaleUtil.scale(12)));
     }
 
+    // 标签、菜单和开关沿用按钮的透明提示样式。
+    public static CustomToolTip forComponent(JComponent owner) {
+        CustomToolTip tip = new CustomToolTip();
+        tip.setComponent(owner);
+        return tip;
+    }
+
     public CustomToolTip() {
         init();
     }

@@ -1,18 +1,19 @@
 package net.doge.sdk.service.playlist.tag;
 
 import net.doge.catalog.tag.Tags;
-import net.doge.sdk.service.tag.TagLoader;
 import net.doge.sdk.service.playlist.tag.impl.hotplaylisttag.*;
+import net.doge.sdk.service.tag.TagLoader;
 
 public class HotPlaylistTagReq {
-    private static HotPlaylistTagReq instance;
+    private static final class Holder {
+        static final HotPlaylistTagReq INSTANCE = new HotPlaylistTagReq();
+    }
 
     private HotPlaylistTagReq() {
     }
 
     public static HotPlaylistTagReq getInstance() {
-        if (instance == null) instance = new HotPlaylistTagReq();
-        return instance;
+        return Holder.INSTANCE;
     }
 
     /**

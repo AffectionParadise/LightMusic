@@ -2,31 +2,32 @@ package net.doge.sdk.service.artist.menu.impl;
 
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
-import net.doge.sdk.common.concurrent.SdkTasks;
-import net.doge.catalog.source.NetResourceSource;
 import net.doge.catalog.model.NetAlbumInfo;
 import net.doge.catalog.model.NetArtistInfo;
 import net.doge.catalog.model.NetMvInfo;
-import net.doge.sdk.common.SdkCommon;
-import net.doge.sdk.provider.kg.KgReqBuilder;
 import net.doge.catalog.query.CommonResult;
+import net.doge.catalog.source.NetResourceSource;
+import net.doge.infra.http.HttpRequest;
+import net.doge.sdk.common.SdkCommon;
+import net.doge.sdk.common.concurrent.SdkTasks;
+import net.doge.sdk.provider.kg.KgReqBuilder;
 import net.doge.sdk.provider.kg.KgReqOptEnum;
 import net.doge.sdk.provider.kg.KgReqOptsBuilder;
 import net.doge.sdk.util.SdkUtil;
-import net.doge.infra.http.HttpRequest;
 
 import java.awt.image.BufferedImage;
 import java.util.*;
 
 public class KgArtistMenuReq {
-    private static KgArtistMenuReq instance;
+    private static final class Holder {
+        static final KgArtistMenuReq INSTANCE = new KgArtistMenuReq();
+    }
 
     private KgArtistMenuReq() {
     }
 
     public static KgArtistMenuReq getInstance() {
-        if (instance == null) instance = new KgArtistMenuReq();
-        return instance;
+        return Holder.INSTANCE;
     }
 
     // 歌手专辑 API (酷狗)
@@ -77,7 +78,7 @@ public class KgArtistMenuReq {
             albumInfo.setCoverImgThumbUrl(coverImgThumbUrl);
             albumInfo.setPublishTime(publishTime);
             albumInfo.setSongNum(songNum);
-            SdkTasks.loadImage(() -> {
+            SdkTasks.loadImage(albumInfo, () -> {
                 BufferedImage coverImgThumb = SdkUtil.extractCover(coverImgThumbUrl);
                 albumInfo.setCoverImgThumb(coverImgThumb);
             });
@@ -195,7 +196,7 @@ public class KgArtistMenuReq {
             mvInfo.setDuration(Duration);
             mvInfo.setPlayCount(playCount);
             mvInfo.setCoverImgUrl(coverImgUrl);
-            SdkTasks.loadImage(() -> {
+            SdkTasks.loadImage(mvInfo, () -> {
                 BufferedImage coverImgThumb = SdkUtil.extractMvCover(coverImgUrl);
                 mvInfo.setCoverImgThumb(coverImgThumb);
             });
@@ -238,7 +239,7 @@ public class KgArtistMenuReq {
             artistInfo.setId(artistId);
             artistInfo.setName(artistName);
             artistInfo.setCoverImgThumbUrl(coverImgThumbUrl);
-            SdkTasks.loadImage(() -> {
+            SdkTasks.loadImage(artistInfo, () -> {
                 BufferedImage coverImgThumb = SdkUtil.extractCover(coverImgThumbUrl);
                 artistInfo.setCoverImgThumb(coverImgThumb);
             });

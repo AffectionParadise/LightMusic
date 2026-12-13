@@ -1,14 +1,14 @@
 package net.doge.ui.widget.tabbedpane;
 
 import lombok.Getter;
+import net.doge.infra.image.GraphicsUtil;
+import net.doge.ui.core.SwingUtil;
 import net.doge.ui.theme.ThemeManager;
 import net.doge.ui.widget.base.ExtendedOpacitySupported;
 import net.doge.ui.widget.base.SlidingUnderline;
 import net.doge.ui.widget.button.NavigationButton;
 import net.doge.ui.widget.label.CustomLabel;
 import net.doge.ui.widget.panel.CustomPanel;
-import net.doge.infra.image.GraphicsUtil;
-import net.doge.ui.core.SwingUtil;
 
 import javax.swing.*;
 import java.awt.*;
@@ -24,6 +24,17 @@ public class CustomTabbedPane extends JTabbedPane implements ExtendedOpacitySupp
     private final SlidingUnderline underline = new SlidingUnderline(this);
     @Getter
     private float extendedOpacity = 1f;
+
+    @Getter
+    private boolean tabStripVisible = true;
+
+    // 内容占满标签页时保留原选区、组件和导航历史。
+    public void setTabStripVisible(boolean visible) {
+        if (tabStripVisible == visible) return;
+        tabStripVisible = visible;
+        revalidate();
+        repaint();
+    }
 
     public CustomTabbedPane(int tabPlacement) {
         super(tabPlacement, SCROLL_TAB_LAYOUT);
@@ -103,7 +114,7 @@ public class CustomTabbedPane extends JTabbedPane implements ExtendedOpacitySupp
     @Override
     protected void paintChildren(Graphics g) {
         super.paintChildren(g);
-        underline.paint(g);
+        if (tabStripVisible) underline.paint(g);
     }
 
     @Override

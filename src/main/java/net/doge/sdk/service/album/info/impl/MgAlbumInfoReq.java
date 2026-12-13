@@ -2,14 +2,14 @@ package net.doge.sdk.service.album.info.impl;
 
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
-import net.doge.sdk.common.concurrent.SdkTasks;
-import net.doge.playback.AudioQuality;
-import net.doge.catalog.source.NetResourceSource;
 import net.doge.catalog.model.NetAlbumInfo;
 import net.doge.catalog.model.NetMusicInfo;
 import net.doge.catalog.query.CommonResult;
-import net.doge.sdk.util.SdkUtil;
+import net.doge.catalog.source.NetResourceSource;
 import net.doge.infra.http.HttpRequest;
+import net.doge.playback.AudioQuality;
+import net.doge.sdk.common.concurrent.SdkTasks;
+import net.doge.sdk.util.SdkUtil;
 import net.doge.util.core.json.JsonUtil;
 import net.doge.util.media.DurationUtil;
 
@@ -20,14 +20,15 @@ import java.util.List;
 import java.util.Map;
 
 public class MgAlbumInfoReq {
-    private static MgAlbumInfoReq instance;
+    private static final class Holder {
+        static final MgAlbumInfoReq INSTANCE = new MgAlbumInfoReq();
+    }
 
     private MgAlbumInfoReq() {
     }
 
     public static MgAlbumInfoReq getInstance() {
-        if (instance == null) instance = new MgAlbumInfoReq();
-        return instance;
+        return Holder.INSTANCE;
     }
 
     // 专辑信息 API (咪咕)

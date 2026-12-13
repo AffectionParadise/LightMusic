@@ -2,12 +2,12 @@ package net.doge.sdk.service.music.search.impl.musicsearch;
 
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
-import net.doge.playback.AudioQuality;
-import net.doge.catalog.source.NetResourceSource;
 import net.doge.catalog.model.NetMusicInfo;
+import net.doge.catalog.query.CommonResult;
+import net.doge.catalog.source.NetResourceSource;
+import net.doge.playback.AudioQuality;
 import net.doge.sdk.common.SdkCommon;
 import net.doge.sdk.provider.mg.MgSearchType;
-import net.doge.catalog.query.CommonResult;
 import net.doge.sdk.util.SdkUtil;
 import net.doge.util.core.json.JsonUtil;
 
@@ -15,14 +15,15 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class MgMusicSearchReq {
-    private static MgMusicSearchReq instance;
+    private static final class Holder {
+        static final MgMusicSearchReq INSTANCE = new MgMusicSearchReq();
+    }
 
     private MgMusicSearchReq() {
     }
 
     public static MgMusicSearchReq getInstance() {
-        if (instance == null) instance = new MgMusicSearchReq();
-        return instance;
+        return Holder.INSTANCE;
     }
 
     // 关键词搜索歌曲 API (咪咕)

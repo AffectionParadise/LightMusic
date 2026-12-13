@@ -1,11 +1,9 @@
 package net.doge.ui.shell.navigation;
 
-import net.doge.util.core.img.ImageUtil;
-import net.doge.ui.theme.Colors;
-import net.doge.ui.theme.ThemeManager;
-import net.doge.infra.resources.manager.LMIconManager;
 import net.doge.infra.image.GraphicsUtil;
-import net.doge.infra.image.ScaleUtil;
+import net.doge.infra.image.ImageUtil;
+import net.doge.infra.resources.manager.LMIconManager;
+import net.doge.ui.theme.ThemeManager;
 
 import javax.swing.*;
 import javax.swing.plaf.basic.BasicButtonUI;
@@ -24,10 +22,10 @@ public class ChangePaneButtonUI extends BasicButtonUI {
     private final Timer drawMaskTimer;
     private float maskAlpha;
     private final float destMaskAlpha = 0.3f;
-    private final BufferedImage frameImg;
+    private BufferedImage frameImg;
+    private Color frameTint;
 
     public ChangePaneButtonUI(ChangePaneButton button) {
-        frameImg = ImageUtil.dye(LMIconManager.getImage("player.expandCover"), ThemeManager.target().icon);
 
         drawMaskTimer = new Timer(2, e -> {
             Timer timer = (Timer) e.getSource();
@@ -56,10 +54,15 @@ public class ChangePaneButtonUI extends BasicButtonUI {
         if (drawMask) {
             Graphics2D g2d = GraphicsUtil.setup(g.create());
             int w = iconRect.width, h = iconRect.height;
-            int arc = (int) (w * ScaleUtil.scale(0.2));
+            int arc = Math.round(Math.min(w, h) * .2f);
+            Color tint = ThemeManager.target().icon;
+            if (!tint.equals(frameTint)) {
+                frameTint = tint;
+                frameImg = ImageUtil.dye(LMIconManager.getImage("player.expandCover"), tint);
+            }
             Shape cover = new RoundRectangle2D.Float(iconRect.x, iconRect.y, w, h, arc, arc);
             GraphicsUtil.srcOver(g2d, maskAlpha);
-            g2d.setColor(Colors.BLACK);
+            g2d.setColor(ThemeManager.colors().overlay);
             g2d.fill(cover);
             g2d.clip(cover);
             double scale = Math.min(w / (double) frameImg.getWidth(), h / (double) frameImg.getHeight());

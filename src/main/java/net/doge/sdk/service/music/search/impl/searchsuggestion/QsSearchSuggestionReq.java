@@ -9,14 +9,15 @@ import java.util.HashMap;
 import java.util.List;
 
 public class QsSearchSuggestionReq {
-    private static QsSearchSuggestionReq instance;
+    private static final class Holder {
+        static final QsSearchSuggestionReq INSTANCE = new QsSearchSuggestionReq();
+    }
 
     private QsSearchSuggestionReq() {
     }
 
     public static QsSearchSuggestionReq getInstance() {
-        if (instance == null) instance = new QsSearchSuggestionReq();
-        return instance;
+        return Holder.INSTANCE;
     }
 
     // 搜索建议 API (汽水)

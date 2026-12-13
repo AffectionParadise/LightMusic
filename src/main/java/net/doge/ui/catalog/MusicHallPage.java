@@ -1,14 +1,12 @@
 package net.doge.ui.catalog;
 
-import java.util.function.Function;
-
 import net.doge.catalog.model.NetMusicInfo;
 import net.doge.catalog.model.base.Resource;
 import net.doge.catalog.query.CommonResult;
 import net.doge.catalog.search.SearchQueries;
 import net.doge.catalog.search.SearchQuery;
-import net.doge.catalog.tag.Tags;
 import net.doge.catalog.tag.TagTable;
+import net.doge.catalog.tag.Tags;
 import net.doge.ui.catalog.detail.ResourcePage;
 import net.doge.ui.widget.box.CustomBox;
 import net.doge.ui.widget.button.CustomButton;
@@ -19,8 +17,9 @@ import net.doge.ui.widget.toolbar.CustomToolBar;
 
 import javax.swing.*;
 import java.util.List;
-import java.util.function.BiConsumer;
+import java.util.concurrent.Callable;
 import java.util.function.Consumer;
+import java.util.function.Function;
 
 // 七种检索共用结果区切换与返回逻辑。列表、分页和滚动位置统一在事件线程提交。
 public final class MusicHallPage {
@@ -28,23 +27,31 @@ public final class MusicHallPage {
     private final SearchQueries service;
     private final CustomPanel emptyHintPanel;
     private final Consumer<Resource> updateCollection;
-    private final Consumer<CustomList<?>> refresh;
+    private final Runnable onEmptyPage;
 
     public MusicHallPage(SearchController controller, SearchQueries service, CustomPanel emptyHintPanel,
-                         Consumer<Resource> updateCollection, Consumer<CustomList<?>> refresh) {
+                         Consumer<Resource> updateCollection, Runnable onEmptyPage) {
         this.controller = controller;
         this.service = service;
         this.emptyHintPanel = emptyHintPanel;
         this.updateCollection = updateCollection;
-        this.refresh = refresh;
+        this.onEmptyPage = onEmptyPage;
     }
 
-    // 首次检索、刷新与翻页使用相同的请求归属检查。
+    // 部分平台返回的总页数偏大，翻到空页时保留当前内容、页码、选中和视口。
+    public <T> void search(SearchQuery query, Callable<CommonResult<T>> request, Consumer<CommonResult<T>> apply) {
+        controller.submit(query, request, result -> {
+            if (query.page > 1 && result.data.isEmpty()) onEmptyPage.run();
+            else apply.accept(result);
+        });
+    }
+
+    // 节目检索需要先准备分类数据。
     public void tracks(SearchQuery query, Consumer<CommonResult<NetMusicInfo>> apply) {
-        controller.submit(query, () -> {
+        search(query, () -> {
             String tag = query.tag;
             if (query.program()) {
-                if (!Tags.PROGRAM_SEARCH.ready()) service.initProgramSearchTag();
+                if (Tags.PROGRAM_SEARCH.needsRefresh()) service.initProgramSearchTag();
                 if (tag == null) tag = TagTable.defaultName();
             }
             return service.searchMusic(query.source, query.type, tag, query.keyword, query.page, query.limit);
@@ -80,14 +87,10 @@ public final class MusicHallPage {
     }
 
     public <T extends Resource> void showResults(List<T> results, CustomList<T> list, DefaultListModel<T> model,
-                                                 CustomBox page, CustomScrollPane keywords, CustomScrollPane scroll,
-                                                 BiConsumer<T, Runnable> onArtworkLoaded) {
+                                                 CustomBox page, CustomScrollPane keywords, CustomScrollPane scroll) {
         list.setModel(new DefaultListModel<>());
         model.clear();
         for (T item : results) {
-            if (onArtworkLoaded != null) onArtworkLoaded.accept(item, () -> SwingUtilities.invokeLater(() -> {
-                if (list.getModel() == model && model.contains(item)) refresh.accept(list);
-            }));
             updateCollection.accept(item);
             model.addElement(item);
         }

@@ -13,14 +13,15 @@ import net.doge.util.core.RegexUtil;
 import java.util.Map;
 
 public class KgHotSongTagReq {
-    private static KgHotSongTagReq instance;
+    private static final class Holder {
+        static final KgHotSongTagReq INSTANCE = new KgHotSongTagReq();
+    }
 
     private KgHotSongTagReq() {
     }
 
     public static KgHotSongTagReq getInstance() {
-        if (instance == null) instance = new KgHotSongTagReq();
-        return instance;
+        return Holder.INSTANCE;
     }
 
     // 主题音乐标签 API (酷狗)

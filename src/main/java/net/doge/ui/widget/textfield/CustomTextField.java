@@ -1,10 +1,13 @@
 package net.doge.ui.widget.textfield;
 
 import lombok.Getter;
-import net.doge.ui.theme.Colors;
-import net.doge.ui.typography.Fonts;
-import net.doge.ui.theme.ThemeManager;
+import net.doge.infra.image.GraphicsUtil;
+import net.doge.infra.image.ScaleUtil;
+import net.doge.ui.core.SwingUtil;
 import net.doge.ui.core.dimension.HDDimension;
+import net.doge.ui.theme.Colors;
+import net.doge.ui.theme.ThemeManager;
+import net.doge.ui.typography.Fonts;
 import net.doge.ui.widget.base.ExtendedOpacitySupported;
 import net.doge.ui.widget.base.TextSelectionTheme;
 import net.doge.ui.widget.border.HDEmptyBorder;
@@ -12,9 +15,6 @@ import net.doge.ui.widget.border.InputFocusOutline;
 import net.doge.ui.widget.button.ClearTextButton;
 import net.doge.ui.widget.textfield.listener.TextFieldHintListener;
 import net.doge.util.core.StringUtil;
-import net.doge.infra.image.GraphicsUtil;
-import net.doge.infra.image.ScaleUtil;
-import net.doge.ui.core.SwingUtil;
 
 import javax.swing.*;
 import javax.swing.event.DocumentListener;
@@ -62,6 +62,9 @@ public class CustomTextField extends JTextField implements ExtendedOpacitySuppor
         setFocusable(false);
         setHorizontalAlignment(search ? LEADING : CENTER);
         setFont(Fonts.NORMAL);
+        setForeground(ThemeManager.target().text);
+        setCaretColor(ThemeManager.target().text);
+        setDisabledTextColor(ThemeManager.target().disabled);
         TextSelectionTheme.apply(this);
         if (search)
             setMaximumSize(new Dimension(ScaleUtil.scale(260), HDDimension.inputHeight(getFontMetrics(getFont()))));

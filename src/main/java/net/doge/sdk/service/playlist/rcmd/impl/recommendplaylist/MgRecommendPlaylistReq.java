@@ -2,13 +2,13 @@ package net.doge.sdk.service.playlist.rcmd.impl.recommendplaylist;
 
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
-import net.doge.sdk.common.concurrent.SdkTasks;
-import net.doge.catalog.source.NetResourceSource;
 import net.doge.catalog.model.NetPlaylistInfo;
 import net.doge.catalog.query.CommonResult;
+import net.doge.catalog.source.NetResourceSource;
+import net.doge.infra.http.HttpRequest;
+import net.doge.sdk.common.concurrent.SdkTasks;
 import net.doge.sdk.util.SdkUtil;
 import net.doge.util.core.RegexUtil;
-import net.doge.infra.http.HttpRequest;
 import net.doge.util.core.text.LangUtil;
 
 import java.awt.image.BufferedImage;
@@ -18,14 +18,15 @@ import java.util.List;
 import java.util.Map;
 
 public class MgRecommendPlaylistReq {
-    private static MgRecommendPlaylistReq instance;
+    private static final class Holder {
+        static final MgRecommendPlaylistReq INSTANCE = new MgRecommendPlaylistReq();
+    }
 
     private MgRecommendPlaylistReq() {
     }
 
     public static MgRecommendPlaylistReq getInstance() {
-        if (instance == null) instance = new MgRecommendPlaylistReq();
-        return instance;
+        return Holder.INSTANCE;
     }
 
     // 歌单广场 API (咪咕)

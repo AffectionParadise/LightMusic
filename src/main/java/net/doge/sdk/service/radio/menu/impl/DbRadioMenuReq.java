@@ -19,14 +19,15 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class DbRadioMenuReq {
-    private static DbRadioMenuReq instance;
+    private static final class Holder {
+        static final DbRadioMenuReq INSTANCE = new DbRadioMenuReq();
+    }
 
     private DbRadioMenuReq() {
     }
 
     public static DbRadioMenuReq getInstance() {
-        if (instance == null) instance = new DbRadioMenuReq();
-        return instance;
+        return Holder.INSTANCE;
     }
 
     // 电台演职员 API (豆瓣)

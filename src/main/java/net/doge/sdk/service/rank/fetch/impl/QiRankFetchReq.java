@@ -2,11 +2,11 @@ package net.doge.sdk.service.rank.fetch.impl;
 
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
-import net.doge.sdk.common.concurrent.SdkTasks;
-import net.doge.catalog.source.NetResourceSource;
 import net.doge.catalog.model.NetRankInfo;
-import net.doge.sdk.common.SdkCommon;
 import net.doge.catalog.query.CommonResult;
+import net.doge.catalog.source.NetResourceSource;
+import net.doge.sdk.common.SdkCommon;
+import net.doge.sdk.common.concurrent.SdkTasks;
 import net.doge.sdk.util.SdkUtil;
 
 import java.awt.image.BufferedImage;
@@ -14,14 +14,15 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class QiRankFetchReq {
-    private static QiRankFetchReq instance;
+    private static final class Holder {
+        static final QiRankFetchReq INSTANCE = new QiRankFetchReq();
+    }
 
     private QiRankFetchReq() {
     }
 
     public static QiRankFetchReq getInstance() {
-        if (instance == null) instance = new QiRankFetchReq();
-        return instance;
+        return Holder.INSTANCE;
     }
 
     // 获取榜单 API (千千)

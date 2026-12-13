@@ -2,16 +2,16 @@ package net.doge.sdk.service.user.menu.impl;
 
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
-import net.doge.sdk.common.concurrent.SdkTasks;
-import net.doge.catalog.source.NetResourceSource;
 import net.doge.catalog.model.NetAlbumInfo;
 import net.doge.catalog.model.NetPlaylistInfo;
 import net.doge.catalog.model.NetUserInfo;
-import net.doge.sdk.common.SdkCommon;
 import net.doge.catalog.query.CommonResult;
-import net.doge.sdk.common.concurrent.MultiCommonResultCallableExecutor;
-import net.doge.sdk.util.SdkUtil;
+import net.doge.catalog.source.NetResourceSource;
 import net.doge.infra.http.HttpRequest;
+import net.doge.sdk.common.SdkCommon;
+import net.doge.sdk.common.concurrent.MultiCommonResultCallableExecutor;
+import net.doge.sdk.common.concurrent.SdkTasks;
+import net.doge.sdk.util.SdkUtil;
 import net.doge.util.core.json.JsonUtil;
 import net.doge.util.core.time.TimeUtil;
 
@@ -23,14 +23,15 @@ import java.util.Map;
 import java.util.concurrent.Callable;
 
 public class QqUserMenuReq {
-    private static QqUserMenuReq instance;
+    private static final class Holder {
+        static final QqUserMenuReq INSTANCE = new QqUserMenuReq();
+    }
 
     private QqUserMenuReq() {
     }
 
     public static QqUserMenuReq getInstance() {
-        if (instance == null) instance = new QqUserMenuReq();
-        return instance;
+        return Holder.INSTANCE;
     }
 
     // 用户创建歌单 API (QQ)
@@ -93,7 +94,7 @@ public class QqUserMenuReq {
                     playlistInfo.setCoverImgThumbUrl(coverImgThumbUrl);
                     playlistInfo.setPlayCount(playCount);
                     playlistInfo.setTrackCount(trackCount);
-                    SdkTasks.loadImage(() -> {
+                    SdkTasks.loadImage(playlistInfo, () -> {
                         BufferedImage coverImgThumb = SdkUtil.extractCover(coverImgThumbUrl);
                         playlistInfo.setCoverImgThumb(coverImgThumb);
                     });
@@ -143,7 +144,7 @@ public class QqUserMenuReq {
                     playlistInfo.setCoverImgThumbUrl(coverImgThumbUrl);
                     playlistInfo.setPlayCount(playCount);
                     playlistInfo.setTrackCount(trackCount);
-                    SdkTasks.loadImage(() -> {
+                    SdkTasks.loadImage(playlistInfo, () -> {
                         BufferedImage coverImgThumb = SdkUtil.extractCover(coverImgThumbUrl);
                         playlistInfo.setCoverImgThumb(coverImgThumb);
                     });
@@ -206,7 +207,7 @@ public class QqUserMenuReq {
                 albumInfo.setCoverImgThumbUrl(coverImgThumbUrl);
                 albumInfo.setPublishTime(publishTime);
                 albumInfo.setSongNum(songNum);
-                SdkTasks.loadImage(() -> {
+                SdkTasks.loadImage(albumInfo, () -> {
                     BufferedImage coverImgThumb = SdkUtil.extractCover(coverImgThumbUrl);
                     albumInfo.setCoverImgThumb(coverImgThumb);
                 });

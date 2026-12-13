@@ -2,12 +2,12 @@ package net.doge.sdk.service.music.info.impl.musicinfo.lyric.kg;
 
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
-import net.doge.lyrics.LyricPattern;
 import net.doge.catalog.model.NetMusicInfo;
+import net.doge.infra.http.HttpRequest;
+import net.doge.lyrics.LyricPattern;
 import net.doge.util.core.RegexUtil;
 import net.doge.util.core.StringUtil;
 import net.doge.util.core.crypto.CryptoUtil;
-import net.doge.infra.http.HttpRequest;
 import net.doge.util.core.json.JsonUtil;
 import net.doge.util.media.DurationUtil;
 
@@ -17,14 +17,15 @@ import java.util.HashMap;
 import java.util.Map;
 
 public class KgLyricReq {
-    private static KgLyricReq instance;
+    private static final class Holder {
+        static final KgLyricReq INSTANCE = new KgLyricReq();
+    }
 
     private KgLyricReq() {
     }
 
     public static KgLyricReq getInstance() {
-        if (instance == null) instance = new KgLyricReq();
-        return instance;
+        return Holder.INSTANCE;
     }
 
     // 歌词 API (酷狗)

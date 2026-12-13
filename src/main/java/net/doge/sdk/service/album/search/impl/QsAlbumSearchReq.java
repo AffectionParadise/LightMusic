@@ -2,11 +2,11 @@ package net.doge.sdk.service.album.search.impl;
 
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
-import net.doge.sdk.common.concurrent.SdkTasks;
-import net.doge.catalog.source.NetResourceSource;
 import net.doge.catalog.model.NetAlbumInfo;
-import net.doge.sdk.common.SdkCommon;
 import net.doge.catalog.query.CommonResult;
+import net.doge.catalog.source.NetResourceSource;
+import net.doge.sdk.common.SdkCommon;
+import net.doge.sdk.common.concurrent.SdkTasks;
 import net.doge.sdk.util.SdkUtil;
 import net.doge.util.core.json.JsonUtil;
 import net.doge.util.core.time.TimeUtil;
@@ -18,14 +18,15 @@ import java.util.List;
 import java.util.Map;
 
 public class QsAlbumSearchReq {
-    private static QsAlbumSearchReq instance;
+    private static final class Holder {
+        static final QsAlbumSearchReq INSTANCE = new QsAlbumSearchReq();
+    }
 
     private QsAlbumSearchReq() {
     }
 
     public static QsAlbumSearchReq getInstance() {
-        if (instance == null) instance = new QsAlbumSearchReq();
-        return instance;
+        return Holder.INSTANCE;
     }
 
     // 搜索专辑 API (汽水)
@@ -72,7 +73,7 @@ public class QsAlbumSearchReq {
                 albumInfo.setCoverImgThumbUrl(coverImgThumbUrl);
                 albumInfo.setPublishTime(publishTime);
                 albumInfo.setSongNum(songNum);
-                SdkTasks.loadImage(() -> {
+                SdkTasks.loadImage(albumInfo, () -> {
                     BufferedImage coverImgThumb = SdkUtil.extractCover(coverImgThumbUrl);
                     albumInfo.setCoverImgThumb(coverImgThumb);
                 });

@@ -11,14 +11,15 @@ import org.jsoup.nodes.Element;
 import org.jsoup.select.Elements;
 
 public class MeHotPlaylistTagReq {
-    private static MeHotPlaylistTagReq instance;
+    private static final class Holder {
+        static final MeHotPlaylistTagReq INSTANCE = new MeHotPlaylistTagReq();
+    }
 
     private MeHotPlaylistTagReq() {
     }
 
     public static MeHotPlaylistTagReq getInstance() {
-        if (instance == null) instance = new MeHotPlaylistTagReq();
-        return instance;
+        return Holder.INSTANCE;
     }
 
     // 歌单标签 API (猫耳)

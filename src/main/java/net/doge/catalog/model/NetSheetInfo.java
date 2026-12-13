@@ -74,6 +74,7 @@ public class NetSheetInfo {
     }
 
     private void callback() {
+        ArtworkUpdates.publish(this);
         if (invokeLater == null) return;
         invokeLater.run();
         // 调用后丢弃

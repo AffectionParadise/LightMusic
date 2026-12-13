@@ -7,7 +7,7 @@ import net.doge.ui.background.animation.BackgroundAnimator.Pose;
 import net.doge.ui.background.renderer.Artwork;
 import net.doge.ui.theme.ThemeColors;
 import net.doge.ui.widget.panel.GlobalPanel;
-import net.doge.util.core.img.ImageUtil;
+import net.doge.infra.image.ImageUtil;
 import net.doge.infra.log.LogUtil;
 import net.doge.infra.image.ScaleUtil;
 

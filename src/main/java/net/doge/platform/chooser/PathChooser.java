@@ -3,7 +3,6 @@ package net.doge.platform.chooser;
 import com.sun.jna.Native;
 import com.sun.jna.Platform;
 import com.sun.jna.Pointer;
-import net.doge.i18n.I18n;
 import net.doge.infra.log.LogUtil;
 
 import javax.swing.*;
@@ -17,6 +16,7 @@ import java.util.Locale;
 import java.util.concurrent.Callable;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.FutureTask;
+import java.util.function.Function;
 
 /**
  * 为界面提供统一的系统文件和目录选择入口
@@ -24,6 +24,12 @@ import java.util.concurrent.FutureTask;
 public final class PathChooser {
     private static final String MAC_DIRECTORY_PROPERTY = "apple.awt.fileDialogForDirectories";
     private static boolean dialogOpen;
+    private static volatile Function<String, String> messages = Function.identity();
+
+    // 在显示原生选择器时按当前语言读取提示。
+    public static void setMessages(Function<String, String> provider) {
+        messages = provider;
+    }
 
     public enum Mode {OPEN, MULTI, DIRECTORY, SAVE}
 
@@ -81,8 +87,8 @@ public final class PathChooser {
             }
         } catch (IOException | LinkageError failure) {
             LogUtil.error("打开系统文件选择器失败", failure);
-            String key = Platform.isLinux() ? "chooserUnavailableLinux" : "chooserUnavailable";
-            JOptionPane.showMessageDialog(owner, I18n.getText(key), title, JOptionPane.WARNING_MESSAGE);
+            String key = Platform.isLinux() ? "files.unavailableLinux" : "files.unavailable";
+            JOptionPane.showMessageDialog(owner, messages.apply(key), title, JOptionPane.WARNING_MESSAGE);
             return Collections.emptyList();
         } finally {
             dialogOpen = false;
@@ -167,8 +173,8 @@ public final class PathChooser {
             return null;
         }
         if (!output.equals(file) && output.exists()) {
-            String message = String.format(I18n.getText("chooserReplaceFile"), output.getName());
-            Object[] options = {I18n.getText("yes"), I18n.getText("no")};
+            String message = String.format(messages.apply("files.replaceFile"), output.getName());
+            Object[] options = {messages.apply("action.yes"), messages.apply("action.no")};
             if (JOptionPane.showOptionDialog(owner, message, title, JOptionPane.YES_NO_OPTION,
                     JOptionPane.WARNING_MESSAGE, null, options, options[1]) != JOptionPane.YES_OPTION)
                 return null;
@@ -177,7 +183,7 @@ public final class PathChooser {
     }
 
     private static void showInvalidSelection(Component owner, String title) {
-        JOptionPane.showMessageDialog(owner, I18n.getText("chooserInvalidSelection"), title, JOptionPane.WARNING_MESSAGE);
+        JOptionPane.showMessageDialog(owner, messages.apply("files.invalidSelection"), title, JOptionPane.WARNING_MESSAGE);
     }
 
     private static boolean matches(String name, String[] extensions) {

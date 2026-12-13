@@ -18,14 +18,15 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class QsAlbumInfoReq {
-    private static QsAlbumInfoReq instance;
+    private static final class Holder {
+        static final QsAlbumInfoReq INSTANCE = new QsAlbumInfoReq();
+    }
 
     private QsAlbumInfoReq() {
     }
 
     public static QsAlbumInfoReq getInstance() {
-        if (instance == null) instance = new QsAlbumInfoReq();
-        return instance;
+        return Holder.INSTANCE;
     }
 
     // 专辑信息 API (汽水)

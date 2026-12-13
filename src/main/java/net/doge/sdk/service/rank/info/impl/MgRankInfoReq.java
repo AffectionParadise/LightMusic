@@ -2,15 +2,15 @@ package net.doge.sdk.service.rank.info.impl;
 
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
-import net.doge.sdk.common.concurrent.SdkTasks;
-import net.doge.playback.AudioQuality;
-import net.doge.catalog.source.NetResourceSource;
 import net.doge.catalog.model.NetMusicInfo;
 import net.doge.catalog.model.NetRankInfo;
 import net.doge.catalog.query.CommonResult;
+import net.doge.catalog.source.NetResourceSource;
+import net.doge.infra.http.HttpRequest;
+import net.doge.playback.AudioQuality;
+import net.doge.sdk.common.concurrent.SdkTasks;
 import net.doge.sdk.util.SdkUtil;
 import net.doge.util.core.StringUtil;
-import net.doge.infra.http.HttpRequest;
 import net.doge.util.media.DurationUtil;
 
 import java.util.ArrayList;
@@ -19,14 +19,15 @@ import java.util.List;
 import java.util.Map;
 
 public class MgRankInfoReq {
-    private static MgRankInfoReq instance;
+    private static final class Holder {
+        static final MgRankInfoReq INSTANCE = new MgRankInfoReq();
+    }
 
     private MgRankInfoReq() {
     }
 
     public static MgRankInfoReq getInstance() {
-        if (instance == null) instance = new MgRankInfoReq();
-        return instance;
+        return Holder.INSTANCE;
     }
 
     // 榜单信息 API (咪咕)

@@ -1,21 +1,22 @@
 package net.doge.sdk.service.album.rcmd;
 
-import net.doge.catalog.tag.TagTable;
-import net.doge.catalog.source.NetResourceSource;
 import net.doge.catalog.model.NetAlbumInfo;
 import net.doge.catalog.query.CommonResult;
+import net.doge.catalog.source.NetResourceSource;
+import net.doge.catalog.tag.TagTable;
 import net.doge.sdk.common.concurrent.MultiCommonResultCallableExecutor;
 import net.doge.sdk.service.album.rcmd.impl.*;
 
 public class NewAlbumReq {
-    private static NewAlbumReq instance;
+    private static final class Holder {
+        static final NewAlbumReq INSTANCE = new NewAlbumReq();
+    }
 
     private NewAlbumReq() {
     }
 
     public static NewAlbumReq getInstance() {
-        if (instance == null) instance = new NewAlbumReq();
-        return instance;
+        return Holder.INSTANCE;
     }
 
 

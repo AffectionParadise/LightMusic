@@ -1,16 +1,15 @@
 package net.doge.ui.widget.button;
 
-import net.doge.ui.theme.ThemeManager;
-
 import lombok.Getter;
+import net.doge.infra.image.GraphicsUtil;
+import net.doge.infra.image.ImageUtil;
+import net.doge.infra.image.ScaleUtil;
+import net.doge.infra.resources.manager.LMIconManager;
+import net.doge.ui.core.SwingUtil;
+import net.doge.ui.theme.ThemeManager;
 import net.doge.ui.widget.base.ExtendedOpacitySupported;
 import net.doge.ui.widget.button.base.BaseButton;
 import net.doge.ui.widget.button.listener.CustomButtonMouseAdapter;
-import net.doge.util.core.img.ImageUtil;
-import net.doge.infra.resources.manager.LMIconManager;
-import net.doge.infra.image.GraphicsUtil;
-import net.doge.infra.image.ScaleUtil;
-import net.doge.ui.core.SwingUtil;
 
 import javax.swing.*;
 import java.awt.*;
@@ -92,9 +91,9 @@ public class CustomButton extends BaseButton implements ExtendedOpacitySupported
             int w = getWidth(), h = getHeight();
             GraphicsUtil.srcOver(g2d, extendedOpacity * bgAlpha);
             Color hoverColor = getModel().isPressed() ? ThemeManager.colors().pressedAccent : ThemeManager.colors().hoverAccent;
-            if (w - h >= ScaleUtil.scale(10)) {
+            if (w != h) {
                 g2d.setColor(hoverColor);
-                int arc = ScaleUtil.scale(10);
+                int arc = Math.min(ScaleUtil.scale(12), Math.min(w, h));
                 g2d.fillRoundRect(0, 0, w, h, arc, arc);
             } else {
                 // 各按钮独立缓存悬停遮罩，切换主题或尺寸时重新着色
@@ -102,7 +101,7 @@ public class CustomButton extends BaseButton implements ExtendedOpacitySupported
                     maskColor = hoverColor;
                     cachedMaskImg = ImageUtil.dye(ImageUtil.width(LMIconManager.getImage("form.circle"), w), maskColor);
                 }
-                g2d.drawImage(cachedMaskImg, 0, 0, w, h, null);
+                g2d.drawImage(cachedMaskImg, 0, 0, null);
             }
         }
         GraphicsUtil.srcOver(g, extendedOpacity);

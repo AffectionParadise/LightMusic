@@ -2,28 +2,29 @@ package net.doge.sdk.service.music.info.impl.musicinfo;
 
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
-import net.doge.sdk.common.concurrent.SdkTasks;
 import net.doge.catalog.model.NetMusicInfo;
+import net.doge.infra.http.constant.Method;
 import net.doge.sdk.common.SdkCommon;
+import net.doge.sdk.common.concurrent.SdkTasks;
 import net.doge.sdk.provider.nc.NcReqOptEnum;
 import net.doge.sdk.provider.nc.NcReqOptsBuilder;
 import net.doge.sdk.service.music.info.impl.musicinfo.lyric.nc.NcLyricReq;
 import net.doge.sdk.util.SdkUtil;
-import net.doge.infra.http.constant.Method;
 import net.doge.util.core.json.JsonUtil;
 
 import java.awt.image.BufferedImage;
 import java.util.Map;
 
 public class NcMusicInfoReq {
-    private static NcMusicInfoReq instance;
+    private static final class Holder {
+        static final NcMusicInfoReq INSTANCE = new NcMusicInfoReq();
+    }
 
     private NcMusicInfoReq() {
     }
 
     public static NcMusicInfoReq getInstance() {
-        if (instance == null) instance = new NcMusicInfoReq();
-        return instance;
+        return Holder.INSTANCE;
     }
 
     // 歌曲信息 API (网易云)

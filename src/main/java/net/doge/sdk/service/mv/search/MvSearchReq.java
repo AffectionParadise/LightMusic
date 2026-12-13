@@ -1,27 +1,28 @@
 package net.doge.sdk.service.mv.search;
 
-import net.doge.catalog.source.NetResourceSource;
 import net.doge.catalog.model.NetMvInfo;
 import net.doge.catalog.query.CommonResult;
+import net.doge.catalog.source.NetResourceSource;
 import net.doge.sdk.common.concurrent.MultiCommonResultCallableExecutor;
 import net.doge.sdk.service.mv.search.impl.*;
 
 public class MvSearchReq {
-    private static MvSearchReq instance;
+    private static final class Holder {
+        static final MvSearchReq INSTANCE = new MvSearchReq();
+    }
 
     private MvSearchReq() {
     }
 
     public static MvSearchReq getInstance() {
-        if (instance == null) instance = new MvSearchReq();
-        return instance;
+        return Holder.INSTANCE;
     }
 
     /**
      * 根据关键词获取 MV
      */
     public CommonResult<NetMvInfo> searchMvs(int src, String keyword, int page, int limit, String cursor) {
-        MultiCommonResultCallableExecutor<NetMvInfo> executor = new MultiCommonResultCallableExecutor<>();
+        MultiCommonResultCallableExecutor<NetMvInfo> executor = MultiCommonResultCallableExecutor.search(src == NetResourceSource.ALL);
         if (src == NetResourceSource.NC || src == NetResourceSource.ALL) {
             executor.submit(() -> NcMvSearchReq.getInstance().searchMvs(keyword, page, limit));
             executor.submit(() -> NcMvSearchReq.getInstance().searchVideos(keyword, page, limit));

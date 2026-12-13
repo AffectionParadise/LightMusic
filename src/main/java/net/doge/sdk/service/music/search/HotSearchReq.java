@@ -6,14 +6,15 @@ import net.doge.sdk.service.music.search.impl.hotsearch.*;
 import java.util.Set;
 
 public class HotSearchReq {
-    private static HotSearchReq instance;
+    private static final class Holder {
+        static final HotSearchReq INSTANCE = new HotSearchReq();
+    }
 
     private HotSearchReq() {
     }
 
     public static HotSearchReq getInstance() {
-        if (instance == null) instance = new HotSearchReq();
-        return instance;
+        return Holder.INSTANCE;
     }
 
     /**

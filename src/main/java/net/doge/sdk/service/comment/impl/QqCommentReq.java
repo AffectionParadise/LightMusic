@@ -29,14 +29,15 @@ import java.util.List;
 import java.util.Map;
 
 public class QqCommentReq {
-    private static QqCommentReq instance;
+    private static final class Holder {
+        static final QqCommentReq INSTANCE = new QqCommentReq();
+    }
 
     private QqCommentReq() {
     }
 
     public static QqCommentReq getInstance() {
-        if (instance == null) instance = new QqCommentReq();
-        return instance;
+        return Holder.INSTANCE;
     }
 
     // 评论 API (QQ)
@@ -53,7 +54,7 @@ public class QqCommentReq {
 
         String id = resource.getId();
         String typeStr = null;
-        boolean hotOnly = I18n.getText("hotComment").equals(type);
+        boolean hotOnly = I18n.getText("filter.hotComment").equals(type);
         if (resource instanceof NetMusicInfo) {
             typeStr = "1";
 

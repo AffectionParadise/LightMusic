@@ -2,12 +2,12 @@ package net.doge.sdk.service.mv.search.impl;
 
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
-import net.doge.sdk.common.concurrent.SdkTasks;
-import net.doge.catalog.source.NetResourceSource;
 import net.doge.catalog.model.NetMvInfo;
 import net.doge.catalog.query.CommonResult;
-import net.doge.sdk.util.SdkUtil;
+import net.doge.catalog.source.NetResourceSource;
 import net.doge.infra.http.HttpRequest;
+import net.doge.sdk.common.concurrent.SdkTasks;
+import net.doge.sdk.util.SdkUtil;
 import net.doge.util.core.time.TimeUtil;
 
 import java.awt.image.BufferedImage;
@@ -15,14 +15,15 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class YyMvSearchReq {
-    private static YyMvSearchReq instance;
+    private static final class Holder {
+        static final YyMvSearchReq INSTANCE = new YyMvSearchReq();
+    }
 
     private YyMvSearchReq() {
     }
 
     public static YyMvSearchReq getInstance() {
-        if (instance == null) instance = new YyMvSearchReq();
-        return instance;
+        return Holder.INSTANCE;
     }
 
     // 关键词搜索 MV API (音悦台)
@@ -68,7 +69,7 @@ public class YyMvSearchReq {
             mvInfo.setDuration(duration);
             mvInfo.setPubTime(pubTime);
             mvInfo.setCoverImgUrl(coverImgUrl);
-            SdkTasks.loadImage(() -> {
+            SdkTasks.loadImage(mvInfo, () -> {
                 BufferedImage coverImgThumb = SdkUtil.extractMvCover(coverImgUrl);
                 mvInfo.setCoverImgThumb(coverImgThumb);
             });

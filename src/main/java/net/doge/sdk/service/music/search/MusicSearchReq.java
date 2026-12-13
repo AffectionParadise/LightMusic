@@ -1,29 +1,30 @@
 package net.doge.sdk.service.music.search;
 
-import net.doge.catalog.tag.TagTable;
-import net.doge.catalog.search.MusicSearchType;
-import net.doge.catalog.source.NetResourceSource;
 import net.doge.catalog.model.NetMusicInfo;
 import net.doge.catalog.query.CommonResult;
+import net.doge.catalog.search.MusicSearchType;
+import net.doge.catalog.source.NetResourceSource;
+import net.doge.catalog.tag.TagTable;
 import net.doge.sdk.common.concurrent.MultiCommonResultCallableExecutor;
 import net.doge.sdk.service.music.search.impl.musicsearch.*;
 
 public class MusicSearchReq {
-    private static MusicSearchReq instance;
+    private static final class Holder {
+        static final MusicSearchReq INSTANCE = new MusicSearchReq();
+    }
 
     private MusicSearchReq() {
     }
 
     public static MusicSearchReq getInstance() {
-        if (instance == null) instance = new MusicSearchReq();
-        return instance;
+        return Holder.INSTANCE;
     }
 
     /**
      * 根据关键词获取歌曲
      */
     public CommonResult<NetMusicInfo> searchMusic(int src, int type, String subType, String keyword, int page, int limit) {
-        MultiCommonResultCallableExecutor<NetMusicInfo> executor = new MultiCommonResultCallableExecutor<>();
+        MultiCommonResultCallableExecutor<NetMusicInfo> executor = MultiCommonResultCallableExecutor.search(src == NetResourceSource.ALL);
         boolean defaultTag = TagTable.isDefault(subType);
         switch (type) {
             // 歌词

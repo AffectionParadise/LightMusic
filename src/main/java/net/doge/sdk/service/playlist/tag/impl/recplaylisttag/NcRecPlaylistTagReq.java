@@ -4,23 +4,24 @@ import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
 import net.doge.catalog.tag.TagModule;
 import net.doge.catalog.tag.TagTable;
+import net.doge.infra.http.constant.Method;
 import net.doge.sdk.common.SdkCommon;
 import net.doge.sdk.provider.nc.NcReqOptEnum;
 import net.doge.sdk.provider.nc.NcReqOptsBuilder;
-import net.doge.infra.http.constant.Method;
 import net.doge.util.core.json.JsonUtil;
 
 import java.util.Map;
 
 public class NcRecPlaylistTagReq {
-    private static NcRecPlaylistTagReq instance;
+    private static final class Holder {
+        static final NcRecPlaylistTagReq INSTANCE = new NcRecPlaylistTagReq();
+    }
 
     private NcRecPlaylistTagReq() {
     }
 
     public static NcRecPlaylistTagReq getInstance() {
-        if (instance == null) instance = new NcRecPlaylistTagReq();
-        return instance;
+        return Holder.INSTANCE;
     }
 
     // 曲风 API (网易云)

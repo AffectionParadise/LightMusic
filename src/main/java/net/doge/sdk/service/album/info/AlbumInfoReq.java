@@ -1,22 +1,23 @@
 package net.doge.sdk.service.album.info;
 
-import net.doge.sdk.common.concurrent.SdkTasks;
-import net.doge.catalog.source.NetResourceSource;
 import net.doge.catalog.model.NetAlbumInfo;
 import net.doge.catalog.model.NetMusicInfo;
 import net.doge.catalog.query.CommonResult;
+import net.doge.catalog.source.NetResourceSource;
+import net.doge.sdk.common.concurrent.SdkTasks;
 import net.doge.sdk.service.album.info.impl.*;
 import net.doge.sdk.util.SdkUtil;
 
 public class AlbumInfoReq {
-    private static AlbumInfoReq instance;
+    private static final class Holder {
+        static final AlbumInfoReq INSTANCE = new AlbumInfoReq();
+    }
 
     private AlbumInfoReq() {
     }
 
     public static AlbumInfoReq getInstance() {
-        if (instance == null) instance = new AlbumInfoReq();
-        return instance;
+        return Holder.INSTANCE;
     }
 
     /**

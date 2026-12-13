@@ -23,14 +23,15 @@ import java.util.List;
 import java.util.Map;
 
 public class DbNewAlbumReq {
-    private static DbNewAlbumReq instance;
+    private static final class Holder {
+        static final DbNewAlbumReq INSTANCE = new DbNewAlbumReq();
+    }
 
     private DbNewAlbumReq() {
     }
 
     public static DbNewAlbumReq getInstance() {
-        if (instance == null) instance = new DbNewAlbumReq();
-        return instance;
+        return Holder.INSTANCE;
     }
 
     // Top 250 专辑 API (豆瓣)

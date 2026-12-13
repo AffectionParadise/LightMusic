@@ -2,24 +2,25 @@ package net.doge.sdk.service.music.search.impl.hotsearch;
 
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
+import net.doge.infra.http.constant.Method;
 import net.doge.sdk.common.SdkCommon;
 import net.doge.sdk.provider.nc.NcReqOptEnum;
 import net.doge.sdk.provider.nc.NcReqOptsBuilder;
-import net.doge.infra.http.constant.Method;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
 public class NcHotSearchReq {
-    private static NcHotSearchReq instance;
+    private static final class Holder {
+        static final NcHotSearchReq INSTANCE = new NcHotSearchReq();
+    }
 
     private NcHotSearchReq() {
     }
 
     public static NcHotSearchReq getInstance() {
-        if (instance == null) instance = new NcHotSearchReq();
-        return instance;
+        return Holder.INSTANCE;
     }
 
     // 热搜 API (网易云)

@@ -1,20 +1,21 @@
 package net.doge.sdk.service.music.info.impl.musicurl;
 
-import net.doge.playback.AudioQuality;
 import net.doge.catalog.model.NetMusicInfo;
+import net.doge.playback.AudioQuality;
 import net.doge.sdk.service.music.info.impl.musicurl.track.kg.ChkszKgTrackReq;
 import net.doge.sdk.service.music.info.impl.musicurl.track.kg.KgTrackReqV2;
 import net.doge.util.core.StringUtil;
 
 public class KgMusicUrlReq {
-    private static KgMusicUrlReq instance;
+    private static final class Holder {
+        static final KgMusicUrlReq INSTANCE = new KgMusicUrlReq();
+    }
 
     private KgMusicUrlReq() {
     }
 
     public static KgMusicUrlReq getInstance() {
-        if (instance == null) instance = new KgMusicUrlReq();
-        return instance;
+        return Holder.INSTANCE;
     }
 
     /**

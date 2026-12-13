@@ -2,15 +2,15 @@ package net.doge.sdk.service.music.info.impl.musicinfo.lyric.nc;
 
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
-import net.doge.lyrics.LyricPattern;
 import net.doge.catalog.model.NetMusicInfo;
+import net.doge.infra.http.constant.Method;
+import net.doge.lyrics.LyricPattern;
 import net.doge.sdk.common.SdkCommon;
 import net.doge.sdk.provider.nc.NcReqOptEnum;
 import net.doge.sdk.provider.nc.NcReqOptsBuilder;
 import net.doge.util.core.RegexUtil;
 import net.doge.util.core.StringUtil;
 import net.doge.util.core.array.ArrayUtil;
-import net.doge.infra.http.constant.Method;
 import net.doge.util.core.json.JsonUtil;
 import net.doge.util.media.DurationUtil;
 
@@ -18,14 +18,15 @@ import java.util.List;
 import java.util.Map;
 
 public class NcLyricReq {
-    private static NcLyricReq instance;
+    private static final class Holder {
+        static final NcLyricReq INSTANCE = new NcLyricReq();
+    }
 
     private NcLyricReq() {
     }
 
     public static NcLyricReq getInstance() {
-        if (instance == null) instance = new NcLyricReq();
-        return instance;
+        return Holder.INSTANCE;
     }
 
     // 歌词 API (网易云)

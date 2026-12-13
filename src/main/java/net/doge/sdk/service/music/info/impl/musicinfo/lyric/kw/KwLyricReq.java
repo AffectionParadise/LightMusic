@@ -1,12 +1,12 @@
 package net.doge.sdk.service.music.info.impl.musicinfo.lyric.kw;
 
-import net.doge.lyrics.LyricPattern;
 import net.doge.catalog.model.NetMusicInfo;
+import net.doge.infra.http.HttpRequest;
+import net.doge.lyrics.LyricPattern;
 import net.doge.util.core.RegexUtil;
 import net.doge.util.core.StringUtil;
 import net.doge.util.core.array.ArrayUtil;
 import net.doge.util.core.crypto.CryptoUtil;
-import net.doge.infra.http.HttpRequest;
 
 import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
@@ -15,14 +15,15 @@ import java.util.List;
 import java.util.Map;
 
 public class KwLyricReq {
-    private static KwLyricReq instance;
+    private static final class Holder {
+        static final KwLyricReq INSTANCE = new KwLyricReq();
+    }
 
     private KwLyricReq() {
     }
 
     public static KwLyricReq getInstance() {
-        if (instance == null) instance = new KwLyricReq();
-        return instance;
+        return Holder.INSTANCE;
     }
 
     // 歌词 API (酷我)

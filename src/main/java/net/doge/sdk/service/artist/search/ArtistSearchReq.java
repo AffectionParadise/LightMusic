@@ -1,27 +1,28 @@
 package net.doge.sdk.service.artist.search;
 
-import net.doge.catalog.source.NetResourceSource;
 import net.doge.catalog.model.NetArtistInfo;
 import net.doge.catalog.query.CommonResult;
+import net.doge.catalog.source.NetResourceSource;
 import net.doge.sdk.common.concurrent.MultiCommonResultCallableExecutor;
 import net.doge.sdk.service.artist.search.impl.*;
 
 public class ArtistSearchReq {
-    private static ArtistSearchReq instance;
+    private static final class Holder {
+        static final ArtistSearchReq INSTANCE = new ArtistSearchReq();
+    }
 
     private ArtistSearchReq() {
     }
 
     public static ArtistSearchReq getInstance() {
-        if (instance == null) instance = new ArtistSearchReq();
-        return instance;
+        return Holder.INSTANCE;
     }
 
     /**
      * 根据关键词获取歌手
      */
     public CommonResult<NetArtistInfo> searchArtists(int src, String keyword, int page, int limit) {
-        MultiCommonResultCallableExecutor<NetArtistInfo> executor = new MultiCommonResultCallableExecutor<>();
+        MultiCommonResultCallableExecutor<NetArtistInfo> executor = MultiCommonResultCallableExecutor.search(src == NetResourceSource.ALL);
         if (src == NetResourceSource.NC || src == NetResourceSource.ALL)
             executor.submit(() -> NcArtistSearchReq.getInstance().searchArtists(keyword, page, limit));
         if (src == NetResourceSource.KG || src == NetResourceSource.ALL)

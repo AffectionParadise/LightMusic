@@ -1,9 +1,11 @@
 package net.doge.ui.widget.checkbox;
 
-import net.doge.ui.typography.Fonts;
-import net.doge.ui.core.dimension.HDDimension;
-import net.doge.ui.widget.border.HDEmptyBorder;
 import net.doge.infra.image.ScaleUtil;
+import net.doge.ui.core.dimension.HDDimension;
+import net.doge.ui.theme.ThemeManager;
+import net.doge.ui.typography.Fonts;
+import net.doge.ui.widget.border.HDEmptyBorder;
+import net.doge.ui.widget.tooltip.CustomToolTip;
 
 import javax.swing.*;
 import java.awt.*;
@@ -27,6 +29,7 @@ public class CustomCheckBox extends JCheckBox {
         setFocusPainted(false);
         setBorder(PADDING);
         setFont(Fonts.NORMAL);
+        setForeground(ThemeManager.target().text);
         setHorizontalTextPosition(SwingConstants.LEADING);
         setIconTextGap(ScaleUtil.scale(6));
         setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
@@ -48,5 +51,10 @@ public class CustomCheckBox extends JCheckBox {
         if (!isPreferredSizeSet())
             size.height = Math.max(size.height, HDDimension.inputHeight(getFontMetrics(getFont())));
         return size;
+    }
+
+    @Override
+    public JToolTip createToolTip() {
+        return CustomToolTip.forComponent(this);
     }
 }

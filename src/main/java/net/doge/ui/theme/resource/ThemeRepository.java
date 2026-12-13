@@ -4,7 +4,7 @@ import com.alibaba.fastjson2.*;
 import net.doge.infra.resources.LMDataConstants;
 import net.doge.platform.SimplePath;
 import net.doge.ui.theme.Theme;
-import net.doge.util.core.img.ImageUtil;
+import net.doge.infra.image.ImageUtil;
 import net.doge.infra.log.LogUtil;
 import net.doge.infra.resources.LMDataUtil;
 import net.doge.util.core.crypto.CryptoUtil;

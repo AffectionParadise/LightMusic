@@ -1,191 +1,294 @@
 package net.doge.ui.catalog.detail;
 
-import net.doge.ui.typography.SwingText;
-import net.doge.ui.widget.panel.CustomPanel;
-import net.doge.ui.widget.panel.RoundedCard;
 import net.doge.app.GlobalExecutors;
-import net.doge.i18n.I18n;
-import net.doge.ui.typography.Fonts;
+import net.doge.catalog.model.ArtworkQueue;
+import net.doge.catalog.model.ArtworkUpdates;
 import net.doge.catalog.model.NetArtistInfo;
 import net.doge.catalog.model.NetUserInfo;
 import net.doge.catalog.model.base.NetResource;
+import net.doge.i18n.I18n;
+import net.doge.infra.log.LogUtil;
+import net.doge.ui.catalog.renderer.TrackBadges;
 import net.doge.ui.core.dimension.HDDimension;
 import net.doge.ui.theme.ThemeAware;
 import net.doge.ui.theme.ThemeColors;
+import net.doge.ui.theme.ThemeIcon;
 import net.doge.ui.theme.ThemeManager;
+import net.doge.ui.typography.Fonts;
+import net.doge.ui.typography.SwingText;
 import net.doge.ui.widget.border.HDEmptyBorder;
 import net.doge.ui.widget.box.CustomBox;
 import net.doge.ui.widget.button.CustomButton;
 import net.doge.ui.widget.label.CustomLabel;
-import net.doge.ui.widget.scrollpane.CustomScrollPane;
-import net.doge.infra.log.LogUtil;
+import net.doge.ui.widget.list.CustomList;
+import net.doge.ui.widget.list.renderer.base.CoverListCellRenderer;
+import net.doge.ui.widget.panel.CustomPanel;
+import net.doge.ui.widget.panel.RoundedCard;
+import net.doge.util.core.StringUtil;
 
 import javax.swing.*;
 import java.awt.*;
+import java.awt.event.HierarchyEvent;
+import java.awt.event.KeyEvent;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.awt.geom.Rectangle2D;
 import java.awt.image.BufferedImage;
+import java.util.concurrent.Future;
 import java.util.concurrent.atomic.AtomicLong;
-import java.util.function.BiConsumer;
 import java.util.function.Consumer;
-import java.util.function.Supplier;
 
 import static net.doge.infra.image.ScaleUtil.scale;
 
-// 收藏、推荐与音乐馆复用同一详情页。左栏独立滚动，右栏保留原列表模型及翻页工具。
+// 八个资源入口共用顶部资料区，滚动和分页由当前浏览器统一管理。
 public final class ResourcePage extends CustomPanel implements ThemeAware {
-    private final CustomPanel sidebar = new CustomPanel(new BorderLayout());
+    private final RoundedCard summary = new RoundedCard(.065f, false, new BorderLayout(scale(16), 0), 18);
     private final CustomBox body = CustomBox.createVerticalBox();
-    private final CustomScrollPane scroll = new CustomScrollPane(body);
+    private final CustomBox tools = CustomBox.createVerticalBox();
     private final CustomLabel type = label(Fonts.NORMAL_TINY), source = label(Fonts.NORMAL_TINY);
     private final CustomLabel title = label(Fonts.NORMAL_TITLE2.deriveFont(Font.BOLD));
     private final CustomLabel creator = label(Fonts.NORMAL), stats = label(Fonts.NORMAL_TINY);
     private final CustomLabel tags = label(Fonts.NORMAL_TINY), description = label(Fonts.NORMAL);
-    private final CustomLabel about = label(Fonts.NORMAL_MEDIUM), status = label(Fonts.NORMAL_TINY);
+    private final CustomLabel status = label(Fonts.NORMAL_TINY);
     private final Artwork cover = new Artwork(), banner = new Artwork();
-    private final CustomPanel footer = new CustomPanel(new BorderLayout());
-    private final CustomPanel heading = new CustomPanel(new BorderLayout(scale(6), 0));
-    private CustomBox results;
     private final AtomicLong generation = new AtomicLong();
+    private final Timer coverTimer = new Timer(15, e -> stepCover());
+    private Rectangle coverStart, coverFrame;
+    private long coverStarted;
+    private ResourceBrowser browser;
     private ResourceDetails details;
-    private BiConsumer<Integer, Boolean> loadTracks;
-    private int textWidth = scale(192);
+    private final Consumer<Object> artwork = item -> SwingUtilities.invokeLater(() -> {
+        if (browser != null && item == resource()) refreshImages();
+    });
+    private final CustomButton more = new CustomButton(), retry = new CustomButton(I18n.getText("update.retry"));
+    private CustomButton favorite;
+    private Future<?> metadata;
+    private Runnable backAction, reload;
+    private boolean descriptionExpanded;
+    private int clearance;
+    private int textWidth = scale(460);
     private boolean pending, failed;
 
     public ResourcePage() {
-        super(null);
+        super(new BorderLayout());
         setPreferredSize(new HDDimension(300, 100));
         setMinimumSize(new Dimension());
         setMaximumSize(new Dimension(Integer.MAX_VALUE, Integer.MAX_VALUE));
-        source.setHorizontalAlignment(SwingConstants.TRAILING);
-        heading.add(type, BorderLayout.LINE_START);
-        heading.add(source, BorderLayout.CENTER);
-        heading.setMaximumSize(new Dimension(textWidth, scale(26)));
+        summary.setBorder(new HDEmptyBorder(10, 14, 10, 14));
+        CustomPanel heading = new CustomPanel(new FlowLayout(FlowLayout.LEADING, 0, 0));
         heading.setAlignmentX(LEFT_ALIGNMENT);
+        type.setBorder(new HDEmptyBorder(0, 0, 0, 8));
+        heading.add(type);
+        heading.add(source);
+        heading.setMaximumSize(new Dimension(Integer.MAX_VALUE, scale(24)));
         body.add(heading);
-        body.add(cover);
         body.add(title);
         body.add(creator);
         body.add(stats);
         body.add(tags);
-        body.add(about);
         body.add(description);
-        body.add(banner);
         body.add(status);
-        body.setBorder(new HDEmptyBorder(0, 0, 10, 0));
-        scroll.getViewport().setOpaque(false);
-        scroll.setHorizontalScrollBarPolicy(ScrollPaneConstants.HORIZONTAL_SCROLLBAR_NEVER);
-        scroll.setVerticalScrollBarPolicy(ScrollPaneConstants.VERTICAL_SCROLLBAR_AS_NEEDED);
-        RoundedCard card = new RoundedCard(.075f, true, new BorderLayout());
-        card.setBorder(new HDEmptyBorder(10, 14, 10, 10));
-        card.add(scroll, BorderLayout.CENTER);
-        footer.setBorder(new HDEmptyBorder(8, 0, 0, 4));
-        card.add(footer, BorderLayout.SOUTH);
-        sidebar.add(card, BorderLayout.CENTER);
-        add(sidebar);
+        body.add(retry);
+        CustomPanel image = new CustomPanel(new BorderLayout());
+        image.add(cover, BorderLayout.NORTH);
+        summary.add(image, BorderLayout.WEST);
+        summary.add(body, BorderLayout.CENTER);
+        summary.add(tools, BorderLayout.EAST);
+        tools.add(more);
+        tools.add(banner);
+        tools.add(Box.createVerticalGlue());
+        for (CustomButton button : new CustomButton[]{more, retry}) {
+            button.setAlignmentX(LEFT_ALIGNMENT);
+            button.setBorder(new HDEmptyBorder(4, 6, 4, 6));
+        }
+        cover.setPreferredSize(new HDDimension(108, 108));
+        banner.setPreferredSize(new HDDimension(74, 42));
+        banner.setMaximumSize(banner.getPreferredSize());
+        more.addActionListener(e -> {
+            descriptionExpanded = !descriptionExpanded;
+            refreshText();
+        });
+        retry.addActionListener(e -> {
+            if (reload != null) reload.run();
+        });
+        creator.addMouseListener(new MouseAdapter() {
+            @Override
+            public void mouseClicked(MouseEvent e) {
+                if (browser != null && SwingUtilities.isLeftMouseButton(e)) browser.creator();
+            }
+        });
+        addHierarchyListener(e -> {
+            if (browser == null) return;
+            if ((e.getChangeFlags() & HierarchyEvent.PARENT_CHANGED) != 0 && getParent() == null) finish();
+            else if ((e.getChangeFlags() & HierarchyEvent.SHOWING_CHANGED) != 0) {
+                if (isShowing()) activate();
+                else {
+                    stopCover();
+                    browser.deactivate();
+                }
+            }
+        });
+        registerKeyboardAction(e -> {
+                    if (backAction != null) backAction.run();
+                },
+                KeyStroke.getKeyStroke(KeyEvent.VK_LEFT, KeyEvent.ALT_DOWN_MASK), WHEN_ANCESTOR_OF_FOCUSED_COMPONENT);
+        registerKeyboardAction(e -> {
+                    if (browser != null) browser.escape();
+                },
+                KeyStroke.getKeyStroke(KeyEvent.VK_ESCAPE, 0), WHEN_ANCESTOR_OF_FOCUSED_COMPONENT);
+        registerKeyboardAction(e -> {
+                    if (browser != null) browser.find();
+                },
+                KeyStroke.getKeyStroke(KeyEvent.VK_F, KeyEvent.CTRL_DOWN_MASK), WHEN_IN_FOCUSED_WINDOW);
         applyTheme(ThemeManager.target());
     }
 
-    // 仅安装一次，右侧内容由搜索、推荐或收藏页自行切换。
-    public void install(CustomBox results, CustomButton favorite, JPopupMenu menu, Consumer<String> showImage) {
-        this.results = results;
+    // 复用各入口的收藏动作和资料菜单。
+    public void install(CustomButton favorite, JPopupMenu menu, Consumer<String> showImage) {
+        this.favorite = favorite;
         favorite.setForeground(ThemeManager.target().text);
-        footer.add(favorite, BorderLayout.CENTER);
-        add(results);
+        favorite.setAlignmentX(LEFT_ALIGNMENT);
+        favorite.setBorder(new HDEmptyBorder(5, 6, 5, 6));
+        tools.add(favorite, 0);
+        summary.setComponentPopupMenu(menu);
+        cover.setComponentPopupMenu(menu);
+        banner.setComponentPopupMenu(menu);
         body.setComponentPopupMenu(menu);
-        sidebar.setComponentPopupMenu(menu);
-        scroll.setComponentPopupMenu(menu);
         for (Component child : body.getComponents()) ((JComponent) child).setInheritsPopupMenu(true);
         cover.open = () -> showImage.accept(details.imageUrl);
         banner.open = () -> showImage.accept(((NetUserInfo) details.resource).getBgImgUrl());
     }
 
-    // 首次进入时才切换导航，之后的刷新和翻页只替换右侧内容。
-    public void bindPagination(BiConsumer<Integer, Boolean> loadTracks) {
-        this.loadTracks = loadTracks;
-        loadTracks.accept(1, true);
+    public void start(ResourceBrowser next, NetResource item, Runnable back) {
+        finish();
+        browser = next;
+        ArtworkUpdates.subscribe(artwork);
+        backAction = back;
+        browser.setBottomClearance(clearance);
+        browser.open(item);
+        firePropertyChange("open", false, true);
+    }
+
+    public void activate() {
+        if (browser != null) browser.activate();
+    }
+
+    public boolean isOpen() {
+        return browser != null && getParent() != null;
+    }
+
+    public boolean related(net.doge.catalog.model.NetMusicInfo track, boolean artist) {
+        return browser != null && browser.related(track, artist);
+    }
+
+    public void selectionChanged() {
+        if (browser != null) browser.updateButtons();
+    }
+
+    public boolean back() {
+        if (browser == null) return false;
+        if (browser.back()) return true;
+        finish();
+        return false;
+    }
+
+    public void finish() {
+        stopCover();
+        generation.incrementAndGet();
+        if (metadata != null) metadata.cancel(true);
+        metadata = null;
+        if (browser != null) {
+            browser.close();
+            browser = null;
+            firePropertyChange("open", true, false);
+        }
+        ArtworkUpdates.unsubscribe(artwork);
+        backAction = reload = null;
+        removeAll();
     }
 
     public void goToPage(int number) {
-        if (number > 0 && loadTracks != null && getParent() != null) loadTracks.accept(number, false);
+        if (number > 0 && isOpen()) browser.load(number);
     }
 
-    // 每次打开只保留本页的分页栏和内容，避免重复挂载旧列表或空态。
-    public void showResults(JComponent pagination, JComponent content) {
-        results.removeAll();
-        results.add(pagination);
-        results.add(content);
-        results.revalidate();
-        results.repaint();
+    void showResults(JComponent content) {
+        if (content.getParent() != this) add(content, BorderLayout.CENTER);
+        revalidate();
+        repaint();
     }
 
-    public void setBottomClearance(int pixels) {
-        sidebar.setBorder(new javax.swing.border.EmptyBorder(0, 0, pixels, 0));
+    JComponent summary() {
+        return summary;
     }
 
-    @Override
-    public void doLayout() {
-        int gap = scale(16);
-        int width = Math.min(scale(266), Math.max(scale(192), Math.round(getWidth() * .28f)));
-        width = Math.min(width, Math.max(1, getWidth() / 2));
-        sidebar.setBounds(0, 0, width, getHeight());
-        if (results != null)
-            results.setBounds(width + gap, 0, Math.max(0, getWidth() - width - gap), getHeight());
-        // 预留滚动条宽度，出现滚动条时简介不再反复折行。
-        int available = Math.max(1, width - scale(32) - scroll.getThickness());
-        if (available != textWidth && available > scale(64)) {
+    // 为右侧收藏和展开预留实际宽度，只有可用行宽变化时才重新排版简介。
+    void prepareSummary(int width) {
+        if (width <= 0 || details == null) return;
+        int size = Math.min(scale(108), Math.max(scale(72), width / 6));
+        if (size != cover.getPreferredSize().width) cover.setPreferredSize(new Dimension(size, size));
+        int available = Math.max(scale(60), width - size - scale(64) - Math.max(scale(82), tools.getPreferredSize().width));
+        if (available != textWidth) {
             textWidth = available;
-            heading.setMaximumSize(new Dimension(textWidth, scale(26)));
-            if (details != null) refreshText();
+            refreshText();
         }
     }
 
-    // 优先展示现有摘要和缩略图，完整数据及图片分别到达时按代次提交。
-    public void open(NetResource item, Runnable load, Runnable refreshList) {
+    public void setBottomClearance(int pixels) {
+        clearance = pixels;
+        if (browser != null) browser.setBottomClearance(pixels);
+    }
+
+    public JComponent loadingArea() {
+        return browser == null ? this : browser.viewport();
+    }
+
+    public boolean editing() {
+        return browser != null && browser.editing();
+    }
+
+    void display(NetResource item, Runnable load, Runnable changed, boolean expanded) {
         long ticket = generation.incrementAndGet();
-        SwingUtilities.invokeLater(() -> {
-            if (ticket != generation.get()) return;
-            details = ResourceDetails.from(item);
-            pending = true;
-            failed = false;
-            refreshText();
-            refreshImages();
-            scroll.scrollToTop();
-            GlobalExecutors.requestExecutor.execute(() -> {
-                boolean error = false;
-                try {
-                    load.run();
-                } catch (Exception ex) {
-                    error = true;
-                    LogUtil.error("加载资源详情失败", ex);
-                }
-                boolean failure = error;
-                SwingUtilities.invokeLater(() -> {
-                    if (ticket != generation.get()) return;
-                    pending = false;
-                    failed = failure;
-                    details = ResourceDetails.from(item);
-                    refreshText();
-                    watchImages(ticket, refreshList);
-                    refreshImages();
-                    refreshList.run();
-                });
+        if (metadata != null) metadata.cancel(true);
+        metadata = null;
+        descriptionExpanded = expanded;
+        reload = null;
+        stopCover();
+        ArtworkQueue.prioritize(item);
+        details = ResourceDetails.from(item);
+        pending = load != null;
+        failed = false;
+        refreshText();
+        refreshImages();
+        if (load == null) return;
+        reload = () -> display(item, load, changed, descriptionExpanded);
+        metadata = GlobalExecutors.requestExecutor.submit(() -> {
+            boolean error = false;
+            try {
+                load.run();
+            } catch (RuntimeException ex) {
+                if (Thread.currentThread().isInterrupted() || ticket != generation.get()) return;
+                error = true;
+                LogUtil.error("加载资源详情失败", ex);
+            }
+            boolean failure = error;
+            SwingUtilities.invokeLater(() -> {
+                if (ticket != generation.get()) return;
+                pending = false;
+                failed = failure;
+                details = ResourceDetails.from(item);
+                refreshText();
+                refreshImages();
+                changed.run();
             });
         });
     }
 
-    // 缩略图、原图共用一次性回调。缩略图先到时继续等待原图，并忽略已切走的实体。
-    private void watchImages(long ticket, Runnable refreshList) {
-        Runnable ready = () -> SwingUtilities.invokeLater(() -> {
-            if (ticket != generation.get()) return;
-            watchImages(ticket, refreshList);
-            refreshImages();
-            refreshList.run();
-        });
-        if (original() == null) details.onCover.accept(ready);
-        if (resource() instanceof NetUserInfo && background() == null)
-            ((NetUserInfo) resource()).setInvokeLater2(ready);
+    boolean isDescriptionExpanded() {
+        return descriptionExpanded;
+    }
+
+    public CustomButton favoriteButton() {
+        return favorite;
     }
 
     public NetResource resource() {
@@ -215,40 +318,66 @@ public final class ResourcePage extends CustomPanel implements ThemeAware {
     private void refreshImages() {
         BufferedImage full = original();
         boolean round = resource() instanceof NetUserInfo || resource() instanceof NetArtistInfo;
-        cover.setImage(full != null ? full : details.thumb.get(), round, false);
-        banner.setImage(background(), false, true);
+        if (full == null && details.thumb.get() == null) {
+            cover.placeholder = ThemeIcon.load(details.icon, 34).tint(ThemeManager.target().secondary);
+        }
+        cover.setImage(full != null ? full : details.thumb.get(), round);
+        banner.setImage(background(), false);
         banner.setVisible(banner.image != null);
-        body.revalidate();
-        body.repaint();
+        summary.revalidate();
+        summary.repaint();
     }
 
-    // 原始文本与展示分开，窄窗口、语言和字体变化均重新排版。
+    // 默认只显示两行简介，展开后原样保留段落。长标签与简介共用展开入口。
     private void refreshText() {
         ResourceDetails data = details;
         type.setLocalizedText(() -> I18n.getText(data.type));
-        source.setLocalizedText(data::source);
-        bind(title, () -> data.name, 12);
-        bind(creator, () -> data.byline, 5);
-        bind(stats, data.statistics, 6);
-        bind(tags, () -> data.tags, 12);
-        about.setLocalizedText(() -> I18n.getText("resourceAbout"));
-        about.setBorder(new HDEmptyBorder(18, 0, 0, 0));
-        about.setVisible(!data.description.isEmpty());
-        bind(description, () -> data.description, 6);
+        BufferedImage badge = TrackBadges.sourceImage(data.resource, ThemeManager.target().light);
+        source.setIcon(badge == null ? null : new ImageIcon(badge));
+        source.setVisible(badge != null);
+        source.setToolTipText(data.source());
+        source.getAccessibleContext().setAccessibleName(data.source());
+        creator.setCursor(Cursor.getPredefinedCursor(data.resource instanceof net.doge.catalog.model.NetAlbumInfo
+                || data.resource instanceof net.doge.catalog.model.NetPlaylistInfo ? Cursor.HAND_CURSOR : Cursor.DEFAULT_CURSOR));
+        boolean clipped = bind(title, data.name, 2, 4);
+        clipped |= bind(creator, data.byline, 1, 3);
+        stats.setVisible(!data.statistics.get().isEmpty());
+        stats.setBorder(new HDEmptyBorder(4, 0, 0, 0));
+        stats.setLocalizedText(() -> wrap(stats, data.statistics.get()));
+        clipped |= bind(tags, data.tags, 1, 4);
+        clipped |= bind(description, data.description, 2, 6);
+        more.setVisible(clipped || descriptionExpanded);
+        more.setThemedIcon(ThemeIcon.load(descriptionExpanded ? "form.up" : "form.down", 14));
+        more.setText(I18n.getText(descriptionExpanded ? "detail.collapse" : "detail.expand"));
+        retry.setVisible(failed);
         status.setVisible(pending || failed);
-        status.setLocalizedText(() -> I18n.getText(failed ? "loadFailed" : "loadingMsg"));
-        status.setBorder(new HDEmptyBorder(10, 0, 0, 0));
-        cover.updateSize();
-        banner.updateSize();
-        body.revalidate();
-        body.repaint();
+        status.setLocalizedText(() -> I18n.getText(failed ? "common.loadFailed" : "common.loading"));
+        status.setBorder(new HDEmptyBorder(5, 0, 0, 0));
+        summary.revalidate();
+        summary.repaint();
     }
 
-    private void bind(CustomLabel label, Supplier<String> value, int top) {
-        label.setVisible(!value.get().isEmpty());
+    private String wrap(CustomLabel label, String value) {
+        Font font = label.getFont();
+        return SwingText.renderFontFallback(SwingText.wrapLineByWidth(value, textWidth, font.getSize(), font.getStyle()));
+    }
+
+    private boolean bind(CustomLabel label, String value, int lines, int top) {
+        label.setVisible(!value.isEmpty());
+        if (value.isEmpty()) return false;
         label.setBorder(new HDEmptyBorder(top, 0, 0, 0));
-        label.setLocalizedText(() -> SwingText.renderFontFallback(
-                SwingText.wrapLineByWidth(value.get(), textWidth, label.getFont().getSize(), label.getFont().getStyle())));
+        Font font = label.getFont();
+        String text = descriptionExpanded ? value : StringUtil.shorten(value.replaceAll("\\s+", " "), 600);
+        String wrapped = SwingText.wrapLineByWidth(text, textWidth, font.getSize(), font.getStyle());
+        String[] rows = wrapped.split("\n", lines + 1);
+        boolean clipped = !descriptionExpanded && rows.length > lines;
+        if (clipped) {
+            String last = rows[lines - 1];
+            rows[lines - 1] = StringUtil.shorten(last, Math.max(3, last.length() - 2));
+            wrapped = String.join("\n", java.util.Arrays.copyOf(rows, lines));
+        }
+        label.setText(SwingText.renderFontFallback(wrapped));
+        return clipped || !descriptionExpanded && value.length() > 600;
     }
 
     private static CustomLabel label(Font font) {
@@ -261,18 +390,119 @@ public final class ResourcePage extends CustomPanel implements ThemeAware {
 
     @Override
     public void applyTheme(ThemeColors colors) {
+        more.setForeground(colors.accent);
+        retry.setForeground(colors.accent);
+        retry.setThemedIcon(ThemeIcon.load("action.refresh", 16));
+        more.updateIconColor(colors.accent);
+        if (browser != null) browser.applyTheme();
         type.setForeground(colors.accent);
         title.setForeground(colors.text);
-        about.setForeground(colors.text);
-        description.setForeground(colors.text);
+        description.setForeground(colors.secondary);
+        if (details != null) refreshText();
+        if (cover.placeholder != null) cover.placeholder = cover.placeholder.tint(colors.secondary);
         for (CustomLabel label : new CustomLabel[]{source, creator, stats, tags, status})
             label.setForeground(colors.secondary);
     }
 
     // 保留原始位图，在最终尺寸一次裁切和抗锯齿绘制，不预先烘焙阴影。
+    // 记录切换前的实际封面位置，原列表移除后仍可从根面板坐标还原。
+    public static Rectangle coverOrigin(CustomList<?> list, NetResource item) {
+        int index = list.getSelectedIndex();
+        if (!list.isShowing() || index < 0 || list.getSelectedValue() != item
+                || !(list.getCellRenderer() instanceof CoverListCellRenderer)) return null;
+        Rectangle cell = list.getCellBounds(index, index);
+        if (cell == null) return null;
+        Rectangle art = ((CoverListCellRenderer) list.getCellRenderer()).artworkBounds(list, cell);
+        return art.intersects(list.getVisibleRect()) && list.getRootPane() != null
+                ? SwingUtilities.convertRectangle(list, art, list.getRootPane()) : null;
+    }
+
+    // 布局完成后再读取终点，非卡片入口从摘要下方轻移进入。
+    public void animateCover(Rectangle origin) {
+        if (ThemeManager.reduceMotion || CustomList.isReduceMotion()) return;
+        coverStart = origin;
+        coverStarted = System.nanoTime();
+        coverTimer.restart();
+    }
+
+    // 首次装入标签页时根容器可能尚未布局，等待有效尺寸再开始计时。
+    private boolean beginCover() {
+        if (!cover.isShowing() || getRootPane() == null || cover.getWidth() <= 0 || cover.getHeight() <= 0)
+            return false;
+        Rectangle target = coverTarget();
+        if (!target.intersects(getVisibleRect())) return false;
+        if (coverStart == null) {
+            coverStart = new Rectangle(target);
+            coverStart.translate(0, scale(28));
+        } else coverStart = SwingUtilities.convertRectangle(getRootPane(), coverStart, this);
+        coverStarted = System.nanoTime();
+        coverFrame = coverStart;
+        repaint(target.union(coverFrame));
+        return true;
+    }
+
+    // 以当前滚动位置计算目标，窗口调整后仍准确落回摘要封面。
+    private Rectangle coverTarget() {
+        return SwingUtilities.convertRectangle(cover.getParent(), cover.getBounds(), this);
+    }
+
+    // 同步插值位置和大小，只刷新动画前后覆盖的区域。
+    private void stepCover() {
+        if (coverFrame == null) {
+            if (!beginCover() && System.nanoTime() - coverStarted > 500_000_000L) stopCover();
+            return;
+        }
+        if (!cover.isShowing() || ThemeManager.reduceMotion || CustomList.isReduceMotion()) {
+            stopCover();
+            return;
+        }
+        Rectangle to = coverTarget();
+        double time = (System.nanoTime() - coverStarted) / 320_000_000d;
+        if (time >= 1 || !getVisibleRect().intersects(to)) {
+            stopCover();
+            return;
+        }
+        double left = Math.pow(1 - time, 3);
+        Rectangle before = coverFrame;
+        coverFrame = new Rectangle(to.x + (int) Math.round((coverStart.x - to.x) * left),
+                to.y + (int) Math.round((coverStart.y - to.y) * left),
+                to.width + (int) Math.round((coverStart.width - to.width) * left),
+                to.height + (int) Math.round((coverStart.height - to.height) * left));
+        repaint(coverFrame.union(before));
+    }
+
+    // 导航、隐藏或滚出视口时立即交还给正常布局绘制。
+    private void stopCover() {
+        if (!coverTimer.isRunning()) return;
+        coverTimer.stop();
+        if (coverFrame != null) repaint(coverFrame);
+        coverStart = coverFrame = null;
+        cover.repaint();
+    }
+
+    @Override
+    protected boolean isPaintingOrigin() {
+        return coverTimer != null && coverTimer.isRunning() || super.isPaintingOrigin();
+    }
+
+    @Override
+    protected void paintChildren(Graphics graphics) {
+        super.paintChildren(graphics);
+        if (coverFrame == null || cover.getWidth() <= 0 || cover.getHeight() <= 0) return;
+        Graphics2D g = (Graphics2D) graphics.create();
+        try {
+            g.translate(coverFrame.x, coverFrame.y);
+            g.scale(coverFrame.width / (double) cover.getWidth(), coverFrame.height / (double) cover.getHeight());
+            cover.paintArtwork(g);
+        } finally {
+            g.dispose();
+        }
+    }
+
     private final class Artwork extends CustomPanel {
         private BufferedImage image;
-        private boolean round, wide;
+        private boolean round;
+        private ThemeIcon placeholder;
         private Runnable open;
 
         Artwork() {
@@ -281,31 +511,28 @@ public final class ResourcePage extends CustomPanel implements ThemeAware {
             addMouseListener(new MouseAdapter() {
                 @Override
                 public void mouseClicked(MouseEvent event) {
-                    if (open != null && details != null && event.getClickCount() == 2 && SwingUtilities.isLeftMouseButton(event))
+                    if (open != null && details != null && event.getClickCount() == 1 && SwingUtilities.isLeftMouseButton(event))
                         open.run();
                 }
             });
         }
 
-        void setImage(BufferedImage image, boolean round, boolean wide) {
+        void setImage(BufferedImage image, boolean round) {
             this.image = image;
             this.round = round;
-            this.wide = wide;
-            updateSize();
-        }
-
-        void updateSize() {
-            int height = wide ? textWidth * 9 / 16 : round ? textWidth * 4 / 5 : textWidth;
-            setPreferredSize(new Dimension(textWidth, height + scale(10)));
-            setMaximumSize(getPreferredSize());
-            setMinimumSize(getPreferredSize());
+            repaint();
         }
 
         @Override
         public void paintComponent(Graphics graphics) {
-            int h = getHeight() - scale(10), w = round ? h : getWidth();
+            if (this != cover || !coverTimer.isRunning()) paintArtwork(graphics);
+        }
+
+        // 动画与静止帧共用裁剪、圆角和占位图。
+        private void paintArtwork(Graphics graphics) {
+            int h = getHeight(), w = round ? h : getWidth();
             if (w <= 0 || h <= 0) return;
-            int x = (getWidth() - w) / 2, y = scale(10), arc = round ? w : scale(20);
+            int x = (getWidth() - w) / 2, y = 0, arc = round ? w : scale(20);
             Graphics2D g = (Graphics2D) graphics.create();
             try {
                 g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
@@ -317,6 +544,8 @@ public final class ResourcePage extends CustomPanel implements ThemeAware {
                     g.setPaint(new TexturePaint(image, new Rectangle2D.Double(x + (w - iw) / 2, y + (h - ih) / 2, iw, ih)));
                 }
                 g.fillRoundRect(x, y, w, h, arc, arc);
+                if (image == null && placeholder != null)
+                    placeholder.paintIcon(this, g, (w - placeholder.getIconWidth()) / 2, (h - placeholder.getIconHeight()) / 2);
             } finally {
                 g.dispose();
             }

@@ -2,24 +2,25 @@ package net.doge.sdk.service.music.info.impl.musicurl;
 
 import com.alibaba.fastjson2.JSONObject;
 import net.doge.catalog.model.NetMusicInfo;
+import net.doge.infra.http.HttpRequest;
+import net.doge.infra.http.HttpUtil;
 import net.doge.sdk.common.SdkCommon;
 import net.doge.util.core.RegexUtil;
 import net.doge.util.core.StringUtil;
-import net.doge.infra.http.HttpRequest;
-import net.doge.infra.http.HttpUtil;
 import net.doge.util.core.net.UrlUtil;
 import org.jsoup.Jsoup;
 import org.jsoup.nodes.Document;
 
 public class HfMusicUrlReq {
-    private static HfMusicUrlReq instance;
+    private static final class Holder {
+        static final HfMusicUrlReq INSTANCE = new HfMusicUrlReq();
+    }
 
     private HfMusicUrlReq() {
     }
 
     public static HfMusicUrlReq getInstance() {
-        if (instance == null) instance = new HfMusicUrlReq();
-        return instance;
+        return Holder.INSTANCE;
     }
 
     // 歌曲信息 API (音乐磁场)

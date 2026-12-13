@@ -1,18 +1,19 @@
 package net.doge.sdk.service.playlist.tag;
 
 import net.doge.catalog.tag.Tags;
-import net.doge.sdk.service.tag.TagLoader;
 import net.doge.sdk.service.playlist.tag.impl.recplaylisttag.*;
+import net.doge.sdk.service.tag.TagLoader;
 
 public class RecPlaylistTagReq {
-    private static RecPlaylistTagReq instance;
+    private static final class Holder {
+        static final RecPlaylistTagReq INSTANCE = new RecPlaylistTagReq();
+    }
 
     private RecPlaylistTagReq() {
     }
 
     public static RecPlaylistTagReq getInstance() {
-        if (instance == null) instance = new RecPlaylistTagReq();
-        return instance;
+        return Holder.INSTANCE;
     }
 
     /**

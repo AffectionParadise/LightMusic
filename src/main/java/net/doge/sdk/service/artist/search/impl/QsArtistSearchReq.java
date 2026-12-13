@@ -17,14 +17,15 @@ import java.util.List;
 import java.util.Map;
 
 public class QsArtistSearchReq {
-    private static QsArtistSearchReq instance;
+    private static final class Holder {
+        static final QsArtistSearchReq INSTANCE = new QsArtistSearchReq();
+    }
 
     private QsArtistSearchReq() {
     }
 
     public static QsArtistSearchReq getInstance() {
-        if (instance == null) instance = new QsArtistSearchReq();
-        return instance;
+        return Holder.INSTANCE;
     }
 
     // 搜索歌手 API (汽水)
@@ -67,7 +68,7 @@ public class QsArtistSearchReq {
                 artistInfo.setCoverImgThumbUrl(coverImgThumbUrl);
                 artistInfo.setSongNum(songNum);
                 artistInfo.setAlbumNum(albumNum);
-                SdkTasks.loadImage(() -> {
+                SdkTasks.loadImage(artistInfo, () -> {
                     BufferedImage coverImgThumb = SdkUtil.extractCover(coverImgThumbUrl);
                     artistInfo.setCoverImgThumb(coverImgThumb);
                 });

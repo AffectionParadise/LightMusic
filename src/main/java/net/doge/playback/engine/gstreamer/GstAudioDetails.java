@@ -233,7 +233,7 @@ public final class GstAudioDetails {
         return demuxed;
     }
 
-    private static String detectedContainer(List<Element> elements) {
+    static String detectedContainer(List<Element> elements) {
         String container = "";
         for (Element element : elements) {
             ElementFactory factory = element.getFactory();

@@ -7,14 +7,15 @@ import net.doge.catalog.tag.TagTable;
 import net.doge.infra.http.HttpRequest;
 
 public class BiMvTagReq {
-    private static BiMvTagReq instance;
+    private static final class Holder {
+        static final BiMvTagReq INSTANCE = new BiMvTagReq();
+    }
 
     private BiMvTagReq() {
     }
 
     public static BiMvTagReq getInstance() {
-        if (instance == null) instance = new BiMvTagReq();
-        return instance;
+        return Holder.INSTANCE;
     }
 
     // 每周必看视频标签 API (酷狗)

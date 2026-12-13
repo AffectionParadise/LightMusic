@@ -2,20 +2,20 @@ package net.doge.sdk.service.playlist.rcmd.impl.recommendplaylist;
 
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
-import net.doge.sdk.common.concurrent.SdkTasks;
+import net.doge.catalog.model.NetPlaylistInfo;
+import net.doge.catalog.query.CommonResult;
 import net.doge.catalog.source.NetResourceSource;
 import net.doge.catalog.tag.TagModule;
-import net.doge.catalog.tag.Tags;
 import net.doge.catalog.tag.TagTable;
-import net.doge.catalog.model.NetPlaylistInfo;
+import net.doge.catalog.tag.Tags;
+import net.doge.infra.http.HttpRequest;
 import net.doge.sdk.common.SdkCommon;
+import net.doge.sdk.common.concurrent.SdkTasks;
 import net.doge.sdk.provider.kg.KgReqBuilder;
-import net.doge.catalog.query.CommonResult;
 import net.doge.sdk.provider.kg.KgReqOptEnum;
 import net.doge.sdk.provider.kg.KgReqOptsBuilder;
 import net.doge.sdk.util.SdkUtil;
 import net.doge.util.core.StringUtil;
-import net.doge.infra.http.HttpRequest;
 import net.doge.util.core.text.LangUtil;
 
 import java.awt.image.BufferedImage;
@@ -25,14 +25,15 @@ import java.util.List;
 import java.util.Map;
 
 public class KgRecommendPlaylistReq {
-    private static KgRecommendPlaylistReq instance;
+    private static final class Holder {
+        static final KgRecommendPlaylistReq INSTANCE = new KgRecommendPlaylistReq();
+    }
 
     private KgRecommendPlaylistReq() {
     }
 
     public static KgRecommendPlaylistReq getInstance() {
-        if (instance == null) instance = new KgRecommendPlaylistReq();
-        return instance;
+        return Holder.INSTANCE;
     }
 
     // 推荐歌单 API (每页固定 30 条)(酷狗)

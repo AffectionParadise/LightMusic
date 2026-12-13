@@ -1,20 +1,21 @@
 package net.doge.sdk.service.comment;
 
-import net.doge.catalog.source.NetResourceSource;
 import net.doge.catalog.model.NetCommentInfo;
 import net.doge.catalog.model.base.NetResource;
 import net.doge.catalog.query.CommonResult;
+import net.doge.catalog.source.NetResourceSource;
 import net.doge.sdk.service.comment.impl.*;
 
 public class CommentReq {
-    private static CommentReq instance;
+    private static final class Holder {
+        static final CommentReq INSTANCE = new CommentReq();
+    }
 
     private CommentReq() {
     }
 
     public static CommentReq getInstance() {
-        if (instance == null) instance = new CommentReq();
-        return instance;
+        return Holder.INSTANCE;
     }
 
     /**

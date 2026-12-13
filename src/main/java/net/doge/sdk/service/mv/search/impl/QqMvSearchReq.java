@@ -2,13 +2,13 @@ package net.doge.sdk.service.mv.search.impl;
 
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
-import net.doge.sdk.common.concurrent.SdkTasks;
-import net.doge.catalog.source.NetResourceSource;
 import net.doge.catalog.model.NetMvInfo;
+import net.doge.catalog.query.CommonResult;
+import net.doge.catalog.source.NetResourceSource;
 import net.doge.sdk.common.SdkCommon;
+import net.doge.sdk.common.concurrent.SdkTasks;
 import net.doge.sdk.provider.qq.QqSearchDevice;
 import net.doge.sdk.provider.qq.QqSearchType;
-import net.doge.catalog.query.CommonResult;
 import net.doge.sdk.util.SdkUtil;
 
 import java.awt.image.BufferedImage;
@@ -16,14 +16,15 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class QqMvSearchReq {
-    private static QqMvSearchReq instance;
+    private static final class Holder {
+        static final QqMvSearchReq INSTANCE = new QqMvSearchReq();
+    }
 
     private QqMvSearchReq() {
     }
 
     public static QqMvSearchReq getInstance() {
-        if (instance == null) instance = new QqMvSearchReq();
-        return instance;
+        return Holder.INSTANCE;
     }
 
     /**
@@ -61,7 +62,7 @@ public class QqMvSearchReq {
             mvInfo.setDuration(duration);
             mvInfo.setPubTime(pubTime);
             mvInfo.setCoverImgUrl(coverImgUrl);
-            SdkTasks.loadImage(() -> {
+            SdkTasks.loadImage(mvInfo, () -> {
                 BufferedImage coverImgThumb = SdkUtil.extractMvCover(coverImgUrl);
                 mvInfo.setCoverImgThumb(coverImgThumb);
             });

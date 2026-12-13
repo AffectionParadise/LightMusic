@@ -1,10 +1,11 @@
 package net.doge.ui.widget.box;
 
 import lombok.Getter;
-import net.doge.ui.UiAppearance;
-import net.doge.ui.widget.base.ExtendedOpacitySupported;
 import net.doge.infra.image.GraphicsUtil;
+import net.doge.ui.UiAppearance;
 import net.doge.ui.core.SwingUtil;
+import net.doge.ui.widget.base.ExtendedOpacitySupported;
+import net.doge.ui.widget.list.ListLoading;
 
 import javax.swing.*;
 import java.awt.*;
@@ -40,6 +41,18 @@ public class CustomBox extends Box implements ExtendedOpacitySupported {
     @Override
     public void setTreeExtendedOpacity(float extendedOpacity) {
         SwingUtil.setTreeExtendedOpacity(this, extendedOpacity);
+    }
+
+    // 提示显示时子项重绘需经过容器，防止悬停或滚动将提示局部擦除。
+    @Override
+    protected boolean isPaintingOrigin() {
+        return ListLoading.visible(this) || super.isPaintingOrigin();
+    }
+
+    @Override
+    protected void paintChildren(Graphics g) {
+        super.paintChildren(g);
+        ListLoading.paint(this, g);
     }
 
     @Override

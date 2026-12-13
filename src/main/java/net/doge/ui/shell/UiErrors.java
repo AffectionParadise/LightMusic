@@ -40,9 +40,9 @@ public final class UiErrors {
             return;
         LogUtil.error("资源获取失败", e);
         String msg;
-        if (e instanceof ConnectRuntimeException) msg = I18n.getText("netErrorMsg");
-        else if (e instanceof TimeoutRuntimeException) msg = I18n.getText("timeOutMsg");
-        else msg = I18n.getText("getResourceFailedMsg");
+        if (e instanceof ConnectRuntimeException) msg = I18n.getText("error.network");
+        else if (e instanceof TimeoutRuntimeException) msg = I18n.getText("error.timeout");
+        else msg = I18n.getText("error.getResourceFailed");
         show(f, msg);
     }
 
@@ -58,14 +58,14 @@ public final class UiErrors {
         String msg;
         if (e instanceof GstMediaException) {
             GstMediaException.Kind kind = ((GstMediaException) e).getKind();
-            if (kind == GstMediaException.Kind.RUNTIME) msg = I18n.getText("gstreamerRuntimeError");
-            else if (kind == GstMediaException.Kind.NETWORK) msg = I18n.getText("netErrorMsg");
-            else msg = I18n.getText("unsupportedAudioFileMsg");
+            if (kind == GstMediaException.Kind.RUNTIME) msg = I18n.getText("error.gstreamerRuntime");
+            else if (kind == GstMediaException.Kind.NETWORK) msg = I18n.getText("error.network");
+            else msg = I18n.getText("error.unsupportedAudioFile");
         } else if (e instanceof IllegalArgumentException || e instanceof IllegalMediaException)
-            msg = I18n.getText("invalidAudioFileMsg");
-        else if (e instanceof ConnectRuntimeException) msg = I18n.getText("netErrorMsg");
-        else if (e instanceof TimeoutRuntimeException) msg = I18n.getText("timeOutMsg");
-        else msg = I18n.getText("getResourceFailedMsg");
+            msg = I18n.getText("error.invalidAudioFile");
+        else if (e instanceof ConnectRuntimeException) msg = I18n.getText("error.network");
+        else if (e instanceof TimeoutRuntimeException) msg = I18n.getText("error.timeout");
+        else msg = I18n.getText("error.getResourceFailed");
         show(f, msg);
     }
 }

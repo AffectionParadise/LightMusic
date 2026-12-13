@@ -7,14 +7,15 @@ import net.doge.catalog.tag.TagTable;
 import net.doge.infra.http.HttpRequest;
 
 public class MgHotPlaylistTagReq {
-    private static MgHotPlaylistTagReq instance;
+    private static final class Holder {
+        static final MgHotPlaylistTagReq INSTANCE = new MgHotPlaylistTagReq();
+    }
 
     private MgHotPlaylistTagReq() {
     }
 
     public static MgHotPlaylistTagReq getInstance() {
-        if (instance == null) instance = new MgHotPlaylistTagReq();
-        return instance;
+        return Holder.INSTANCE;
     }
 
     // 歌单标签 API (咪咕)

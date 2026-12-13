@@ -2,12 +2,12 @@ package net.doge.sdk.service.user.search.impl;
 
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
-import net.doge.sdk.common.concurrent.SdkTasks;
-import net.doge.catalog.source.NetResourceSource;
 import net.doge.catalog.model.NetUserInfo;
 import net.doge.catalog.query.CommonResult;
-import net.doge.sdk.util.SdkUtil;
+import net.doge.catalog.source.NetResourceSource;
 import net.doge.infra.http.HttpRequest;
+import net.doge.sdk.common.concurrent.SdkTasks;
+import net.doge.sdk.util.SdkUtil;
 
 import java.awt.image.BufferedImage;
 import java.util.ArrayList;
@@ -16,14 +16,15 @@ import java.util.List;
 import java.util.Map;
 
 public class MeUserSearchReq {
-    private static MeUserSearchReq instance;
+    private static final class Holder {
+        static final MeUserSearchReq INSTANCE = new MeUserSearchReq();
+    }
 
     private MeUserSearchReq() {
     }
 
     public static MeUserSearchReq getInstance() {
-        if (instance == null) instance = new MeUserSearchReq();
-        return instance;
+        return Holder.INSTANCE;
     }
 
     // 关键词搜索用户 API (猫耳)
@@ -75,7 +76,7 @@ public class MeUserSearchReq {
 //                userInfo.setSign(sign);
 //                userInfo.setBgImgUrl(bgImgUrl);
 
-            SdkTasks.loadImage(() -> {
+            SdkTasks.loadImage(userInfo, () -> {
                 BufferedImage avatarThumb = SdkUtil.extractCover(avatarThumbUrl);
                 userInfo.setAvatarThumb(avatarThumb);
             });

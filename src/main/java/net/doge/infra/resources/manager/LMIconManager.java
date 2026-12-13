@@ -1,12 +1,13 @@
 package net.doge.infra.resources.manager;
 
 import com.alibaba.fastjson2.JSONObject;
+import net.doge.infra.image.ImageFiles;
+import net.doge.infra.image.ImageUtil;
+import net.doge.infra.image.ScaleUtil;
 import net.doge.infra.resources.LMDataConstants;
-import net.doge.util.core.crypto.CryptoUtil;
-import net.doge.util.core.img.ImageUtil;
 import net.doge.infra.resources.LMDataUtil;
 import net.doge.infra.resources.SvgIcon;
-import net.doge.infra.image.ScaleUtil;
+import net.doge.util.core.crypto.CryptoUtil;
 
 import java.awt.image.BufferedImage;
 import java.util.Map;
@@ -32,7 +33,7 @@ public class LMIconManager {
     private static BufferedImage render(String key, int size) {
         String data = getBase64(key);
         if (key.startsWith("payment.")) {
-            BufferedImage code = ImageUtil.toImage(data);
+            BufferedImage code = ImageFiles.toImage(data);
             double scale = size == 0 ? ScaleUtil.SCALE : (double) ScaleUtil.scale(size) / Math.max(code.getWidth(), code.getHeight());
             return scale == 1 ? code : ImageUtil.scale(code, scale);
         }

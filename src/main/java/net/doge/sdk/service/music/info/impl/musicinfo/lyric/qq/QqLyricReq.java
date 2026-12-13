@@ -1,15 +1,15 @@
 package net.doge.sdk.service.music.info.impl.musicinfo.lyric.qq;
 
 import com.alibaba.fastjson2.JSONObject;
-import net.doge.lyrics.LyricPattern;
 import net.doge.catalog.model.NetMusicInfo;
+import net.doge.infra.http.HttpRequest;
+import net.doge.lyrics.LyricPattern;
 import net.doge.sdk.common.SdkCommon;
 import net.doge.sdk.service.music.info.impl.musicinfo.lyric.qq.decoder.QrcDecoder;
 import net.doge.util.core.RegexUtil;
 import net.doge.util.core.StringUtil;
 import net.doge.util.core.array.ArrayUtil;
 import net.doge.util.core.crypto.CryptoUtil;
-import net.doge.infra.http.HttpRequest;
 import net.doge.util.core.text.HtmlUtil;
 import net.doge.util.media.DurationUtil;
 import org.jsoup.Jsoup;
@@ -21,14 +21,15 @@ import java.util.List;
 import java.util.Map;
 
 public class QqLyricReq {
-    private static QqLyricReq instance;
+    private static final class Holder {
+        static final QqLyricReq INSTANCE = new QqLyricReq();
+    }
 
     private QqLyricReq() {
     }
 
     public static QqLyricReq getInstance() {
-        if (instance == null) instance = new QqLyricReq();
-        return instance;
+        return Holder.INSTANCE;
     }
 
     // 歌词 API (QQ)

@@ -2,8 +2,8 @@ package net.doge.sdk.service.mv.info.impl.mvurl;
 
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
-import net.doge.playback.VideoQuality;
 import net.doge.catalog.model.NetMvInfo;
+import net.doge.playback.VideoQuality;
 import net.doge.sdk.common.SdkCommon;
 import net.doge.util.core.array.ArrayUtil;
 
@@ -11,14 +11,15 @@ import java.util.Map;
 import java.util.TreeMap;
 
 public class QiMvUrlReq {
-    private static QiMvUrlReq instance;
+    private static final class Holder {
+        static final QiMvUrlReq INSTANCE = new QiMvUrlReq();
+    }
 
     private QiMvUrlReq() {
     }
 
     public static QiMvUrlReq getInstance() {
-        if (instance == null) instance = new QiMvUrlReq();
-        return instance;
+        return Holder.INSTANCE;
     }
 
     // MV 视频链接获取 API (千千)
@@ -28,6 +29,10 @@ public class QiMvUrlReq {
      * 根据 MV id 获取 MV 视频链接
      */
     public String fetchMvUrl(NetMvInfo mvInfo, boolean forDownload) {
+        return fetchMvUrl(mvInfo, VideoQuality.request(forDownload).quality);
+    }
+
+    public String fetchMvUrl(NetMvInfo mvInfo, int requestedQuality) {
         String id = mvInfo.getId();
         Map<String, Object> params = new TreeMap<>();
         params.put("assetCode", id);
@@ -37,7 +42,7 @@ public class QiMvUrlReq {
         JSONArray urlArray = data.getJSONObject(0).getJSONArray("allRate");
         String quality;
         String[] qs = {"r2k", "r1080", "r720", "r480", "r360"};
-        switch (forDownload ? VideoQuality.downQuality : VideoQuality.playQuality) {
+        switch (requestedQuality) {
             case VideoQuality.UHD:
                 quality = "r2k";
                 break;

@@ -1,16 +1,17 @@
 package net.doge.ui.playback;
 
-import net.doge.ui.typography.SwingText;
-import net.doge.ui.widget.slider.ui.FocuslessSliderUI;
-import net.doge.ui.theme.*;
 import net.doge.i18n.I18n;
+import net.doge.infra.image.GraphicsUtil;
+import net.doge.infra.image.ScaleUtil;
 import net.doge.playback.engine.BufferedRange;
 import net.doge.playback.engine.PlaybackClock;
 import net.doge.ui.core.dimension.HDDimension;
+import net.doge.ui.theme.ThemeColors;
+import net.doge.ui.theme.ThemeManager;
+import net.doge.ui.typography.SwingText;
 import net.doge.ui.widget.dialog.TipDialog;
+import net.doge.ui.widget.slider.ui.FocuslessSliderUI;
 import net.doge.util.media.DurationUtil;
-import net.doge.infra.image.GraphicsUtil;
-import net.doge.infra.image.ScaleUtil;
 
 import javax.swing.*;
 import java.awt.*;
@@ -205,7 +206,7 @@ public class TimeSliderUI extends FocuslessSliderUI {
                         SwingUtilities.convertPointToScreen(p, slider);
                         lyricDialog.setLocation(p.x - lyricDialog.getWidth() / 2 + thumbRect.width / 2, p.y - lyricDialog.getHeight() - 5);
                     }
-                } else dialog.setMessage(I18n.getText("volume") + slider.getValue());
+                } else dialog.setMessage(I18n.getText("player.volume") + slider.getValue());
                 if (!dialog.isShowing()) dialog.showDialog();
                 if (lyricDialog != null && lyricDialog.notEmpty() && !lyricDialog.isShowing())
                     lyricDialog.showDialog(false);

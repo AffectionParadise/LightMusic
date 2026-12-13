@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 20 20">
+    <title>哔</title>
+    <rect width="20" height="20" rx="5" fill="#303C50"/>
+    <g transform="translate(.4 .1) scale(.8)">
+        <path d="M3 6h4v9H3zM10 3v8l4-1.5M10 6h3M16 3v6q0 2 4 1M16 7l4-2M9 14h12M15 12v7" fill="none" stroke="#F3F7FF"
+              stroke-width="1.68" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+    <rect x="3" y="17" width="14" height="2" rx="1" fill="#ff89ce"/>
+</svg>

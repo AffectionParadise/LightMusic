@@ -1,19 +1,19 @@
 package net.doge.ui.library;
 
-import net.doge.ui.widget.dialog.TipDialog;
 import net.doge.i18n.I18n;
-import net.doge.ui.theme.ThemeManager;
+import net.doge.infra.image.ScaleUtil;
 import net.doge.library.model.LocalPlaylist;
 import net.doge.ui.shell.MainFrame;
+import net.doge.ui.theme.ThemeManager;
 import net.doge.ui.widget.base.TextSelectionTheme;
 import net.doge.ui.widget.border.HDEmptyBorder;
 import net.doge.ui.widget.box.CustomBox;
 import net.doge.ui.widget.button.DialogButton;
+import net.doge.ui.widget.dialog.TipDialog;
 import net.doge.ui.widget.dialog.base.AbstractTitledDialog;
 import net.doge.ui.widget.label.CustomLabel;
 import net.doge.ui.widget.panel.CustomPanel;
 import net.doge.ui.widget.textfield.CustomTextField;
-import net.doge.infra.image.ScaleUtil;
 
 import javax.swing.*;
 import java.awt.*;
@@ -28,12 +28,12 @@ import java.awt.event.KeyEvent;
 public class EditLocalPlaylistDialog extends AbstractTitledDialog<MainFrame> {
     private final int WIDTH = ScaleUtil.scale(560);
     private final int HEIGHT = ScaleUtil.scale(180);
-    private final String NAME_NOT_NULL_MSG = I18n.getText("localPlaylistNameNotNullMsg");
+    private final String NAME_NOT_NULL_MSG = I18n.getText("favorites.nameRequired");
 
     private final CustomPanel centerPanel = new CustomPanel();
     private final CustomPanel buttonPanel = new CustomPanel();
 
-    private final CustomLabel label = new CustomLabel(I18n.getText("localPlaylistName"));
+    private final CustomLabel label = new CustomLabel(I18n.getText("favorites.name"));
     private final CustomTextField textField = new CustomTextField(20);
 
     private final DialogButton okButton;
@@ -43,12 +43,12 @@ public class EditLocalPlaylistDialog extends AbstractTitledDialog<MainFrame> {
 
     // 父窗口
     public EditLocalPlaylistDialog(MainFrame f, LocalPlaylist playlist) {
-        super(f, I18n.getText("editLocalPlaylist"));
+        super(f, I18n.getText("favorites.edit"));
         this.playlist = playlist;
 
         Color textColor = ThemeManager.target().text;
-        okButton = new DialogButton(I18n.getText("save"), textColor);
-        cancelButton = new DialogButton(I18n.getText("cancel"), textColor);
+        okButton = new DialogButton(I18n.getText("action.save"), textColor);
+        cancelButton = new DialogButton(I18n.getText("action.cancel"), textColor);
     }
 
     public void showDialog() {

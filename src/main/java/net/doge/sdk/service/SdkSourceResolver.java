@@ -10,4 +10,9 @@ public final class SdkSourceResolver implements SourceResolver {
     public void fillMusicUrl(NetMusicInfo musicInfo, boolean forDownload) {
         MusicUrlReq.getInstance().fillMusicUrl(musicInfo, forDownload);
     }
+
+    @Override
+    public void fillMusicUrl(NetMusicInfo musicInfo, net.doge.catalog.source.MediaRequest request) {
+        MusicUrlReq.getInstance().fillMusicUrl(musicInfo, request);
+    }
 }

@@ -1,18 +1,19 @@
 package net.doge.sdk.service.user.info.impl;
 
-import net.doge.sdk.common.concurrent.SdkTasks;
 import net.doge.catalog.model.NetUserInfo;
+import net.doge.sdk.common.concurrent.SdkTasks;
 import net.doge.sdk.util.SdkUtil;
 
 public class QqUserInfoReq {
-    private static QqUserInfoReq instance;
+    private static final class Holder {
+        static final QqUserInfoReq INSTANCE = new QqUserInfoReq();
+    }
 
     private QqUserInfoReq() {
     }
 
     public static QqUserInfoReq getInstance() {
-        if (instance == null) instance = new QqUserInfoReq();
-        return instance;
+        return Holder.INSTANCE;
     }
 
     /**

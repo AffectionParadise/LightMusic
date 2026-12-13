@@ -1,25 +1,25 @@
 package net.doge.ui.library;
 
-import net.doge.ui.widget.dialog.ConfirmDialog;
-import net.doge.ui.widget.dialog.TipDialog;
 import net.doge.i18n.I18n;
-import net.doge.ui.widget.dialog.ConfirmDialogOptions;
-import net.doge.ui.theme.ThemeManager;
-import net.doge.ui.theme.Theme;
-import net.doge.ui.shell.MainFrame;
+import net.doge.infra.image.ScaleUtil;
+import net.doge.platform.DesktopUtil;
+import net.doge.platform.chooser.PathChooser;
+import net.doge.ui.core.SwingUtil;
 import net.doge.ui.core.dimension.HDDimension;
+import net.doge.ui.shell.MainFrame;
+import net.doge.ui.theme.Theme;
+import net.doge.ui.theme.ThemeManager;
 import net.doge.ui.widget.border.HDEmptyBorder;
 import net.doge.ui.widget.box.CustomBox;
 import net.doge.ui.widget.button.DialogButton;
+import net.doge.ui.widget.dialog.ConfirmDialog;
+import net.doge.ui.widget.dialog.ConfirmDialogOptions;
+import net.doge.ui.widget.dialog.TipDialog;
 import net.doge.ui.widget.dialog.base.AbstractTitledDialog;
 import net.doge.ui.widget.label.CustomLabel;
 import net.doge.ui.widget.list.CustomList;
 import net.doge.ui.widget.panel.CustomPanel;
-import net.doge.platform.chooser.PathChooser;
 import net.doge.ui.widget.scrollpane.CustomScrollPane;
-import net.doge.platform.DesktopUtil;
-import net.doge.infra.image.ScaleUtil;
-import net.doge.ui.core.SwingUtil;
 
 import javax.swing.*;
 import java.awt.*;
@@ -36,13 +36,13 @@ import java.util.List;
 public class ManageCatalogDialog extends AbstractTitledDialog<MainFrame> {
     private final int WIDTH = ScaleUtil.scale(600);
     private final int HEIGHT = ScaleUtil.scale(500);
-    private final String ASK_REMOVE_MSG = I18n.getText("askRemoveCatalogMsg");
-    private final String CATALOG_EXISTS_MSG = I18n.getText("catalogExistsMsg");
-    private final String CATALOG_NOT_FOUND_MSG = I18n.getText("catalogNotFoundMsg");
+    private final String ASK_REMOVE_MSG = I18n.getText("library.folder.confirmRemove");
+    private final String CATALOG_EXISTS_MSG = I18n.getText("library.folder.duplicate");
+    private final String CATALOG_NOT_FOUND_MSG = I18n.getText("library.folder.notFound");
 
     private final CustomPanel centerPanel = new CustomPanel();
 
-    private final CustomLabel tipLabel = new CustomLabel(I18n.getText("catalogTip"));
+    private final CustomLabel tipLabel = new CustomLabel(I18n.getText("library.folder.description"));
     private final CustomList<File> catalogList = new CustomList<>();
     private final DefaultListModel<File> catalogListModel = new DefaultListModel<>();
     private final DialogButton allSelectButton;
@@ -59,15 +59,15 @@ public class ManageCatalogDialog extends AbstractTitledDialog<MainFrame> {
     private final List<File> catalogs;
 
     public ManageCatalogDialog(MainFrame f) {
-        super(f, I18n.getText("manageCatalogTitle"));
+        super(f, I18n.getText("library.folder.title"));
         this.catalogs = f.catalogs;
 
         Color textColor = ThemeManager.target().text;
-        allSelectButton = new DialogButton(I18n.getText("dialogAll"), textColor);
-        nonSelectButton = new DialogButton(I18n.getText("dialogInvert"), textColor);
-        locateButton = new DialogButton(I18n.getText("dialogOpen"), textColor);
-        addButton = new DialogButton(I18n.getText("dialogAdd"), textColor);
-        removeButton = new DialogButton(I18n.getText("dialogRemove"), textColor);
+        allSelectButton = new DialogButton(I18n.getText("action.all"), textColor);
+        nonSelectButton = new DialogButton(I18n.getText("action.invert"), textColor);
+        locateButton = new DialogButton(I18n.getText("action.open"), textColor);
+        addButton = new DialogButton(I18n.getText("action.add"), textColor);
+        removeButton = new DialogButton(I18n.getText("action.remove"), textColor);
     }
 
     public void showDialog() {
@@ -120,7 +120,7 @@ public class ManageCatalogDialog extends AbstractTitledDialog<MainFrame> {
         });
         // 添加事件
         addButton.addActionListener(e -> {
-            File dir = PathChooser.openDirectory(this, I18n.getText("chooseTrackFolder"), catalogList.getSelectedValue());
+            File dir = PathChooser.openDirectory(this, I18n.getText("files.chooseTrackFolder"), catalogList.getSelectedValue());
             if (dir == null) return;
             for (int i = 0, size = catalogListModel.size(); i < size; i++) {
                 if (catalogListModel.get(i).getAbsolutePath().equals(dir.getAbsolutePath())) {
@@ -134,7 +134,7 @@ public class ManageCatalogDialog extends AbstractTitledDialog<MainFrame> {
         // 删除事件
         removeButton.addActionListener(e -> {
             if (catalogList.getSelectedValue() == null) return;
-            ConfirmDialog d = new ConfirmDialog(f, ASK_REMOVE_MSG, I18n.getText("yes"), I18n.getText("no"));
+            ConfirmDialog d = new ConfirmDialog(f, ASK_REMOVE_MSG, I18n.getText("action.yes"), I18n.getText("action.no"));
             d.showDialog();
             if (d.getResponse() != ConfirmDialogOptions.YES) return;
             List<File> cs = catalogList.getSelectedValuesList();

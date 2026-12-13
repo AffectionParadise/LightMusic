@@ -1,7 +1,6 @@
 package net.doge.ui.widget.scrollpane;
 
 import lombok.Getter;
-import net.doge.ui.theme.ThemeManager;
 import net.doge.ui.widget.base.ExtendedOpacitySupported;
 import net.doge.ui.widget.scrollpane.scrollbar.CustomScrollBar;
 import net.doge.ui.widget.scrollpane.scrollbar.ui.CustomScrollBarUI;
@@ -15,16 +14,11 @@ import java.awt.*;
 public class CustomScrollPane extends JScrollPane implements ExtendedOpacitySupported {
     @Getter
     private final int thickness = ScaleUtil.scale(10);
-    // 单位滚动长度
-    private final int scrollAmount = ScaleUtil.scale(200);
     @Getter
     private float extendedOpacity = 1f;
 
-    private Timer wheelScrollingTimer;
-    private int scrollingFrom;
-    private int scrollingTo;
-    private long scrollingStart;
-    private static final long WHEEL_DURATION = 175_000_000L;
+    private final ScrollMotion vertical = new ScrollMotion(verticalScrollBar);
+    private final ScrollMotion horizontal = new ScrollMotion(horizontalScrollBar);
 
     public CustomScrollPane() {
         this(null);
@@ -40,41 +34,26 @@ public class CustomScrollPane extends JScrollPane implements ExtendedOpacitySupp
         // 默认有黑边，不绘制边框
         setBorder(null);
 
-        // 以实际经过的时间推进滚动，避免零延迟定时器挤占事件队列。
-        wheelScrollingTimer = new Timer(16, e -> {
-            if (isVBarAdjusting()) {
-                stopWheelScrolling();
-                return;
-            }
-            double t = Math.min(1, (System.nanoTime() - scrollingStart) / (double) WHEEL_DURATION);
-            int next = scrollingTo + (int) Math.round((scrollingFrom - scrollingTo) * Math.pow(1 - t, 3));
-            if (next != getVBarValue()) setVBarValue(next);
-            if (t >= 1 || getVBarValue() == scrollingTo) stopWheelScrolling();
-        });
         setWheelScrollingEnabled(false);
         addMouseWheelListener(e -> {
-            if (e.isConsumed() || isVBarAdjusting()) return;
-            double delta = e.getPreciseWheelRotation() * scrollAmount;
-            if (delta == 0) return;
-            int current = getVBarValue();
-            int max = getVBarMax() - verticalScrollBar.getVisibleAmount();
-            // 同向滚动累加目标，反向操作从可见位置立即折返。
-            int base = wheelScrollingTimer.isRunning() && (scrollingTo - current) * delta > 0 ? scrollingTo : current;
-            scrollingFrom = current;
-            scrollingTo = (int) Math.max(getVBarMin(), Math.min(max, Math.round(base + delta)));
-            if (scrollingFrom == scrollingTo || ThemeManager.reduceMotion) {
+            if (e.isConsumed()) return;
+            boolean canScrollX = horizontalScrollBar.isVisible()
+                    && horizontalScrollBar.getMaximum() > horizontalScrollBar.getVisibleAmount();
+            boolean onlyHorizontal = verticalScrollBar.getMaximum() <= verticalScrollBar.getVisibleAmount();
+            if (canScrollX && (e.isShiftDown() || onlyHorizontal)) horizontal.wheel(e);
+            else vertical.wheel(e);
+        });
+        viewport.addContainerListener(new java.awt.event.ContainerAdapter() {
+            @Override
+            public void componentRemoved(java.awt.event.ContainerEvent event) {
                 stopWheelScrolling();
-                setVBarValue(scrollingTo);
-                return;
             }
-            scrollingStart = System.nanoTime();
-            if (!wheelScrollingTimer.isRunning()) wheelScrollingTimer.start();
         });
 
         horizontalScrollBar.setPreferredSize(new Dimension(0, thickness));
-        horizontalScrollBar.setUI(new CustomScrollBarUI());
+        horizontalScrollBar.setUI(new CustomScrollBarUI(horizontal::block));
         verticalScrollBar.setPreferredSize(new Dimension(thickness, 0));
-        verticalScrollBar.setUI(new CustomScrollBarUI());
+        verticalScrollBar.setUI(new CustomScrollBarUI(vertical::block));
     }
 
     // 页面关闭后不再向已移除的视口推送动画。
@@ -85,7 +64,8 @@ public class CustomScrollPane extends JScrollPane implements ExtendedOpacitySupp
     }
 
     public void stopWheelScrolling() {
-        wheelScrollingTimer.stop();
+        vertical.stop();
+        horizontal.stop();
     }
 
     // 垂直滚动条回到顶部
@@ -100,6 +80,7 @@ public class CustomScrollPane extends JScrollPane implements ExtendedOpacitySupp
     }
 
     public void setVBarValue(int value) {
+        vertical.stop();
         verticalScrollBar.setValue(value);
         // 修复某些情况滚动条不显示并且无法滚动
         if (value == 0 && !verticalScrollBar.isShowing()) {
