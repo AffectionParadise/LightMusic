@@ -1,20 +1,13 @@
 package net.doge.infra.image;
 
-
 import cn.hutool.core.img.ImgUtil;
-import com.luciad.imageio.webp.WebPReadParam;
 import net.coobird.thumbnailator.Thumbnails;
 import net.doge.infra.http.HttpRequest;
 import net.doge.infra.log.LogUtil;
-import net.doge.platform.Format;
 import net.doge.util.core.text.StringUtil;
 
-import javax.imageio.ImageIO;
-import javax.imageio.ImageReader;
-import javax.imageio.stream.MemoryCacheImageInputStream;
 import java.awt.image.BufferedImage;
-import java.io.File;
-import java.io.InputStream;
+import java.io.*;
 
 // 图片文件、远程资源与编码转换。
 public final class ImageFiles {
@@ -25,12 +18,7 @@ public final class ImageFiles {
      * @return
      */
     public static BufferedImage read(String source) {
-        try {
-            return Thumbnails.of(source).scale(1).asBufferedImage();
-        } catch (Exception e) {
-            LogUtil.error(e);
-            return null;
-        }
+        return source == null ? null : read(new File(source));
     }
 
     /**
@@ -41,7 +29,7 @@ public final class ImageFiles {
      */
     public static BufferedImage read(File f) {
         try {
-            return Thumbnails.of(f).scale(1).asBufferedImage();
+            return read(new FileInputStream(f));
         } catch (Exception e) {
             LogUtil.error(e);
             return null;
@@ -56,8 +44,10 @@ public final class ImageFiles {
      */
     public static BufferedImage read(InputStream in) {
         if (in == null) return null;
-        try (InputStream _in = in) {
-            return Thumbnails.of(_in).scale(1).asBufferedImage();
+        try (DataInputStream input = new DataInputStream(new BufferedInputStream(in))) {
+            // CDN 返回的内容可能与扩展名不同，先检查文件头。
+            if (AnimatedWebp.matches(input)) return AnimatedWebp.firstFrame(input);
+            return Thumbnails.of(input).scale(1).asBufferedImage();
         } catch (Exception e) {
             LogUtil.error(e);
             return null;
@@ -65,28 +55,13 @@ public final class ImageFiles {
     }
 
     /**
-     * 从 url 读取 Webp 图像
+     * 兼容原有 WebP 入口，使用统一的图片格式检测。
      *
      * @param imgUrl 图片 url
      * @return
      */
     public static BufferedImage readWebp(String imgUrl) {
-        if (StringUtil.isEmpty(imgUrl)) return null;
-        try (InputStream in = getStream(imgUrl)) {
-            if (in == null) return null;
-            // Obtain a WebP ImageReader instance
-            ImageReader reader = ImageIO.getImageReadersByMIMEType("image/webp").next();
-            // Configure decoding parameters
-            WebPReadParam readParam = new WebPReadParam();
-            readParam.setBypassFiltering(true);
-            // Configure the input on the ImageReader
-            // 读取网络流用 MemoryCacheImageInputStream
-            reader.setInput(new MemoryCacheImageInputStream(in));
-            // Decode the image
-            return reader.read(0, readParam);
-        } catch (Exception e) {
-            return null;
-        }
+        return readFromUrl(imgUrl);
     }
 
     /**
@@ -96,8 +71,6 @@ public final class ImageFiles {
      * @return
      */
     public static BufferedImage readFromUrl(String imgUrl) {
-        if (StringUtil.isEmpty(imgUrl)) return null;
-        if (imgUrl.endsWith(Format.WEBP)) return readWebp(imgUrl);
         return read(getStream(imgUrl));
     }
 

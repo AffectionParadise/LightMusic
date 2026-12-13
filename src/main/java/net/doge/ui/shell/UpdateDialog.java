@@ -25,6 +25,7 @@ import net.doge.ui.widget.scrollpane.CustomScrollPane;
 import net.doge.ui.widget.slider.CustomSlider;
 import net.doge.ui.widget.slider.ui.MuteSliderUI;
 
+import javax.swing.*;
 import java.awt.*;
 import java.awt.event.KeyEvent;
 import java.awt.event.WindowAdapter;
@@ -34,7 +35,6 @@ import java.net.UnknownHostException;
 import java.util.concurrent.Callable;
 import java.util.concurrent.ExecutionException;
 import java.util.function.Consumer;
-import javax.swing.*;
 
 import static net.doge.i18n.I18n.getText;
 import static net.doge.infra.image.ScaleUtil.scale;
@@ -82,6 +82,8 @@ final class UpdateDialog extends AbstractTitledDialog<MainFrame> {
         scroll.setHorizontalScrollBarPolicy(ScrollPaneConstants.HORIZONTAL_SCROLLBAR_NEVER);
         scroll.setBorder(null);
         notes.setVerticalAlignment(SwingConstants.TOP);
+        notes.setFont(Fonts.NORMAL);
+        notes.setBorder(new HDEmptyBorder(2, 0, 6, 8));
         scroll.setViewportView(notes);
         details.add(scroll, BorderLayout.CENTER);
         details.setVisible(false);
@@ -137,16 +139,28 @@ final class UpdateDialog extends AbstractTitledDialog<MainFrame> {
         return footer;
     }
 
-    // 根据内容高度收紧检查窗口，长更新日志在卡片内部滚动。
+    // 换行和布局都使用展开后的宽度，检查阶段仍保持紧凑。
+    private static int contentWidth(Rectangle screen, boolean expanded) {
+        return Math.min(scale(expanded ? 808 : 592), Math.max(1, screen.width - scale(32)));
+    }
+
+    // 短说明按内容收紧，长说明在可用屏幕内滚动。
+    static Dimension contentSize(Rectangle screen, int preferredHeight, int detailHeight) {
+        int height = preferredHeight - Math.max(0, detailHeight - scale(500));
+        return new Dimension(contentWidth(screen, detailHeight > 0),
+                Math.min(height, Math.max(1, screen.height - scale(32))));
+    }
+
+    // 切换检查、阅读与下载状态时保持窗口中心，并将窗口限制在当前屏幕内。
     private void resizeContent() {
-        int height = globalPanel.getPreferredSize().height;
-        if (details.isVisible()) height -= Math.max(0, details.getPreferredSize().height - scale(204));
-        int previous = getHeight();
-        setSize(Math.min(scale(592), screen.width), Math.min(height, screen.height));
-        if (isVisible() && getHeight() != previous) {
-            int top = Math.max(screen.y, Math.min(screen.y + screen.height - getHeight(),
-                    getY() + (previous - getHeight()) / 2));
-            setLocation(getX(), top);
+        Dimension size = contentSize(screen, globalPanel.getPreferredSize().height,
+                details.isVisible() ? details.getPreferredSize().height : 0);
+        if (!size.equals(getSize())) {
+            int x = getX() + (getWidth() - size.width) / 2;
+            int y = getY() + (getHeight() - size.height) / 2;
+            setSize(size);
+            if (isVisible()) setLocation(Math.max(screen.x, Math.min(x, screen.x + screen.width - size.width)),
+                    Math.max(screen.y, Math.min(y, screen.y + screen.height - size.height)));
         }
         globalPanel.revalidate();
         globalPanel.repaint();
@@ -196,9 +210,10 @@ final class UpdateDialog extends AbstractTitledDialog<MainFrame> {
                 + (info.size > 0 ? "     ·     " + FileUtil.getUnitString(info.size) : ""));
         heading.setText(getText("update.info") + "  ·  " + info.version);
         String text = info.notes.isEmpty() ? getText("update.noNotes") : info.notes;
-        int width = Math.max(1, getWidth() - pixels * 2 - scale(110));
-        notes.setText(SwingText.renderFontFallback(SwingText.wrapLineByWidth(text, width, Fonts.NORMAL.getSize())));
         details.setVisible(true);
+        int width = contentWidth(screen, true) - pixels * 2 - scale(80)
+                - scroll.getVerticalScrollBar().getPreferredSize().width;
+        notes.setText(SwingText.renderFontFallback(SwingText.wrapLineByWidth(text, Math.max(1, width), notes.getFont().getSize())));
         scroll.scrollToTop();
         if (info.isOlder()) state("update.ahead", null, null);
         else if (!info.isNewer()) state("update.upToDate", null, null);

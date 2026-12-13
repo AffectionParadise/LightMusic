@@ -1,5 +1,6 @@
 package net.doge.ui.lyrics;
 
+import net.doge.infra.image.ColorUtil;
 import net.doge.infra.image.GraphicsUtil;
 import net.doge.lyrics.Statement;
 import net.doge.ui.theme.color.ColorContrast;
@@ -17,12 +18,13 @@ final class DesktopLyricLine {
     private static final int TILE = 512;
     private final Map<Integer, BufferedImage> tiles = MapUtil.lruCache(10);
     private final TextLayout text;
-    private final int baseline, padding;
+    private final int baseline, padding, size;
     private final boolean rtl;
     final HighlightLyric timing;
     final int width, height;
-    private Color sung, pending;
-    private boolean contrast, glow;
+    private Color sung, pending, light;
+    private boolean contrast;
+    private DesktopLyricGlow glow;
     private double left;
     private double lastTime = Double.NaN;
     private BufferedImage viewport;
@@ -33,10 +35,16 @@ final class DesktopLyricLine {
         text = layout.singleLine();
         timing = line == null ? null : new HighlightLyric(line, font, layout);
         rtl = text != null && !text.isLeftToRight();
-        padding = Math.max(scale(5), font.getSize() / 8);
+        size = font.getSize();
+        padding = padding(size, line != null);
         width = text == null ? 0 : (int) Math.ceil(Math.max(text.getAdvance(), text.getBounds().getMaxX()));
         baseline = text == null ? 0 : padding + (int) Math.ceil(text.getAscent());
         height = text == null ? 0 : baseline + (int) Math.ceil(text.getDescent()) + padding;
+    }
+
+    // 主行给光晕让出边距，副行只需容纳细描边和投影。
+    static int padding(int size, boolean primary) {
+        return primary ? Math.max(scale(8), Math.round(size * .42f)) : Math.max(scale(4), size / 6);
     }
 
     // 已唱点保持在阅读区；定位直接落位，减少动态效果时按重叠区间翻页。
@@ -57,13 +65,17 @@ final class DesktopLyricLine {
     }
 
     // 复用裁剪缓冲区，只有仍被遮住的边缘参与淡出。
-    void paint(Graphics2D dest, int top, int area, int alignment, Color active, Color normal,
-               boolean strong, double progress, double position, double ahead, double seconds, boolean jump, boolean reduced) {
+    void paint(Graphics2D dest, int top, int area, DesktopLyricOptions options, Color active, Color normal, Color light,
+               LyricProgress frame, boolean jump, boolean reduced) {
         if (text == null || area <= 2 * padding) return;
-        palette(active, normal, strong, reduced);
+        boolean strong = options.background == DesktopLyricOptions.CONTRAST;
+        palette(active, normal, light, strong);
+        double position = frame.ratio(timing, true, 0);
+        double ahead = frame.ratio(timing, true, .12);
+        double progress = timing == null ? 0 : options.simulate || timing.isByWord() ? position : frame.ratio(timing, false, 0);
         int visible = Math.min(width, area - 2 * padding);
-        left = offset(left, width, visible, position, ahead, jump ? Double.NaN : seconds - lastTime, reduced);
-        lastTime = seconds;
+        left = offset(left, width, visible, position, ahead, jump ? Double.NaN : frame.elapsed - lastTime, reduced);
+        lastTime = frame.elapsed;
         int start = rtl ? width - visible - (int) Math.round(left) : (int) Math.round(left);
         int w = visible + 2 * padding;
         if (viewport == null || viewport.getWidth() != w)
@@ -82,34 +94,49 @@ final class DesktopLyricLine {
                 drawTile(g, tile, x, Math.max(0, split), w, rtl);
             }
             g.setClip(null);
+            if (!strong && !reduced && timing != null && light.getAlpha() > 0) {
+                float intensity = DesktopLyricGlow.intensity(timing, frame.elapsed, progress, width, size);
+                if (intensity > 0) {
+                    int center = start + split;
+                    prepareGlow(center);
+                    glow.paint(g, center, start, intensity * light.getAlpha() / 255f);
+                }
+            }
             int fade = Math.min(w / 3, Math.max(scale(12), Math.min(scale(28), height / 3)));
             if (start > 0) fade(g, 0, fade);
             if (start + visible < width) fade(g, w, -fade);
         } finally {
             g.dispose();
         }
-        int x = alignment == 0 ? 0 : alignment == 2 ? area - w : (area - w) / 2;
+        int x = options.alignment == 0 ? 0 : options.alignment == 2 ? area - w : (area - w) / 2;
         dest.drawImage(viewport, x, top - height / 2, null);
     }
 
     // 字色或动态效果变化时只清除分块，不改变已测量的字形位置。
-    private void palette(Color active, Color normal, boolean strong, boolean reduced) {
-        boolean useGlow = !strong && !reduced;
-        if (active.equals(sung) && normal.equals(pending) && contrast == strong && glow == useGlow) return;
+    private void palette(Color active, Color normal, Color halo, boolean strong) {
+        if (!active.equals(sung) || !halo.equals(light)) glow = null;
+        light = halo;
+        if (active.equals(sung) && normal.equals(pending) && contrast == strong) return;
         sung = active;
         pending = normal;
         contrast = strong;
-        glow = useGlow;
         tiles.clear();
     }
 
+    // 初次高亮或切换主题时才创建局部光辉层。
+    private void prepareGlow(int center) {
+        if (glow == null) glow = new DesktopLyricGlow(size, height, sung, light);
+        glow.prepare(text, padding, baseline, center);
+    }
+
     // 后台准备下一行开头的两个颜色层，首帧无须等待投影和描边。
-    void warm(Color active, Color normal, boolean strong, boolean reduced) {
+    void warm(Color active, Color normal, Color light, boolean strong, boolean animate) {
         if (text == null) return;
-        palette(active, normal, strong, reduced);
+        palette(active, normal, light, strong);
         int index = rtl ? (width + 2 * padding - 1) / TILE : 0;
         tiles.put(index * 2, raster(index, false));
         tiles.put(index * 2 + 1, raster(index, true));
+        if (animate && !strong && light.getAlpha() > 0) prepareGlow(padding + (rtl ? width : 0));
     }
 
     // 不同颜色的字形仅在首次进入视口时生成。
@@ -125,23 +152,30 @@ final class DesktopLyricLine {
         g.drawImage(image, x, 0, null);
     }
 
-    // 共用深色投影和细描边，高对比度模式加粗轮廓并取消光辉。
+    // 渐变沿整行坐标取色，跨过分块时保持色相连续。副行与高对比度模式使用纯色。
+    private Paint ink(Color color, int x, boolean played) {
+        if (contrast || timing == null) return color;
+        Color sheen = ColorContrast.mix(color, Color.WHITE, .17);
+        if (!played) return new GradientPaint(x, baseline - size, sheen, x, baseline, color);
+        Color start = ColorUtil.rotate(sheen, 22);
+        return new GradientPaint(x + (rtl ? width : 0), baseline - size, start,
+                x + (rtl ? 0 : width), baseline, color);
+    }
+
+    // 细轮廓随文字亮度反转，保留轻微的下投影以适应复杂桌面背景。
     private BufferedImage raster(int index, boolean played) {
         BufferedImage image = new BufferedImage(TILE, height, BufferedImage.TYPE_INT_ARGB_PRE);
         Graphics2D g = GraphicsUtil.setup(image.createGraphics());
         try {
             int x = padding - index * TILE;
-            int stroke = contrast ? 2 : 1;
-            if (glow && played) {
-                g.setColor(new Color(sung.getRed(), sung.getGreen(), sung.getBlue(), 22));
-                outline(g, x, Math.max(2, padding / 2));
-            }
             Color color = played ? sung : pending;
-            g.setColor(new Color(0, 0, 0, 65));
-            text.draw(g, x, baseline + stroke + 1);
-            g.setColor(ColorContrast.alpha(ColorContrast.readable(color), contrast ? .56 : .45));
-            outline(g, x, stroke);
-            g.setColor(color);
+            g.setColor(new Color(0, 0, 0, 55));
+            text.draw(g, x, baseline + Math.max(1, Math.round(size * .025f)));
+            g.setColor(ColorContrast.alpha(ColorContrast.readable(color), contrast ? .56 : .28));
+            outline(g, x, contrast ? 2 : 1);
+            GraphicsUtil.prepareTextLayer(g);
+            GraphicsUtil.srcOver(g);
+            g.setPaint(ink(color, x, played));
             text.draw(g, x, baseline);
         } finally {
             g.dispose();

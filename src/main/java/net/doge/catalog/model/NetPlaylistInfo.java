@@ -1,8 +1,8 @@
 package net.doge.catalog.model;
 
 import lombok.Data;
-import net.doge.catalog.source.NetResourceSource;
 import net.doge.catalog.model.base.NetResource;
+import net.doge.catalog.source.NetResourceSource;
 import net.doge.util.core.text.StringUtil;
 
 import java.awt.image.BufferedImage;
@@ -43,6 +43,9 @@ public class NetPlaylistInfo implements NetResource {
     private Long playCount;
     // 歌曲数量
     private Integer trackCount;
+
+    // 部分平台只在歌单推荐响应中返回可用曲目，避免将预览数据写入收藏文件。
+    private transient java.util.List<NetMusicInfo> trackPreview;
 
     // 缩略图加载后的回调函数
     private Runnable invokeLater;

@@ -61,6 +61,7 @@ public class AlbumCoverLabel extends CustomLabel {
     private double tiltY;
     // 缓存投影源与当前透视图，封面或倾角改变时才重新计算
     private final PerspectiveFilter perspectiveFilter = new PerspectiveFilter();
+    private BufferedImage preview;
     private Image renderedCover;
     private BufferedImage tiltSource;
     private BufferedImage tiltedCover;
@@ -103,6 +104,13 @@ public class AlbumCoverLabel extends CustomLabel {
                 animationTimer.stop();
             }
         });
+    }
+
+    // 首次进入或切歌时，避免异步处理期间空白或短暂显示上一首封面。
+    public void setPreview(BufferedImage image) {
+        if (preview == image) return;
+        preview = image;
+        repaint();
     }
 
     // 应用果冻动画开关并结束正在进行的缩放
@@ -208,9 +216,10 @@ public class AlbumCoverLabel extends CustomLabel {
     private boolean updateTilt() {
         double targetX = 0, targetY = 0;
         Icon icon = getIcon();
-        if (pointer != null && icon instanceof ImageIcon && icon.getIconWidth() > 0 && icon.getIconHeight() > 0) {
-            double x = 2 * (pointer.x - getWidth() / 2.0) / (icon.getIconWidth() * scaleX);
-            double y = 2 * (pointer.y - getHeight() / 2.0) / (icon.getIconHeight() * scaleY);
+        int edge = Math.min(getWidth(), getHeight());
+        if (edge > 0 && pointer != null && icon instanceof ImageIcon && icon.getIconWidth() > 0 && icon.getIconHeight() > 0) {
+            double x = 2 * (pointer.x - getWidth() / 2.0) / (edge * scaleX);
+            double y = 2 * (pointer.y - getHeight() / 2.0) / (edge * scaleY);
             if (Math.abs(x) <= 1 && Math.abs(y) <= 1) {
                 targetX = x;
                 targetY = y;
@@ -328,15 +337,19 @@ public class AlbumCoverLabel extends CustomLabel {
         return perspectiveFilter.filter(source, buffer);
     }
 
+    private static int artworkSize(int edge) {
+        return edge - 2 * PlaybackSidebar.shadowInset(edge);
+    }
+
     // 约束在组件内部，避免回弹超调时下方的按钮超出播放区域。
     int contentWidth(int edge) {
-        return Math.min(edge, (int) Math.round((edge - 2 * PlaybackSidebar.shadowInset(edge)) * scaleX));
+        return Math.min(edge, (int) Math.round(artworkSize(edge) * scaleX));
     }
 
     // 位移动画跟随暂停缩放，排除封面位图的阴影留白。
     public Rectangle artworkBounds() {
         int edge = Math.min(getWidth(), getHeight());
-        int inner = edge - 2 * PlaybackSidebar.shadowInset(edge);
+        int inner = artworkSize(edge);
         int w = contentWidth(edge), h = (int) Math.round(inner * scaleY);
         return new Rectangle((getWidth() - w) / 2, (getHeight() - h) / 2, w, h);
     }
@@ -345,17 +358,27 @@ public class AlbumCoverLabel extends CustomLabel {
     @Override
     protected void paintComponent(Graphics g) {
         if (CoverMotion.hidden(this, this)) return;
+        if (preview != null) {
+            Graphics2D canvas = GraphicsUtil.srcOver(g.create(), getOpacity() * getExtendedOpacity());
+            CoverMotion.paintArtwork(canvas, preview, artworkBounds(), false);
+            canvas.dispose();
+            return;
+        }
         Icon icon = getIcon();
         boolean tilted = hoverTiltEnabled && (tiltX != 0 || tiltY != 0) && icon instanceof ImageIcon
                 && icon.getIconWidth() > 0 && icon.getIconHeight() > 0;
-        if (scaleX == 1 && scaleY == 1 && !tilted) super.paintComponent(g);
+        // 频谱展开和窗口缩放会先改变布局。新位图就绪前按封面主体适配旧图，避免裁掉四角。
+        int edge = Math.min(getWidth(), getHeight());
+        int size = icon == null ? 0 : icon.getIconWidth();
+        double fit = size > 0 && size != edge ? (double) artworkSize(edge) / artworkSize(size) : 1;
+        if (fit == 1 && scaleX == 1 && scaleY == 1 && !tilted) super.paintComponent(g);
         else {
             Graphics2D g2d = (Graphics2D) g.create();
             g2d.setRenderingHint(RenderingHints.KEY_INTERPOLATION, tilted
                     ? RenderingHints.VALUE_INTERPOLATION_BICUBIC : RenderingHints.VALUE_INTERPOLATION_BILINEAR);
             double centerX = getWidth() / 2.0, centerY = getHeight() / 2.0;
             g2d.translate(centerX, centerY);
-            g2d.scale(scaleX, scaleY);
+            g2d.scale(scaleX * fit, scaleY * fit);
             g2d.translate(-centerX, -centerY);
             if (tilted) paintTiltedCover(g2d, (ImageIcon) icon);
             else super.paintComponent(g2d);

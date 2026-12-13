@@ -38,7 +38,7 @@ public class BiMusicInfoReq {
                 .cookie(SdkCommon.BI_COOKIE)
                 .executeAsStr();
         JSONObject data = JSONObject.parseObject(songBody).getJSONObject("data");
-        // 时长是毫秒，转为秒
+        if (data == null) return;
         if (!musicInfo.hasDuration()) {
             double duration = data.getDoubleValue("duration");
             musicInfo.setDuration(duration);

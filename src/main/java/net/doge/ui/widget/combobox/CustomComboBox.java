@@ -3,6 +3,7 @@ package net.doge.ui.widget.combobox;
 import lombok.Getter;
 import net.doge.ui.UiAppearance;
 import net.doge.ui.core.SwingUtil;
+import net.doge.ui.theme.ThemeManager;
 import net.doge.ui.typography.Fonts;
 import net.doge.ui.widget.base.ExtendedOpacitySupported;
 import net.doge.ui.widget.base.OpacityTransition;
@@ -18,11 +19,12 @@ import javax.swing.*;
 import java.awt.*;
 import java.awt.event.ComponentAdapter;
 import java.awt.event.ComponentEvent;
-import java.awt.event.MouseAdapter;
-import java.awt.event.MouseEvent;
+import java.awt.event.HierarchyEvent;
+import java.awt.event.KeyEvent;
 
 public class CustomComboBox<T> extends JComboBox<T> implements ExtendedOpacitySupported {
     private final OpacityTransition hover = new OpacityTransition(this);
+    private ComboPopupTrigger trigger = ComboPopupTrigger.HOVER_AND_CLICK;
     @Getter
     private float extendedOpacity = 1f;
 
@@ -39,10 +41,7 @@ public class CustomComboBox<T> extends JComboBox<T> implements ExtendedOpacitySu
         setFont(Fonts.NORMAL);
         setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
         addPropertyChangeListener("enabled", e -> {
-            if (!isEnabled()) {
-                hidePopup();
-                hover.jumpTo(false);
-            }
+            if (!isEnabled()) cancelPopup();
             setCursor(Cursor.getPredefinedCursor(isEnabled() ? Cursor.HAND_CURSOR : Cursor.DEFAULT_CURSOR));
         });
         addComponentListener(new ComponentAdapter() {
@@ -52,38 +51,77 @@ public class CustomComboBox<T> extends JComboBox<T> implements ExtendedOpacitySu
             }
         });
 
-        addMouseListener(new MouseAdapter() {
-            @Override
-            public void mouseEntered(MouseEvent e) {
-                transitionHighlightBg(true);
-                showPopup();
-            }
-
-            @Override
-            public void mouseExited(MouseEvent e) {
-                leaveControl(e);
-            }
+        addHierarchyListener(e -> {
+            if ((e.getChangeFlags() & HierarchyEvent.SHOWING_CHANGED) != 0 && !isShowing()) cancelPopup();
         });
     }
 
-    // 跨越箭头、输入区和弹层时按同一坐标系判断，避免边缘误收起。
-    public void leaveControl(MouseEvent e) {
-        if (!isShowing()) return;
-        Point p = SwingUtilities.convertPoint(e.getComponent(), e.getPoint(), this);
-        if (contains(p)) return;
+    // 编辑框保留文本输入和选区，鼠标经过时不自动打开。
+    public ComboPopupTrigger getPopupTrigger() {
+        return isEditable() ? ComboPopupTrigger.CLICK_ONLY : trigger;
+    }
+
+    public void setPopupTrigger(ComboPopupTrigger trigger) {
+        this.trigger = trigger;
+        if (trigger == ComboPopupTrigger.CLICK_ONLY) cancelPopup();
+    }
+
+    // 同时结束尚未触发展开的悬停等待。
+    private void cancelPopup() {
         CustomComboPopup popup = getPopup();
-        if (popup != null && popup.isShowing() && popup.contains(SwingUtilities.convertPoint(this, p, popup))) return;
-        transitionHighlightBg(false);
-        hidePopup();
+        if (popup != null) popup.getController().cancel();
+        hover.jumpTo(false);
+    }
+
+    // 不支持的音源在鼠标和键盘选择中使用同一判断，不干涉业务代码设置模型。
+    public boolean isItemEnabled(int index) {
+        ListCellRenderer<?> renderer = getRenderer();
+        return index >= 0 && index < getItemCount() && (!(renderer instanceof StringComboBoxRenderer)
+                || ((StringComboBoxRenderer) renderer).isSupported(index));
+    }
+
+    // 不同平台默认方向键行为不一致，统一先打开预览，避免快速滚动选项时触发搜索。
+    @Override
+    public void processKeyEvent(KeyEvent event) {
+        if (event.getID() == KeyEvent.KEY_PRESSED && !event.isConsumed() && isEnabled() && !isEditable()
+                && isShowing() && !isPopupVisible() && getPopup() != null && !event.isControlDown() && !event.isMetaDown()) {
+            int key = event.getKeyCode();
+            if (key == KeyEvent.VK_DOWN || key == KeyEvent.VK_UP || key == KeyEvent.VK_F4 || key == KeyEvent.VK_SPACE
+                    || key == KeyEvent.VK_HOME || key == KeyEvent.VK_END || key == KeyEvent.VK_PAGE_UP || key == KeyEvent.VK_PAGE_DOWN) {
+                getPopup().getController().openPinned();
+                if (isPopupVisible() && (key == KeyEvent.VK_HOME || key == KeyEvent.VK_END
+                        || key == KeyEvent.VK_PAGE_UP || key == KeyEvent.VK_PAGE_DOWN))
+                    getPopup().getController().dispatchKeyEvent(event);
+                event.consume();
+                return;
+            }
+        }
+        super.processKeyEvent(event);
+    }
+
+    // Swing 的首字母检索也只移动预览，不绕过不可用项或提前提交模型。
+    @Override
+    public boolean selectWithKeyChar(char key) {
+        if (isEditable() || getPopup() == null || getKeySelectionManager() == null) return super.selectWithKeyChar(key);
+        int index = getKeySelectionManager().selectionForKey(key, getModel());
+        if (!isItemEnabled(index)) return false;
+        if (isPopupVisible()) getPopup().getController().navigate(index);
+        else setSelectedIndex(index);
+        return true;
     }
 
     public void transitionHighlightBg(boolean active) {
-        if (!isEnabled()) hover.jumpTo(false);
+        if (!isEnabled() || ThemeManager.reduceMotion) hover.jumpTo(isEnabled() && active);
         else hover.transitionTo(active);
     }
 
     public float getBgAlpha() {
-        return isEnabled() ? .12f + .10f * hover.getProgress() : .065f;
+        return isEnabled() ? .1f + .06f * hover.getProgress() + .04f * getPopupProgress() : .065f;
+    }
+
+    public float getPopupProgress() {
+        CustomComboPopup popup = getPopup();
+        return popup == null ? 0 : popup.getProgress();
     }
 
     // 保留已安装的主题渲染器、数据模型和弹层宿主。
@@ -113,8 +151,10 @@ public class CustomComboBox<T> extends JComboBox<T> implements ExtendedOpacitySu
 
     public void applyIndicesSupported(int[] indicesSupported) {
         ListCellRenderer<? super T> renderer = getRenderer();
-        if (renderer instanceof StringComboBoxRenderer)
+        if (renderer instanceof StringComboBoxRenderer) {
             ((StringComboBoxRenderer) renderer).applyIndicesSupported(indicesSupported);
+            if (getPopup() != null) getPopup().scheduleResize();
+        }
     }
 
     public CustomButton getArrowButton() {

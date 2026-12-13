@@ -35,6 +35,7 @@ public final class DownloadConfig {
                 }
                 item.setDest(row.getString(TASK_DEST));
                 item.setFormat(row.getString(TASK_FORMAT));
+                item.setLyricFormat(row.getString(TASK_LYRIC_FORMAT));
                 item.setName(row.getString(TASK_NAME));
                 item.restoreStatus(row.getIntValue(TASK_STATUS));
                 item.setFinished(row.getLongValue(TASK_FINISHED));
@@ -52,6 +53,7 @@ public final class DownloadConfig {
             JSONObject row = new JSONObject();
             row.put(TASK_DEST, task.destination);
             row.put(TASK_FORMAT, task.format);
+            if (task.lyricFormat != null) row.put(TASK_LYRIC_FORMAT, task.lyricFormat);
             row.put(TASK_TYPE, task.type);
             row.put(TASK_NAME, task.name);
             row.put(TASK_STATUS, task.status);

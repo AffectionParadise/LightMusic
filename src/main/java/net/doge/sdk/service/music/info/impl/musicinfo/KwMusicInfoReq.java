@@ -29,6 +29,12 @@ public class KwMusicInfoReq {
      * 补充 NetMusicInfo 歌曲信息(包括 时长、专辑名称、封面图片、歌词)
      */
     public void fillMusicInfo(NetMusicInfo musicInfo) {
+        String albumThumbUrl = fillMetadata(musicInfo);
+        TrackCover.load(musicInfo, albumThumbUrl);
+    }
+
+    // 嵌入播放器只需要元数据，避免为临时曲目重复下载封面。
+    String fillMetadata(NetMusicInfo musicInfo) {
         String id = musicInfo.getId();
         Map<String, Object> params = new HashMap<>();
         params.put("mid", id);
@@ -36,8 +42,10 @@ public class KwMusicInfoReq {
         String songBody = SdkCommon.kwRequest(SONG_DETAIL_KW_API)
                 .queryParams(params)
                 .executeAsStrIfSuccessful();
-        if (songBody == null) return;
-        JSONObject data = JSONObject.parseObject(songBody).getJSONObject("data");
+        if (songBody == null) return null;
+        JSONObject response = JSONObject.parseObject(songBody);
+        JSONObject data = response == null ? null : response.getJSONObject("data");
+        if (data == null) return null;
 
         if (!musicInfo.hasDuration()) {
             double duration = data.getDoubleValue("duration");
@@ -48,8 +56,7 @@ public class KwMusicInfoReq {
         if (!musicInfo.hasAlbumName()) musicInfo.setAlbumName(albumName);
         String albumId = data.getString("albumid");
         if (!musicInfo.hasAlbumId()) musicInfo.setAlbumId(albumId);
-        String albumThumbUrl = TrackCover.kuwo(data);
-        TrackCover.load(musicInfo, albumThumbUrl);
+        return TrackCover.kuwo(data);
     }
 
     /**

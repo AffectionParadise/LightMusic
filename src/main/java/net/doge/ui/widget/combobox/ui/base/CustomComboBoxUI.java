@@ -18,8 +18,8 @@ import javax.swing.event.ListDataListener;
 import javax.swing.plaf.basic.BasicComboBoxUI;
 import javax.swing.plaf.basic.ComboPopup;
 import java.awt.*;
-import java.awt.event.MouseAdapter;
-import java.awt.event.MouseEvent;
+import java.awt.event.FocusEvent;
+import java.awt.event.FocusListener;
 import java.beans.PropertyChangeListener;
 
 /**
@@ -72,6 +72,32 @@ public class CustomComboBoxUI extends BasicComboBoxUI {
         return getPreferredSize(component);
     }
 
+    // 连续点击相邻框时，旧的焦点丢失事件可能晚于再次展开。等本轮焦点转移结束后再确认。
+    @Override
+    protected FocusListener createFocusListener() {
+        FocusListener defaults = super.createFocusListener();
+        return new FocusListener() {
+            @Override
+            public void focusGained(FocusEvent e) {
+                defaults.focusGained(e);
+            }
+
+            @Override
+            public void focusLost(FocusEvent e) {
+                if (e.isTemporary() || comboBox.isEditable() || !comboBox.isPopupVisible()) {
+                    defaults.focusLost(e);
+                    return;
+                }
+                hasFocus = false;
+                comboBox.repaint();
+                SwingUtilities.invokeLater(() -> {
+                    if (comboBox.getUI() == CustomComboBoxUI.this && !comboBox.isFocusOwner() && comboBox.isPopupVisible())
+                        comboBox.hidePopup();
+                });
+            }
+        };
+    }
+
     @Override
     protected ListDataListener createListDataListener() {
         return new ListDataHandler() {
@@ -122,8 +148,9 @@ public class CustomComboBoxUI extends BasicComboBoxUI {
             canvas.setColor(ThemeManager.colors().text);
             GraphicsUtil.srcOver(canvas, alpha * comboBox.getBgAlpha());
             canvas.fillRoundRect(0, 0, width, height, arc, arc);
-            if (comboBox.isEnabled() && (hasFocus || comboBox.isPopupVisible())) {
-                GraphicsUtil.srcOver(canvas, alpha);
+            float outline = hasFocus ? 1 : comboBox.getPopupProgress();
+            if (comboBox.isEnabled() && outline > 0) {
+                GraphicsUtil.srcOver(canvas, alpha * outline);
                 canvas.setColor(ThemeManager.colors().focus);
                 canvas.drawRoundRect(0, 0, width - 1, height - 1, arc, arc);
             }
@@ -143,33 +170,27 @@ public class CustomComboBoxUI extends BasicComboBoxUI {
 
     @Override
     protected JButton createArrowButton() {
-        arrowButton = new CustomButton(arrowIcon);
+        arrowButton = new CustomButton(arrowIcon) {
+            // 复用主题矢量图标，箭头角度与弹层透明度同步。
+            @Override
+            public void paintComponent(Graphics g) {
+                Graphics2D canvas = (Graphics2D) g.create();
+                try {
+                    canvas.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BILINEAR);
+                    canvas.rotate(Math.PI * comboBox.getPopupProgress(), getWidth() / 2d, getHeight() / 2d);
+                    super.paintComponent(canvas);
+                } finally {
+                    canvas.dispose();
+                }
+            }
+        };
         arrowButton.setDisabledIcon(ThemeIcon.dye(arrowIcon, ThemeManager.target().disabled));
-        arrowButton.addMouseListener(new MouseAdapter() {
-            @Override
-            public void mouseEntered(MouseEvent e) {
-                comboBox.transitionHighlightBg(true);
-                comboBox.showPopup();
-            }
-
-            @Override
-            public void mouseExited(MouseEvent e) {
-                // 将侧边箭头按钮的相对坐标转为 Combobox 整体坐标
-                comboBox.leaveControl(e);
-            }
-        });
         return arrowButton;
     }
 
     @Override
     protected ComboPopup createPopup() {
         popup = new CustomComboPopup(comboBox, host);
-        popup.addMouseListener(new MouseAdapter() {
-            @Override
-            public void mouseExited(MouseEvent e) {
-                comboBox.leaveControl(e);
-            }
-        });
         return popup;
     }
 }

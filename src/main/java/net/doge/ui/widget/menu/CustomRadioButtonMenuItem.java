@@ -3,6 +3,8 @@ package net.doge.ui.widget.menu;
 import net.doge.ui.theme.ThemeIcon;
 import net.doge.ui.theme.ThemeManager;
 
+import javax.accessibility.AccessibleContext;
+import javax.accessibility.AccessibleRole;
 import javax.swing.*;
 import java.awt.*;
 
@@ -61,5 +63,16 @@ public class CustomRadioButtonMenuItem extends CustomMenuItem {
             setIcon(reserveIconSpace ? EMPTY_DOT : null);
             setDisabledIcon(getIcon());
         }
+    }
+
+    @Override
+    public AccessibleContext getAccessibleContext() {
+        if (accessibleContext == null) accessibleContext = new AccessibleAbstractButton() {
+            @Override
+            public AccessibleRole getAccessibleRole() {
+                return AccessibleRole.RADIO_BUTTON;
+            }
+        };
+        return accessibleContext;
     }
 }

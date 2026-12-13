@@ -1,9 +1,9 @@
 package net.doge.playback.engine.gstreamer;
 
-import net.doge.util.core.text.StringUtil;
 import com.sun.jna.*;
 import com.sun.jna.win32.StdCallLibrary;
 import net.doge.platform.BundledRuntime;
+import net.doge.util.core.text.StringUtil;
 import org.freedesktop.gstreamer.ElementFactory;
 import org.freedesktop.gstreamer.PluginFeature;
 import org.freedesktop.gstreamer.lowlevel.GNative;
@@ -26,6 +26,7 @@ final class GstNativeRuntime {
     private static final String[] WINDOWS_CORE_NAMES = {
             "gstreamer-1.0-0.dll", "libgstreamer-1.0-0.dll", "gstreamer-1.0.dll", "libgstreamer-1.0.dll"
     };
+    private static Pointer dllDirectory;
 
     private GstNativeRuntime() {
     }
@@ -120,7 +121,7 @@ final class GstNativeRuntime {
         return null;
     }
 
-    // 给当前进程及插件扫描进程提供依赖 DLL 的搜索路径
+    // 扫描器继承 PATH，当前进程延迟加载插件及 TLS 模块时还需要显式的 DLL 搜索目录。
     private static void prepareWindows(Path library) {
         String bin = library.getParent().toString();
         String path = System.getenv("PATH");
@@ -128,15 +129,39 @@ final class GstNativeRuntime {
         if (!Kernel32.INSTANCE.SetEnvironmentVariableW(new WString("PATH"), new WString(libraryPath)))
             throw new LastErrorException(Native.getLastError());
         try {
+            if (dllDirectory == null) dllDirectory = registerDllDirectory(bin);
             NativeLibrary.getInstance(library.toString());
-        } catch (UnsatisfiedLinkError failure) {
+        } catch (RuntimeException | LinkageError failure) {
+            releaseDllDirectory();
             Kernel32.INSTANCE.SetEnvironmentVariableW(new WString("PATH"), path == null ? null : new WString(path));
             throw failure;
         }
     }
 
+    // 未提供 AddDllDirectory 的旧版 Windows 继续使用 PATH。
+    private static Pointer registerDllDirectory(String bin) {
+        try {
+            Pointer cookie = Kernel32.INSTANCE.AddDllDirectory(new WString(bin));
+            if (cookie == null) throw new LastErrorException(Native.getLastError());
+            return cookie;
+        } catch (UnsatisfiedLinkError unavailable) {
+            return null;
+        }
+    }
+
+    // 所有会话共享同一个原生运行库，待管线全部退出后再撤销目录。
+    static void releaseDllDirectory() {
+        if (dllDirectory == null) return;
+        Kernel32.INSTANCE.RemoveDllDirectory(dllDirectory);
+        dllDirectory = null;
+    }
+
     private interface Kernel32 extends StdCallLibrary {
         Kernel32 INSTANCE = Native.load("kernel32", Kernel32.class);
+
+        Pointer AddDllDirectory(WString directory);
+
+        boolean RemoveDllDirectory(Pointer cookie);
 
         boolean SetEnvironmentVariableW(WString name, WString value);
     }

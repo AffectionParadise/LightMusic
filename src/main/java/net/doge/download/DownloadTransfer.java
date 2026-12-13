@@ -72,6 +72,10 @@ final class DownloadTransfer {
     }
 
     // 不覆盖同名文件。只移动完整包，在并发创建相同文件名时重新选一个名称。
+    static synchronized Path publishNew(Path part, Path desired) throws IOException {
+        return Files.move(part, desired);
+    }
+
     static synchronized Path publish(Path part, Path desired) throws IOException {
         String name = desired.getFileName().toString();
         int dot = name.lastIndexOf('.');

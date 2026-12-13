@@ -4,20 +4,20 @@ import net.doge.app.GlobalExecutors;
 import net.doge.catalog.model.ArtworkQueue;
 import net.doge.catalog.model.NetMusicInfo;
 import net.doge.catalog.model.base.MusicResource;
-import net.doge.library.metadata.MediaUtil;
-import net.doge.library.model.AudioFile;
 import net.doge.infra.image.ImageFiles;
 import net.doge.infra.image.ImageUtil;
+import net.doge.library.metadata.MediaUtil;
+import net.doge.library.model.AudioFile;
 import net.doge.ui.widget.list.CustomList;
 import net.doge.util.core.collection.MapUtil;
 
+import javax.swing.*;
 import java.awt.image.BufferedImage;
 import java.util.*;
 import java.util.concurrent.ArrayBlockingQueue;
 import java.util.concurrent.RejectedExecutionException;
 import java.util.concurrent.ThreadPoolExecutor;
 import java.util.concurrent.TimeUnit;
-import javax.swing.*;
 
 import static net.doge.infra.image.ScaleUtil.scale;
 
@@ -123,11 +123,18 @@ final class TrackArtwork {
         return null;
     }
 
-    void invalidate(CustomList<?> list, MusicResource info) {
-        String key = key(info);
-        cache.remove(key);
-        pending.remove(key);
-        repaint(list, key);
+    // 复制到其他列表的曲目仍按相同的磁盘缓存键刷新。
+    void invalidate(CustomList<?> list, Set<Object> items) {
+        Set<String> keys = new HashSet<>();
+        for (Object item : items) {
+            if (!(item instanceof MusicResource)) continue;
+            String key = key((MusicResource) item);
+            if (!keys.add(key)) continue;
+            cache.remove(key);
+            pending.remove(key);
+        }
+        if (!keys.isEmpty())
+            list.repaintVisibleRows(row -> row instanceof MusicResource && keys.contains(key((MusicResource) row)));
     }
 
     private void repaint(CustomList<?> list, String key) {

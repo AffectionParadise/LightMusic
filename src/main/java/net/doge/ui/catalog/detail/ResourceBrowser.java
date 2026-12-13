@@ -269,24 +269,31 @@ public final class ResourceBrowser implements AutoCloseable {
             contributor(track.getSource(), track.getArtist(), track.getArtistId(), track.isProgram());
             return true;
         }
+        NetResource collection = trackCollection(track);
+        if (collection == null) return false;
+        deeper(collection);
+        return true;
+    }
+
+    // 播放页与列表详情共用歌曲所属资源，避免把歌曲编号当作专辑编号。
+    public static NetResource trackCollection(NetMusicInfo track) {
         String id = track.getAlbumId();
-        if (id == null || id.trim().isEmpty() || "0".equals(id) || id.matches(".*[,;/、].*")) return false;
+        if (!ArtistCredits.validId(id) || id.matches(".*[,;/、].*")) return null;
         if (track.isProgram()) {
             NetRadioInfo radio = new NetRadioInfo();
             radio.setSource(track.getSource());
-            radio.setId(id);
+            radio.setId(id.trim());
             radio.setName(track.getAlbumName());
-            deeper(radio);
-        } else {
-            NetAlbumInfo album = new NetAlbumInfo();
-            album.setSource(track.getSource());
-            album.setId(id);
-            album.setName(track.getAlbumName());
-            album.setArtist(track.getArtist());
-            album.setArtistId(track.getArtistId());
-            deeper(album);
+            return radio;
         }
-        return true;
+        NetAlbumInfo album = new NetAlbumInfo();
+        album.setSource(track.getSource());
+        album.setId(id.trim());
+        album.setName(track.getAlbumName());
+        album.setArtist(track.getArtist());
+        album.setArtistId(track.getArtistId());
+        album.setCoverImgThumbUrl(track.getAlbumThumbUrl());
+        return album;
     }
 
     // 在当前详情历史栈中进入选定的歌手或作者，返回时恢复原列表。

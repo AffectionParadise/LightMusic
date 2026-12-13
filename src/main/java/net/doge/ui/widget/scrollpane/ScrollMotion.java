@@ -1,15 +1,15 @@
 package net.doge.ui.widget.scrollpane;
 
-import net.doge.util.core.math.MathUtil;
 import net.doge.infra.image.ScaleUtil;
 import net.doge.ui.theme.ThemeManager;
+import net.doge.util.core.math.MathUtil;
 
 import javax.swing.*;
 import java.awt.event.MouseWheelEvent;
 
 // 每个滚动轴只在移动期间启动计时器。以实际帧间隔求解临界阻尼，连续输入沿用当前速度。
 final class ScrollMotion {
-    private static final double WHEEL_STEP = ScaleUtil.scale(200);
+    static double wheelStep = ScaleUtil.scale(200);
     private static final double FREQUENCY = 34;
     private final JScrollBar bar;
     private final Timer timer = new Timer(10, e -> tick());
@@ -32,7 +32,7 @@ final class ScrollMotion {
         double rotation = event.getPreciseWheelRotation();
         if (rotation == 0 || !Double.isFinite(rotation)) return;
         double delta = rotation * (event.getScrollType() == MouseWheelEvent.WHEEL_BLOCK_SCROLL
-                ? bar.getVisibleAmount() : WHEEL_STEP);
+                ? bar.getVisibleAmount() : wheelStep);
         move(delta, true);
     }
 

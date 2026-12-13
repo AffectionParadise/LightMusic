@@ -62,6 +62,7 @@ public class MeRecommendProgramReq {
             JSONObject programJson = programArray.getJSONObject(i);
 
             String id = RegexUtil.getGroup1("/sound/(\\d+)", programJson.getString("url"));
+            if (id == null || id.isEmpty()) continue;
             String name = programJson.getString("title");
             String albumThumbUrl = TrackCover.first(programJson, "front_cover", "cover", "image", "pic");
 

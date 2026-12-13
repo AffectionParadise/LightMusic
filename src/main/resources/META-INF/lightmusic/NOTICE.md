@@ -14,6 +14,14 @@ LightMusic uses the GStreamer runtime through the gst1-java-core binding. Window
 packaged under `gstreamer/` in the application JAR and can be replaced with an external installation.
 Preserve upstream notices and corresponding source information when distributing the runtime.
 
+The Windows bundle uses GStreamer 1.28.9 binaries from
+[gstreamer-libs](https://pypi.org/project/gstreamer-libs/1.28.9/),
+[gstreamer-plugins](https://pypi.org/project/gstreamer-plugins/1.28.9/),
+[gstreamer-plugins-restricted](https://pypi.org/project/gstreamer-plugins-restricted/1.28.9/) and
+[gstreamer-plugins-libs](https://pypi.org/project/gstreamer-plugins-libs/1.28.9/).
+The GStreamer libav plugin loads shared [FFmpeg libraries](https://ffmpeg.org/download.html).
+See `gstreamer/runtime.sha256` for the packaged files and their checksums.
+
 The optional browser request helper loads the Windows x64 shared library from
 [libcurl-impersonate v2.4.2](https://github.com/lexiforest/curl-impersonate/releases/tag/v2.4.2).
 See `curl-impersonate/LICENSE` and `curl-impersonate/runtime.sha256` in this JAR for the license and binary digest.

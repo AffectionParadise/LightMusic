@@ -159,6 +159,24 @@ recent themes also appear in the title bar menu.
 
 ### Background effects
 
+Turn on **System background blur** in **Settings → Appearance → Background effects** to blur the desktop and windows
+behind the main window. Blur is off by default. Rounded corners and shadows work independently and disappear when
+maximized. The regular background returns when system blur is unavailable.
+
+- **Windows** requires Windows 10 version 1803 or later with transparency effects on and high contrast off. Windows 11
+  draws the corners and shadow.
+- **macOS** uses AppKit shadows and visual effects. Reduce Transparency or Increase Contrast disables blur. If a modular
+  JDK blocks Cocoa window access, add `--add-exports=java.desktop/sun.awt=ALL-UNNAMED`,
+  `--add-exports=java.desktop/sun.lwawt=ALL-UNNAMED` and `--add-exports=java.desktop/sun.lwawt.macosx=ALL-UNNAMED` to
+  the JVM options. Java 8 needs none of these options.
+- **Linux** draws corners and shadows on composited desktops with per-pixel transparency. Blur requires an X11 or
+  XWayland compositor advertising the KDE blur protocol, such as KWin with blur enabled. Native Wayland toolkits use the
+  regular background.
+
+**System blur pauses all other backgrounds and background animations.** Theme images, album art backgrounds, scene
+presets and the background editor are disabled. The mini player and dialogs use a solid color. Turn system blur off
+and apply to restore your saved settings for each scene.
+
 Select **Background effects** in the playback toolbar or go to **Settings → Appearance → Background effects → Edit
 background**. Right-click the toolbar button to apply a preset directly. The editor keeps a live preview next to four
 tabs.
@@ -188,18 +206,34 @@ To switch to English, open **设置 → 常规**, choose **English** under **界
 **保存** (Save). You can also change the font under **Settings → Appearance → UI font**. Both changes take effect
 immediately.
 
-| Settings tab       | Main options                                                                                    |
-|--------------------|-------------------------------------------------------------------------------------------------|
-| Appearance         | Font, window size, navigation, search, playback buttons, cover and background effects           |
-| Lyrics             | Lyric style and alignment, desktop layout and backdrop, full-screen video behavior, and locking |
-| Themes & colors    | Theme library, appearance, album colors, tint, and playback colors                              |
-| Playback           | Audio and video quality, seeking, track transitions, and resume behavior                        |
-| Audio output       | Device, mode, sample rate, and bit depth                                                        |
-| Downloads          | Quality, concurrent tasks, and lyric downloads                                                  |
-| General            | Updates, language, window close behavior, and history                                           |
-| Network & cache    | Network options, cache limits and cleanup, music and video download directories                 |
-| Playback engine    | GStreamer runtime, buffering, plugins, and audio pipeline diagnostics                           |
-| Keyboard shortcuts | Playback, navigation, seeking, and fullscreen controls                                          |
+| Settings tab         | Main options                                                                               |
+|----------------------|--------------------------------------------------------------------------------------------|
+| Appearance           | Font, window size, corners, shadow, glass tint, scroll distance, lists and navigation      |
+| Lyrics               | Style, alignment, offset, follow delay, desktop layout, always on top and opacity          |
+| Themes & colors      | Theme library, appearance, album colors, tint, playback colors and spectrum style          |
+| Mini player          | Always on top, edge auto-hide and current lyrics                                           |
+| Playback             | Quality, startup volume, video volume and controls, queue, transitions, effects and resume |
+| Audio output         | Device, mode, sample rate, and bit depth                                                   |
+| Local music          | Subfolders, minimum track length, sort field and order                                     |
+| Downloads            | Quality, file names, name conflicts, concurrent tasks and lyric downloads                  |
+| General              | Startup mode, window position, updates, language, close behavior and history               |
+| Search and discovery | Suggestions, trending searches, source preferences and page sizes                          |
+| Network & cache      | Network settings, cache size, cleanup on exit and download directories                     |
+| Playback engine      | GStreamer runtime, buffering, plugins, and audio pipeline diagnostics                      |
+| Keyboard shortcuts   | Playback, volume, mute, desktop lyrics, mini player, main window and full-screen video     |
+
+Startup mode and window placement apply on the next launch. If the tray is unavailable, the main window opens.
+If the previous display is disconnected, the window moves to an available display.
+Download patterns support `{title}`, `{artist}` and `{id}`. Include `{title}`, as in `{artist} - {title} [{id}]`.
+The extension is added automatically.
+
+Search sources and page sizes apply on the next launch. Some providers limit the number of results.
+Trending searches can still be refreshed manually. A minimum track length of 0 keeps all tracks.
+Remembered sorting applies the last list sort when adding or reimporting music.
+When a music or video file already exists, the app can rename the download, skip it or ask.
+If the cache exceeds its limit, choose to clear it on exit, trim the oldest files or manage it manually.
+Volume, lyric and window shortcuts start unbound and work while the app has keyboard focus.
+Use the tray icon to restore a hidden main window.
 
 ### Default keyboard shortcuts
 
@@ -265,6 +299,13 @@ take precedence over the embedded runtime. Keep `bin/`, `lib/`, and `libexec/` t
 binaries,
 update their `runtime.sha256` files. Use a lowercase SHA-256 digest, two spaces and a relative path with forward
 slashes.
+
+If search returns a track URL but HTTPS playback stays at 0 seconds with `TLS support is not available`, check
+whether an older external runtime overrides the bundled one. The Windows x64 build uses
+`lib/gio/modules/gioopenssl.dll` for TLS in `souphttpsrc`. Keep this directory and the matching OpenSSL libraries
+when packaging the app.
+The bundle also includes AIFF, HLS and MPEG-TS parsers. Keep `gstlibav.dll` and its companion libraries in
+`bin/` for HLS segments carrying ADTS-framed AAC. The Windows AAC decoder alone may reject these streams.
 
 Regular API calls use OkHttp. `DesktopUtil.impersonateGet` loads
 [libcurl-impersonate v2.4.2](https://github.com/lexiforest/curl-impersonate/releases/tag/v2.4.2) via JNA on demand,

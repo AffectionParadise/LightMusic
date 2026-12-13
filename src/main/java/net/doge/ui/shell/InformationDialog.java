@@ -4,12 +4,12 @@ import net.doge.i18n.I18n;
 import net.doge.infra.image.ScaleUtil;
 import net.doge.platform.DesktopUtil;
 import net.doge.ui.core.SwingUtil;
+import net.doge.ui.theme.ThemeIcon;
 import net.doge.ui.theme.ThemeManager;
 import net.doge.ui.typography.Fonts;
 import net.doge.ui.typography.SwingText;
 import net.doge.ui.widget.border.HDEmptyBorder;
 import net.doge.ui.widget.box.CustomBox;
-import net.doge.ui.theme.ThemeIcon;
 import net.doge.ui.widget.button.DialogButton;
 import net.doge.ui.widget.dialog.base.AbstractTitledDialog;
 import net.doge.ui.widget.label.CustomLabel;
@@ -18,10 +18,10 @@ import net.doge.ui.widget.panel.RoundedCard;
 import net.doge.ui.widget.panel.SegmentedControl;
 import net.doge.ui.widget.scrollpane.CustomScrollPane;
 
+import javax.swing.*;
 import java.awt.*;
 import java.awt.event.KeyEvent;
 import java.util.Arrays;
-import javax.swing.*;
 
 // 指南与关于共用的分栏阅读窗口，按当前屏幕、字体和主题排版。
 abstract class InformationDialog extends AbstractTitledDialog<Window> {
@@ -63,15 +63,23 @@ abstract class InformationDialog extends AbstractTitledDialog<Window> {
         count.setForeground(textColor);
         count.setFont(Fonts.NORMAL_TINY);
         previous.addActionListener(e -> tabs.setSelectedIndex(tabs.getSelectedIndex() - 1));
-        next.addActionListener(e -> tabs.setSelectedIndex(tabs.getSelectedIndex() + 1));
+        next.addActionListener(e -> {
+            int index = tabs.getSelectedIndex();
+            if (index == pages.length - 1) close();
+            else tabs.setSelectedIndex(index + 1);
+        });
         getRootPane().registerKeyboardAction(e -> previous.doClick(0), KeyStroke.getKeyStroke("alt LEFT"),
                 JComponent.WHEN_IN_FOCUSED_WINDOW);
-        getRootPane().registerKeyboardAction(e -> next.doClick(0), KeyStroke.getKeyStroke("alt RIGHT"),
+        getRootPane().registerKeyboardAction(e -> {
+                    if (tabs.getSelectedIndex() < pages.length - 1) next.doClick(0);
+                }, KeyStroke.getKeyStroke("alt RIGHT"),
                 JComponent.WHEN_IN_FOCUSED_WINDOW);
         Runnable update = () -> {
             int index = tabs.getSelectedIndex();
             previous.setEnabled(index > 0);
-            next.setEnabled(index + 1 < pages.length);
+            boolean last = index == pages.length - 1;
+            next.setText(I18n.getText(last ? "guide.acknowledge" : "toolbar.nextPage"));
+            next.setThemedIcon(ThemeIcon.load(last ? "window.close" : "page.next", 17));
             count.setText(String.format(I18n.getText("page.summary"), index + 1, pages.length));
         };
         tabs.addChangeListener(e -> update.run());
@@ -95,6 +103,10 @@ abstract class InformationDialog extends AbstractTitledDialog<Window> {
         button.setIconTextGap(ScaleUtil.scale(6));
         button.setHorizontalTextPosition(textPosition);
         Dimension size = button.getPreferredSize();
+        if ("toolbar.nextPage".equals(key)) {
+            FontMetrics metrics = button.getFontMetrics(button.getFont());
+            size.width += Math.max(0, metrics.stringWidth(I18n.getText("guide.acknowledge")) - metrics.stringWidth(button.getText()));
+        }
         size.width = Math.max(size.width, ScaleUtil.scale(102));
         size.height = Math.max(size.height, ScaleUtil.scale(40));
         button.setPreferredSize(size);

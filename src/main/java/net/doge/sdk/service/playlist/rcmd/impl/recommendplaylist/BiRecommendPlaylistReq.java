@@ -2,12 +2,13 @@ package net.doge.sdk.service.playlist.rcmd.impl.recommendplaylist;
 
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
-import net.doge.sdk.common.concurrent.SdkTasks;
-import net.doge.catalog.source.NetResourceSource;
 import net.doge.catalog.model.NetPlaylistInfo;
 import net.doge.catalog.query.CommonResult;
-import net.doge.sdk.util.SdkUtil;
+import net.doge.catalog.source.NetResourceSource;
 import net.doge.infra.http.HttpRequest;
+import net.doge.sdk.common.concurrent.SdkTasks;
+import net.doge.sdk.service.playlist.info.impl.BiPlaylistInfoReq;
+import net.doge.sdk.util.SdkUtil;
 
 import java.awt.image.BufferedImage;
 import java.util.ArrayList;
@@ -70,6 +71,11 @@ public class BiRecommendPlaylistReq {
             playlistInfo.setCreator(creator);
             playlistInfo.setCreatorId(creatorId);
             playlistInfo.setCoverImgThumbUrl(coverImgThumbUrl);
+            JSONArray audios = playlistJson.getJSONArray("audios");
+            if (audios != null && !audios.isEmpty()) {
+                playlistInfo.setTrackPreview(BiPlaylistInfoReq.tracks(audios));
+                trackCount = Math.max(trackCount, audios.size());
+            }
             playlistInfo.setTrackCount(trackCount);
             playlistInfo.setPlayCount(playCount);
             SdkTasks.loadImage(() -> {
@@ -118,6 +124,11 @@ public class BiRecommendPlaylistReq {
             playlistInfo.setCreator(creator);
             playlistInfo.setCreatorId(creatorId);
             playlistInfo.setCoverImgThumbUrl(coverImgThumbUrl);
+            JSONArray audios = playlistJson.getJSONArray("audios");
+            if (audios != null && !audios.isEmpty()) {
+                playlistInfo.setTrackPreview(BiPlaylistInfoReq.tracks(audios));
+                trackCount = Math.max(trackCount, audios.size());
+            }
             playlistInfo.setTrackCount(trackCount);
             playlistInfo.setPlayCount(playCount);
             SdkTasks.loadImage(() -> {
@@ -166,6 +177,11 @@ public class BiRecommendPlaylistReq {
             playlistInfo.setCreator(creator);
             playlistInfo.setCreatorId(creatorId);
             playlistInfo.setCoverImgThumbUrl(coverImgThumbUrl);
+            JSONArray audios = playlistJson.getJSONArray("audios");
+            if (audios != null && !audios.isEmpty()) {
+                playlistInfo.setTrackPreview(BiPlaylistInfoReq.tracks(audios));
+                trackCount = Math.max(trackCount, audios.size());
+            }
             playlistInfo.setTrackCount(trackCount);
             playlistInfo.setPlayCount(playCount);
             SdkTasks.loadImage(() -> {

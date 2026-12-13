@@ -20,6 +20,7 @@ import net.doge.ui.widget.box.CustomBox;
 import net.doge.ui.widget.button.CustomToggleButton;
 import net.doge.ui.widget.button.DialogButton;
 import net.doge.ui.widget.checkbox.CustomCheckBox;
+import net.doge.ui.widget.combobox.ComboPopupTrigger;
 import net.doge.ui.widget.combobox.CustomComboBox;
 import net.doge.ui.widget.combobox.ui.StringComboBoxUI;
 import net.doge.ui.widget.dialog.PresetDialog;
@@ -34,13 +35,13 @@ import net.doge.ui.widget.slider.ui.TrackSliderUI;
 import net.doge.ui.widget.toolbar.WrappingToolBar;
 import net.doge.util.core.text.StringUtil;
 
+import javax.swing.*;
 import java.awt.*;
 import java.awt.event.KeyEvent;
 import java.awt.geom.RoundRectangle2D;
 import java.awt.image.BufferedImage;
 import java.io.File;
 import java.util.EnumMap;
-import javax.swing.*;
 
 import static net.doge.i18n.I18n.getText;
 import static net.doge.infra.image.ScaleUtil.scale;
@@ -73,6 +74,8 @@ public class BackgroundEffectDialog extends AbstractTitledDialog<MainFrame> {
     };
     private final Timer drag = new Timer(55, e -> render(true));
     private final CustomLabel imageStatus = new CustomLabel();
+    private final SourceOption imageOption = new SourceOption(imageStatus, browse);
+    private final SourceOption colorOption = new SourceOption(color, null);
     private final CustomLabel motionStatus = new CustomLabel();
     private CustomPanel inheritRow, transitionCard;
     private BackgroundScene scene = BackgroundScene.GLOBAL;
@@ -206,15 +209,15 @@ public class BackgroundEffectDialog extends AbstractTitledDialog<MainFrame> {
             styles.add(tile);
             tiles.put(style, tile);
         }
-        CustomPanel choices = new CustomPanel(new BorderLayout(scale(8), scale(5)));
+        CustomBox choices = CustomBox.createVerticalBox();
         imageStatus.setForeground(ThemeManager.target().secondary);
         imageStatus.setHorizontalAlignment(SwingConstants.LEADING);
         preview.addPropertyChangeListener("backgroundFallback", e -> imageStatus());
         preview.addPropertyChangeListener("backgroundArtwork", e -> thumbnails());
-        choices.add(imageStatus, BorderLayout.SOUTH);
-        choices.add(source, BorderLayout.CENTER);
-        choices.add(browse, BorderLayout.LINE_END);
-        tab(tabs, "background.styles", card("background.source", choices, color), card("background.texture", grid));
+        choices.add(source);
+        choices.add(imageOption);
+        choices.add(colorOption);
+        tab(tabs, "background.styles", card("background.source", choices), card("background.texture", grid));
         tab(tabs, "background.picture", card("background.composition", slider(ZOOM), slider(BLUR), slider(VIGNETTE), slider(GRAIN)),
                 card("background.tone", slider(BRIGHTNESS), slider(CONTRAST), slider(SATURATION), slider(TEMPERATURE)));
         motionStatus.setForeground(ThemeManager.target().secondary);
@@ -364,7 +367,7 @@ public class BackgroundEffectDialog extends AbstractTitledDialog<MainFrame> {
         inheritRow.setVisible(scene != BackgroundScene.GLOBAL);
         inherit.setSelected(draft.inherits(scene));
         source.setSelectedIndex(s.source.ordinal());
-        browse.setVisible(s.source == BackgroundSource.IMAGE);
+        imageOption.reveal(s.source == BackgroundSource.IMAGE);
         imageStatus();
         motionStatus.setVisible(ThemeManager.reduceMotion || scene.motion == 0);
         motionStatus.setText(getText(ThemeManager.reduceMotion ? "background.reduced" : "background.staticScene"));
@@ -372,7 +375,7 @@ public class BackgroundEffectDialog extends AbstractTitledDialog<MainFrame> {
         for (Param param : new Param[]{SPEED, STRENGTH, FPS})
             sliderRows.get(param).setVisible(scene.motion > 0);
         transitionCard.setVisible(scene != BackgroundScene.DIALOG);
-        color.setVisible(s.source == BackgroundSource.COLOR);
+        colorOption.reveal(s.source == BackgroundSource.COLOR);
         color.setText(getText("background.pick") + "   " + ColorContrast.hex(new Color(s.color)));
         tiles.get(s.style).setSelected(true);
         motion.setSelectedIndex(s.motion.ordinal());
@@ -413,9 +416,61 @@ public class BackgroundEffectDialog extends AbstractTitledDialog<MainFrame> {
     // 文件读取失败时说明回退原因，保留原路径供恢复。
     private void imageStatus() {
         BackgroundSettings s = settings();
-        imageStatus.setVisible(s.source == BackgroundSource.IMAGE);
+        if (s.source != BackgroundSource.IMAGE) return;
         boolean missing = s.image.isEmpty() || Boolean.TRUE.equals(preview.getClientProperty("backgroundFallback"));
         imageStatus.setText(missing ? getText("background.fallback") : StringUtil.shorten(new File(s.image).getName(), 34));
+    }
+
+    // 来源选项保持自然行高，外层裁切高度与文字、按钮透明度同步过渡。
+    private static final class SourceOption extends CustomPanel {
+        private final CustomPanel row = new CustomPanel(new BorderLayout(scale(8), 0));
+        private final OpacityTransition transition = new OpacityTransition(this, this::updateRow);
+
+        SourceOption(JComponent content, DialogButton action) {
+            super(null);
+            row.setBorder(new HDEmptyBorder(6, 0, 0, 0));
+            row.add(content, BorderLayout.CENTER);
+            if (action != null) row.add(action, BorderLayout.LINE_END);
+            row.setVisible(false);
+            add(row);
+        }
+
+        // 快速切换时从当前展开程度反向播放。
+        void reveal(boolean visible) {
+            if (ThemeManager.reduceMotion) transition.jumpTo(visible);
+            else transition.transitionTo(visible);
+        }
+
+        // 完全收起后让子控件退出焦点遍历。
+        private void updateRow() {
+            float progress = transition.getProgress();
+            row.setVisible(progress > 0);
+            row.setTreeExtendedOpacity(progress);
+            revalidate();
+            repaint();
+        }
+
+        @Override
+        public Dimension getPreferredSize() {
+            Dimension size = row.getPreferredSize();
+            return new Dimension(size.width, Math.round(size.height * transition.getProgress()));
+        }
+
+        @Override
+        public Dimension getMinimumSize() {
+            return new Dimension(0, getPreferredSize().height);
+        }
+
+        @Override
+        public Dimension getMaximumSize() {
+            return new Dimension(Integer.MAX_VALUE, getPreferredSize().height);
+        }
+
+        @Override
+        public void doLayout() {
+            int height = row.getPreferredSize().height;
+            row.setBounds(0, getHeight() - height, getWidth(), height);
+        }
     }
 
     private void browse() {
@@ -484,6 +539,7 @@ public class BackgroundEffectDialog extends AbstractTitledDialog<MainFrame> {
 
     private CustomComboBox<String> combo() {
         CustomComboBox<String> combo = new CustomComboBox<>();
+        combo.setPopupTrigger(ComboPopupTrigger.CLICK_ONLY);
         combo.setUI(new StringComboBoxUI(combo, f, 164));
         combo.setForeground(ThemeManager.target().text);
         return combo;

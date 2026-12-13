@@ -8,6 +8,7 @@ import java.net.URI;
 /**
  * 媒体管线使用的网络参数。
  */
+@lombok.EqualsAndHashCode
 public final class MediaNetworkSettings {
     public final int retries, timeout, bufferMiB, bufferSeconds;
     public final String proxy;

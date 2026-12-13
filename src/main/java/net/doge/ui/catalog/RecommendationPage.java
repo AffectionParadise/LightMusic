@@ -79,7 +79,11 @@ public final class RecommendationPage {
     private final Recommendations service;
     private final SearchController requests;
     private final CustomComboBox<String> sources, tags;
-    private final int limit;
+    private int limit;
+
+    public void setPageSize(int limit) {
+        this.limit = limit;
+    }
     private boolean changing;
     private Section<?> active;
     private IntConsumer fetch;

@@ -12,12 +12,15 @@ import net.doge.platform.Format;
 import net.doge.platform.SimplePath;
 
 import java.io.IOException;
+import java.nio.file.FileAlreadyExistsException;
 import java.nio.file.Files;
+import java.nio.file.LinkOption;
 import java.nio.file.Path;
 import java.util.Collections;
 import java.util.Map;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Future;
+import java.util.function.Predicate;
 import java.util.function.Supplier;
 
 /**
@@ -42,6 +45,9 @@ public final class Task {
     @Getter
     @Setter
     private volatile String format;
+    @Getter
+    @Setter
+    private volatile String lyricFormat;
     @Getter
     @Setter
     private String name;
@@ -87,7 +93,8 @@ public final class Task {
 
     // 历史任务无法沿用原线程和连接，需由用户重新提交。
     public void restoreStatus(int saved) {
-        status = saved == TaskStatus.FINISHED || saved == TaskStatus.FAILED ? saved : TaskStatus.INTERRUPTED;
+        status = saved == TaskStatus.FINISHED || saved == TaskStatus.FAILED || saved == TaskStatus.SKIPPED
+                ? saved : TaskStatus.INTERRUPTED;
     }
 
     public double getPercent() {
@@ -96,14 +103,24 @@ public final class Task {
     }
 
     // 新旧任务以传输对象区分，过期回调无权更新状态或发布文件。
-    synchronized void start(ExecutorService worker, Path folder, Supplier<Downloadable> resolver) {
+    void start(ExecutorService worker, Path folder, Supplier<Downloadable> resolver) {
+        start(worker, folder, resolver, DownloadNaming.DEFAULT);
+    }
+
+    void start(ExecutorService worker, Path folder, Supplier<Downloadable> resolver, DownloadNaming naming) {
+        start(worker, folder, resolver, naming, null);
+    }
+
+    synchronized void start(ExecutorService worker, Path folder, Supplier<Downloadable> resolver,
+                            DownloadNaming naming, Predicate<Path> confirmRename) {
         if (active != null) return;
         DownloadTransfer transfer = new DownloadTransfer();
         active = transfer;
+        lyricFormat = null;
         finished = total = 0;
         status = TaskStatus.WAITING;
         try {
-            future = worker.submit(() -> run(transfer, folder, resolver));
+            future = worker.submit(() -> run(transfer, folder, resolver, naming, confirmRename));
         } catch (RuntimeException e) {
             active = null;
             status = TaskStatus.FAILED;
@@ -113,7 +130,8 @@ public final class Task {
     }
 
     // 只写入本次创建的临时文件，完整传输后再占用最终文件名。
-    private void run(DownloadTransfer transfer, Path folder, Supplier<Downloadable> resolver) {
+    private void run(DownloadTransfer transfer, Path folder, Supplier<Downloadable> resolver,
+                     DownloadNaming naming, Predicate<Path> confirmRename) {
         Path part = null;
         try {
             Downloadable resolved = resolver.get();
@@ -121,9 +139,14 @@ public final class Task {
             NetMvInfo video = isMv() ? (NetMvInfo) resolved : null;
             String url = isMusic() ? music.getDownUrl() : video.getDownUrl();
             if (url == null || url.isEmpty()) throw new IOException("Missing download address");
-            String fileName = isMusic() ? music.toDownloadFileName() : video.toDownloadFileName();
+            String fileName = isMusic() ? naming.music(music, music.getDownFormat()) : naming.video(video);
             Path desired = folder.resolve(fileName).normalize();
             if (!folder.equals(desired.getParent())) throw new IOException("Invalid file name");
+            boolean rename = confirmRename == null;
+            if (!rename && Files.exists(desired, LinkOption.NOFOLLOW_LINKS)) {
+                if (!acceptConflict(transfer, desired, confirmRename)) return;
+                rename = true;
+            }
             int source = isMusic() ? music.getSource() : video.getSource();
             Map<String, String> headers = source == NetResourceSource.BI
                     ? Collections.singletonMap("referer", "https://www.bilibili.com/") : null;
@@ -136,13 +159,24 @@ public final class Task {
             Files.createDirectories(folder);
             part = Files.createTempFile(folder, ".lightmusic-", ".part");
             long size = transfer.copy(url, headers, part, (bytes, length) -> progress(transfer, bytes, length));
-            synchronized (this) {
-                if (active != transfer || Thread.currentThread().isInterrupted()) return;
-                dest = DownloadTransfer.publish(part, desired).toString();
-                part = null;
-                resource = resolved;
-                finished = total = size;
-                status = TaskStatus.FINISHED;
+            // 下载期间可能有另一任务先发布同名文件。询问用户时不能持有任务锁。
+            while (true) {
+                try {
+                    synchronized (this) {
+                        if (active != transfer || Thread.currentThread().isInterrupted()) return;
+                        dest = (rename ? DownloadTransfer.publish(part, desired)
+                                : DownloadTransfer.publishNew(part, desired)).toString();
+                        part = null;
+                        resource = resolved;
+                        finished = total = size;
+                        status = TaskStatus.FINISHED;
+                    }
+                    break;
+                } catch (FileAlreadyExistsException conflict) {
+                    if (rename) throw conflict;
+                    if (!acceptConflict(transfer, desired, confirmRename)) return;
+                    rename = true;
+                }
             }
             if (onFinished != null) onFinished.run();
         } catch (Exception e) {
@@ -166,6 +200,20 @@ public final class Task {
                 }
             }
         }
+    }
+
+    private boolean acceptConflict(DownloadTransfer transfer, Path file, Predicate<Path> confirmRename) {
+        synchronized (this) {
+            if (active != transfer) return false;
+        }
+        if (confirmRename.test(file)) return true;
+        synchronized (this) {
+            if (active == transfer) {
+                status = TaskStatus.SKIPPED;
+                finished = total = 0;
+            }
+        }
+        return false;
     }
 
     // 忽略终止前已排队的进度事件。

@@ -1,5 +1,7 @@
 package net.doge.infra.http;
 
+import okhttp3.Cookie;
+import okhttp3.HttpUrl;
 import okhttp3.Response;
 import okhttp3.ResponseBody;
 
@@ -30,6 +32,19 @@ public class HttpResponse implements AutoCloseable {
     // Header
     public String header(String name) {
         return response.header(name);
+    }
+
+    // 只传递同源且路径、协议和有效期匹配的本次响应 Cookie，不创建全局会话。
+    public String cookiesFor(String target) {
+        HttpUrl from = response.request().url(), to = HttpUrl.get(target);
+        if (!from.host().equals(to.host()) || !from.scheme().equals(to.scheme()) || from.port() != to.port()) return "";
+        StringBuilder header = new StringBuilder();
+        for (Cookie cookie : Cookie.parseAll(from, response.headers())) {
+            if (!cookie.matches(to) || cookie.expiresAt() <= System.currentTimeMillis()) continue;
+            if (header.length() > 0) header.append("; ");
+            header.append(cookie.name()).append('=').append(cookie.value());
+        }
+        return header.toString();
     }
 
     // 获取重定向地址

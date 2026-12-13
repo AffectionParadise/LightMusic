@@ -1,11 +1,14 @@
 package net.doge.ui.settings;
 
+import net.doge.config.BehaviorConfig;
 import net.doge.config.ConfigValues;
 import net.doge.i18n.I18n;
 import net.doge.infra.image.GraphicsUtil;
 import net.doge.infra.image.ScaleUtil;
 import net.doge.platform.DesktopUtil;
 import net.doge.platform.chooser.PathChooser;
+import net.doge.platform.window.WindowEffects;
+import net.doge.playback.AudioQuality;
 import net.doge.playback.PlaybackPreferences;
 import net.doge.playback.engine.AudioOutputSettings;
 import net.doge.playback.engine.MediaNetworkSettings;
@@ -15,15 +18,16 @@ import net.doge.ui.core.IconSizes;
 import net.doge.ui.core.SwingUtil;
 import net.doge.ui.core.dimension.HDDimension;
 import net.doge.ui.core.layout.HDFlowLayout;
-import net.doge.ui.lyrics.LyricAlignment;
 import net.doge.ui.lyrics.DesktopLyricOptions;
 import net.doge.ui.lyrics.DesktopLyricPreview;
+import net.doge.ui.lyrics.LyricAlignment;
 import net.doge.ui.lyrics.LyricListStyle;
+import net.doge.ui.playback.AudioEffectsDialog;
+import net.doge.ui.playback.SpectrumPopup;
 import net.doge.ui.shell.CloseWindowOptions;
 import net.doge.ui.shell.MainFrame;
 import net.doge.ui.shell.WindowSize;
 import net.doge.ui.theme.*;
-import net.doge.ui.theme.ThemeIcon;
 import net.doge.ui.theme.color.ColorContrast;
 import net.doge.ui.theme.editor.ColorChooserDialog;
 import net.doge.ui.theme.editor.ManageCustomThemeDialog;
@@ -33,27 +37,30 @@ import net.doge.ui.widget.border.HDEmptyBorder;
 import net.doge.ui.widget.box.CustomBox;
 import net.doge.ui.widget.button.DialogButton;
 import net.doge.ui.widget.checkbox.CustomCheckBox;
+import net.doge.ui.widget.combobox.ComboPopupTrigger;
 import net.doge.ui.widget.combobox.CustomComboBox;
 import net.doge.ui.widget.combobox.ui.StringComboBoxUI;
 import net.doge.ui.widget.dialog.TipDialog;
 import net.doge.ui.widget.dialog.base.AbstractTitledDialog;
 import net.doge.ui.widget.label.CustomLabel;
 import net.doge.ui.widget.list.CustomList;
-import net.doge.ui.widget.panel.*;
+import net.doge.ui.widget.panel.CustomPanel;
+import net.doge.ui.widget.panel.RoundedCard;
+import net.doge.ui.widget.panel.SegmentedControl;
 import net.doge.ui.widget.scrollpane.CustomScrollPane;
 import net.doge.ui.widget.spinner.CustomSpinner;
 import net.doge.ui.widget.textfield.CustomTextField;
 import net.doge.ui.widget.textfield.filter.LimitedDocumentFilter;
 import net.doge.ui.widget.toolbar.WrappingToolBar;
 
+import javax.swing.*;
+import javax.swing.event.DocumentEvent;
+import javax.swing.event.DocumentListener;
 import java.awt.*;
 import java.io.File;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
-import javax.swing.*;
-import javax.swing.event.DocumentEvent;
-import javax.swing.event.DocumentListener;
 
 /**
  * @author Doge
@@ -64,7 +71,20 @@ public class SettingDialog extends AbstractTitledDialog<MainFrame> implements Th
     private final SettingControlColumn comboColumn = new SettingControlColumn();
     private final SettingControlColumn fieldColumn = new SettingControlColumn();
     private final SettingControlColumn spinnerColumn = new SettingControlColumn();
+    final PreferenceSettings preferences = new PreferenceSettings();
     private final PlaybackSettingsPage playbackPage = new PlaybackSettingsPage();
+    private final SegmentedControl startup = choices("settings.startMain", "settings.startMini", "settings.startTray");
+    private final CustomCheckBox rememberWindow = new CustomCheckBox(I18n.getText("settings.rememberWindow"));
+    private final CustomCheckBox compactLists = new CustomCheckBox(I18n.getText("settings.compactLists"));
+    private final CustomCheckBox recursive = new CustomCheckBox(I18n.getText("settings.recursive"));
+    private final CustomCheckBox suggestions = new CustomCheckBox(I18n.getText("settings.suggestions"));
+    private final CustomCheckBox miniPin = new CustomCheckBox(I18n.getText("mini.pin"));
+    private final CustomCheckBox miniHide = new CustomCheckBox(I18n.getText("mini.autoHide"));
+    private final CustomCheckBox miniLyric = new CustomCheckBox(I18n.getText("mini.lyric"));
+    private final CustomCheckBox desktopTop = new CustomCheckBox(I18n.getText("lyrics.desktop.onTop"));
+    private final CustomSpinner lyricOpacity = new CustomSpinner(100, 20, 100, 1);
+    private final CustomSpinner backingOpacity = new CustomSpinner(65, 10, 100, 1);
+    private final CustomSpinner lyricOffset = new CustomSpinner(0, -5000, 5000, 100);
     private final DownloadSettingsPage downloads = new DownloadSettingsPage();
     private final EngineSettingsPage engine = new EngineSettingsPage();
     private final StorageSettingsPage storage = new StorageSettingsPage();
@@ -133,6 +153,8 @@ public class SettingDialog extends AbstractTitledDialog<MainFrame> implements Th
     private final CustomLabel windowSizeLabel = new CustomLabel(I18n.getText("settings.windowSize"));
     private final CustomComboBox<String> windowSizeComboBox = new CustomComboBox<>();
     private final CustomCheckBox reduceListMotion = new CustomCheckBox(I18n.getText("list.reduceMotion"));
+    private final CustomCheckBox systemGlass = new CustomCheckBox(I18n.getText("background.systemGlass"));
+    private final DialogButton editBackground = new DialogButton(I18n.getText("background.edit"), textColor);
     private final CustomPanel showTabTextPanel = new CustomPanel();
     private final CustomCheckBox showTabTextCheckBox = new CustomCheckBox(I18n.getText("settings.showTabText"));
     private final CustomCheckBox recommendTabEnabledCheckBox = new CustomCheckBox(I18n.getText("navigation.discover"));
@@ -220,12 +242,27 @@ public class SettingDialog extends AbstractTitledDialog<MainFrame> implements Th
         initAppearanceView(addPage(interfaceGroup, "settings.appearance", "app.appearance"),
                 addPage(interfaceGroup, "settings.lyrics", "lyrics.style"));
         initThemeView(addPage(interfaceGroup, "theme.settings", "theme.palette"));
+        SettingsPage mini = addPage(interfaceGroup, "settings.mini", "window.mini");
+        CustomBox miniRows = addCard(mini, "settings.miniWindow").rows;
+        addSettingRow(miniRows, new CustomPanel(), miniPin);
+        addSettingRow(miniRows, new CustomPanel(), miniHide);
+        addSettingRow(miniRows, new CustomPanel(), miniLyric);
         CustomBox musicGroup = addNavigationGroup("settings.groupMusic");
-        playbackPage.build(this, addPage(musicGroup, "settings.playback", "player.play"), textColor);
+        SettingsPage playback = addPage(musicGroup, "settings.playback", "player.play");
+        playbackPage.build(this, playback, textColor, f.getAudioEffects(), () -> new AudioEffectsDialog(f).showDialog());
+        preferences.playback(this, playback);
         audioOutput.build(this, addPage(musicGroup, "settings.audioOutput", "player.output"), f.getAudioOutputSettings(), textColor);
+        SettingsPage local = addPage(musicGroup, "settings.localMusic", "action.folder");
+        CustomBox folders = addCard(local, "settings.scanFolders").rows;
+        addDescribedSettingRow(folders, new CustomPanel(), "settings.recursive.help", recursive);
+        preferences.library(this, folders);
         downloads.build(this, addPage(musicGroup, "settings.downloads", "action.download"));
         CustomBox applicationGroup = addNavigationGroup("settings.groupApplication");
         initGeneralView(addPage(applicationGroup, "settings.general", "app.settings"));
+        SettingsPage search = addPage(applicationGroup, "settings.searchPage", "action.search");
+        CustomBox keywords = addCard(search, "settings.keywordSearch").rows;
+        addDescribedSettingRow(keywords, new CustomPanel(), "settings.suggestions.help", suggestions);
+        preferences.search(this, search, keywords);
         storage.build(this, addPage(applicationGroup, "settings.networkCache", "app.networkCache"), textColor, secondaryTextColor, f::requestCacheClear);
         CustomBox advancedGroup = addNavigationGroup("settings.groupAdvanced");
         engine.build(this, addPage(advancedGroup, "settings.playbackEngine", "app.engine"), textColor, f::getSessionForDiagnostics);
@@ -276,6 +313,9 @@ public class SettingDialog extends AbstractTitledDialog<MainFrame> implements Th
     private void initGeneralView(SettingsPage page) {
         CustomBox application = addCard(page, "settings.applicationBehavior").rows;
         addSettingRow(application, langPanel, langLabel, langOptions);
+        startup.setOptionEnabled(BehaviorConfig.Startup.TRAY.ordinal(), f.hasTray(), I18n.getText("settings.trayUnavailable"));
+        addDescribedSettingRow(application, new CustomPanel(), "settings.startup.help", label("settings.startup", textColor), startup);
+        addSettingRow(application, new CustomPanel(), rememberWindow);
         addSettingRow(application, closeOptionPanel, closeOptionLabel, closeOptions);
         addSettingRow(application, autoUpdatePanel, autoUpdateCheckBox);
 
@@ -299,7 +339,7 @@ public class SettingDialog extends AbstractTitledDialog<MainFrame> implements Th
     private final DialogButton desktopTextButton = new DialogButton(ColorContrast.hex(desktopText), textColor);
     private final DialogButton desktopAccentButton = new DialogButton(ColorContrast.hex(desktopAccent), textColor);
 
-    private SegmentedControl choices(String... keys) {
+    static SegmentedControl choices(String... keys) {
         String[] labels = new String[keys.length];
         for (int i = 0; i < keys.length; i++) labels[i] = I18n.getText(keys[i]);
         return new SegmentedControl(labels);
@@ -328,6 +368,25 @@ public class SettingDialog extends AbstractTitledDialog<MainFrame> implements Th
         CustomBox playback = addCard(page, "theme.playback").rows;
         addSettingRow(playback, new CustomPanel(), label("theme.folia", textColor), themeFolia);
         addSettingRow(playback, new CustomPanel(), label("theme.spectrum", textColor), themeSpectrum);
+        DialogButton spectrum = new DialogButton(I18n.getText("action.open"), textColor);
+        spectrum.addActionListener(e -> {
+            int before = ThemeManager.spectrum;
+            SpectrumPopup popup = new SpectrumPopup(f, f.spectrumPanel);
+            popup.addPopupMenuListener(new javax.swing.event.PopupMenuListener() {
+                public void popupMenuWillBecomeVisible(javax.swing.event.PopupMenuEvent event) {
+                }
+
+                public void popupMenuCanceled(javax.swing.event.PopupMenuEvent event) {
+                }
+
+                public void popupMenuWillBecomeInvisible(javax.swing.event.PopupMenuEvent event) {
+                    if (before != ThemeManager.spectrum) themeSpectrum.setSelectedIndex(ThemeManager.spectrum);
+                }
+            });
+            popup.show(spectrum, 0, spectrum.getHeight());
+        });
+        addDescribedSettingRow(playback, new CustomPanel(), "settings.livePanel.help",
+                label("settings.spectrumStyle", textColor), spectrum);
         addSettingRow(playback, new CustomPanel(), desktopIndependent);
         addSettingRow(playback, new CustomPanel(), label("theme.desktopText", textColor), desktopTextButton);
         addSettingRow(playback, new CustomPanel(), label("theme.desktopAccent", textColor), desktopAccentButton);
@@ -381,6 +440,7 @@ public class SettingDialog extends AbstractTitledDialog<MainFrame> implements Th
         CustomBox sidebar = addCard(page, "settings.navigation").rows;
         addSettingRow(sidebar, showTabTextPanel, showTabTextCheckBox);
         addSettingRow(sidebar, new CustomPanel(), reduceListMotion);
+        addSettingRow(sidebar, new CustomPanel(), compactLists);
         addSettingRow(sidebar, new CustomPanel(), recommendTabEnabledCheckBox);
         addSettingRow(sidebar, new CustomPanel(), rankTabEnabledCheckBox);
 
@@ -396,11 +456,7 @@ public class SettingDialog extends AbstractTitledDialog<MainFrame> implements Th
         CustomBox cover = addCard(page, "settings.coverEffects").rows;
         addSettingRow(cover, albumCoverJellyPanel, albumCoverJellyCheckBox);
         addSettingRow(cover, albumCoverTiltPanel, albumCoverTiltCheckBox);
-        CustomBox background = addCard(page, "settings.background").rows;
-        DialogButton editBackground = new DialogButton(I18n.getText("background.edit"), textColor);
-        editBackground.setThemedIcon(ThemeIcon.load("theme.artwork", 15));
-        editBackground.addActionListener(e -> new BackgroundEffectDialog(f).showDialog());
-        addSettingRow(background, new CustomPanel(), label("background.sceneStyle", textColor), editBackground);
+        initBackgroundSettings(addCard(page, "settings.background").rows);
 
         CustomBox lyricList = addCard(lyricsPage, "settings.lyricList").rows;
         addDescribedComboRow(lyricList, lyricListStylePanel, "settings.lyricListStyle.help",
@@ -412,7 +468,11 @@ public class SettingDialog extends AbstractTitledDialog<MainFrame> implements Th
         desktopPreview = new DesktopLyricPreview(f::dialogBackground);
         Runnable refresh = () -> desktopPreview.sample(desktopLayout.getSelectedIndex(), desktopBackground.getSelectedIndex(),
                 desktopAlign.getSelectedIndex(), desktopSample.getSelectedIndex(), simulateLyrics.isSelected(),
-                f.desktopLyricDialog.options.backingOpacity, f.desktopLyricOpacity);
+                backingOpacity.intValue(), lyricOpacity.intValue() / 100f);
+        lyricOpacity.addChangeListener(e -> refresh.run());
+        backingOpacity.addChangeListener(e -> refresh.run());
+        desktopBackground.addChangeListener(e ->
+                backingOpacity.setEnabled(desktopBackground.getSelectedIndex() != DesktopLyricOptions.CLEAR));
         for (SegmentedControl choice : new SegmentedControl[]{desktopLayout, desktopBackground, desktopAlign, desktopSample})
             choice.addChangeListener(e -> refresh.run());
         simulateLyrics.addItemListener(e -> refresh.run());
@@ -421,6 +481,11 @@ public class SettingDialog extends AbstractTitledDialog<MainFrame> implements Th
         addSettingRow(desktop, new CustomPanel(), label("theme.background", textColor), desktopBackground);
         addSettingRow(desktop, new CustomPanel(), label("lyrics.desktop.preview", textColor), desktopSample);
         desktop.add(desktopPreview);
+        addSettingRow(desktop, new CustomPanel(), label("settings.lyricOpacity", textColor), lyricOpacity);
+        addSettingRow(desktop, new CustomPanel(), label("settings.backingOpacity", textColor), backingOpacity);
+        addSettingRow(desktop, new CustomPanel(), desktopTop);
+        addSettingRow(lyricList, new CustomPanel(), label("settings.lyricOffset", textColor), lyricOffset);
+        preferences.appearance(this, window, lyricList);
         refresh.run();
         addSettingRow(desktop, new CustomPanel(), simulateLyrics);
         addSettingRow(desktop, new CustomPanel(), keepTitle);
@@ -572,6 +637,52 @@ public class SettingDialog extends AbstractTitledDialog<MainFrame> implements Th
         return getWidth() - 2 * pixels - SIDEBAR_WIDTH;
     }
 
+    // 搜索命中开关或编辑按钮时也始终显示独占背景的提示。
+    private void initBackgroundSettings(CustomBox rows) {
+        CustomBox group = CustomBox.createVerticalBox();
+        addDescribedSettingRow(group, new CustomPanel(), "background.systemGlass.help", systemGlass);
+        String text = I18n.getText("background.systemGlass.notice");
+        systemGlass.getAccessibleContext().setAccessibleDescription(text);
+        SettingHeading message = new SettingHeading(text, null, textColor);
+        CustomPanel notice = new CustomPanel(new BorderLayout()) {
+            @Override
+            public Dimension getPreferredSize() {
+                Insets padding = getInsets();
+                int width = Math.max(1, getSettingRowWidth());
+                int height = message.sizeWithin(width - padding.left - padding.right).height;
+                return new Dimension(width, height + padding.top + padding.bottom);
+            }
+
+            @Override
+            public Dimension getMaximumSize() {
+                return new Dimension(Integer.MAX_VALUE, getPreferredSize().height);
+            }
+
+            @Override
+            public void paintComponent(Graphics g) {
+                super.paintComponent(g);
+                g.setColor(ThemeManager.colors().accent);
+                int bar = ScaleUtil.scale(3);
+                g.fillRoundRect(0, bar, bar, getHeight() - 2 * bar, bar, bar);
+            }
+        };
+        notice.setBorder(new HDEmptyBorder(5, 11, 5, 0));
+        notice.add(message);
+        group.add(notice);
+        preferences.glass(this, group, systemGlass);
+        systemGlass.addItemListener(e -> updateBackgroundEditor());
+        editBackground.setThemedIcon(ThemeIcon.load("theme.artwork", 15));
+        editBackground.addActionListener(e -> new BackgroundEffectDialog(f).showDialog());
+        addSettingRow(group, new CustomPanel(), label("background.sceneStyle", textColor), editBackground);
+        rows.add(group);
+    }
+
+    private void updateBackgroundEditor() {
+        // 关闭后需应用才恢复编辑。系统暂时不支持毛玻璃时，保留普通背景的编辑入口。
+        boolean pending = systemGlass.isSelected() && !f.backgrounds.isSystemGlassEnabled();
+        editBackground.setEnabled(!pending && !f.globalPanel.isSystemGlass());
+    }
+
     private int getSettingRowWidth() {
         Insets content = contentPadding.getBorderInsets();
         Insets card = cardPadding.getBorderInsets();
@@ -712,6 +823,7 @@ public class SettingDialog extends AbstractTitledDialog<MainFrame> implements Th
 
     // 应用设置页使用的下拉框样式并填充选项
     private void prepareComboBox(CustomComboBox<String> comboBox, String... choices) {
+        comboBox.setPopupTrigger(ComboPopupTrigger.CLICK_ONLY);
         comboBox.setUI(new StringComboBoxUI(comboBox, f));
         for (String choice : choices) comboBox.addItem(choice);
     }
@@ -762,6 +874,14 @@ public class SettingDialog extends AbstractTitledDialog<MainFrame> implements Th
         autoUpdateCheckBox.setSelected(f.autoUpdate);
         langOptions.setSelectedIndex(I18n.getConfiguredLanguageIndex());
         closeOptions.setSelectedIndex(f.currCloseWindowOption);
+        startup.setSelectedIndex(f.behavior().startup.ordinal());
+        rememberWindow.setSelected(f.behavior().rememberWindow);
+        suggestions.setSelected(f.behavior().suggestions);
+        recursive.setSelected(f.behavior().recursive);
+        compactLists.setSelected(f.isCompactLists());
+        miniPin.setSelected(f.miniPin);
+        miniHide.setSelected(f.miniHide);
+        miniLyric.setSelected(f.miniLyric);
 
         // 外观
         fontOptions.setSelectedIndex(Fonts.currFont);
@@ -777,6 +897,9 @@ public class SettingDialog extends AbstractTitledDialog<MainFrame> implements Th
         desktopIndependent.setSelected(ThemeManager.desktopIndependent);
         updateDesktopColors();
         reduceListMotion.setSelected(CustomList.isReduceMotion());
+        systemGlass.setSelected(f.backgrounds.isSystemGlassEnabled());
+        systemGlass.setEnabled(systemGlass.isSelected() || WindowEffects.glassAvailable(f));
+        updateBackgroundEditor();
         recommendTabEnabledCheckBox.setSelected(f.recommendTabEnabled);
         rankTabEnabledCheckBox.setSelected(f.rankTabEnabled);
         playlistTabEnabledCheckBox.setSelected(f.playlistTabEnabled);
@@ -790,8 +913,13 @@ public class SettingDialog extends AbstractTitledDialog<MainFrame> implements Th
         albumCoverJellyCheckBox.setSelected(f.albumCoverJellyEnabled);
         albumCoverTiltCheckBox.setSelected(f.albumCoverTiltEnabled);
         DesktopLyricOptions options = f.desktopLyricDialog.options;
+        desktopTop.setSelected(f.desktopLyricOnTop);
+        backingOpacity.setValue(options.backingOpacity);
+        lyricOpacity.setValue(Math.round(f.desktopLyricOpacity * 100));
+        lyricOffset.setValue((int) Math.round(f.getLyricOffset() * 1000));
         desktopLayout.setSelectedIndex(options.layout);
         desktopBackground.setSelectedIndex(options.background);
+        backingOpacity.setEnabled(options.background != DesktopLyricOptions.CLEAR);
         desktopAlign.setSelectedIndex(options.alignment);
         hideInVideo.setSelected(options.hideForVideo);
         simulateLyrics.setSelected(options.simulate);
@@ -802,11 +930,13 @@ public class SettingDialog extends AbstractTitledDialog<MainFrame> implements Th
         lyricAlignmentOptions.setSelectedIndex(LyricAlignment.lyricAlignmentIndex);
 
         MediaNetworkSettings network = f.getMediaNetworkSettings();
-        downloads.load(f.autoDownloadLyric, f.verbatimTimeline);
+        downloads.load(f.autoDownloadLyric, f.verbatimTimeline, f.behavior());
         storage.load(network, f.maxCacheSize);
         engine.load(network);
         playbackPage.load(f.getPlaybackPreferences(), network.preferLossless, f.getAudioEffects());
-        playbackPage.loadControls(f.videoOnly, f.resumeAfterVideo, f.forwardOrBackwardTime);
+        playbackPage.loadControls(f.behavior(), f.videoOnly, f.resumeAfterVideo, f.forwardOrBackwardTime,
+                f.videoForwardOrBackwardTime, f.showTotalTime(), f.videoTimeElapsedMode);
+        preferences.load(f);
         maxHistoryCountTextField.setText(String.valueOf(f.maxHistoryCount));
         maxSearchHistoryCountTextField.setText(String.valueOf(f.maxSearchHistoryCount));
 
@@ -817,6 +947,10 @@ public class SettingDialog extends AbstractTitledDialog<MainFrame> implements Th
         PlaybackPreferences playback;
         MediaNetworkSettings network;
         try {
+            preferences.commit();
+            lyricOpacity.commitEdit();
+            if (backingOpacity.isEnabled()) backingOpacity.commitEdit();
+            lyricOffset.commitEdit();
             playback = playbackPage.snapshot();
             output = audioOutput.snapshot();
             engine.commit();
@@ -825,6 +959,7 @@ public class SettingDialog extends AbstractTitledDialog<MainFrame> implements Th
             new TipDialog(f, I18n.getText("settings.audioInvalidValue")).showDialog();
             return false;
         }
+        if (!downloads.validNaming()) return showInvalidSetting("settings.invalidTemplate", downloads.templateField());
         if (!storage.validProxy(this)) return false;
         if (output.mode != AudioOutputSettings.Mode.EXCLUSIVE && !AudioDevices.supportsFormat(output)) {
             new TipDialog(f, I18n.getText("settings.audioFormatUnsupported")).showDialog();
@@ -838,6 +973,12 @@ public class SettingDialog extends AbstractTitledDialog<MainFrame> implements Th
         if (draft.history < 0) return showInvalidSetting("settings.invalid.historyCount", maxHistoryCountTextField);
         if (draft.searches < 0)
             return showInvalidSetting("settings.invalid.searchHistoryCount", maxSearchHistoryCountTextField);
+        if (!f.backgrounds.setSystemGlass(systemGlass.isSelected())) {
+            systemGlass.setSelected(false);
+            new TipDialog(f, I18n.getText("background.systemGlass.failed")).showDialog();
+            return false;
+        }
+        updateBackgroundEditor();
         applyValidatedSettings(draft);
         return true;
     }
@@ -846,6 +987,13 @@ public class SettingDialog extends AbstractTitledDialog<MainFrame> implements Th
         // 常规
         f.autoUpdate = autoUpdateCheckBox.isSelected();
         f.currCloseWindowOption = closeOptions.getSelectedIndex();
+        f.behavior().startup = BehaviorConfig.Startup.values()[startup.getSelectedIndex()];
+        f.behavior().rememberWindow = rememberWindow.isSelected();
+        f.behavior().recursive = recursive.isSelected();
+        f.setSearchSuggestions(suggestions.isSelected());
+        preferences.apply(f);
+        f.applyMiniOptions(miniPin.isSelected(), miniHide.isSelected(), miniLyric.isSelected());
+        f.setCompactLists(compactLists.isSelected());
 
         // 外观
         int size = windowSizeComboBox.getSelectedIndex();
@@ -872,6 +1020,11 @@ public class SettingDialog extends AbstractTitledDialog<MainFrame> implements Th
         f.albumCoverTiltEnabled = albumCoverTiltCheckBox.isSelected();
         f.updateAlbumCoverEffects();
         DesktopLyricOptions options = f.desktopLyricDialog.options;
+        f.desktopLyricOnTop = desktopTop.isSelected();
+        f.desktopLyricDialog.updateOnTop();
+        f.desktopLyricOpacity = lyricOpacity.intValue() / 100f;
+        options.backingOpacity = backingOpacity.intValue();
+        f.setLyricOffset(lyricOffset.intValue() / 1000d);
         options.layout = desktopLayout.getSelectedIndex();
         options.background = desktopBackground.getSelectedIndex();
         options.alignment = desktopAlign.getSelectedIndex();
@@ -886,18 +1039,21 @@ public class SettingDialog extends AbstractTitledDialog<MainFrame> implements Th
 
         // 下载与缓存
         downloads.apply(draft.downloads);
+        downloads.applyNaming(f.behavior());
         f.autoDownloadLyric = downloads.autoDownloadLyric();
         f.verbatimTimeline = downloads.verbatimTimeline();
         boolean changed = storage.applyDirectories(f.maxCacheSize, draft);
         f.maxCacheSize = draft.cacheMiB;
         if (changed) f.applyMediaCacheLimit();
-        f.setMediaNetworkSettings(draft.network);
         f.videoOnly = playbackPage.videoOnly();
         f.resumeAfterVideo = playbackPage.resumeAfterVideo();
-        f.forwardOrBackwardTime = playbackPage.seekSeconds();
+        f.forwardOrBackwardTime = playbackPage.musicSeekSeconds();
+        f.applyTimeDisplay(playbackPage.musicTotal(), playbackPage.videoTotal(), playbackPage.videoSeekSeconds());
+        playbackPage.applyControls(f.behavior());
         f.setPlaybackPreferences(draft.playback);
-        playbackPage.apply(f.getAudioEffects());
-        f.applyAudioEffects();
+        int quality = AudioQuality.playQuality;
+        if (playbackPage.apply(f.getAudioEffects())) f.applyAudioEffects();
+        f.setMediaNetworkSettings(draft.network, changed || quality != AudioQuality.playQuality);
         f.setAudioOutputSettings(draft.output);
 
         f.maxHistoryCount = draft.history;
@@ -932,6 +1088,7 @@ public class SettingDialog extends AbstractTitledDialog<MainFrame> implements Th
         if (languageChanged) {
             refreshChoices(windowSizeComboBox, WindowSize.NAMES);
             playbackPage.refresh(this);
+            preferences.refresh(this);
             audioOutput.refresh();
             noResultsLabel.setText(I18n.getText("settings.noResults"));
             settingsSearchField.getAccessibleContext().setAccessibleName(I18n.getText("settings.search"));

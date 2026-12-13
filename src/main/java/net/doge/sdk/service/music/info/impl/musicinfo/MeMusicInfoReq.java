@@ -48,7 +48,10 @@ public class MeMusicInfoReq {
             String songBody = HttpRequest.get(SONG_DETAIL_ME_API)
                     .queryParams(params)
                     .executeAsStr();
-            JSONObject data = JSONObject.parseObject(songBody).getJSONObject("info").getJSONObject("sound");
+            if (songBody == null || !songBody.trim().startsWith("{")) return;
+            JSONObject info = JSONObject.parseObject(songBody).getJSONObject("info");
+            if (info == null || info.getJSONObject("sound") == null) return;
+            JSONObject data = info.getJSONObject("sound");
             // 时长是毫秒，转为秒
             if (!musicInfo.hasDuration()) {
                 double duration = data.getDoubleValue("duration") / 1000;

@@ -31,16 +31,13 @@ import net.doge.ui.widget.dialog.ConfirmDialog;
 import net.doge.ui.widget.dialog.TipDialog;
 import net.doge.ui.widget.dialog.base.AbstractTitledDialog;
 import net.doge.ui.widget.label.CustomLabel;
-import net.doge.ui.widget.menu.CustomMenuItem;
-import net.doge.ui.widget.menu.CustomPopupMenu;
-import net.doge.ui.widget.menu.CustomRadioButtonMenuItem;
-import net.doge.ui.widget.menu.CustomSeparator;
-import net.doge.ui.widget.menu.CustomSubMenu;
+import net.doge.ui.widget.menu.*;
 import net.doge.ui.widget.panel.CustomPanel;
 import net.doge.ui.widget.slider.CustomSlider;
 import net.doge.util.core.math.MathUtil;
 import net.doge.util.media.DurationUtil;
 
+import javax.swing.*;
 import java.awt.*;
 import java.awt.event.KeyEvent;
 import java.awt.event.MouseAdapter;
@@ -49,7 +46,6 @@ import java.io.File;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
-import javax.swing.*;
 
 /**
  * @author Doge
@@ -190,13 +186,15 @@ public class VideoDialog extends AbstractTitledDialog<MainFrame> implements Vide
         trackControls(bottomBox);
         initMenu();
         rebuildMenu();
-        volumeSlider.setValue(f.volumeSlider.getValue());
+        volumeSlider.setValue(f.behavior().videoLevel(f.volumeSlider.getValue()));
+        if (f.behavior().separateVideoVolume) f.behavior().videoVolume = volumeSlider.getValue();
         Rectangle area = VideoScreen.usable(frame.getGraphicsConfiguration());
         setSize(WindowSize.video(f.windowSize, area, 2 * pixels, 2 * pixels
                 + topPanel.getPreferredSize().height + bottomBox.getPreferredSize().height));
         setLocationRelativeTo(frame);
         setDefaultCloseOperation(DISPOSE_ON_CLOSE);
         hideControls.setRepeats(false);
+        hideControls.setInitialDelay(f.behavior().videoHideMs);
         updateBgImg();
     }
 
@@ -364,6 +362,16 @@ public class VideoDialog extends AbstractTitledDialog<MainFrame> implements Vide
         bottomBox.add(progressPanel);
     }
 
+    public static int[] seekIntervals() {
+        return SEEK_INTERVALS.clone();
+    }
+
+    public void refreshTimeControls() {
+        for (int i = 0; i < fobButtonGroup.size(); i++)
+            fobButtonGroup.get(i).setSelected(SEEK_INTERVALS[i] == f.videoForwardOrBackwardTime);
+        updateTimes(timeBar.getValueIsAdjusting() ? previewSeconds() : mediaTime);
+    }
+
     // 切换语言时只改单位，跳转时间仍由秒数控制
     public void refreshSeekLabels() {
         for (int i = 0; i < fobButtonGroup.size(); i++)
@@ -409,6 +417,7 @@ public class VideoDialog extends AbstractTitledDialog<MainFrame> implements Vide
         volumeSlider.setPreferredSize(new HDDimension(100, 20));
         volumeSlider.setMaximum(MAX_VOLUME);
         volumeSlider.addChangeListener(e -> {
+            if (f.behavior().separateVideoVolume) f.behavior().videoVolume = volumeSlider.getValue();
             if (getSession() != null) getSession().setVolume((float) volumeSlider.getValue() / MAX_VOLUME);
             if (!isMute) return;
             muteButton.setToolTipText(I18n.getText("player.sound"));
@@ -729,14 +738,26 @@ public class VideoDialog extends AbstractTitledDialog<MainFrame> implements Vide
     private void reveal() {
         if (!fullScreen || closed) return;
         canvas.showControls(true);
-        hideControls.restart();
+        if (hideControls.getInitialDelay() > 0) hideControls.restart();
+    }
+
+    public void updateControlDelay() {
+        if (hideControls.getInitialDelay() == f.behavior().videoHideMs) return;
+        hideControls.stop();
+        hideControls.setInitialDelay(f.behavior().videoHideMs);
+        reveal();
+    }
+
+    public void changeVolume(int delta) {
+        if (delta == 0) muteButton.doClick(0);
+        else volumeSlider.setValue(volumeSlider.getValue() + delta);
     }
 
     private void hideControls() {
-        if (!fullScreen || closed) return;
+        if (!fullScreen || closed || hideControls.getInitialDelay() == 0) return;
         if (timeBar.getValueIsAdjusting() || volumeSlider.getValueIsAdjusting()
                 || MenuSelectionManager.defaultManager().getSelectedPath().length > 0
-                || controlsPressed) {
+                || controlsPressed || bottomBox.getMousePosition(true) != null) {
             hideControls.restart();
             return;
         }

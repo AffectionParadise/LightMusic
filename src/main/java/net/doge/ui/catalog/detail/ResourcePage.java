@@ -9,14 +9,15 @@ import net.doge.catalog.model.base.NetResource;
 import net.doge.i18n.I18n;
 import net.doge.infra.log.LogUtil;
 import net.doge.ui.catalog.renderer.TrackBadges;
-import net.doge.ui.core.dimension.HDDimension;
 import net.doge.ui.core.animation.CoverMotion;
+import net.doge.ui.core.dimension.HDDimension;
 import net.doge.ui.theme.ThemeAware;
 import net.doge.ui.theme.ThemeColors;
 import net.doge.ui.theme.ThemeIcon;
 import net.doge.ui.theme.ThemeManager;
 import net.doge.ui.typography.Fonts;
 import net.doge.ui.typography.SwingText;
+import net.doge.ui.widget.base.OpacityTransition;
 import net.doge.ui.widget.border.HDEmptyBorder;
 import net.doge.ui.widget.box.CustomBox;
 import net.doge.ui.widget.button.CustomButton;
@@ -47,10 +48,11 @@ public final class ResourcePage extends CustomPanel implements ThemeAware {
     private final CustomBox body = CustomBox.createVerticalBox();
     private final CustomBox tools = CustomBox.createVerticalBox();
     private final CustomLabel type = label(Fonts.NORMAL_TINY), source = label(Fonts.NORMAL_TINY);
-    private final CustomLabel title = label(Fonts.NORMAL_TITLE2.deriveFont(Font.BOLD));
-    private final CustomLabel creator = label(Fonts.NORMAL), stats = label(Fonts.NORMAL_TINY);
-    private final CustomLabel tags = label(Fonts.NORMAL_TINY), description = label(Fonts.NORMAL);
-    private final CustomLabel status = label(Fonts.NORMAL_TINY);
+    private final CustomLabel stats = label(Fonts.NORMAL_TINY), status = label(Fonts.NORMAL_TINY);
+    private final RevealLabel title = new RevealLabel(Fonts.NORMAL_TITLE2.deriveFont(Font.BOLD));
+    private final RevealLabel creator = new RevealLabel(Fonts.NORMAL), tags = new RevealLabel(Fonts.NORMAL_TINY);
+    private final RevealLabel description = new RevealLabel(Fonts.NORMAL);
+    private final OpacityTransition reveal = new OpacityTransition(summary, this::updateReveal);
     private final Artwork cover = new Artwork(), banner = new Artwork();
     private final AtomicLong generation = new AtomicLong();
     private final Timer coverTimer = new Timer(15, e -> stepCover());
@@ -106,10 +108,7 @@ public final class ResourcePage extends CustomPanel implements ThemeAware {
         cover.setPreferredSize(new HDDimension(108, 108));
         banner.setPreferredSize(new HDDimension(74, 42));
         banner.setMaximumSize(banner.getPreferredSize());
-        more.addActionListener(e -> {
-            descriptionExpanded = !descriptionExpanded;
-            refreshText();
-        });
+        more.addActionListener(e -> toggleDescription());
         retry.addActionListener(e -> {
             if (reload != null) reload.run();
         });
@@ -196,6 +195,7 @@ public final class ResourcePage extends CustomPanel implements ThemeAware {
     }
 
     public void finish() {
+        reveal.jumpTo(descriptionExpanded);
         stopCover();
         generation.incrementAndGet();
         if (metadata != null) metadata.cancel(true);
@@ -255,6 +255,7 @@ public final class ResourcePage extends CustomPanel implements ThemeAware {
         if (metadata != null) metadata.cancel(true);
         metadata = null;
         descriptionExpanded = expanded;
+        reveal.jumpTo(expanded);
         reload = null;
         stopCover();
         ArtworkQueue.prioritize(item);
@@ -332,6 +333,31 @@ public final class ResourcePage extends CustomPanel implements ThemeAware {
         summary.repaint();
     }
 
+    void toggleDescription() {
+        descriptionExpanded = !descriptionExpanded;
+        if (descriptionExpanded && reveal.getProgress() == 0) refreshText();
+        else updateMoreButton();
+        if (ThemeManager.reduceMotion || CustomList.isReduceMotion()) reveal.jumpTo(descriptionExpanded);
+        else reveal.transitionTo(descriptionExpanded);
+    }
+
+    private void updateMoreButton() {
+        more.setThemedIcon(ThemeIcon.load(descriptionExpanded ? "form.up" : "form.down", 14));
+        more.setText(I18n.getText(descriptionExpanded ? "detail.collapse" : "detail.expand"));
+    }
+
+    private void updateReveal() {
+        float progress = reveal.getProgress();
+        title.reveal(progress, descriptionExpanded);
+        creator.reveal(progress, descriptionExpanded);
+        tags.reveal(progress, descriptionExpanded);
+        description.reveal(progress, descriptionExpanded);
+        // BoxLayout 缓存了各行的首选尺寸，必须从持有标签的容器开始刷新。
+        body.revalidate();
+        summary.revalidate();
+        summary.repaint();
+    }
+
     // 默认只显示两行简介，展开后原样保留段落。长标签与简介共用展开入口。
     private void refreshText() {
         ResourceDetails data = details;
@@ -351,8 +377,7 @@ public final class ResourcePage extends CustomPanel implements ThemeAware {
         clipped |= bind(tags, data.tags, 1, 4);
         clipped |= bind(description, data.description, 2, 6);
         more.setVisible(clipped || descriptionExpanded);
-        more.setThemedIcon(ThemeIcon.load(descriptionExpanded ? "form.up" : "form.down", 14));
-        more.setText(I18n.getText(descriptionExpanded ? "detail.collapse" : "detail.expand"));
+        updateMoreButton();
         retry.setVisible(failed);
         status.setVisible(pending || failed);
         status.setLocalizedText(() -> I18n.getText(failed ? "common.loadFailed" : "common.loading"));
@@ -366,22 +391,63 @@ public final class ResourcePage extends CustomPanel implements ThemeAware {
         return SwingText.renderFontFallback(SwingText.wrapLineByWidth(value, textWidth, font.getSize(), font.getStyle()));
     }
 
-    private boolean bind(CustomLabel label, String value, int lines, int top) {
+    private boolean bind(RevealLabel label, String value, int lines, int top) {
         label.setVisible(!value.isEmpty());
         if (value.isEmpty()) return false;
         label.setBorder(new HDEmptyBorder(top, 0, 0, 0));
         Font font = label.getFont();
-        String text = descriptionExpanded ? value : StringUtil.shorten(StringUtil.shortenBlank(value), 600);
+        String text = StringUtil.shorten(StringUtil.shortenBlank(value), 600);
         String wrapped = SwingText.wrapLineByWidth(text, textWidth, font.getSize(), font.getStyle());
         String[] rows = wrapped.split("\n", lines + 1);
-        boolean clipped = !descriptionExpanded && rows.length > lines;
+        boolean clipped = rows.length > lines;
         if (clipped) {
             String last = rows[lines - 1];
             rows[lines - 1] = StringUtil.shorten(last, Math.max(3, last.length() - 2));
             wrapped = String.join("\n", java.util.Arrays.copyOf(rows, lines));
         }
-        label.setText(SwingText.renderFontFallback(wrapped));
-        return clipped || !descriptionExpanded && value.length() > 600;
+        String preview = SwingText.renderFontFallback(wrapped);
+        String full = descriptionExpanded || reveal.getProgress() > 0 ? wrap(label, value) : preview;
+        label.prepare(preview, full);
+        label.reveal(reveal.getProgress(), descriptionExpanded);
+        return clipped || value.length() > 600;
+    }
+
+    // 只在内容或行宽变化时排版。动画期间保持全文顶端固定，收起结束再换回省略文本。
+    private static final class RevealLabel extends CustomLabel {
+        private String preview;
+        private int collapsedHeight;
+        private Dimension fullSize;
+
+        RevealLabel(Font font) {
+            setFont(font);
+            setAlignmentX(LEFT_ALIGNMENT);
+            setHorizontalAlignment(LEADING);
+            setVerticalAlignment(TOP);
+        }
+
+        void prepare(String preview, String full) {
+            setPreferredSize(null);
+            setText(preview);
+            this.preview = preview;
+            fullSize = null;
+            if (preview.equals(full)) return;
+            collapsedHeight = getPreferredSize().height;
+            setText(full);
+            fullSize = getPreferredSize();
+        }
+
+        void reveal(float progress, boolean expanded) {
+            if (fullSize == null || !isVisible()) return;
+            if (progress == 0 && !expanded) {
+                setPreferredSize(null);
+                setText(preview);
+                fullSize = null;
+            } else if (progress == 1) setPreferredSize(null);
+            else {
+                int height = collapsedHeight + Math.round((fullSize.height - collapsedHeight) * progress);
+                setPreferredSize(new Dimension(fullSize.width, height));
+            }
+        }
     }
 
     private static CustomLabel label(Font font) {

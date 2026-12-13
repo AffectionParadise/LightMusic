@@ -4,10 +4,11 @@ import com.alibaba.fastjson2.JSONObject;
 import net.doge.catalog.model.NetMusicInfo;
 import net.doge.infra.http.HttpRequest;
 import net.doge.infra.http.HttpUtil;
-import net.doge.util.core.text.RegexUtil;
-import net.doge.util.core.text.StringUtil;
+import net.doge.playback.AudioQuality;
 import net.doge.util.core.crypto.CryptoUtil;
 import net.doge.util.core.net.UrlUtil;
+import net.doge.util.core.text.RegexUtil;
+import net.doge.util.core.text.StringUtil;
 import org.jsoup.Jsoup;
 import org.jsoup.nodes.Document;
 
@@ -30,6 +31,11 @@ public class GgMusicUrlReq {
      * 根据歌曲 id 获取歌曲地址
      */
     public String fetchMusicUrl(NetMusicInfo musicInfo) {
+        return fetchMusicUrl(musicInfo, AudioQuality.preferredPlaybackQuality());
+    }
+
+    // 保留旧页面直链，兼容站点改版后的嵌入播放器。
+    public String fetchMusicUrl(NetMusicInfo musicInfo, int quality) {
         String id = musicInfo.getId();
         String songBody = HttpRequest.get(String.format(SONG_DETAIL_GG_API, id))
                 .executeAsStr();
@@ -52,6 +58,6 @@ public class GgMusicUrlReq {
                 return StringUtil.isEmpty(newUrl) ? startUrl : newUrl;
             }
         }
-        return "";
+        return EmbeddedTrack.url(doc, quality);
     }
 }

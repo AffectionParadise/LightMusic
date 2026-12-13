@@ -1,7 +1,7 @@
 package net.doge.playback.cache;
 
-import net.doge.platform.SimplePath;
 import net.doge.infra.log.LogUtil;
+import net.doge.platform.SimplePath;
 
 import java.io.IOException;
 import java.io.InputStream;
@@ -218,12 +218,38 @@ public final class PlaybackCache {
         return cleaner.error == null;
     }
 
+    // 复用手动清理的目录边界和占用检查，只移除达到容量上限所需的旧文件。
+    public static synchronized void trimToLimit(Path confirmedDirectory, long limit) throws IOException {
+        Path directory = directory();
+        if (!directory.equals(confirmedDirectory)) throw new IOException("清理前缓存目录已更改");
+        Map<Path, BasicFileAttributes> entries = new HashMap<>();
+        CacheCleaner cleaner = new CacheCleaner(directory, entries);
+        Files.walkFileTree(directory, cleaner);
+        if (cleaner.error != null) throw cleaner.error;
+        long bytes = entries.values().stream().mapToLong(BasicFileAttributes::size).sum();
+        if (bytes <= limit) return;
+        generation++;
+        List<Path> oldest = new ArrayList<>(entries.keySet());
+        oldest.sort(Comparator.comparing(path -> entries.get(path).lastModifiedTime()));
+        for (Path file : oldest) {
+            if (bytes <= limit) break;
+            if (!active.containsKey(file) && Files.deleteIfExists(file)) bytes -= entries.get(file).size();
+        }
+    }
+
     private static final class CacheCleaner extends SimpleFileVisitor<Path> {
         private final Path directory;
         private final Path images;
         private IOException error;
 
+        private final Map<Path, BasicFileAttributes> entries;
+
         private CacheCleaner(Path directory) {
+            this(directory, null);
+        }
+
+        private CacheCleaner(Path directory, Map<Path, BasicFileAttributes> entries) {
+            this.entries = entries;
             this.directory = directory;
             images = directory.resolve("img");
         }
@@ -247,15 +273,17 @@ public final class PlaybackCache {
         public FileVisitResult visitFile(Path file, BasicFileAttributes attributes) {
             if (attributes.isSymbolicLink())
                 return visitFileFailed(file, new IOException("缓存目录内存在符号链接 " + file));
-            if (active.containsKey(file)) return FileVisitResult.CONTINUE;
-            delete(file);
+            if (entries != null) {
+                if (attributes.isRegularFile()) entries.put(file, attributes);
+            } else if (!active.containsKey(file)) delete(file);
             return FileVisitResult.CONTINUE;
         }
 
         @Override
         public FileVisitResult postVisitDirectory(Path dir, IOException exception) {
             if (exception != null) return visitFileFailed(dir, exception);
-            if (!dir.equals(directory) && !dir.equals(images) && active.keySet().stream().noneMatch(file -> file.startsWith(dir))) delete(dir);
+            if (entries == null && !dir.equals(directory) && !dir.equals(images)
+                    && active.keySet().stream().noneMatch(file -> file.startsWith(dir))) delete(dir);
             return FileVisitResult.CONTINUE;
         }
 

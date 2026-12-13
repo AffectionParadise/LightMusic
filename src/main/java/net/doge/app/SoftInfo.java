@@ -7,7 +7,7 @@ package net.doge.app;
  */
 public class SoftInfo {
     // 版本
-    public static final String VERSION = "3.0";
+    public static final String VERSION = "3.1";
     // JDK 版本
     public static final String JDK_VERSION = System.getProperty("java.version");
     // 网址

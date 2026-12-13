@@ -1,21 +1,28 @@
 package net.doge.ui.background;
 
 import com.alibaba.fastjson2.JSONObject;
-import net.doge.ui.theme.ThemeManager;
+import net.doge.config.ConfigValues;
+import net.doge.config.keys.AppearanceKeys;
+import net.doge.infra.image.ImageUtil;
+import net.doge.infra.image.ScaleUtil;
+import net.doge.infra.log.LogUtil;
+import net.doge.platform.window.WindowEffects;
 import net.doge.ui.background.animation.BackgroundAnimator;
 import net.doge.ui.background.animation.BackgroundAnimator.Pose;
 import net.doge.ui.background.renderer.Artwork;
+import net.doge.ui.theme.Colors;
 import net.doge.ui.theme.ThemeColors;
+import net.doge.ui.theme.ThemeManager;
 import net.doge.ui.widget.panel.GlobalPanel;
-import net.doge.infra.image.ImageUtil;
-import net.doge.infra.log.LogUtil;
-import net.doge.infra.image.ScaleUtil;
+import net.doge.ui.widget.panel.WindowSurface;
 
 import javax.swing.*;
 import java.awt.*;
-import java.awt.event.*;
+import java.awt.event.HierarchyEvent;
 import java.awt.image.BufferedImage;
-import java.util.concurrent.*;
+import java.util.concurrent.ArrayBlockingQueue;
+import java.util.concurrent.ThreadPoolExecutor;
+import java.util.concurrent.TimeUnit;
 import java.util.function.BooleanSupplier;
 
 import static net.doge.ui.background.BackgroundSettings.Motion.*;
@@ -39,6 +46,8 @@ public final class BackgroundManager {
     }, new ThreadPoolExecutor.DiscardOldestPolicy());
     private final Timer timer = new Timer(16, e -> tick());
     private volatile BackgroundProfiles profiles = new BackgroundProfiles();
+    private boolean systemGlass, glassUpdatePending;
+    private Color windowBackground;
     private volatile BufferedImage album, base, dialogBase;
     private volatile BackgroundScene scene = BackgroundScene.MAIN;
     private volatile long revision;
@@ -57,16 +66,81 @@ public final class BackgroundManager {
         this.refreshWindows = refreshWindows;
         worker.allowCoreThreadTimeOut(true);
         panel.addHierarchyListener(e -> {
-            if ((e.getChangeFlags() & HierarchyEvent.SHOWING_CHANGED) != 0) visibilityChanged();
+            if ((e.getChangeFlags() & HierarchyEvent.SHOWING_CHANGED) == 0) return;
+            visibilityChanged();
+            // 从迷你模式返回时主窗口会重新创建原生句柄。
+            if (panel.isShowing() && (systemGlass || panel.isSystemGlass()))
+                SwingUtilities.invokeLater(() -> updateSystemGlass(true));
         });
     }
 
     public void load(JSONObject config) {
         profiles = BackgroundProfiles.load(config);
+        systemGlass = ConfigValues.flag(config, AppearanceKeys.SYSTEM_GLASS, false);
     }
 
     public void save(JSONObject config) {
         profiles.save(config);
+        config.put(AppearanceKeys.SYSTEM_GLASS, systemGlass);
+    }
+
+    public boolean isSystemGlassEnabled() {
+        return systemGlass;
+    }
+
+    // 从桌面歌词打开设置时，主窗口可能尚未显示。此时只保存选择，显示后再应用。
+    public boolean setSystemGlass(boolean enabled) {
+        if (systemGlass == enabled) return true;
+        systemGlass = enabled;
+        updateSystemGlass(false);
+        if (enabled && panel.isShowing() && !panel.isSystemGlass()) {
+            systemGlass = false;
+            return false;
+        }
+        return true;
+    }
+
+    // 恢复焦点时重新检查系统透明度、辅助功能与合成器，保留用户偏好。
+    public void refreshSystemGlass() {
+        if (systemGlass || panel.isSystemGlass()) updateSystemGlass(WindowEffects.linux());
+    }
+
+    // 合并最大化和尺寸变更事件，避免在布局或播放动画中访问原生窗口。
+    public void glassBoundsChanged() {
+        if (!panel.isSystemGlass() || glassUpdatePending) return;
+        glassUpdatePending = true;
+        SwingUtilities.invokeLater(() -> {
+            glassUpdatePending = false;
+            if (panel.isSystemGlass()) updateSystemGlass(true);
+        });
+    }
+
+    private void updateSystemGlass(boolean reapply) {
+        Window window = SwingUtilities.getWindowAncestor(panel);
+        if (!(window instanceof JFrame) || (systemGlass && !window.isShowing())) return;
+        JFrame frame = (JFrame) window;
+        boolean active = panel.isSystemGlass();
+        boolean enable = systemGlass && frame.isUndecorated() && WindowEffects.canRequestGlass(frame);
+        if (enable == active && (!enable || !reapply)) return;
+        if (enable) {
+            if (!active) windowBackground = frame.getBackground();
+            try {
+                if (frame.isOpaque()) frame.setBackground(Colors.TRANSPARENT);
+                enable = WindowSurface.applyGlass(frame, true);
+            } catch (IllegalComponentStateException | UnsupportedOperationException unavailable) {
+                enable = false;
+            }
+        }
+        if (!enable) {
+            if (active) WindowSurface.applyGlass(frame, false);
+            frame.setBackground(windowBackground);
+            // AWT 恢复不透明窗口时也会把内容层改为不透明。
+            frame.getLayeredPane().setOpaque(false);
+            panel.setOpaque(false);
+        }
+        panel.setSystemGlass(enable);
+        if (active != enable) refresh(false);
+        frame.repaint();
     }
 
     public BackgroundProfiles edit() {
@@ -78,18 +152,19 @@ public final class BackgroundManager {
     }
 
     public int fadeMillis(BackgroundScene scene) {
-        return profiles.get(scene).get(FADE);
+        return panel.isSystemGlass() ? 0 : profiles.get(scene).get(FADE);
     }
 
     public void setScene(BackgroundScene next) {
         if (scene == next) return;
         scene = next;
-        if (editing == null) refresh(false);
+        if (editing == null && !panel.isSystemGlass()) refresh(false);
     }
 
     public void setAlbum(BufferedImage image) {
         if (album == image) return;
         album = image;
+        if (panel.isSystemGlass()) return;
         if (preview != null && draft.source == BackgroundSource.ALBUM)
             preview.putClientProperty("backgroundArtwork", image);
         refresh(false);
@@ -103,6 +178,7 @@ public final class BackgroundManager {
 
     // 用户确认前只预览草稿，保存配置仍取上次已应用的内容。
     public void preview(BackgroundScene selected, BackgroundSettings settings, JComponent target, boolean adjusting) {
+        if (panel.isSystemGlass()) return;
         if (editing == null) animator = playback.preview();
         editing = selected;
         draft = settings.copy();
@@ -111,7 +187,7 @@ public final class BackgroundManager {
     }
 
     public void finish(BackgroundProfiles result) {
-        if (result != null) profiles = result.copy();
+        if (result != null && !panel.isSystemGlass()) profiles = result.copy();
         animator = playback;
         animator.suspend();
         preview = null;
@@ -121,6 +197,7 @@ public final class BackgroundManager {
     }
 
     public void applyPreset(BackgroundPreset preset) {
+        if (panel.isSystemGlass()) return;
         BackgroundProfiles next = edit();
         BackgroundScene target = next.inherits(scene) ? BackgroundScene.GLOBAL : scene;
         next.set(target, preset.apply(next.get(target)));
@@ -143,11 +220,14 @@ public final class BackgroundManager {
 
     // 显示窗口前即可取得稳定底图，不在各个对话框中重复解码或做滤镜。
     public BufferedImage dialogImage() {
+        if (panel.isSystemGlass()) return null;
         return dialogBase == null ? panel.getBgImg() : dialogBase;
     }
 
     // 迷你窗口按自身尺寸裁切，使用独立配置时再渲染静态基底。
     public BufferedImage windowImage(BackgroundScene window, int w, int h) {
+        if (panel.isSystemGlass())
+            return ImageUtil.radius(ImageUtil.dyeRect(w, h, ThemeManager.target().background), ScaleUtil.scale(10));
         BackgroundProfiles current = profiles;
         BufferedImage image = base;
         if (image == null || current.get(window) != current.get(scene)) {
@@ -164,12 +244,23 @@ public final class BackgroundManager {
             return;
         }
         int w = width, h = height;
-        if (w <= 0 || h <= 0) return;
+        if (!panel.isSystemGlass() && (w <= 0 || h <= 0)) return;
         long ticket = ++revision;
         rendering = false;
         audioTarget = null;
-        loading = true;
         timer.stop();
+        if (panel.isSystemGlass()) {
+            // 令切换前已提交的帧失效，保留配置、当前页面和封面以便关闭时恢复。
+            worker.getQueue().clear();
+            loading = moving = animated = false;
+            animator.suspend();
+            active = null;
+            snapshot = null;
+            base = dialogBase = null;
+            refreshWindows.run();
+            return;
+        }
+        loading = true;
         BackgroundProfiles current = profiles;
         BackgroundSettings s = draft == null ? current.get(scene) : draft;
         BackgroundSettings dialog = current.get(BackgroundScene.DIALOG);
@@ -182,6 +273,7 @@ public final class BackgroundManager {
         int limit = adjusting ? 320 : texture ? (s.style == BackgroundStyle.FBM || s.style == BackgroundStyle.CLOUD ? 208 : 320) : 2560;
         double time = animator.textureTime();
         worker.execute(() -> {
+            if (ticket != revision) return;
             try {
                 BackgroundSnapshot next = new BackgroundSnapshot(cache, s, cover, theme, colors, readable, w, h, limit);
                 if (ticket != revision) return;
@@ -276,6 +368,7 @@ public final class BackgroundManager {
         double time = animator.textureTime();
         BackgroundSnapshot target = snapshot;
         worker.execute(() -> {
+            if (ticket != revision) return;
             BufferedImage image;
             try {
                 image = target.frame(time);

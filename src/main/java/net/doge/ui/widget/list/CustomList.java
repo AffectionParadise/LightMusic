@@ -1,27 +1,27 @@
 package net.doge.ui.widget.list;
 
-import net.doge.ui.UiAppearance;
 import net.doge.catalog.model.ArtworkUpdates;
 import net.doge.i18n.I18n;
 import net.doge.infra.image.GraphicsUtil;
+import net.doge.ui.UiAppearance;
+import net.doge.ui.action.UiCommand;
 import net.doge.ui.theme.ThemeManager;
 import net.doge.ui.typography.Fonts;
 import net.doge.ui.widget.list.renderer.base.ListCellView;
 import net.doge.ui.widget.list.transferhandler.ListItemTransferHandler;
 import net.doge.ui.widget.scrollpane.CustomScrollPane;
 
-import java.awt.*;
-import java.awt.event.KeyEvent;
-import java.awt.event.MouseEvent;
-import java.util.BitSet;
-import java.util.EnumMap;
-import java.util.function.BooleanSupplier;
-import java.util.function.Consumer;
-import java.util.function.IntUnaryOperator;
 import javax.swing.*;
 import javax.swing.border.Border;
 import javax.swing.border.CompoundBorder;
 import javax.swing.border.EmptyBorder;
+import java.awt.*;
+import java.awt.event.KeyEvent;
+import java.awt.event.MouseEvent;
+import java.util.*;
+import java.util.function.BooleanSupplier;
+import java.util.function.Consumer;
+import java.util.function.IntUnaryOperator;
 
 public class CustomList<E> extends JList<E> {
     private static boolean reduceMotion;
@@ -35,12 +35,25 @@ public class CustomList<E> extends JList<E> {
     private boolean compact;
     private ListCellView view;
     private JViewport viewport;
-    // 同一张图只投递一次 EDT 任务。列表移出组件树后不再接收更新。
-    private static final java.util.Set<CustomList<?>> ARTWORK_LISTS =
-            java.util.Collections.newSetFromMap(new java.util.WeakHashMap<>());
-    private static final Consumer<Object> ARTWORK_LISTENER = item -> SwingUtilities.invokeLater(() -> {
-        for (CustomList<?> list : ARTWORK_LISTS) list.view.artworkChanged(list, item);
-    });
+    // 同一批封面只扫描一次可见行。按对象身份去重，避免图片写入改变实体的哈希值。
+    private static final Set<CustomList<?>> ARTWORK_LISTS = Collections.newSetFromMap(new WeakHashMap<>());
+    private static final Set<Object> PENDING_ARTWORK = Collections.newSetFromMap(new IdentityHashMap<>());
+    private static final Consumer<Object> ARTWORK_LISTENER = item -> {
+        synchronized (PENDING_ARTWORK) {
+            if (!PENDING_ARTWORK.add(item) || PENDING_ARTWORK.size() > 1) return;
+        }
+        SwingUtilities.invokeLater(CustomList::refreshArtwork);
+    };
+
+    // 先取走当前批次，重绘期间到达的新图片在下一轮处理。
+    private static void refreshArtwork() {
+        Set<Object> ready = Collections.newSetFromMap(new IdentityHashMap<>());
+        synchronized (PENDING_ARTWORK) {
+            ready.addAll(PENDING_ARTWORK);
+            PENDING_ARTWORK.clear();
+        }
+        for (CustomList<?> list : ARTWORK_LISTS) list.view.artworkChanged(list, ready);
+    }
 
     private Point viewportPointer;
     private final javax.swing.event.ChangeListener viewportListener = e -> {
@@ -162,10 +175,18 @@ public class CustomList<E> extends JList<E> {
         actions.put(action, callback);
     }
 
+    // 右键命中未选项时切换，命中已选项时保持多选，空白处不沿用上一次选择。
+    public boolean selectForPopup(Point point) {
+        int index = indexAt(point);
+        if (index < 0) return false;
+        if (!isSelectedIndex(index)) setSelectedIndex(index);
+        return isSelectedIndex(index);
+    }
+
     // 快捷区与菜单共享业务动作，菜单自身的可用状态仍由弹出时决定
     public void bind(ListAction action, AbstractButton item, Runnable callback) {
         on(action, callback);
-        item.addActionListener(e -> callback.run());
+        UiCommand.bind(item, e -> callback.run());
     }
 
     public boolean supports(ListAction action) {

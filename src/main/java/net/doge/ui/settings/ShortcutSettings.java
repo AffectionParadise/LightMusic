@@ -29,9 +29,11 @@ final class ShortcutSettings {
         form.addSettingRow(form.addCard(page, "settings.shortcutGeneral").rows, new CustomPanel(), enabled);
         CustomBox playback = form.addCard(page, "settings.playbackControls").rows;
         CustomBox video = form.addCard(page, "settings.videoShortcuts").rows;
+        CustomBox windows = form.addCard(page, "settings.windowShortcuts").rows;
         for (Action action : Action.values()) {
             Binding binding = new Binding(action, shortcuts.keys(action));
-            bind(form, action == Action.VIDEO_FULLSCREEN ? video : playback, binding);
+            boolean window = action == Action.DESKTOP_LYRICS || action == Action.MINI_PLAYER || action == Action.MAIN_WINDOW;
+            bind(form, window ? windows : action == Action.VIDEO_FULLSCREEN ? video : playback, binding);
         }
     }
 

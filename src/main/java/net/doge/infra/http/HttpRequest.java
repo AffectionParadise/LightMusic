@@ -1,8 +1,5 @@
 package net.doge.infra.http;
 
-import java.net.SocketTimeoutException;
-import java.util.concurrent.CancellationException;
-
 import net.doge.infra.http.constant.ContentType;
 import net.doge.infra.http.constant.Header;
 import net.doge.infra.http.constant.Method;
@@ -11,7 +8,9 @@ import okhttp3.internal.http.HttpMethod;
 
 import java.io.IOException;
 import java.io.InputStream;
+import java.net.SocketTimeoutException;
 import java.util.Map;
+import java.util.concurrent.CancellationException;
 import java.util.concurrent.TimeUnit;
 
 /**
@@ -78,6 +77,12 @@ public class HttpRequest {
 
     public static HttpRequest options(String url) {
         return createRequest(Method.OPTIONS, url);
+    }
+
+    // 将用户输入作为单个路径段，保留关键词内的斜杠、空格和问号。
+    public HttpRequest pathSegment(String segment) {
+        urlBuilder.addPathSegment(segment);
+        return this;
     }
 
     // 请求 query 参数

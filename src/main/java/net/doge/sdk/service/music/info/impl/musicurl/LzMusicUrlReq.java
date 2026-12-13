@@ -4,6 +4,7 @@ import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
 import net.doge.catalog.model.NetMusicInfo;
 import net.doge.infra.http.HttpRequest;
+import net.doge.infra.http.HttpResponse;
 import net.doge.playback.AudioQuality;
 import net.doge.util.core.json.JsonUtil;
 import org.jsoup.Jsoup;
@@ -33,6 +34,33 @@ public class LzMusicUrlReq {
     }
 
     public String fetchMusicUrl(NetMusicInfo musicInfo, int requestedQuality) {
+        String id = musicInfo.getId();
+        if (id == null || !id.matches("[0-9]{1,18}")) return "";
+        String api = "https://www.lizhinb.com/api/v1/music/";
+        String play = api + "play";
+        try (HttpResponse response = HttpRequest.get(api + "session").execute()) {
+            if (!response.isSuccessful()) return "";
+            String cookie = response.cookiesFor(play);
+            JSONObject session = JSONObject.parseObject(response.body());
+            JSONArray qualities = session.getJSONArray("qualities");
+            String csrf = session.getString("csrf");
+            if (csrf == null || cookie.isEmpty() || qualities == null || !qualities.contains("standard")) return "";
+            JSONObject params = new JSONObject();
+            params.put("trackId", Long.parseLong(id));
+            params.put("quality", "standard");
+            params.put("compact", true);
+            String reply = HttpRequest.post(play).cookie(cookie).header("X-CSRF-TOKEN", csrf)
+                    .header("Accept", "application/json").jsonBody(params.toJSONString())
+                    .executeAsStrIfSuccessful();
+            if (reply == null || !reply.trim().startsWith("{")) return "";
+            String url = JSONObject.parseObject(reply).getString("url");
+            return url != null && url.startsWith("https://") ? url : "";
+        }
+    }
+
+    // 保留旧版专辑页的取链实现，供历史接口兼容排查。
+    @Deprecated
+    private String legacyUrl(NetMusicInfo musicInfo, int requestedQuality) {
         String id = musicInfo.getId();
         String albumId = musicInfo.getAlbumId();
         String albumSongBody = HttpRequest.get(SONG_URL_LZ_API)

@@ -1,10 +1,14 @@
 package net.doge.catalog.model;
 
+import lombok.AccessLevel;
 import lombok.Data;
+import lombok.Getter;
+import lombok.Setter;
 import net.doge.catalog.model.base.Downloadable;
 import net.doge.catalog.model.base.MusicResource;
 import net.doge.catalog.model.base.NetResource;
 import net.doge.catalog.source.NetResourceSource;
+import net.doge.infra.image.ImageConstants;
 import net.doge.infra.image.ImageFiles;
 import net.doge.infra.io.FileUtil;
 import net.doge.platform.Format;
@@ -70,7 +74,10 @@ public class NetMusicInfo implements MusicResource, NetResource, Downloadable {
     private String roma;
 
     // 封面图加载后的回调函数
-    private Runnable invokeLater;
+    private transient Runnable invokeLater;
+    @Getter(AccessLevel.NONE)
+    @Setter(AccessLevel.NONE)
+    private transient int pendingCovers;
 
     private static final String SEPARATOR = " - ";
 
@@ -80,10 +87,11 @@ public class NetMusicInfo implements MusicResource, NetResource, Downloadable {
 
     // 将封面写入当前缓存目录，并按实际文件路径创建父目录
     public void cacheAlbumImage(BufferedImage albumImage) {
+        if (albumImage == null || albumImage == ImageConstants.DEFAULT_IMG) return;
         File file = albumImageFile();
         FileUtil.mkDir(file.getParentFile());
         ImageFiles.toFile(albumImage, file);
-        if (albumImage != null && file.isFile()) ArtworkUpdates.publish(this);
+        if (file.isFile()) ArtworkUpdates.publish(this);
     }
 
     // 封面读写使用同一个文件路径
@@ -91,11 +99,35 @@ public class NetMusicInfo implements MusicResource, NetResource, Downloadable {
         return new File(SimplePath.getImageCacheDirectory(), toAlbumImageFileName());
     }
 
+    // 提交异步任务前记录请求，区别尚未返回与已返回空封面。
+    public synchronized void beginCoverLoad() {
+        pendingCovers++;
+    }
+
+    // 只有仍在加载封面时才推迟写入，避免错过已经结束的请求。
+    public void afterCoverLoad(Runnable action) {
+        synchronized (this) {
+            if (pendingCovers > 0) {
+                Runnable previous = invokeLater;
+                invokeLater = previous == null ? action : () -> {
+                    previous.run();
+                    action.run();
+                };
+                return;
+            }
+        }
+        action.run();
+    }
+
+    // 在锁外执行文件写入，空结果和加载失败也要通知等待者。
     public void callback() {
-        if (invokeLater == null) return;
-        invokeLater.run();
-        // 调用后丢弃
-        invokeLater = null;
+        Runnable action;
+        synchronized (this) {
+            if (pendingCovers > 0 && --pendingCovers > 0) return;
+            action = invokeLater;
+            invokeLater = null;
+        }
+        if (action != null) action.run();
     }
 
     // 判断歌曲信息是否完整

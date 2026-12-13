@@ -1,11 +1,11 @@
 package net.doge.ui.widget.panel;
 
-import net.doge.util.core.math.MathUtil;
-import net.doge.ui.playback.FloatingPlaybackBar;
-import net.doge.ui.theme.ThemeManager;
 import net.doge.infra.image.ColorUtil;
 import net.doge.infra.image.GraphicsUtil;
 import net.doge.infra.image.ScaleUtil;
+import net.doge.ui.playback.FloatingPlaybackBar;
+import net.doge.ui.theme.ThemeManager;
+import net.doge.util.core.math.MathUtil;
 
 import javax.swing.*;
 import java.awt.*;
@@ -48,6 +48,12 @@ public final class FrostedSurface {
         public void paint(Graphics g, JComponent surface, int arc, float opacity) {
             int width = surface.getWidth(), height = surface.getHeight();
             if (width <= 1 || height <= 1 || opacity <= 0) return;
+            // 原生底图由系统合成，Swing 截取不到。让浮层直接透出窗口后的毛玻璃。
+            if (content.isSystemGlass()) {
+                image = null;
+                paintOver(g, surface, content, arc, opacity);
+                return;
+            }
             if (!content.isShowing() || !surface.isShowing() || SwingUtilities.isDescendingFrom(surface, content)) {
                 paintOver(g, surface, content, arc, opacity);
                 return;

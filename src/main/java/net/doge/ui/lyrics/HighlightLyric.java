@@ -317,7 +317,7 @@ public class HighlightLyric {
     }
 
     // 查找起始时间不晚于当前时间的最后一段
-    private int binarySearchWordStartIndex(long timeMs) {
+    int binarySearchWordStartIndex(long timeMs) {
         int left = 0, right = wordStarts.length;
         while (left < right) {
             int mid = left + (right - left) / 2;

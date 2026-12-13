@@ -16,6 +16,7 @@ import net.doge.ui.widget.menu.ui.CustomPopupMenuUI;
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
 import java.awt.*;
+import java.awt.event.MouseEvent;
 
 /**
  * @author Doge
@@ -25,9 +26,11 @@ import java.awt.*;
 public class CustomPopupMenu extends JPopupMenu implements ExtendedOpacitySupported {
     @Getter
     private float extendedOpacity = 1f;
-    private Timer fadingInTimer;
+    private final MenuCoordinator coordinator = new MenuCoordinator(this);
 
     private final PopupHost host;
+    private boolean dismissedByTrigger;
+    private MouseEvent dismissal;
 
     // 最大阴影透明度
     private static final int TOP_OPACITY = Math.min(100, ScaleUtil.scale(30));
@@ -37,35 +40,19 @@ public class CustomPopupMenu extends JPopupMenu implements ExtendedOpacitySuppor
     public CustomPopupMenu(PopupHost host) {
         this.host = host;
         UiAppearance.track(this);
-        init();
+        style(this, false);
     }
 
     // 共享菜单表面尺寸，保留各入口原有的轻量弹出策略。
     static void style(JPopupMenu popup, boolean lightweight) {
         popup.setOpaque(false);
         popup.setLightWeightPopupEnabled(lightweight);
-        popup.setBorder(new EmptyBorder(SHADOW, SHADOW, SHADOW, SHADOW));
+        int padding = SHADOW + ScaleUtil.scale(6);
+        popup.setBorder(new EmptyBorder(padding, padding, padding, padding));
     }
 
-    private void init() {
-        style(this, false);
-        fadingInTimer = new Timer(10, e -> {
-            // 淡入
-            float opacity = Math.min(1f, extendedOpacity + 0.1f);
-            setTreeExtendedOpacity(opacity);
-            if (opacity >= 1f) {
-                // 淡入动画完成后恢复透明度
-                setTreeExtendedOpacity(1f);
-                fadingInTimer.stop();
-            }
-        });
-    }
-
-    // 淡入
-    private void fadeIn() {
-        setTreeExtendedOpacity(0f);
-        if (fadingInTimer.isRunning()) return;
-        fadingInTimer.start();
+    MenuCoordinator coordinator() {
+        return coordinator;
     }
 
     @Override
@@ -84,23 +71,60 @@ public class CustomPopupMenu extends JPopupMenu implements ExtendedOpacitySuppor
         setUI(new CustomPopupMenuUI());
     }
 
+    // 同一组关联操作共享子菜单外观、悬停延迟及键盘导航。
+    public CustomSubMenu group(String key, String icon, CustomMenuItem... items) {
+        CustomSubMenu group = new CustomSubMenu(net.doge.i18n.I18n.getText(key), icon);
+        for (CustomMenuItem item : items) group.add(item);
+        add(group);
+        return group;
+    }
+
     // 普通点击和右键都使用按钮位置作为菜单的锚点
     public void bindToButton(AbstractButton button) {
         button.setComponentPopupMenu(this);
-        button.addActionListener(e -> show(button, 0, 0));
+        button.addActionListener(e -> {
+            if (isVisible() && getInvoker() == button) setVisible(false);
+            else if (!dismissedByTrigger) show(button, 0, 0);
+            dismissedByTrigger = false;
+        });
+        // Swing 可能在按钮收到按下事件之前就取消弹层，下一次独立按下仍允许正常打开。
+        button.addMouseListener(new java.awt.event.MouseAdapter() {
+            @Override
+            public void mousePressed(MouseEvent e) {
+                dismissedByTrigger = e == dismissal;
+                dismissal = null;
+            }
+        });
+    }
+
+    // 动态隐藏操作后折叠首尾和连续分隔线。
+    private void prepareGroups() {
+        CustomSeparator pending = null;
+        boolean content = false;
+        for (Component child : getComponents()) {
+            if (child instanceof CustomSeparator) {
+                child.setVisible(false);
+                if (content) pending = (CustomSeparator) child;
+            } else if (child.isVisible()) {
+                if (pending != null) pending.setVisible(true);
+                pending = null;
+                content = true;
+            }
+        }
     }
 
     @Override
     public void show(Component invoker, int x, int y) {
         if (invoker == null || !invoker.isShowing()) return;
-        Dimension size = getPreferredSize();
+        if (isVisible() && getInvoker() != invoker) setVisible(false);
+        prepareGroups();
         Point location;
         if (invoker instanceof AbstractButton) {
-            location = PopupPlacement.forButton(invoker, size);
+            location = PopupPlacement.forButton(invoker, CustomPopupMenuUI.sizeAt(this, invoker.getLocationOnScreen()));
         } else {
             Point anchor = new Point(x, y);
             SwingUtilities.convertPointToScreen(anchor, invoker);
-            location = PopupPlacement.atPoint(anchor, size, PopupPlacement.screenArea(invoker, anchor), false);
+            location = PopupPlacement.atPoint(anchor, CustomPopupMenuUI.sizeAt(this, anchor), PopupPlacement.screenArea(invoker, anchor), false);
         }
         SwingUtilities.convertPointFromScreen(location, invoker);
         super.show(invoker, location.x, location.y);
@@ -108,7 +132,7 @@ public class CustomPopupMenu extends JPopupMenu implements ExtendedOpacitySuppor
 
     // 托盘菜单没有窗口内的触发组件，直接使用托盘图标的屏幕坐标
     public void showAtScreenPoint(Point anchor) {
-        Point location = PopupPlacement.atPoint(anchor, getPreferredSize(), PopupPlacement.screenArea(null, anchor), true);
+        Point location = PopupPlacement.atPoint(anchor, CustomPopupMenuUI.sizeAt(this, anchor), PopupPlacement.screenArea(null, anchor), true);
         setLocation(location);
         setInvoker(this);
         setVisible(true);
@@ -116,13 +140,19 @@ public class CustomPopupMenu extends JPopupMenu implements ExtendedOpacitySuppor
 
     @Override
     public void setVisible(boolean b) {
-        boolean changed = isVisible() != b;
-        if (changed && b) {
-            if (ThemeManager.reduceMotion) setTreeExtendedOpacity(1f);
-            else fadeIn();
-        } else if (!b && fadingInTimer != null) fadingInTimer.stop();
+        if (isVisible() == b) return;
+        if (!b) {
+            coordinator.uninstall();
+            AWTEvent input = EventQueue.getCurrentEvent();
+            if (input instanceof MouseEvent && input.getID() == MouseEvent.MOUSE_PRESSED
+                    && input.getSource() == getInvoker()) {
+                dismissal = (MouseEvent) input;
+                dismissedByTrigger = true;
+            }
+        }
         super.setVisible(b);
-        if (!changed) return;
+        if (isVisible() != b) return;
+        if (b) coordinator.install();
         if (host != null) host.popupVisibilityChanged(this, b);
     }
 
@@ -132,12 +162,17 @@ public class CustomPopupMenu extends JPopupMenu implements ExtendedOpacitySuppor
     }
 
     // JMenu 自带的弹出层也使用主题背景和同一套阴影。
-    static void paintSurface(Graphics g, JComponent menu, float opacity) {
+    public static void paintSurface(Graphics g, JComponent menu, float opacity) {
         Graphics2D g2d = GraphicsUtil.setup(g.create());
+        if (CustomPopupMenuUI.scrollable(menu)) {
+            CustomPopupMenuUI.paintSelection(g2d, menu);
+            g2d.dispose();
+            return;
+        }
         int w = menu.getWidth(), h = menu.getHeight();
         g2d.setColor(ThemeManager.colors().elevated);
         GraphicsUtil.srcOver(g2d, opacity);
-        int arc = ScaleUtil.scale(10);
+        int arc = ScaleUtil.scale(12);
         g2d.fillRoundRect(SHADOW, SHADOW, w - 2 * SHADOW, h - 2 * SHADOW, arc, arc);
         // 画边框阴影
         int step = TOP_OPACITY / SHADOW;
@@ -145,6 +180,9 @@ public class CustomPopupMenu extends JPopupMenu implements ExtendedOpacitySuppor
             g2d.setColor(ColorUtil.deriveAlpha(Colors.BLACK, step * i));
             g2d.drawRoundRect(i, i, w - i * 2, h - i * 2, arc, arc);
         }
+        g2d.setColor(ThemeManager.colors().border);
+        g2d.drawRoundRect(SHADOW, SHADOW, w - 2 * SHADOW - 1, h - 2 * SHADOW - 1, arc, arc);
+        CustomPopupMenuUI.paintSelection(g2d, menu);
         g2d.dispose();
     }
 

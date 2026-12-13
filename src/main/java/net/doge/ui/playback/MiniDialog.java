@@ -200,6 +200,17 @@ public class MiniDialog extends AbstractMiniDialog {
         control.getAccessibleContext().setAccessibleName(source.getToolTipText());
     }
 
+    public void applyOptions(boolean resize) {
+        setAlwaysOnTop(f.miniPin);
+        if (resize) {
+            resizePlayer();
+            dock.place();
+            resetProgress();
+            updateBgImg();
+        }
+        dock.changed();
+    }
+
     public void showDialog() {
         setVisible(true);
     }
@@ -462,26 +473,19 @@ public class MiniDialog extends AbstractMiniDialog {
             command(I18n.getText("app.menu.openMainFrame"), this::restoreMainWindow).setIcon(restore.getIcon());
         f.addMiniActions(this, more);
         menu.addSeparator();
-        toggle("mini.pin", f.miniPin, value -> setAlwaysOnTop(f.miniPin = value));
-        toggle("mini.autoHide", f.miniHide, value -> {
-            f.miniHide = value;
-            dock.changed();
-        });
-        toggle("mini.lyric", f.miniLyric, value -> {
-            f.miniLyric = value;
-            resizePlayer();
-            dock.place();
-            resetProgress();
-            updateBgImg();
-        });
+        toggle("mini.pin", f.miniPin, value -> f.applyMiniOptions(value, f.miniHide, f.miniLyric));
+        toggle("mini.autoHide", f.miniHide, value -> f.applyMiniOptions(f.miniPin, value, f.miniLyric));
+        toggle("mini.lyric", f.miniLyric, value -> f.applyMiniOptions(f.miniPin, f.miniHide, value));
         menu.addSeparator();
         if (!compact)
             command(I18n.getText("app.menu.openMainFrame"), this::restoreMainWindow).setIcon(restore.getIcon());
-        if (SystemTray.isSupported()) command(I18n.getText("window.close.hide"), () -> {
+        if (f.hasTray()) command(I18n.getText("window.close.hide"), () -> {
             dispose();
             f.miniDialog = null;
         }).setIcon(ThemeIcon.load("window.minimize", 18));
-        command(I18n.getText("app.menu.exit"), f::exitFromMini).setIcon(ThemeIcon.load("window.exit", 18));
+        CustomMenuItem exit = command(I18n.getText("app.menu.exit"), f::exitFromMini);
+        exit.setIcon(ThemeIcon.load("window.exit", 18));
+        exit.setDangerous(true);
         for (Component child : menu.getComponents()) {
             if (!(child instanceof CustomMenuItem)) continue;
             CustomMenuItem item = (CustomMenuItem) child;

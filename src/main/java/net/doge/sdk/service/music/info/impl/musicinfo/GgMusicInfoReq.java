@@ -41,7 +41,7 @@ public class GgMusicInfoReq {
             // json 字段带引号
             dataStr = dataStr.replaceAll(" (\\w+):", "'$1':");
         }
-        JSONObject data = JSONObject.parseObject(dataStr);
+        JSONObject data = StringUtil.notEmpty(dataStr) ? JSONObject.parseObject(dataStr) : new JSONObject();
 
         Elements a = doc.select(".m-3.text-center h5 a");
 

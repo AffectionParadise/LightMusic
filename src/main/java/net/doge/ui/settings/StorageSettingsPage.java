@@ -55,6 +55,7 @@ final class StorageSettingsPage {
         dialog.addDirectoryRow(cache, cachePanel, cacheLabel, cachePathTextField);
         maxCacheSizeTextField.setDocumentFilter(new LimitedDocumentFilter(0, maxCacheSizeLimit));
         dialog.addDescribedSettingRow(cache, maxCacheSizePanel, "settings.maxCacheSize.help", maxCacheSizeLabel, maxCacheSizeTextField);
+        dialog.preferences.cache(dialog, cache);
         CustomBox downloads = dialog.addCard(page, "settings.downloadDirectories").rows;
         dialog.addDirectoryRow(downloads, musicDownPanel, musicDownLabel, musicDownPathTextField);
         dialog.addDirectoryRow(downloads, mvDownPanel, mvDownLabel, mvDownPathTextField);

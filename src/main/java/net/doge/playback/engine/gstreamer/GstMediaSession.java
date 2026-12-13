@@ -1,12 +1,12 @@
 package net.doge.playback.engine.gstreamer;
 
-import net.doge.playback.audio.SpectrumFrame;
 import com.sun.jna.Library;
 import com.sun.jna.Platform;
 import com.sun.jna.Pointer;
 import com.sun.jna.ptr.PointerByReference;
 import net.doge.infra.log.LogUtil;
 import net.doge.playback.audio.AudioEffectSettings;
+import net.doge.playback.audio.SpectrumFrame;
 import net.doge.playback.cache.PlaybackCache;
 import net.doge.playback.engine.*;
 import net.doge.playback.engine.gstreamer.GstMediaException.Kind;
@@ -300,6 +300,10 @@ public final class GstMediaSession implements AutoCloseable, PlaybackClock {
     }
 
     // soup 与 curl 的 timeout 都以秒计，重试预算由应用统一控制
+    private static boolean lizhiMedia(URI uri) {
+        return uri != null && "media.tinglizhi.com".equalsIgnoreCase(uri.getHost());
+    }
+
     private void configureSource(Element source) {
         ElementFactory factory = source.getFactory();
         if (factory == null) return;
@@ -311,8 +315,13 @@ public final class GstMediaSession implements AutoCloseable, PlaybackClock {
             if (!networkSettings.proxy.isEmpty() && properties.contains("proxy"))
                 source.set("proxy", networkSettings.proxy);
         }
-        if (!bilibili || !source.listPropertyNames().contains("extra-headers")) return;
-        Structure headers = Structure.fromString("headers, Referer=(string)\"https://www.bilibili.com/\";");
+        if (!source.listPropertyNames().contains("extra-headers")) return;
+        String fields;
+        if (bilibili) fields = "Referer=(string)\"https://www.bilibili.com/\"";
+        else if (lizhiMedia(currentUri))
+            fields = "Referer=(string)\"https://www.lizhinb.com/\", Origin=(string)\"https://www.lizhinb.com\"";
+        else return;
+        Structure headers = Structure.fromString("headers, " + fields + ";");
         try {
             source.set("extra-headers", headers);
         } finally {
@@ -548,7 +557,7 @@ public final class GstMediaSession implements AutoCloseable, PlaybackClock {
     }
 
     private static boolean adaptiveAvailable() {
-        return ElementFactory.find("hlsdemux2") != null && ElementFactory.find("playbin3") != null;
+        return AudioFilter.isAvailable("hlsdemux2") && AudioFilter.isAvailable("playbin3");
     }
 
     public boolean usesAdaptivePipeline() {
@@ -664,6 +673,7 @@ public final class GstMediaSession implements AutoCloseable, PlaybackClock {
         URI uri = URI.create(URI.create(source.replace(" ", "%20")).toASCIIString());
         if (videoSink != null || adaptive || cacheLease != null
                 || network == "file".equalsIgnoreCase(uri.getScheme()) || network && bilibili != requiresReferer
+                || lizhiMedia(currentUri) != lizhiMedia(uri)
                 || uri.getPath() != null && uri.getPath().toLowerCase(Locale.ROOT).endsWith(".m3u8"))
             return false;
         synchronized (gaplessLock) {
@@ -1465,7 +1475,10 @@ public final class GstMediaSession implements AutoCloseable, PlaybackClock {
         }
         boolean drained = awaitPendingClose();
         AudioDevices.shutdown();
-        if (drained && ownsRuntime) Gst.deinit();
+        if (drained && ownsRuntime) {
+            Gst.deinit();
+            GstNativeRuntime.releaseDllDirectory();
+        }
     }
 
     @Override

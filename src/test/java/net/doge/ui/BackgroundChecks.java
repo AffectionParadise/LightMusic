@@ -1,11 +1,12 @@
 package net.doge.ui;
 
-import net.doge.config.keys.AppearanceKeys;
-import net.doge.ui.widget.panel.GlobalPanel;
 import com.alibaba.fastjson2.JSONObject;
+import net.doge.config.keys.AppearanceKeys;
 import net.doge.ui.background.*;
 import net.doge.ui.background.animation.BackgroundAnimator;
 import net.doge.ui.theme.ThemeColors;
+import net.doge.ui.theme.ThemeManager;
+import net.doge.ui.widget.panel.GlobalPanel;
 
 import java.awt.*;
 import java.awt.image.BufferedImage;
@@ -25,10 +26,100 @@ public final class BackgroundChecks {
 
     public static void main(String[] args) {
         profiles();
+        systemGlass();
         render();
         animation();
         latestRequest();
         System.out.println("Background checks passed");
+    }
+
+    private static void systemGlass() {
+        GlobalPanel panel = new GlobalPanel();
+        BackgroundManager manager = new BackgroundManager(panel, () -> false, () -> {
+        });
+        JSONObject config = new JSONObject();
+        manager.load(config);
+        require(!manager.isSystemGlassEnabled() && !panel.isSystemGlass(), "default background");
+        manager.setSystemGlass(true);
+        require(!panel.isSystemGlass(), "no translucent surface without a window");
+        manager.save(config);
+        manager.setSystemGlass(false);
+        manager.load(config);
+        require(manager.isSystemGlassEnabled(), "system glass preference");
+
+        BufferedImage surface = new BufferedImage(64, 48, BufferedImage.TYPE_INT_ARGB);
+        panel.setSize(64, 48);
+        Graphics2D g = surface.createGraphics();
+        try {
+            panel.paint(g);
+            int original = surface.getRGB(10, 10);
+            panel.setSystemGlass(true);
+            panel.paint(g);
+            int glass = surface.getRGB(10, 10);
+            require((glass >>> 24) > 0 && (glass >>> 24) <= 40, "glass opacity");
+            require((glass & 0xFFFFFF) == (ThemeManager.target().light ? 0xFFFFFF : 0), "neutral glass tint");
+            g.setClip(5, 5, 10, 10);
+            panel.paint(g);
+            require(surface.getRGB(10, 10) == glass, "partial repaint accumulated tint");
+
+            // 分层窗口的全透明像素会让鼠标穿透。0% 也必须能在空白处滚动和拖拽。
+            panel.setGlassTint(0);
+            panel.paint(g);
+            panel.paint(g);
+            require((surface.getRGB(10, 10) >>> 24) == 1, "zero tint must keep mouse hit testing");
+            require(surface.getRGB(20, 20) == glass, "partial repaint outside clip");
+            g.setClip(null);
+            panel.paint(g);
+            require((surface.getRGB(20, 20) >>> 24) == 1, "zero tint after full repaint");
+            panel.setGlassTint(125);
+            panel.paint(g);
+            require(surface.getRGB(10, 10) == glass, "restored tint");
+            panel.setSystemGlass(false);
+            panel.paint(g);
+            require(surface.getRGB(10, 10) == original && (original >>> 24) == 255, "opaque background restored");
+        } finally {
+            g.dispose();
+        }
+        glassOverridesScenes();
+    }
+
+    private static void glassOverridesScenes() {
+        GlobalPanel panel = new GlobalPanel();
+        java.util.concurrent.CountDownLatch restored = new java.util.concurrent.CountDownLatch(1);
+        BackgroundManager manager = new BackgroundManager(panel, () -> true, () -> {
+            if (!panel.isSystemGlass()) restored.countDown();
+        });
+        try {
+            javax.swing.SwingUtilities.invokeAndWait(() -> {
+                BackgroundProfiles profiles = manager.edit();
+                BackgroundSettings folia = BackgroundPreset.ORIGINAL.apply(profiles.get(GLOBAL));
+                folia.source = BackgroundSource.COLOR;
+                folia.color = 0x224477;
+                folia.adaptive = false;
+                profiles.set(FOLIA, folia);
+                manager.finish(profiles);
+                manager.resize(100, 60);
+                panel.setSystemGlass(true);
+                manager.resize(120, 80);
+                manager.setScene(FOLIA);
+                manager.setAlbum(new BufferedImage(20, 20, BufferedImage.TYPE_INT_RGB));
+                manager.applyPreset(BackgroundPreset.NEBULA);
+                manager.preview(MAIN, new BackgroundSettings(), panel, false);
+                require(manager.dialogImage() == null && manager.fadeMillis(MINI) == 0, "other scenes still active");
+                require(manager.windowImage(MINI, 80, 60).getRGB(40, 30) == ThemeManager.target().background.getRGB(),
+                        "mini background still active");
+            });
+            javax.swing.SwingUtilities.invokeAndWait(() -> {
+                require(panel.getBgImg() == null && panel.getBlurredBgImg() == null, "old frame under glass");
+                panel.setSystemGlass(false);
+                manager.resize(120, 80);
+            });
+            require(restored.await(10, java.util.concurrent.TimeUnit.SECONDS), "restore timeout");
+            javax.swing.SwingUtilities.invokeAndWait(() ->
+                    require((panel.getBgImg().getRGB(30, 20) & 0xFFFFFF) == 0x224477, "scene was overwritten"));
+        } catch (Exception ex) {
+            throw new AssertionError(ex);
+        }
     }
 
     private static void profiles() {

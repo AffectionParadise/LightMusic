@@ -5,6 +5,7 @@ import net.doge.catalog.model.base.MusicResource;
 import net.doge.playback.MusicPlayer;
 import net.doge.ui.UIPreProcessor;
 import net.doge.ui.catalog.renderer.MusicListRenderer;
+import net.doge.ui.library.ModelList;
 import net.doge.ui.widget.list.CustomList;
 import net.doge.ui.widget.list.ListAction;
 
@@ -21,7 +22,7 @@ public final class PlaybackQueueChecks {
     private final JPanel host = new JPanel(null);
     private final JRootPane root = new JRootPane();
     private final JButton trigger = new JButton();
-    private final DefaultListModel<MusicResource> model = new DefaultListModel<>();
+    private final DefaultListModel<MusicResource> model = new ModelList.BatchModel<>();
     private final CustomList<MusicResource> queue = new CustomList<>(model);
     private final List<AbstractButton> buttons = new ArrayList<>();
     private PlaybackQueuePanel panel;
@@ -52,7 +53,9 @@ public final class PlaybackQueueChecks {
         host.addNotify();
         root.doLayout();
         NetMusicInfo song = new NetMusicInfo();
-        for (int i = 0; i < 100; i++) model.addElement(song);
+        ModelList.batchAdd(model, () -> {
+            for (int i = 0; i < 100; i++) model.addElement(song);
+        });
         queue.setSelectedIndex(2);
         queue.on(ListAction.PLAY, () -> selected = queue.getSelectedIndex());
         queue.on(ListAction.REMOVE, () -> model.remove(queue.getSelectedIndex()));
@@ -90,6 +93,15 @@ public final class PlaybackQueueChecks {
             check(rows.getModel().getSize() == 99, "live model");
             buttons.get(0).doClick(0);
             check(rows.getSelectedIndex() == 81, "relocate");
+
+            // 从其他列表播放时会先清空再批量入队，浮窗应继续显示完整队列。
+            DefaultListModel<MusicResource> tracks = new DefaultListModel<>();
+            for (int i = 0; i < 5; i++) tracks.addElement(new NetMusicInfo());
+            JList<MusicResource> source = new JList<>(tracks);
+            source.setSelectedIndex(2);
+            QueueSelection.select(queue, model, source, tracks.get(2), false, 81);
+            check(rows.getModel() == queue.getModel() && rows.getModel().getSize() == 5
+                    && rows.getModel().getElementAt(2) == tracks.get(2), "batch replacement");
             buttons.get(1).doClick(0);
             check(expanded && !panel.isVisible(), "expand");
             trigger.doClick(0);

@@ -4,6 +4,9 @@ package net.doge.catalog.source;
  * 业务支持的源
  */
 public class SourceSupported {
+    // HF 搜索不接受自定义每页条数，一次只请求一页以免多页串行超时。
+    public static final int HF_SONG_PAGE_SIZE = 22;
+
     // 在线音乐搜索
     public static final int[] NET_MUSIC_SEARCH = {
             NetResourceSource.NC,

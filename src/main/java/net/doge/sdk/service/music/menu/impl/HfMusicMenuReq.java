@@ -1,17 +1,16 @@
 package net.doge.sdk.service.music.menu.impl;
 
-import net.doge.catalog.source.NetResourceSource;
 import net.doge.catalog.model.NetMusicInfo;
-import net.doge.sdk.common.SdkCommon;
+import net.doge.catalog.model.NetUserInfo;
 import net.doge.catalog.query.CommonResult;
-import net.doge.util.core.text.RegexUtil;
 import net.doge.infra.http.HttpRequest;
-import org.jsoup.Jsoup;
+import net.doge.sdk.common.SdkCommon;
+import net.doge.sdk.service.hf.HfCatalog;
+import net.doge.sdk.service.hf.HfPages;
+import net.doge.sdk.service.hf.HfSong;
+import net.doge.sdk.service.user.info.impl.HfUserInfoReq;
 import org.jsoup.nodes.Document;
-import org.jsoup.nodes.Element;
-import org.jsoup.select.Elements;
 
-import java.util.ArrayList;
 import java.util.List;
 
 public class HfMusicMenuReq {
@@ -26,39 +25,29 @@ public class HfMusicMenuReq {
         return Holder.INSTANCE;
     }
 
-    // 歌曲信息 API (音乐磁场)
-    private final String SONG_DETAIL_HF_API = "https://www.hifiti.net/thread-%s.htm";
+    // 旧版相似主题 API，仅在新版详情不存在时尝试。
+    private final String SONG_DETAIL_HF_API = HfPages.BASE + "thread-%s.htm";
 
-    /**
-     * 获取相似歌曲
-     *
-     * @return
-     */
+    // 优先使用站内相关推荐，缺失时提供该页面明确关联的歌手的其他作品。
     public CommonResult<NetMusicInfo> getSimilarSongs(NetMusicInfo netMusicInfo) {
-        List<NetMusicInfo> res = new ArrayList<>();
-        int t;
-
         String id = netMusicInfo.getId();
-        String musicInfoBody = HttpRequest.get(String.format(SONG_DETAIL_HF_API, id))
-                .cookie(SdkCommon.HF_COOKIE)
-                .executeAsStr();
-        Document doc = Jsoup.parse(musicInfoBody);
-        Elements songs = doc.select(".relate_post a");
-        t = songs.size();
-        for (int i = 0, len = songs.size(); i < len; i++) {
-            Element song = songs.get(i);
-
-            String songId = RegexUtil.getGroup1("thread-(.*?)\\.htm", song.attr("href"));
-            String songName = song.text();
-
-            NetMusicInfo musicInfo = new NetMusicInfo();
-            musicInfo.setSource(NetResourceSource.HF);
-            musicInfo.setId(songId);
-            musicInfo.setName(songName);
-
-            res.add(musicInfo);
+        if (!HfPages.validId(id)) return CommonResult.create();
+        Document doc = HfPages.detail(id);
+        if (doc.body().children().isEmpty())
+            doc = HfPages.get(HttpRequest.get(String.format(SONG_DETAIL_HF_API, id)).cookie(SdkCommon.HF_COOKIE));
+        List<NetMusicInfo> songs = HfCatalog.related(doc, id);
+        if (songs.isEmpty()) {
+            HfSong song = new HfSong(doc);
+            if (song.artistId != null && song.artistId.startsWith(HfPages.SINGER_PREFIX)) {
+                NetUserInfo singer = new NetUserInfo();
+                singer.setSource(netMusicInfo.getSource());
+                singer.setId(song.artistId);
+                singer.setName(song.artist);
+                songs = HfUserInfoReq.getInstance().getMusicInfoInUser(singer, 1, 11).data;
+                songs.removeIf(item -> id.equals(item.getId()));
+                if (songs.size() > 10) songs = songs.subList(0, 10);
+            }
         }
-
-        return new CommonResult<>(res, t);
+        return new CommonResult<>(songs, songs.size());
     }
 }

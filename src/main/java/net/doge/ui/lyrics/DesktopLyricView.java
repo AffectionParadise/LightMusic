@@ -2,13 +2,16 @@ package net.doge.ui.lyrics;
 
 import net.doge.infra.image.GraphicsUtil;
 import net.doge.lyrics.Statement;
+import net.doge.ui.theme.ThemeColors;
 import net.doge.ui.theme.ThemeManager;
 import net.doge.ui.theme.color.ColorContrast;
 import net.doge.ui.typography.Fonts;
 
 import javax.swing.*;
 import java.awt.*;
+import java.awt.font.TextAttribute;
 import java.awt.image.BufferedImage;
+import java.util.Collections;
 import java.util.List;
 import java.util.concurrent.ArrayBlockingQueue;
 import java.util.concurrent.ThreadPoolExecutor;
@@ -27,8 +30,8 @@ public final class DesktopLyricView extends JComponent {
     }, new ThreadPoolExecutor.DiscardOldestPolicy());
     private final DesktopLyricOptions options;
     private Font primary, secondary;
-    private int firstHeight, secondHeight, rows, inset;
-    private Color accent, text, backing;
+    private int firstHeight, secondHeight, rows, inset, overlap, subtitleInset;
+    private Color accent, text, subtitle, light, backing;
     private float opacity;
     private DesktopLyricLine main, upcoming;
     private DesktopLyricLine[] subtitles = new DesktopLyricLine[0];
@@ -48,37 +51,53 @@ public final class DesktopLyricView extends JComponent {
     public int configure(List<Statement> song, int width, int size, float opacity) {
         release();
         this.opacity = opacity;
-        primary = Fonts.NORMAL.deriveFont(Font.BOLD, (float) size);
-        secondary = Fonts.NORMAL.deriveFont(size * .68f);
+        primary = Fonts.NORMAL.deriveFont((float) size)
+                .deriveFont(Collections.singletonMap(TextAttribute.TRACKING, .045f));
+        secondary = Fonts.NORMAL.deriveFont(Math.max(scale(13), size * (options.layout == SING_ALONG ? .6f : .46f)));
         inset = Math.max(scale(8), size / 5);
-        firstHeight = getFontMetrics(primary).getHeight() + Math.max(scale(12), size / 3);
+        subtitleInset = DesktopLyricLine.padding(size, true) - DesktopLyricLine.padding(secondary.getSize(), false);
+        firstHeight = getFontMetrics(primary).getHeight() + Math.round(size * .6f);
         FontMetrics metrics = getFontMetrics(secondary);
-        secondHeight = metrics.getHeight() + Math.max(scale(7), size / 6);
+        secondHeight = metrics.getHeight() + Math.max(scale(5), size / 10);
+        // 主行下方给光辉留出的透明空间可以与副行上方留白共用。
+        overlap = Math.round(size * .39f);
         rows = options.layout == SING_ALONG ? 1 : 0;
         if (options.layout == BILINGUAL && song != null) {
             for (Statement line : song) {
                 if (!line.hasSubLyric()) continue;
                 rows = 1;
-                if (metrics.stringWidth(line.getSubLyric()) > width - inset * 2 - size / 4) {
+                if (metrics.stringWidth(line.getSubLyric()) > subtitleWidth(width)) {
                     rows = 2;
                     break;
                 }
             }
         }
         refreshColors();
-        return firstHeight + secondHeight * rows + scale(6);
+        return firstHeight + secondHeight * rows - (rows > 0 ? overlap : 0) + scale(6);
+    }
+
+    // 换行估算与实际排版使用同一可用宽度。
+    private int subtitleWidth(int width) {
+        return Math.max(1, width - 2 * (inset + DesktopLyricLine.padding(primary.getSize(), true)));
     }
 
     // 主题切换时仅替换颜色，字形和滚动进度保持不变。
     public void refreshColors() {
-        accent = ThemeManager.desktopIndependent ? ThemeManager.desktopAccent : ThemeManager.target().highlight;
-        text = ThemeManager.desktopIndependent ? ThemeManager.desktopText : ThemeManager.target().lyric;
-        backing = ThemeManager.target().elevated;
+        ThemeColors theme = ThemeManager.target();
+        boolean independent = ThemeManager.desktopIndependent;
+        accent = independent ? ThemeManager.desktopAccent : theme.highlight;
+        text = independent ? ThemeManager.desktopText : theme.lyric;
+        subtitle = independent ? text : theme.subLyric;
+        light = independent ? accent : theme.glow;
+        backing = theme.elevated;
         if (options.background == CONTRAST) {
             backing = ColorContrast.readable(text);
             text = ColorContrast.ensure(text, backing, 7);
+            subtitle = ColorContrast.ensure(subtitle, backing, 7);
             accent = ColorContrast.ensure(accent, backing, 5);
         }
+        transition.stop();
+        previous = null;
         repaint();
     }
 
@@ -138,7 +157,7 @@ public final class DesktopLyricView extends JComponent {
                 prepareNext(value.next);
                 String sub = subtitle(options.layout, value);
                 String[] lines = rows == 0 || sub.isEmpty() ? new String[0] : rows == 1 ? new String[]{sub}
-                        : new LyricTextLayout(sub, secondary).subtitleLines(Math.max(1, getWidth() - 2 * inset - primary.getSize() / 4));
+                        : new LyricTextLayout(sub, secondary).subtitleLines(subtitleWidth(getWidth()));
                 subtitles = new DesktopLyricLine[lines.length];
                 for (int i = 0; i < lines.length; i++) subtitles[i] = new DesktopLyricLine(lines[i], secondary, null);
             }
@@ -155,12 +174,12 @@ public final class DesktopLyricView extends JComponent {
         if (next == null || !isShowing()) return;
         String lyric = next.getLyric();
         Font font = primary;
-        Color active = accent, normal = text;
-        boolean strong = options.background == CONTRAST, reduced = ThemeManager.reduceMotion;
+        Color active = accent, normal = text, halo = light;
+        boolean strong = options.background == CONTRAST, reduced = ThemeManager.reduceMotion, simulate = options.simulate;
         PREPARE.execute(() -> {
             Statement snapshot = new Statement(lyric);
             DesktopLyricLine line = new DesktopLyricLine(snapshot.getPlainLyric(), font, snapshot);
-            line.warm(active, normal, strong, reduced);
+            line.warm(active, normal, halo, strong, !reduced && (simulate || line.timing.isByWord()));
             SwingUtilities.invokeLater(() -> {
                 if (token == revision && isShowing()) upcoming = line;
             });
@@ -189,16 +208,13 @@ public final class DesktopLyricView extends JComponent {
             g.translate(inset, scale(3));
             boolean strong = options.background == CONTRAST;
             boolean reduced = ThemeManager.reduceMotion;
-            double pos = frame.ratio(main.timing, true, 0);
-            double ahead = frame.ratio(main.timing, true, .12);
             int center = firstHeight / 2;
-            main.paint(g, center, width, options.alignment, accent, text, strong, frame.ratio(main.timing, options.simulate, 0),
-                    pos, ahead, frame.elapsed, snap, reduced);
-            center += (firstHeight + secondHeight) / 2;
-            g.setComposite(AlphaComposite.SrcOver.derive(strong ? 1f : .8f));
+            main.paint(g, center, width, options, accent, text, light, frame, snap, reduced);
+            center += (firstHeight + secondHeight) / 2 - overlap;
+            g.translate(subtitleInset, 0);
+            g.setComposite(AlphaComposite.SrcOver.derive(strong ? 1f : options.layout == SING_ALONG ? .76f : .94f));
             for (DesktopLyricLine line : subtitles) {
-                line.paint(g, center, width, options.alignment, accent, text, strong, 0,
-                        frame.fraction(frame.elapsed), frame.fraction(frame.elapsed + .12), frame.elapsed, snap, reduced);
+                line.paint(g, center, width - 2 * subtitleInset, options, accent, subtitle, light, frame, snap, reduced);
                 center += secondHeight;
             }
             snap = false;

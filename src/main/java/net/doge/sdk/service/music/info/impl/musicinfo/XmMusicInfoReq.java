@@ -35,6 +35,7 @@ public class XmMusicInfoReq {
                 .queryParams(params)
                 .executeAsStr();
         JSONObject data = JSONObject.parseObject(songBody).getJSONObject("data");
+        if (data == null || data.getJSONObject("trackInfo") == null) return;
         JSONObject trackInfo = data.getJSONObject("trackInfo");
         JSONObject albumInfo = SdkUtil.optionalObject(data, "albumInfo");
 

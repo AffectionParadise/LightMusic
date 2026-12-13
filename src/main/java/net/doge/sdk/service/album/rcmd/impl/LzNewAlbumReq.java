@@ -1,20 +1,21 @@
 package net.doge.sdk.service.album.rcmd.impl;
 
+import com.alibaba.fastjson2.JSONArray;
+import com.alibaba.fastjson2.JSONObject;
 import net.doge.catalog.model.NetAlbumInfo;
 import net.doge.catalog.query.CommonResult;
 import net.doge.catalog.source.NetResourceSource;
 import net.doge.infra.http.HttpRequest;
 import net.doge.sdk.common.concurrent.SdkTasks;
 import net.doge.sdk.util.SdkUtil;
-import net.doge.util.core.text.RegexUtil;
-import org.jsoup.Jsoup;
-import org.jsoup.nodes.Document;
-import org.jsoup.nodes.Element;
-import org.jsoup.select.Elements;
+import net.doge.util.core.json.JsonUtil;
+import net.doge.util.core.text.StringUtil;
 
 import java.awt.image.BufferedImage;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 public class LzNewAlbumReq {
     private static final class Holder {
@@ -29,40 +30,48 @@ public class LzNewAlbumReq {
     }
 
     // 专辑 API (李志)
-    private final String ALBUM_LZ_API = "https://www.lizhinb.com/gequ/";
+    private final String ALBUM_LZ_API = "https://www.lizhinb.com/api/v1/music/albums";
 
     /**
      * 专辑
      */
     public CommonResult<NetAlbumInfo> getAlbums(int page, int limit) {
         List<NetAlbumInfo> r = new ArrayList<>();
-        int t;
 
+        Map<String, Object> params = new HashMap<>();
+        params.put("per_page", limit);
+        params.put("page", page);
         String albumInfoBody = HttpRequest.get(ALBUM_LZ_API)
-                .executeAsStr();
-        Document doc = Jsoup.parse(albumInfoBody);
-        Elements albums = doc.select(".oa-album-card");
-        t = albums.size();
-        for (int i = (page - 1) * limit, len = Math.min(page * limit, albums.size()); i < len; i++) {
-            Element album = albums.get(i);
-            Elements title = album.select(".oa-album-card-title");
-            Elements count = album.select(".oa-album-card-count");
-            Elements img = album.select(".oa-album-cover-img");
+                .queryParams(params)
+                .executeAsStrIfSuccessful();
+        if (albumInfoBody == null || !JsonUtil.isValidObject(albumInfoBody)) return CommonResult.create();
+        JSONObject albumInfoJson = JSONObject.parseObject(albumInfoBody);
+        int t = albumInfoJson.getIntValue("total");
+        JSONArray albumArray = albumInfoJson.getJSONArray("items");
+        if (JsonUtil.isEmpty(albumArray)) return new CommonResult<>(r, t);
+        for (int i = 0, len = albumArray.size(); i < len; i++) {
+            JSONObject albumJson = albumArray.getJSONObject(i);
 
-            String albumId = album.attr("data-album-id");
-            String albumName = title.text();
-            String artist = "李志";
-            Integer songNum = Integer.parseInt(RegexUtil.getGroup1("(\\d+) 首歌", count.text()));
-            String coverImgThumbUrl = img.attr("src");
+            String id = albumJson.getString("slug");
+            String name = albumJson.getString("title");
+            String artist = albumJson.getString("artist");
+            String coverImgUrl = albumJson.getString("image");
+            String coverImgThumbUrl = coverImgUrl;
+            String description = albumJson.getString("description");
+            String publishTime = albumJson.getString("year");
+            Integer songNum = albumJson.getInteger("trackCount");
 
             NetAlbumInfo albumInfo = new NetAlbumInfo();
             albumInfo.setSource(NetResourceSource.LZ);
-            albumInfo.setId(albumId);
-            albumInfo.setName(albumName);
+            albumInfo.setId(id);
+            albumInfo.setName(name);
             albumInfo.setArtist(artist);
-            albumInfo.setSongNum(songNum);
+            albumInfo.setCoverImgUrl(coverImgUrl);
             albumInfo.setCoverImgThumbUrl(coverImgThumbUrl);
-            SdkTasks.loadImage(() -> {
+            albumInfo.setDescription(description);
+            albumInfo.setPublishTime(publishTime);
+            albumInfo.setSongNum(songNum);
+            if (StringUtil.notEmpty(coverImgThumbUrl)) SdkTasks.loadImage(() -> {
                 BufferedImage coverImgThumb = SdkUtil.extractCover(coverImgThumbUrl);
                 albumInfo.setCoverImgThumb(coverImgThumb);
             });

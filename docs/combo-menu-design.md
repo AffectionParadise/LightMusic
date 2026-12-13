@@ -32,11 +32,27 @@
 - **命令反馈**。立即执行的命令关闭菜单。连续调整类开关建议保留弹层。操作失败时恢复原值并显示原因。批量删除与清空放在末组，并明确影响范围。
 - **加载与失败**。请求期间保持原内容可浏览。切换分类只允许最后一次选择更新列表。平台超时、空结果和不支持当前分类分别提示，允许重试。
 
+## 菜单与工具栏的实现约定
+
+- [PopupMotion](../src/main/java/net/doge/ui/widget/popup/PopupMotion.java) 统一控制浮层的透明度、位移和悬停背景。展开用
+  180 毫秒，收起用 130 毫秒，相邻项切换用 115 毫秒。快速反向时从当前帧继续，开启减少动态效果后直接到达终点。
+- [MenuSurface](../src/main/java/net/doge/ui/widget/menu/ui/MenuSurface.java) 沿用 Swing
+  的轻量或重量弹层。关闭时立即释放菜单路径和事件监听，短暂保留画面完成收起。长菜单支持滚轮、方向键、Home 和
+  End，窗口定位按实际可见高度计算。
+- [MenuCoordinator](../src/main/java/net/doge/ui/widget/menu/MenuCoordinator.java) 跟踪当前菜单链。鼠标离开父项后保留 260
+  毫秒，斜向进入左右子菜单时，最多等待 400 毫秒再切换相邻项。点击和键盘操作会取消等待。列表更换模型、选区或选中对象时，旧菜单关闭。原对象补充封面时菜单保持打开。
+- [MusicMenu](../src/main/java/net/doge/ui/catalog/menu/MusicMenu.java)
+  依据来源和选区组织歌曲操作。多选时显示选中数量，下载只统计网络歌曲。本地与在线列表的“播放选中歌曲”按选区顺序重建队列，“追加到队尾”保留当前播放位置。
+- [ResponsiveToolBar](../src/main/java/net/doge/ui/widget/toolbar/ResponsiveToolBar.java)
+  用于本地音乐、下载和播放队列。窗口变窄时先压缩筛选框，再把放不下的操作移到“更多”。主导航和二级导航保留换行布局。
+- [LyricStylePicker](../src/main/java/net/doge/ui/lyrics/LyricStylePicker.java)
+  按已收藏、最近使用、内置和扩展分组，按样式名称或标识筛选。收藏按钮作用于正在使用的样式。最近使用最多保留四项，同一样式只出现一次。
+
 ## 回归检查
 
 1. 在浅色、深色、自定义主题下检查正常、悬停、按下、选中、禁用和键盘焦点，切换中英文后检查菜单宽度与快捷键列。
 2. 在屏幕四角、跨屏副窗口、视频全屏和缩放 125% / 150% 的环境下检查上下弹出、边界留白与鼠标穿越。
 3. 在设备插拔、快速切换音源、修改预设和长歌单重命名时检查当前选择是否稳定，隐藏弹层后确认计时器停止。
-4.
-对照 [CustomComboBox](../src/main/java/net/doge/ui/widget/combobox/CustomComboBox.java)、[CustomMenuItem](../src/main/java/net/doge/ui/widget/menu/CustomMenuItem.java)
-和 [PopupPlacement](../src/main/java/net/doge/ui/core/PopupPlacement.java) 维护共同行为。模块只提供内容、可用条件和命令回调。
+4. 在有图形桌面的环境运行 [MenuChecks](../src/test/java/net/doge/ui/widget/menu/MenuChecks.java)
+   和 [ComboPopupChecks](../src/test/java/net/doge/ui/widget/combobox/controller/ComboPopupChecks.java) 的 `main` 方法，传入
+   `--window` 验证真实弹层。测试使用临时窗口，不移动系统鼠标。

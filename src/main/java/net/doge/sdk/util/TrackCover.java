@@ -12,6 +12,7 @@ import java.net.URI;
 import java.util.Collections;
 import java.util.LinkedHashSet;
 import java.util.Set;
+import java.util.concurrent.RejectedExecutionException;
 
 // 列表只提取缩略图地址，播放详情按需加载并缓存原图。
 public final class TrackCover {
@@ -24,7 +25,7 @@ public final class TrackCover {
         String thumbnail = url(albumThumbUrl);
         if (previous == null && thumbnail != null) musicInfo.setAlbumThumbUrl(thumbnail);
         if (musicInfo.hasAlbumImage()) return;
-        SdkTasks.loadImage(() -> {
+        Runnable load = () -> {
             try {
                 Set<String> candidates = new LinkedHashSet<>();
                 Collections.addAll(candidates, originals);
@@ -41,7 +42,14 @@ public final class TrackCover {
             } finally {
                 musicInfo.callback();
             }
-        });
+        };
+        musicInfo.beginCoverLoad();
+        try {
+            SdkTasks.loadImage(load);
+        } catch (RejectedExecutionException e) {
+            musicInfo.callback();
+            throw e;
+        }
     }
 
     // 帖子中的播放器配置可能使用相对地址，也可能内嵌其他平台的封面。

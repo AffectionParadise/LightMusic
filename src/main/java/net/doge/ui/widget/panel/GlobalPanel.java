@@ -19,6 +19,16 @@ public class GlobalPanel extends BasePanel {
     private BufferedImage bgImg;
     private volatile BufferedImage blurredBgImg;
     private Color bgDominantColor = Colors.DARK_GRAY;
+    private volatile boolean systemGlass;
+    // Windows 分层窗口会把 alpha 为 0 的位置判为鼠标穿透。仅绘制时保留最低的非零覆盖度。
+    private static final float MIN_HIT_ALPHA = 1f / 255f;
+    private float glassTint = .125f;
+
+    public void setGlassTint(int thousandths) {
+        if (glassTint == thousandths / 1000f) return;
+        glassTint = thousandths / 1000f;
+        if (systemGlass) repaint();
+    }
     private float imgOpacity;
     private Pose previous = Pose.STILL, pose = Pose.STILL;
 
@@ -76,6 +86,21 @@ public class GlobalPanel extends BasePanel {
         repaint();
     }
 
+    public void setSystemGlass(boolean enabled) {
+        if (systemGlass == enabled) return;
+        systemGlass = enabled;
+        if (enabled) {
+            bgImg = blurredBgImg = null;
+            pose = previous = Pose.STILL;
+        }
+        setImgOpacity(1);
+        firePropertyChange("systemGlass", !enabled, enabled);
+    }
+
+    public Color getBgDominantColor() {
+        return systemGlass ? ThemeManager.target().background : bgDominantColor;
+    }
+
     // 纹理动画只替换当前图像，保留正在进行的换图过渡。
     public void showFrame(BufferedImage frame, Pose transform) {
         if (frame != null) bgImg = frame;
@@ -85,6 +110,15 @@ public class GlobalPanel extends BasePanel {
 
     @Override
     protected void paintComponent(Graphics g) {
+        if (systemGlass) {
+            // 只保留一层轻微的明暗衬底，局部重绘时直接替换，避免逐帧叠色。
+            Graphics2D canvas = (Graphics2D) g.create();
+            canvas.setComposite(AlphaComposite.Src.derive(Math.max(MIN_HIT_ALPHA, glassTint)));
+            canvas.setColor(ThemeManager.target().light ? Color.WHITE : Color.BLACK);
+            canvas.fillRect(0, 0, getWidth(), getHeight());
+            canvas.dispose();
+            return;
+        }
         if (bgImg == null) {
             g.setColor(ThemeManager.target().background);
             g.fillRect(0, 0, getWidth(), getHeight());

@@ -13,7 +13,8 @@ public class TaskStatus {
             I18n.getText("download.state.completed"),
             I18n.getText("download.state.interrupted"),
             I18n.getText("download.state.failed"),
-            I18n.getText("download.state.waiting")
+            I18n.getText("download.state.waiting"),
+            I18n.getText("download.state.skipped")
     });
 
     public static final int RUNNING = 0;
@@ -21,4 +22,5 @@ public class TaskStatus {
     public static final int INTERRUPTED = 2;
     public static final int FAILED = 3;
     public static final int WAITING = 4;
+    public static final int SKIPPED = 5;
 }

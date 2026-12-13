@@ -7,6 +7,7 @@ import net.doge.util.core.text.HtmlUtil;
 import net.doge.util.core.text.StringUtil;
 import org.jsoup.nodes.Entities;
 
+import javax.swing.*;
 import java.awt.*;
 import java.awt.font.TextAttribute;
 import java.text.AttributedString;
@@ -14,7 +15,6 @@ import java.util.HashMap;
 import java.util.Locale;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
-import javax.swing.*;
 
 /**
  * @author Doge
@@ -113,12 +113,19 @@ public final class SwingText {
         if (font.canDisplayUpTo(text) < 0) return result;
         BreakIterator it = BreakIterator.getCharacterInstance(Locale.ROOT);
         it.setText(text);
-        Font current = Fonts.NORMAL;
+        // 相邻字符簇使用同一回退字体时合并属性区间，避免逐字拆分和复制长文本。
+        Font primary = Fonts.NORMAL, current = primary;
+        int runStart = 0;
         for (int start = it.first(), end = it.next(); end != BreakIterator.DONE; start = end, end = it.next()) {
-            current = findDisplayFont(text, start, end, current);
-            if (current != Fonts.NORMAL)
-                result.addAttribute(TextAttribute.FONT, current.deriveFont(font.getStyle(), font.getSize2D()), start, end);
+            Font next = findDisplayFont(text, start, end, current);
+            if (next == current) continue;
+            if (current != primary)
+                result.addAttribute(TextAttribute.FONT, current.deriveFont(font.getStyle(), font.getSize2D()), runStart, start);
+            current = next;
+            runStart = start;
         }
+        if (current != primary)
+            result.addAttribute(TextAttribute.FONT, current.deriveFont(font.getStyle(), font.getSize2D()), runStart, text.length());
         return result;
     }
 

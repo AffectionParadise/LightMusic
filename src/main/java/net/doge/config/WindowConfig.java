@@ -20,6 +20,7 @@ public final class WindowConfig {
     public boolean autoUpdate, keyEnabled, showTotal, videoTimeElapsedMode, videoOnly, resumeAfterVideo;
     public boolean showTabText, showSheetButton, showFobButton, compactLists, reduceListMotion;
     public boolean albumCoverJellyEnabled, albumCoverTiltEnabled;
+    public List<Integer> volumeDownKeys, volumeUpKeys, muteKeys, desktopLyricsKeys, miniPlayerKeys, mainWindowKeys;
     public List<Integer> playOrPauseKeys, playLastKeys, playNextKeys, backwardKeys, forwardKeys, videoFullScreenKeys;
 
     public static WindowConfig read(JSONObject config, int defaultSize, int sizes, int defaultClose, int closeOptions) {
@@ -32,6 +33,12 @@ public final class WindowConfig {
         values.backwardKeys = ConfigValues.keys(config, BACKWARD_KEYS, KeyEvent.VK_CONTROL, KeyEvent.VK_ALT, KeyEvent.VK_LEFT);
         values.forwardKeys = ConfigValues.keys(config, FORWARD_KEYS, KeyEvent.VK_CONTROL, KeyEvent.VK_ALT, KeyEvent.VK_RIGHT);
         values.videoFullScreenKeys = ConfigValues.keys(config, VIDEO_FULL_SCREEN_KEYS, KeyEvent.VK_F11);
+        values.volumeDownKeys = ConfigValues.keys(config, VOLUME_DOWN_KEYS);
+        values.volumeUpKeys = ConfigValues.keys(config, VOLUME_UP_KEYS);
+        values.muteKeys = ConfigValues.keys(config, MUTE_KEYS);
+        values.desktopLyricsKeys = ConfigValues.keys(config, DESKTOP_LYRICS_KEYS);
+        values.miniPlayerKeys = ConfigValues.keys(config, MINI_PLAYER_KEYS);
+        values.mainWindowKeys = ConfigValues.keys(config, MAIN_WINDOW_KEYS);
         values.currCloseWindowOption = ConfigValues.index(config, CLOSE_WINDOW_OPTION, defaultClose, closeOptions);
         values.windowSize = ConfigValues.index(config, WINDOW_SIZE, defaultSize, sizes);
         values.videoTimeElapsedMode = ConfigValues.flag(config, VIDEO_TIME_ELAPSED_MODE, true);
@@ -65,6 +72,12 @@ public final class WindowConfig {
         config.put(BACKWARD_KEYS, ConfigValues.keysToJsonArray(backwardKeys));
         config.put(FORWARD_KEYS, ConfigValues.keysToJsonArray(forwardKeys));
         config.put(VIDEO_FULL_SCREEN_KEYS, ConfigValues.keysToJsonArray(videoFullScreenKeys));
+        config.put(VOLUME_DOWN_KEYS, ConfigValues.keysToJsonArray(volumeDownKeys));
+        config.put(VOLUME_UP_KEYS, ConfigValues.keysToJsonArray(volumeUpKeys));
+        config.put(MUTE_KEYS, ConfigValues.keysToJsonArray(muteKeys));
+        config.put(DESKTOP_LYRICS_KEYS, ConfigValues.keysToJsonArray(desktopLyricsKeys));
+        config.put(MINI_PLAYER_KEYS, ConfigValues.keysToJsonArray(miniPlayerKeys));
+        config.put(MAIN_WINDOW_KEYS, ConfigValues.keysToJsonArray(mainWindowKeys));
         config.put(CLOSE_WINDOW_OPTION, currCloseWindowOption);
         config.put(WINDOW_SIZE, windowSize);
         config.put(VIDEO_TIME_ELAPSED_MODE, videoTimeElapsedMode);

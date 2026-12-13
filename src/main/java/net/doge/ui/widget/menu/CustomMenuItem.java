@@ -1,9 +1,9 @@
 package net.doge.ui.widget.menu;
 
-import net.doge.ui.UiAppearance;
 import lombok.Getter;
 import net.doge.infra.image.GraphicsUtil;
 import net.doge.infra.image.ScaleUtil;
+import net.doge.ui.UiAppearance;
 import net.doge.ui.core.SwingUtil;
 import net.doge.ui.theme.ThemeManager;
 import net.doge.ui.typography.Fonts;
@@ -11,11 +11,13 @@ import net.doge.ui.widget.base.ExtendedOpacitySupported;
 import net.doge.ui.widget.base.OpacityTransition;
 import net.doge.ui.widget.border.HDEmptyBorder;
 import net.doge.ui.widget.menu.ui.CustomMenuItemUI;
+import net.doge.ui.widget.menu.ui.CustomPopupMenuUI;
 import net.doge.ui.widget.tooltip.CustomToolTip;
 
 import javax.swing.*;
 import java.awt.*;
 import java.awt.event.HierarchyEvent;
+import java.awt.event.MouseEvent;
 
 /**
  * @author Doge
@@ -23,12 +25,27 @@ import java.awt.event.HierarchyEvent;
  * @date 2020/12/13
  */
 public class CustomMenuItem extends JMenuItem implements ExtendedOpacitySupported {
+    private boolean dangerous;
+
+    public void setDangerous(boolean dangerous) {
+        this.dangerous = dangerous;
+        repaint();
+    }
+
+    @Override
+    public Color getForeground() {
+        if (dangerous && isEnabled()) return ThemeManager.colors().error;
+        if (isEnabled() && isSelected() && !(this instanceof CustomCheckBoxMenuItem))
+            return ThemeManager.colors().accent;
+        return super.getForeground();
+    }
+
     private final OpacityTransition hover = new OpacityTransition(this);
     private static final int HORIZONTAL_INSET = ScaleUtil.scale(6);
     private static final int VERTICAL_INSET = ScaleUtil.scale(2);
     @Getter
     private float extendedOpacity = 1f;
-    static final HDEmptyBorder BORDER = new HDEmptyBorder(6, 4, 6, 4);
+    static final HDEmptyBorder BORDER = new HDEmptyBorder(6, 10, 6, 10);
 
     public CustomMenuItem() {
         this(null);
@@ -60,6 +77,7 @@ public class CustomMenuItem extends JMenuItem implements ExtendedOpacitySupporte
     }
 
     public void transitionDrawBg(boolean active) {
+        if (CustomPopupMenuUI.animated(this)) return;
         if (!isEnabled() || !isShowing()) hover.jumpTo(false);
         else hover.transitionTo(active);
     }
@@ -77,7 +95,7 @@ public class CustomMenuItem extends JMenuItem implements ExtendedOpacitySupporte
 
     @Override
     protected void paintComponent(Graphics g) {
-        paintHighlight(g, this, extendedOpacity * hover.getProgress());
+        if (!CustomPopupMenuUI.animated(this)) paintHighlight(g, this, extendedOpacity * hover.getProgress());
         GraphicsUtil.srcOver(g, extendedOpacity);
         super.paintComponent(GraphicsUtil.text(g));
     }
@@ -95,6 +113,22 @@ public class CustomMenuItem extends JMenuItem implements ExtendedOpacitySupporte
         } finally {
             background.dispose();
         }
+    }
+
+    @Override
+    protected void processMouseEvent(MouseEvent event) {
+        if (!MenuCoordinator.defer(this, event)) super.processMouseEvent(event);
+    }
+
+    // 菜单项保留统一点击高度，大字体按实际字高扩展。
+    static Dimension rowSize(Dimension size) {
+        if (size != null) size.height = Math.max(size.height, ScaleUtil.scale(36));
+        return size;
+    }
+
+    @Override
+    public Dimension getPreferredSize() {
+        return rowSize(super.getPreferredSize());
     }
 
     @Override

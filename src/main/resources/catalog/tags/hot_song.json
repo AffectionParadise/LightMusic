@@ -1,7 +1,7 @@
 {
   "": {
     "CARD_SONG_KG": "1",
-    "HOT_MUSIC_HF": "index",
+    "HOT_MUSIC_HF": "weekly",
     "HOT_MUSIC_GG": "index"
   },
   "精选好歌随心听": {
@@ -23,45 +23,19 @@
     "CARD_SONG_KG": "6"
   },
   "热门": {
-    "HOT_MUSIC_HF": "index-0-2",
     "HOT_MUSIC_GG": "index-0-hot"
   },
-  "月榜": {
-    "HOT_MUSIC_HF": "index-0-3"
-  },
-  "周榜": {
-    "HOT_MUSIC_HF": "index-0-4"
-  },
-  "日榜": {
-    "HOT_MUSIC_HF": "index-0-5"
-  },
   "华语": {
-    "HOT_MUSIC_HF": "forum-1",
     "HOT_MUSIC_GG": "forum-1"
   },
   "日韩": {
-    "HOT_MUSIC_HF": "forum-2",
     "HOT_MUSIC_GG": "forum-7"
   },
   "欧美": {
-    "HOT_MUSIC_HF": "forum-3",
     "HOT_MUSIC_GG": "forum-3"
   },
-  "Remix": {
-    "HOT_MUSIC_HF": "forum-4"
-  },
   "纯音乐": {
-    "HOT_MUSIC_HF": "forum-5",
     "HOT_MUSIC_GG": "forum-6"
-  },
-  "音友": {
-    "HOT_MUSIC_HF": "forum-6"
-  },
-  "互助": {
-    "HOT_MUSIC_HF": "forum-7"
-  },
-  "站务": {
-    "HOT_MUSIC_HF": "forum-9"
   },
   "音乐分享区": {
     "HOT_MUSIC_GG": "forum-12"
@@ -83,5 +57,8 @@
   },
   "DJ": {
     "HOT_MUSIC_GG": "forum-9"
+  },
+  "周下载榜": {
+    "HOT_MUSIC_HF": "weekly"
   }
 }

@@ -21,6 +21,7 @@ public final class DownloadKeys {
     public static final String TASK_DEST = "dest";
     // 任务文件格式
     public static final String TASK_FORMAT = "format";
+    public static final String TASK_LYRIC_FORMAT = "lyricFormat";
     // 任务类型
     public static final String TASK_TYPE = "type";
     // 任务的音乐信息

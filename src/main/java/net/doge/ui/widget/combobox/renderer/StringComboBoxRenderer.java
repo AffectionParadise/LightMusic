@@ -17,7 +17,6 @@ import java.util.Set;
  */
 public class StringComboBoxRenderer extends CustomComboBoxRenderer {
     // 支持的 index 高亮显示
-    private boolean opacitySensitive;
     private Set<Integer> indicesSupported;
 
     public StringComboBoxRenderer(CustomComboBox<String> comboBox, int[] indicesSupported) {
@@ -30,11 +29,13 @@ public class StringComboBoxRenderer extends CustomComboBoxRenderer {
         if (indicesSupported != null) {
             this.indicesSupported = new HashSet<>();
             for (int index : indicesSupported) this.indicesSupported.add(index);
-            opacitySensitive = true;
         } else {
-            opacitySensitive = false;
             this.indicesSupported = null;
         }
+    }
+
+    public boolean isSupported(int index) {
+        return indicesSupported == null || indicesSupported.contains(index);
     }
 
     @Override
@@ -44,7 +45,7 @@ public class StringComboBoxRenderer extends CustomComboBoxRenderer {
 
         label.setText(text);
         // combobox 当前值 index < 0
-        if (opacitySensitive && index >= 0 && !indicesSupported.contains(index))
+        if (index >= 0 && !isSupported(index))
             label.setForeground(ThemeManager.colors().disabled);
 
         return label;

@@ -1,18 +1,21 @@
 package net.doge.ui.playback;
 
-import net.doge.catalog.search.SearchQuery;
 import net.doge.catalog.model.NetMusicInfo;
 import net.doge.catalog.model.base.MusicResource;
+import net.doge.catalog.search.SearchQuery;
+import net.doge.infra.image.ImageUtil;
 import net.doge.playback.PlaybackChecks.Clock;
 import net.doge.playback.PlaybackController;
 import net.doge.ui.UIPreProcessor;
 import net.doge.ui.catalog.SearchController;
+import net.doge.ui.core.animation.CoverMotion;
 import net.doge.ui.shell.Navigator;
 import net.doge.ui.shell.TabIndex;
 import net.doge.ui.widget.label.CustomLabel;
 
 import javax.swing.*;
 import java.awt.*;
+import java.awt.image.BufferedImage;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -26,6 +29,7 @@ public final class PlaybackLayoutChecks {
         List<String> results = new ArrayList<>();
         SwingUtilities.invokeAndWait(() -> {
             layouts();
+            coverHandoff();
             miniPlacement();
             progress();
             queue();
@@ -50,6 +54,43 @@ public final class PlaybackLayoutChecks {
         check(MiniPlacement.nearest(smaller, window) == MiniPlacement.FREE, "free movement");
     }
 
+    // 模拟位移动画结束时，频谱已改变布局而后台仍保留上一尺寸的封面。
+    private static void coverHandoff() {
+        AlbumCoverLabel label = new AlbumCoverLabel();
+        int edge = scale(224);
+        label.setSize(edge, edge);
+        for (int size : new int[]{scale(304), scale(168), edge}) {
+            BufferedImage source = ImageUtil.createTransparentImage(size, size);
+            Graphics2D g = source.createGraphics();
+            g.setColor(Color.RED);
+            g.fillRect(0, 0, size, size);
+            g.dispose();
+            label.setPreview(source);
+            checkArtwork(label);
+            label.setIcon(new ImageIcon(ImageUtil.borderShadow(ImageUtil.radius(source, CoverMotion.cornerArc(size)),
+                    PlaybackSidebar.shadowInset(size))));
+            label.setPreview(null);
+            label.forceRebound();
+            checkArtwork(label);
+            label.forceCompress();
+            checkArtwork(label);
+        }
+    }
+
+    private static void checkArtwork(AlbumCoverLabel label) {
+        BufferedImage frame = ImageUtil.createTransparentImage(label.getWidth(), label.getHeight());
+        Graphics2D g = frame.createGraphics();
+        label.paint(g);
+        g.dispose();
+        Rectangle art = label.artworkBounds();
+        int mid = (int) art.getCenterY();
+        check(frame.getRGB(art.x + 2, mid) == Color.RED.getRGB(), "cover too small");
+        check((frame.getRGB(art.x - 2, mid) >>> 24) < 220, "cover too large");
+        for (int x : new int[]{art.x, art.x + art.width - 1})
+            for (int y : new int[]{art.y, art.y + art.height - 1})
+                check((frame.getRGB(x, y) >>> 24) < 100, "clipped cover corner");
+    }
+
     private static void layouts() {
         AlbumCoverLabel cover = new AlbumCoverLabel();
         JPanel status = new JPanel(), collect = new JPanel(), more = new JPanel();
@@ -71,8 +112,8 @@ public final class PlaybackLayoutChecks {
             check(!status.getBounds().intersects(collect.getBounds()) && !artist.getBounds().intersects(album.getBounds()), "overlap");
             check(cover.getWidth() == cover.getHeight(), "square");
             if (width == 640 || width == 852) {
-                check(lyrics.getY() >= more.getY() + more.getHeight(), "narrow header");
-                check(lyrics.getY() + lyrics.getHeight() <= spectrum.getY(), "narrow controls");
+                check(lyrics.getParent().getY() >= more.getY() + more.getHeight(), "narrow header");
+                check(lyrics.getParent().getY() + lyrics.getHeight() <= spectrum.getY(), "narrow controls");
             } else {
                 for (boolean paused : new boolean[]{false, true, false}) {
                     if (paused) cover.forceCompress();
@@ -85,9 +126,22 @@ public final class PlaybackLayoutChecks {
                     check(Math.abs(spectrum.getX() - art.x) <= 1 && spectrum.getWidth() == art.width, "spectrum");
                     check(Math.abs(slot.getX() - art.x) <= 1 && slot.getWidth() == art.width, "playback bounds");
                 }
-                check(lyrics.getX() >= sidebar.getWidth() && lyrics.getWidth() <= scale(850), "columns");
+                check(lyrics.getParent().getX() >= sidebar.getWidth() && lyrics.getWidth() <= scale(850), "columns");
                 check(Math.abs(height - slot.getY() - slot.getHeight() - cover.getY()) <= 1, "center");
             }
+            JPanel comments = new JPanel();
+            Rectangle sidebarArea = sidebar.getBounds();
+            page.openComments(comments);
+            check(comments.getBounds().equals(new Rectangle(lyrics.getSize())) && !lyrics.isVisible(), "comment viewport");
+            check(sidebar.getBounds().equals(sidebarArea), "comment sidebar");
+            sidebar.setVisible(false);
+            page.doLayout();
+            check(!lyrics.isVisible() && comments.getParent().getWidth() > 0, "Folia comment panel");
+            sidebar.setVisible(true);
+            page.doLayout();
+            check(comments.getParent() == lyrics.getParent(), "restore inline comments");
+            page.closeComments(true);
+            check(lyrics.isVisible() && comments.getParent() == null, "return to lyrics");
             check(metadata.getX() + metadata.getWidth() < collect.getX(), "metadata collides with actions");
             check(title.getHorizontalAlignment() == SwingConstants.LEADING && artist.getX() == 0, "left alignment");
             check(collect.getY() == more.getY() && collect.getX() < more.getX(), "action row");

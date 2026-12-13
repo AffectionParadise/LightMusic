@@ -7,6 +7,7 @@ import net.doge.catalog.query.CommonResult;
 import net.doge.catalog.source.NetResourceSource;
 import net.doge.infra.http.HttpRequest;
 import net.doge.sdk.util.TrackCover;
+
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -48,7 +49,9 @@ public class XmMusicSearchReq {
                 .queryParams(params)
                 .executeAsStr();
         JSONObject musicInfoJson = JSONObject.parseObject(musicInfoBody);
-        JSONObject data = musicInfoJson.getJSONObject("data").getJSONObject("track");
+        JSONObject result = musicInfoJson.getJSONObject("data");
+        JSONObject data = result == null ? null : result.getJSONObject("track");
+        if (data == null || data.getJSONArray("docs") == null) return new CommonResult<>(r, 0);
         t = data.getIntValue("total");
         JSONArray songArray = data.getJSONArray("docs");
         for (int i = 0, len = songArray.size(); i < len; i++) {

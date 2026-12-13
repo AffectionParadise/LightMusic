@@ -23,6 +23,12 @@ public final class WindowSize {
         return names;
     }
 
+    // 存相对可用区的坐标，支持副屏位于主屏左侧以及重新排列显示器。
+    static Point savedCenter(Rectangle area, int x, int y) {
+        if (x < 0 || x >= area.width || y < 0 || y >= area.height) return null;
+        return new Point(area.x + x, area.y + y);
+    }
+
     // 主窗口优先保留横向列表空间，小屏幕上允许收紧高度。
     static Rectangle bounds(int index, Rectangle area, Point center) {
         int margin = scale(12);

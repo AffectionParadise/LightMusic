@@ -9,7 +9,9 @@ import java.util.*;
 public final class ShortcutBindings {
     public enum Action {
         PLAY_PAUSE("shortcut.playOrPause"), PREVIOUS("shortcut.playLast"), NEXT("shortcut.playNext"),
-        BACKWARD("shortcut.backward"), FORWARD("shortcut.forward"), VIDEO_FULLSCREEN("shortcut.videoFullScreen");
+        BACKWARD("shortcut.backward"), FORWARD("shortcut.forward"), VIDEO_FULLSCREEN("shortcut.videoFullScreen"),
+        VOLUME_DOWN("shortcut.volumeDown"), VOLUME_UP("shortcut.volumeUp"), MUTE("shortcut.mute"),
+        DESKTOP_LYRICS("shortcut.desktopLyrics"), MINI_PLAYER("shortcut.miniPlayer"), MAIN_WINDOW("shortcut.mainWindow");
 
         public final String labelKey;
 
@@ -20,6 +22,7 @@ public final class ShortcutBindings {
 
     private final Map<Action, List<Integer>> bindings = new EnumMap<>(Action.class);
     private final Set<Integer> pressed = new HashSet<>();
+    private final Set<Integer> handled = new HashSet<>();
     private boolean enabled;
 
     // 保留原有配置键和用户自定义顺序。
@@ -31,6 +34,12 @@ public final class ShortcutBindings {
         assign(Action.BACKWARD, window.backwardKeys);
         assign(Action.FORWARD, window.forwardKeys);
         assign(Action.VIDEO_FULLSCREEN, window.videoFullScreenKeys);
+        assign(Action.VOLUME_DOWN, window.volumeDownKeys);
+        assign(Action.VOLUME_UP, window.volumeUpKeys);
+        assign(Action.MUTE, window.muteKeys);
+        assign(Action.DESKTOP_LYRICS, window.desktopLyricsKeys);
+        assign(Action.MINI_PLAYER, window.miniPlayerKeys);
+        assign(Action.MAIN_WINDOW, window.mainWindowKeys);
     }
 
     void save(WindowConfig window) {
@@ -41,6 +50,12 @@ public final class ShortcutBindings {
         window.backwardKeys = keys(Action.BACKWARD);
         window.forwardKeys = keys(Action.FORWARD);
         window.videoFullScreenKeys = keys(Action.VIDEO_FULLSCREEN);
+        window.volumeDownKeys = keys(Action.VOLUME_DOWN);
+        window.volumeUpKeys = keys(Action.VOLUME_UP);
+        window.muteKeys = keys(Action.MUTE);
+        window.desktopLyricsKeys = keys(Action.DESKTOP_LYRICS);
+        window.miniPlayerKeys = keys(Action.MINI_PLAYER);
+        window.mainWindowKeys = keys(Action.MAIN_WINDOW);
     }
 
     public boolean isEnabled() {
@@ -66,24 +81,40 @@ public final class ShortcutBindings {
         if (!enabled || !pressed.add(code)) return null;
         for (Map.Entry<Action, List<Integer>> binding : bindings.entrySet()) {
             Action action = binding.getKey();
-            if (video && (action == Action.PREVIOUS || action == Action.NEXT)) continue;
+            if (video && (action == Action.PREVIOUS || action == Action.NEXT
+                    || action == Action.MINI_PLAYER || action == Action.MAIN_WINDOW)) continue;
             if (!video && action == Action.VIDEO_FULLSCREEN) continue;
             List<Integer> keys = binding.getValue();
-            if (keys.size() == pressed.size() && pressed.containsAll(keys)) return action;
+            if (keys.size() == pressed.size() && pressed.containsAll(keys)) {
+                handled.add(code);
+                return action;
+            }
         }
         return null;
     }
 
+    // 已执行自定义动作的按键在松开前继续拦截，避免长按再次触发视频内置操作。
+    boolean handled(int code) {
+        return handled.contains(code);
+    }
+
     void release(int code) {
         pressed.remove(code);
+        handled.remove(code);
     }
 
     void clearPressed() {
         pressed.clear();
+        handled.clear();
     }
 
     // 歌词面板已有空格键操作，防止与自定义快捷键重复响应。
     boolean handlesSpace() {
-        return enabled && keys(Action.PLAY_PAUSE).equals(Collections.singletonList(KeyEvent.VK_SPACE));
+        if (!enabled) return false;
+        for (Action action : bindings.keySet()) {
+            if (action != Action.VIDEO_FULLSCREEN && keys(action).equals(Collections.singletonList(KeyEvent.VK_SPACE)))
+                return true;
+        }
+        return false;
     }
 }

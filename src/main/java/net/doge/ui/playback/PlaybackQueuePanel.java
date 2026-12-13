@@ -1,6 +1,5 @@
 package net.doge.ui.playback;
 
-import net.doge.util.core.math.MathUtil;
 import net.doge.catalog.model.base.MusicResource;
 import net.doge.i18n.I18n;
 import net.doge.infra.image.GraphicsUtil;
@@ -14,7 +13,9 @@ import net.doge.ui.widget.label.CustomLabel;
 import net.doge.ui.widget.list.CustomList;
 import net.doge.ui.widget.list.ListAction;
 import net.doge.ui.widget.panel.CustomPanel;
+import net.doge.ui.widget.popup.PopupMotion;
 import net.doge.ui.widget.scrollpane.CustomScrollPane;
+import net.doge.util.core.math.MathUtil;
 
 import javax.swing.*;
 import javax.swing.event.ListDataEvent;
@@ -31,6 +32,13 @@ public final class PlaybackQueuePanel extends CustomPanel {
     private final CustomScrollPane scroll = new CustomScrollPane(rows);
     private final CustomLabel count = new CustomLabel();
     private final CustomButton locate = button("action.findTrack", "list.current");
+    private boolean open;
+    private final PopupMotion motion = new PopupMotion(this::repaint, expanded -> {
+        if (!expanded) {
+            setVisible(false);
+            rows.setModel(this.empty);
+        }
+    });
     private final AWTEventListener dismiss = this::dismissOutside;
     private final AbstractButton trigger;
     private final IntSupplier current;
@@ -105,7 +113,7 @@ public final class PlaybackQueuePanel extends CustomPanel {
             }
         });
         trigger.addActionListener(e -> {
-            if (isVisible()) close();
+            if (open) close();
             else open();
         });
         trigger.addHierarchyListener(e -> {
@@ -135,18 +143,20 @@ public final class PlaybackQueuePanel extends CustomPanel {
 
     // 挂载到当前窗口的浮层，保持原页面与歌词时间轴不变。
     private void open() {
-        if (!trigger.isShowing()) return;
+        if (open || !trigger.isShowing()) return;
+        open = true;
         JLayeredPane layer = trigger.getRootPane().getLayeredPane();
         if (getParent() != layer) layer.add(this, JLayeredPane.POPUP_LAYER, 0);
         rows.setModel(model);
         model.addListDataListener(changes);
         setVisible(true);
+        motion.run(true);
         refresh();
         reposition();
         Toolkit.getDefaultToolkit().addAWTEventListener(dismiss,
                 AWTEvent.MOUSE_EVENT_MASK | AWTEvent.KEY_EVENT_MASK | AWTEvent.WINDOW_FOCUS_EVENT_MASK);
         SwingUtilities.invokeLater(() -> {
-            if (!isShowing()) return;
+            if (!open || !isShowing()) return;
             rows.requestFocusInWindow();
             locateCurrent();
         });
@@ -154,12 +164,12 @@ public final class PlaybackQueuePanel extends CustomPanel {
 
     // 关闭时移除全局监听和模型绑定，避免后台队列批量更新时重复布局。
     public void close() {
-        if (!isVisible()) return;
+        if (!open) return;
+        open = false;
         Toolkit.getDefaultToolkit().removeAWTEventListener(dismiss);
         model.removeListDataListener(changes);
         scroll.stopWheelScrolling();
-        setVisible(false);
-        rows.setModel(empty);
+        motion.run(false);
     }
 
     // 在按钮上方就近展开，较小窗口为四边保留安全距离。
@@ -213,6 +223,21 @@ public final class PlaybackQueuePanel extends CustomPanel {
         } else if (event.getID() == WindowEvent.WINDOW_LOST_FOCUS && event.getSource() == SwingUtilities.getWindowAncestor(this)) {
             close();
         }
+    }
+
+    @Override
+    public boolean contains(int x, int y) {
+        return open && super.contains(x, y);
+    }
+
+    @Override
+    protected boolean isPaintingOrigin() {
+        return motion.progress() < 1;
+    }
+
+    @Override
+    public void paint(Graphics g) {
+        motion.paint(g, getWidth(), getHeight(), 0, 1, super::paint);
     }
 
     @Override

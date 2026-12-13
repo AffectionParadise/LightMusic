@@ -1,7 +1,12 @@
 package net.doge.platform;
 
+import com.sun.jna.Library;
+import com.sun.jna.Native;
 import com.sun.jna.Platform;
+import com.sun.jna.Pointer;
 import com.sun.net.httpserver.HttpServer;
+import net.doge.playback.engine.gstreamer.GstDiagnostics;
+import net.doge.playback.engine.gstreamer.GstMediaSession;
 
 import java.io.ByteArrayOutputStream;
 import java.io.OutputStream;
@@ -19,7 +24,37 @@ public final class BundledRuntimeChecks {
         if (gst == null || !Files.isDirectory(gst.resolve("lib/gstreamer-1.0"))
                 || curl == null || !Files.isRegularFile(curl.resolve("libcurl-impersonate.dll")))
             throw new AssertionError("Missing bundled runtime");
-        if (Platform.isWindows() && Platform.isIntel() && Platform.is64Bit()) checkBrowserRequest();
+        if (Platform.isWindows() && Platform.isIntel() && Platform.is64Bit()) {
+            checkBrowserRequest();
+            checkMediaRuntime(gst);
+        }
+    }
+
+    // 用运行库自己的 GIO 查询 TLS 能力，避免只检查 souphttpsrc 存在却无法访问 HTTPS。
+    private static void checkMediaRuntime(Path gst) {
+        if (!Files.isRegularFile(gst.resolve("lib/gio/modules/gioopenssl.dll")))
+            throw new AssertionError("Missing GStreamer TLS module");
+        System.setProperty("lightmusic.gstreamer.home", gst.toString());
+        try {
+            GstDiagnostics.Engine engine = GstDiagnostics.inspectEngine();
+            for (String factory : new String[]{"souphttpsrc", "playbin3", "hlsdemux2", "hlsdemux", "tsdemux",
+                    "aiffparse", "qtdemux", "aacparse", "avdec_aac", "avdec_h264"}) {
+                if (!engine.available.containsKey(factory))
+                    throw new AssertionError("Missing or unloadable GStreamer element " + factory);
+            }
+            Gio gio = Native.load(gst.resolve("bin/gio-2.0-0.dll").toString(), Gio.class);
+            Pointer backend = gio.g_tls_backend_get_default();
+            if (backend == null || !gio.g_tls_backend_supports_tls(backend))
+                throw new AssertionError("Bundled GStreamer cannot open HTTPS streams");
+        } finally {
+            GstMediaSession.shutdownRuntime();
+        }
+    }
+
+    private interface Gio extends Library {
+        Pointer g_tls_backend_get_default();
+
+        boolean g_tls_backend_supports_tls(Pointer backend);
     }
 
     // 校验默认及指定配置、重定向、压缩响应和中文解码。

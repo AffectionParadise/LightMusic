@@ -4,12 +4,15 @@ import com.alibaba.fastjson2.JSONObject;
 import net.doge.config.keys.LyricKeys;
 import net.doge.lyrics.Statement;
 import net.doge.ui.UIPreProcessor;
+import net.doge.ui.theme.ThemeColors;
+import net.doge.ui.theme.ThemeManager;
 import net.doge.ui.typography.Fonts;
 
 import javax.swing.*;
 import java.awt.*;
 import java.awt.image.BufferedImage;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.List;
 
 import static net.doge.ui.lyrics.DesktopLyricOptions.*;
@@ -23,6 +26,7 @@ public final class DesktopLyricChecks {
             placement();
             timing();
             layout();
+            glow();
             scroll();
         });
         System.out.println("Desktop lyric placement, timing, layout and scroll passed");
@@ -72,6 +76,11 @@ public final class DesktopLyricChecks {
         check(LyricProgress.at(song, -1, 2, 0, 10, true).ratio(null, false, 0) == 0, "before start");
         check(LyricProgress.at(song, 1, 7.5, 0, 7, true).ratio(null, true, 0) == 1, "invalid end");
         check(LyricProgress.at(song, 1, 8, 0, 10, true).ratio(null, false, 0) == 1, "simulation disabled");
+        check(DesktopLyricGlow.intensity(large, .5, .3, 100, 54) == 1, "word peak");
+        check(DesktopLyricGlow.intensity(large, 1.3, .8, 100, 54) == 0, "gap between words");
+        check(DesktopLyricGlow.intensity(large, 1.8, .8, 100, 54) == 0, "zero length word");
+        HighlightLyric joined = new HighlightLyric(new Statement(0, "<0,400>你<400,400>好"), Fonts.NORMAL);
+        check(DesktopLyricGlow.intensity(joined, .4, .5, 100, 54) == 1, "continuous syllables");
     }
 
     // 保留缺译行的基线和空白副行，末句无跟唱残影。
@@ -103,15 +112,80 @@ public final class DesktopLyricChecks {
         view.release();
     }
 
-    // 透明背景下只统计文字实际覆盖的像素。
-    private static int pixels(JComponent view, int from) {
+    // 渲染完整透明图层，保留文字边缘与光辉的透明度。
+    private static BufferedImage render(JComponent view) {
         BufferedImage image = new BufferedImage(view.getWidth(), view.getHeight(), BufferedImage.TYPE_INT_ARGB);
         Graphics2D graphics = image.createGraphics();
         view.paint(graphics);
         graphics.dispose();
+        return image;
+    }
+
+    // 透明背景下只统计文字实际覆盖的像素。
+    private static int pixels(JComponent view, int from) {
+        BufferedImage image = render(view);
         int count = 0;
         for (int y = from; y < image.getHeight(); y++)
             for (int x = 0; x < image.getWidth(); x++) if (image.getRGB(x, y) >>> 24 != 0) count++;
+        return count;
+    }
+
+    // 暂停、重新定位和主题切换必须得到同一时间点的确定画面，不能残留上次的光晕。
+    private static void glow() {
+        ThemeColors original = ThemeManager.target();
+        boolean reduced = ThemeManager.reduceMotion, independent = ThemeManager.desktopIndependent;
+        DesktopLyricOptions options = new DesktopLyricOptions();
+        DesktopLyricView view = new DesktopLyricView(options);
+        try {
+            ThemeManager.desktopIndependent = false;
+            ThemeManager.reduceMotion = false;
+            ThemeManager.displayed().setPalette(palette(Color.CYAN));
+            Statement line = new Statement(0, "海海海海海海海海海海海海海海海");
+            view.setSize(1200, view.configure(Collections.singletonList(line), 1200, 54, 1));
+            LyricProgress middle = new LyricProgress(line, null, 3, 6, true);
+            view.update(middle);
+            BufferedImage bright = render(view);
+            check(changes(bright, render(view), 0, 1200) == 0, "pause shimmer");
+            view.update(new LyricProgress(line, null, .8, 6, true));
+            render(view);
+            view.update(middle);
+            check(changes(bright, render(view), 0, 1200) == 0, "seek across tiles");
+            ThemeManager.displayed().setPalette(palette(Color.MAGENTA));
+            view.refreshColors();
+            BufferedImage recolored = render(view);
+            check(changes(bright, recolored, 540, 660) > 100, "theme glow refresh");
+            check(changes(bright, recolored, 0, 530) + changes(bright, recolored, 670, 1200) == 0, "local glow");
+            ThemeManager.reduceMotion = true;
+            BufferedImage flat = render(view);
+            check(changes(recolored, flat, 540, 660) > 100, "reduced motion");
+            ThemeManager.reduceMotion = false;
+            ThemeManager.displayed().setPalette(palette(new Color(0, true)));
+            view.refreshColors();
+            check(changes(flat, render(view), 0, 1200) == 0, "transparent glow");
+            options.background = CONTRAST;
+            view.refreshColors();
+            BufferedImage highContrast = render(view);
+            ThemeManager.displayed().setPalette(palette(Color.CYAN));
+            view.refreshColors();
+            check(changes(highContrast, render(view), 0, 1200) == 0, "contrast mode");
+        } finally {
+            view.release();
+            ThemeManager.displayed().setPalette(original);
+            ThemeManager.reduceMotion = reduced;
+            ThemeManager.desktopIndependent = independent;
+        }
+    }
+
+    // 只改变光辉色，避免由正文变色造成误判。
+    private static ThemeColors palette(Color glow) {
+        return new ThemeColors(Color.BLACK, false, Collections.singletonMap("glow", glow));
+    }
+
+    // 对比指定水平区间内的所有像素。
+    private static int changes(BufferedImage a, BufferedImage b, int from, int to) {
+        int count = 0;
+        for (int y = 0; y < a.getHeight(); y++)
+            for (int x = from; x < to; x++) if (a.getRGB(x, y) != b.getRGB(x, y)) count++;
         return count;
     }
 

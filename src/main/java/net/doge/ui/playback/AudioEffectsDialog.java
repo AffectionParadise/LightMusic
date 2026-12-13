@@ -1,6 +1,5 @@
 package net.doge.ui.playback;
 
-import net.doge.util.core.math.MathUtil;
 import net.doge.infra.image.ScaleUtil;
 import net.doge.playback.PlaybackSpeed;
 import net.doge.playback.audio.AudioEffectSettings;
@@ -23,6 +22,7 @@ import net.doge.ui.widget.border.HDEmptyBorder;
 import net.doge.ui.widget.box.CustomBox;
 import net.doge.ui.widget.button.DialogButton;
 import net.doge.ui.widget.checkbox.CustomCheckBox;
+import net.doge.ui.widget.combobox.ComboPopupTrigger;
 import net.doge.ui.widget.combobox.CustomComboBox;
 import net.doge.ui.widget.combobox.renderer.base.CustomComboBoxRenderer;
 import net.doge.ui.widget.combobox.ui.base.CustomComboBoxUI;
@@ -39,6 +39,7 @@ import net.doge.ui.widget.slider.ui.VerticalSliderUI;
 import net.doge.ui.widget.spinner.CustomSpinner;
 import net.doge.ui.widget.textarea.CustomTextArea;
 import net.doge.ui.widget.toolbar.WrappingToolBar;
+import net.doge.util.core.math.MathUtil;
 
 import javax.swing.*;
 import java.awt.*;
@@ -213,6 +214,7 @@ public final class AudioEffectsDialog extends AbstractTitledDialog<MainFrame> im
     private EffectsPage equalizerPage() {
         EffectsPage page = new EffectsPage();
         EffectCard eq = page.addCard("equalizer.presetGroup");
+        presets.setPopupTrigger(ComboPopupTrigger.CLICK_ONLY);
         presets.setUI(new CustomComboBoxUI(presets, f, 204));
         presets.setRenderer(new CustomComboBoxRenderer(presets) {
             @Override

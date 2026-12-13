@@ -17,6 +17,7 @@ import net.doge.util.media.DurationUtil;
 
 import java.awt.*;
 import java.awt.image.BufferedImage;
+import java.util.Set;
 import java.util.function.BooleanSupplier;
 import java.util.function.IntSupplier;
 import java.util.function.Predicate;
@@ -69,8 +70,8 @@ public class MusicListRenderer extends ListCellView {
     }
 
     @Override
-    public void artworkChanged(CustomList<?> list, Object item) {
-        if (item instanceof MusicResource) covers.invalidate(list, (MusicResource) item);
+    public void artworkChanged(CustomList<?> list, Set<Object> items) {
+        covers.invalidate(list, items);
     }
 
     @Override
@@ -147,6 +148,7 @@ public class MusicListRenderer extends ListCellView {
 
         if (c.cover.width > 0) {
             String icon = net != null && net.hasMv() ? "media.videoTrack" : net != null && net.isProgram() ? "media.podcast" : "media.track";
+            // 蓝色默认封面只用于播放界面，缺图的列表行仍使用半透明类型图标。
             BufferedImage playing = active ? player.getMetaMusicInfo().getAlbumImage() : null;
             BufferedImage image = covers.get(owner, (MusicResource) item, playing == ImageConstants.DEFAULT_IMG ? null : playing);
             artwork(g, c.cover, image, icon, false, 1);

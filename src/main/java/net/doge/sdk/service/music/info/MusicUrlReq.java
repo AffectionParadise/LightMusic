@@ -82,7 +82,7 @@ public class MusicUrlReq {
 
     private String fetchMusicUrl(NetMusicInfo musicInfo, MediaRequest request) {
         String url = fetchMusicUrl(musicInfo, request.quality);
-        if (StringUtil.isEmpty(url) && request.quality != request.fallback)
+        if (StringUtil.isEmpty(url) && request.quality != request.fallback && musicInfo.getSource() != NetResourceSource.ME)
             url = fetchMusicUrl(musicInfo, request.fallback);
         return url;
     }
@@ -103,9 +103,9 @@ public class MusicUrlReq {
             case NetResourceSource.QI:
                 return QiMusicUrlReq.getInstance().fetchMusicUrl(musicInfo);
             case NetResourceSource.HF:
-                return HfMusicUrlReq.getInstance().fetchMusicUrl(musicInfo);
+                return HfMusicUrlReq.getInstance().fetchMusicUrl(musicInfo, quality);
             case NetResourceSource.GG:
-                return GgMusicUrlReq.getInstance().fetchMusicUrl(musicInfo);
+                return GgMusicUrlReq.getInstance().fetchMusicUrl(musicInfo, quality);
             case NetResourceSource.FS:
                 return FsMusicUrlReq.getInstance().fetchMusicUrl(musicInfo, quality);
             case NetResourceSource.XM:

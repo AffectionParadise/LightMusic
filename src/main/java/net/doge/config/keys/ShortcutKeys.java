@@ -9,4 +9,10 @@ public final class ShortcutKeys {
     public static final String BACKWARD_KEYS = "backwardKeys";
     public static final String FORWARD_KEYS = "forwardKeys";
     public static final String VIDEO_FULL_SCREEN_KEYS = "videoFullScreenKeys";
+    public static final String VOLUME_DOWN_KEYS = "volumeDownKeys";
+    public static final String VOLUME_UP_KEYS = "volumeUpKeys";
+    public static final String MUTE_KEYS = "muteKeys";
+    public static final String DESKTOP_LYRICS_KEYS = "desktopLyricsKeys";
+    public static final String MINI_PLAYER_KEYS = "miniPlayerKeys";
+    public static final String MAIN_WINDOW_KEYS = "mainWindowKeys";
 }

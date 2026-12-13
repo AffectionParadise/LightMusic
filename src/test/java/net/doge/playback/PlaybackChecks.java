@@ -1,13 +1,24 @@
 package net.doge.playback;
 
+import net.doge.catalog.model.ArtworkUpdates;
+import net.doge.catalog.model.NetMusicInfo;
+import net.doge.library.model.AudioFile;
 import net.doge.lyrics.LyricTimeline;
 import net.doge.lyrics.Statement;
+import net.doge.playback.engine.AudioOutputSettings;
 import net.doge.playback.engine.PlaybackClock;
+import net.doge.playback.engine.gstreamer.GstMediaSession;
 import net.doge.playback.queue.PlayMode;
 import net.doge.playback.queue.QueueOrder;
 
+import java.awt.image.BufferedImage;
+import java.lang.reflect.Proxy;
+import java.util.ArrayDeque;
 import java.util.Arrays;
 import java.util.List;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.FutureTask;
+import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicLong;
 
 import static net.doge.playback.PlaybackController.Command.*;
@@ -50,7 +61,91 @@ public final class PlaybackChecks {
         }
     }
 
-    public static void main(String[] args) {
+    // 模拟无图、迟到的封面和切歌交错，确保旧请求不会写入下一首。
+    private static void artwork() {
+        BufferedImage fallback = new BufferedImage(1, 1, BufferedImage.TYPE_INT_RGB);
+        PlaybackEnvironment env = (PlaybackEnvironment) Proxy.newProxyInstance(PlaybackChecks.class.getClassLoader(),
+                new Class<?>[]{PlaybackEnvironment.class}, (proxy, method, args) ->
+                        "defaultArtwork".equals(method.getName()) ? fallback : null);
+        ArrayDeque<Runnable> tasks = new ArrayDeque<>();
+        MusicPlayer player = new MusicPlayer(env, null, tasks::add);
+        class Track extends NetMusicInfo {
+            BufferedImage image;
+
+            public boolean hasAlbumImage() {
+                return image != null;
+            }
+
+            public BufferedImage getAlbumImage() {
+                return image;
+            }
+        }
+        Track first = new Track(), next = new Track();
+        player.load((AudioFile) null, first);
+        tasks.remove().run();
+        check(player.getMetaMusicInfo().getAlbumImage() == fallback, "missing network artwork");
+        first.image = new BufferedImage(2, 2, BufferedImage.TYPE_INT_RGB);
+        ArtworkUpdates.publish(first);
+        tasks.remove().run();
+        check(player.getMetaMusicInfo().getAlbumImage() == first.image, "late network artwork");
+        player.load((AudioFile) null, first);
+        player.load((AudioFile) null, next);
+        tasks.removeLast().run();
+        tasks.remove().run();
+        check(player.getMetaMusicInfo().getAlbumImage() == fallback, "stale network artwork");
+        player.unload(false);
+        ArtworkUpdates.publish(next);
+        check(tasks.isEmpty(), "unsubscribed artwork");
+    }
+
+    // 模拟设备枚举缓慢，确认暂停与卸载无需等待管线创建。
+    private static void slowDevice() throws Exception {
+        CountDownLatch started = new CountDownLatch(1);
+        CountDownLatch release = new CountDownLatch(1);
+        PlaybackEnvironment env = (PlaybackEnvironment) Proxy.newProxyInstance(PlaybackChecks.class.getClassLoader(),
+                new Class<?>[]{PlaybackEnvironment.class}, (proxy, method, args) -> null);
+        MusicPlayer player = new MusicPlayer(env, null, task -> {
+        }) {
+            @Override
+            public GstMediaSession createSession(AudioFile file, NetMusicInfo info, AudioOutputSettings output,
+                                                 boolean adaptive, boolean skipCache) {
+                started.countDown();
+                try {
+                    check(release.await(5, TimeUnit.SECONDS), "device timeout");
+                } catch (InterruptedException interrupted) {
+                    throw new AssertionError(interrupted);
+                }
+                throw new IllegalStateException("simulated device error");
+            }
+        };
+        player.load((AudioFile) null, new NetMusicInfo());
+        FutureTask<Boolean> load = new FutureTask<>(() -> {
+            try {
+                player.initSession();
+                return false;
+            } catch (IllegalStateException expected) {
+                return "simulated device error".equals(expected.getMessage());
+            }
+        });
+        new Thread(load).start();
+        try {
+            check(started.await(2, TimeUnit.SECONDS), "device initialization");
+            FutureTask<Void> controls = new FutureTask<>(() -> {
+                player.pause();
+                player.unload(false);
+                return null;
+            });
+            new Thread(controls).start();
+            controls.get(1, TimeUnit.SECONDS);
+        } finally {
+            release.countDown();
+        }
+        check(load.get(2, TimeUnit.SECONDS) && player.isEmpty(), "late device failure");
+    }
+
+    public static void main(String[] args) throws Exception {
+        artwork();
+        slowDevice();
         AtomicLong now = new AtomicLong();
         PlaybackController controller = new PlaybackController(now::get);
         Clock clock = new Clock();

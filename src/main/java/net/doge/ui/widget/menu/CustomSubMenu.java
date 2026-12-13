@@ -14,9 +14,10 @@ import net.doge.ui.widget.menu.ui.CustomPopupMenuUI;
 import javax.swing.*;
 import javax.swing.plaf.basic.BasicMenuUI;
 import java.awt.*;
+import java.awt.event.MouseEvent;
 
 // 保留 Swing 菜单的悬停计时、键盘导航和父子选择路径，统一外观。
-public final class CustomSubMenu extends JMenu implements ExtendedOpacitySupported {
+public class CustomSubMenu extends JMenu implements ExtendedOpacitySupported {
     private final OpacityTransition hover = new OpacityTransition(this);
     private float extendedOpacity = 1f;
 
@@ -27,7 +28,9 @@ public final class CustomSubMenu extends JMenu implements ExtendedOpacitySupport
         setFont(Fonts.NORMAL);
         setForeground(ThemeManager.target().text);
         setIconTextGap(ScaleUtil.scale(10));
-        addChangeListener(e -> hover.transitionTo(isEnabled() && isSelected()));
+        addChangeListener(e -> {
+            if (!CustomPopupMenuUI.animated(this)) hover.transitionTo(isEnabled() && isSelected());
+        });
     }
 
     // 原生菜单创建并维护自己的 JPopupMenu，子层沿用项目的轻量弹窗和透明边缘。
@@ -42,7 +45,8 @@ public final class CustomSubMenu extends JMenu implements ExtendedOpacitySupport
 
             @Override
             protected void paintBackground(Graphics g, JMenuItem item, Color color) {
-                CustomMenuItem.paintHighlight(g, item, extendedOpacity * hover.getProgress());
+                if (!CustomPopupMenuUI.animated(item))
+                    CustomMenuItem.paintHighlight(g, item, extendedOpacity * hover.getProgress());
             }
 
             @Override
@@ -65,12 +69,27 @@ public final class CustomSubMenu extends JMenu implements ExtendedOpacitySupport
         CustomPopupMenu.style(popup, true);
     }
 
+    @Override
+    public Dimension getPreferredSize() {
+        return CustomMenuItem.rowSize(super.getPreferredSize());
+    }
+
+    @Override
+    protected void processMouseEvent(MouseEvent event) {
+        if (MenuCoordinator.defer(this, event)) return;
+        if (event.getID() == MouseEvent.MOUSE_ENTERED) {
+            MenuElement[] path = MenuSelectionManager.defaultManager().getSelectedPath();
+            setDelay(path.length > 2 && path[path.length - 1] instanceof JPopupMenu ? 90 : 160);
+        }
+        super.processMouseEvent(event);
+    }
+
     // 将子菜单首行对齐父项，屏幕边缘允许向左展开。
     @Override
     protected Point getPopupMenuOrigin() {
         Point origin = getLocationOnScreen();
         JPopupMenu popup = getPopupMenu();
-        Point point = PopupPlacement.submenu(new Rectangle(origin, getSize()), popup.getPreferredSize(),
+        Point point = PopupPlacement.submenu(new Rectangle(origin, getSize()), CustomPopupMenuUI.sizeAt(popup, origin),
                 PopupPlacement.screenArea(this, origin), popup.getInsets());
         point.translate(-origin.x, -origin.y);
         return point;

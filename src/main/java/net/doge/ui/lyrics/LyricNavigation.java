@@ -9,7 +9,9 @@ import net.doge.util.media.DurationUtil;
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
 import java.awt.event.*;
-import java.util.function.*;
+import java.util.function.BooleanSupplier;
+import java.util.function.Consumer;
+import java.util.function.DoubleSupplier;
 
 import static net.doge.infra.image.ScaleUtil.scale;
 
@@ -137,12 +139,19 @@ public final class LyricNavigation {
         pane.setVBarValue(pane.getVBarValue() + direction * pane.getViewport().getHeight() * 4 / 5);
     }
 
+    public void setFollowDelay(int seconds) {
+        if (idle.getInitialDelay() == seconds * 1000) return;
+        idle.stop();
+        idle.setInitialDelay(seconds * 1000);
+        if (browsing && seconds > 0) idle.restart();
+    }
+
     private void browse() {
         if (!browsing) list.snapToTargets();
         browsing = true;
         pane.setVBarActive(true);
         list.showFollow(timed.getAsBoolean());
-        idle.restart();
+        if (idle.getInitialDelay() > 0) idle.restart();
     }
 
     // 切歌、拖动定位和隐藏时一并撤销待执行的旧动画。

@@ -1,12 +1,15 @@
 package net.doge.sdk.service.mv.tag.impl;
 
+import com.alibaba.fastjson2.JSONArray;
+import com.alibaba.fastjson2.JSONObject;
 import net.doge.catalog.tag.TagModule;
 import net.doge.catalog.tag.TagTable;
 import net.doge.infra.http.HttpRequest;
-import org.jsoup.Jsoup;
-import org.jsoup.nodes.Document;
-import org.jsoup.nodes.Element;
-import org.jsoup.select.Elements;
+import net.doge.util.core.json.JsonUtil;
+import net.doge.util.core.text.StringUtil;
+
+import java.util.HashMap;
+import java.util.Map;
 
 public class LzMvTagReq {
     private static final class Holder {
@@ -21,27 +24,26 @@ public class LzMvTagReq {
     }
 
     // 视频标签 API (李志)
-    private final String VIDEO_TAG_LZ_API = "https://www.lizhinb.com/ssp/";
+    private final String VIDEO_TAG_LZ_API = "https://www.lizhinb.com/api/v1/videos";
 
     /**
      * 视频标签
-     *
-     * @return
      */
     public void initVideoTag(TagTable.Builder entries) {
+        Map<String, Object> params = new HashMap<>();
+        params.put("page", 1);
         String mvTagBody = HttpRequest.get(VIDEO_TAG_LZ_API)
-                .executeAsStr();
-        Document doc = Jsoup.parse(mvTagBody);
-        Elements tags = doc.select(".nbvp-wall-filter-btn");
+                .queryParams(params)
+                .executeAsStrIfSuccessful();
+        if (mvTagBody == null || !JsonUtil.isValidObject(mvTagBody)) return;
+        JSONObject mvTagJson = JSONObject.parseObject(mvTagBody);
+        JSONArray tags = mvTagJson.getJSONArray("categories");
+        if (JsonUtil.isEmpty(tags)) return;
         for (int i = 0, len = tags.size(); i < len; i++) {
-            Element tag = tags.get(i);
+            String name = tags.getString(i);
+            if (StringUtil.isEmpty(name) || "全部".equals(name)) continue;
 
-            String id = tag.attr("data-filter");
-            String name = tag.text();
-
-            if ("全部".equals(name)) continue;
-
-            entries.put(name, TagModule.VIDEO_LZ, id);
+            entries.put(name, TagModule.VIDEO_LZ, name);
         }
     }
 }

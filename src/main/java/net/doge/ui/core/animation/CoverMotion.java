@@ -106,18 +106,28 @@ public final class CoverMotion extends CustomPanel {
         return false;
     }
 
+    // 用同一比例生成静态封面，位移动画结束后圆角不随位图切换。
+    public static int cornerArc(int edge) {
+        return Math.max(2, (int) Math.round(edge * .16));
+    }
+
     @Override
     public void paintComponent(Graphics graphics) {
-        int w = getWidth(), h = getHeight();
+        paintArtwork(graphics, image, new Rectangle(0, 0, getWidth(), getHeight()), round);
+    }
+
+    // 新封面尚在生成阴影时沿用动画的取样范围和圆角。
+    public static void paintArtwork(Graphics graphics, BufferedImage image, Rectangle area, boolean round) {
+        int w = area.width, h = area.height;
         if (w <= 0 || h <= 0) return;
-        Graphics2D g = (Graphics2D) graphics.create();
+        Graphics2D g = (Graphics2D) graphics.create(area.x, area.y, w, h);
         try {
             g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
             g.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BILINEAR);
             double scale = Math.max((double) w / image.getWidth(), (double) h / image.getHeight());
             double iw = image.getWidth() * scale, ih = image.getHeight() * scale;
             g.setPaint(new TexturePaint(image, new Rectangle2D.Double((w - iw) / 2, (h - ih) / 2, iw, ih)));
-            int arc = round ? Math.max(w, h) : Math.max(2, (int) Math.round(Math.min(w, h) * .16));
+            int arc = round ? Math.max(w, h) : cornerArc(Math.min(w, h));
             g.fillRoundRect(0, 0, w, h, arc, arc);
         } finally {
             g.dispose();

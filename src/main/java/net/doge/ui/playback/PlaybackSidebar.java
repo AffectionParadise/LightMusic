@@ -1,7 +1,7 @@
 package net.doge.ui.playback;
 
-import net.doge.util.core.math.MathUtil;
 import net.doge.ui.widget.panel.CustomPanel;
+import net.doge.util.core.math.MathUtil;
 
 import javax.swing.*;
 import java.awt.*;
@@ -17,23 +17,11 @@ public final class PlaybackSidebar extends CustomPanel {
     private final IntSupplier controlsHeight;
     private final Rectangle reading = new Rectangle();
     private boolean stacked;
-    private int measuredWidth, measuredAvailable, measuredEdge;
 
-    // 动画结束后重用最终尺寸，避免短窗口每次布局时反复切换两套歌名字号。
-    private int measureCover(int limit, int available, int reserved, int action) {
-        if (measuredWidth == limit && measuredAvailable == available
-                && metadata.measuredFor(Math.max(0, cover.contentWidth(measuredEdge) - reserved))) return measuredEdge;
-        int edge = limit;
-        for (int i = 0; i < 3; i++) {
-            int line = metadata.heightFor(Math.max(0, cover.contentWidth(edge) - reserved));
-            int next = Math.max(0, Math.min(edge, available - Math.max(action, line)));
-            if (next == edge) break;
-            edge = next;
-        }
-        measuredWidth = limit;
-        measuredAvailable = available;
-        measuredEdge = edge;
-        return edge;
+    // 短窗口按两行标题和一行副标题预留空间，状态文本和曲名变化时操作按钮保持水平位置。
+    private int measureCover(int limit, int available, int action) {
+        int line = Math.max(action, metadata.reservedHeight());
+        return Math.max(0, Math.min(limit, available - line));
     }
 
     public PlaybackSidebar(AlbumCoverLabel cover, PlaybackMetadata metadata, JComponent status,
@@ -90,8 +78,9 @@ public final class PlaybackSidebar extends CustomPanel {
         int edge = stacked ? thumb : width;
         // 短窗口的封面受高度约束。按收窄后的文字再测量，兼顾长歌名折行。
         if (!stacked) {
-            int available = Math.max(0, height - 2 * margin - controls - bars - statusHeight - gap);
-            edge = measureCover(width, available, reserved, action);
+            int statusSpace = Math.max(statusHeight, status.getFontMetrics(status.getFont()).getHeight() + gap);
+            int available = Math.max(0, height - 2 * margin - controls - bars - statusSpace - gap);
+            edge = measureCover(width, available, action);
             width = cover.contentWidth(edge);
         }
         int x = (getWidth() - width) / 2;

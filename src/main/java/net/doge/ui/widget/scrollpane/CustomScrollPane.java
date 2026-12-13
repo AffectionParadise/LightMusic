@@ -1,12 +1,12 @@
 package net.doge.ui.widget.scrollpane;
 
 import lombok.Getter;
+import net.doge.infra.image.ScaleUtil;
+import net.doge.ui.core.SwingUtil;
 import net.doge.ui.widget.base.ExtendedOpacitySupported;
 import net.doge.ui.widget.scrollpane.scrollbar.CustomScrollBar;
 import net.doge.ui.widget.scrollpane.scrollbar.ui.CustomScrollBarUI;
 import net.doge.ui.widget.scrollpane.viewport.CustomViewport;
-import net.doge.infra.image.ScaleUtil;
-import net.doge.ui.core.SwingUtil;
 
 import javax.swing.*;
 import java.awt.*;
@@ -16,6 +16,10 @@ public class CustomScrollPane extends JScrollPane implements ExtendedOpacitySupp
     private final int thickness = ScaleUtil.scale(10);
     @Getter
     private float extendedOpacity = 1f;
+
+    public static void setWheelStep(int pixels) {
+        ScrollMotion.wheelStep = ScaleUtil.scale(pixels);
+    }
 
     private final ScrollMotion vertical = new ScrollMotion(verticalScrollBar);
     private final ScrollMotion horizontal = new ScrollMotion(horizontalScrollBar);

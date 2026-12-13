@@ -2,6 +2,8 @@ package net.doge.config.keys;
 
 public final class LyricKeys {
     public static final String LYRIC_LIST_STYLE = "lyricListStyle";
+    public static final String STYLE_FAVORITES = "lyricStyleFavorites";
+    public static final String RECENT_STYLES = "recentLyricStyles";
     public static final String LYRIC_ALIGNMENT = "lyricAlignment";
     // 是否使用逐字时间轴
     public static final String VERBATIM_TIMELINE = "verbatimTimeline";

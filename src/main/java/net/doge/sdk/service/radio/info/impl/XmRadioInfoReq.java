@@ -7,6 +7,7 @@ import net.doge.catalog.model.NetRadioInfo;
 import net.doge.catalog.query.CommonResult;
 import net.doge.catalog.source.NetResourceSource;
 import net.doge.infra.http.HttpRequest;
+import net.doge.playback.InvalidResourceException;
 import net.doge.sdk.common.concurrent.SdkTasks;
 import net.doge.sdk.util.SdkUtil;
 import net.doge.sdk.util.TrackCover;
@@ -34,7 +35,7 @@ public class XmRadioInfoReq {
     // 简短电台信息 API (喜马拉雅)
     private final String BRIEF_RADIO_DETAIL_XM_API = "https://www.ximalaya.com/tdk-web/seo/search/albumInfo";
     // 电台节目 API (喜马拉雅)
-    private final String RADIO_PROGRAM_XM_API = "http://www.ximalaya.com/revision/album/v1/getTracksList";
+    private final String RADIO_PROGRAM_XM_API = "https://www.ximalaya.com/revision/album/v1/getTracksList";
 
     /**
      * 根据电台 id 获取电台
@@ -47,6 +48,7 @@ public class XmRadioInfoReq {
                 .executeAsStr();
         JSONObject radioInfoJson = JSONObject.parseObject(radioInfoBody);
         JSONObject data = radioInfoJson.getJSONObject("data");
+        if (data == null || data.getJSONObject("albumPageMainInfo") == null) return new CommonResult<>(res, 0);
         JSONObject radioJson = data.getJSONObject("albumPageMainInfo");
 
         String radioId = data.getString("albumId");
@@ -91,13 +93,15 @@ public class XmRadioInfoReq {
                 JSONObject radioInfoJson = JSONObject.parseObject(radioInfoBody);
                 JSONObject radioJson = radioInfoJson.getJSONObject("data");
 
-                radioInfo.setTrackCount(radioJson.getIntValue("trackCount"));
+                if (radioJson != null) radioInfo.setTrackCount(radioJson.getIntValue("trackCount"));
             });
         }
         String radioInfoBody = buildRadioDetailRequest(id)
                 .executeAsStr();
         JSONObject radioInfoJson = JSONObject.parseObject(radioInfoBody);
-        JSONObject radioJson = radioInfoJson.getJSONObject("data").getJSONObject("albumPageMainInfo");
+        JSONObject data = radioInfoJson.getJSONObject("data");
+        if (data == null || data.getJSONObject("albumPageMainInfo") == null) return;
+        JSONObject radioJson = data.getJSONObject("albumPageMainInfo");
 
         String coverImgUrl = "https:" + radioJson.getString("cover");
         String tag = SdkUtil.parseTag(radioJson);
@@ -127,6 +131,9 @@ public class XmRadioInfoReq {
                 .executeAsStr();
         JSONObject radioInfoJson = JSONObject.parseObject(radioInfoBody);
         JSONObject data = radioInfoJson.getJSONObject("data");
+        if (radioInfoJson.getIntValue("ret") == 407)
+            throw new InvalidResourceException("喜马拉雅节目列表要求访问验证", InvalidResourceException.Reason.SOURCE_VERIFICATION);
+        if (data == null || data.getJSONArray("tracks") == null) return new CommonResult<>(res, 0);
         total = data.getIntValue("trackTotalCount");
         JSONArray songArray = data.getJSONArray("tracks");
         for (int i = 0, len = songArray.size(); i < len; i++) {

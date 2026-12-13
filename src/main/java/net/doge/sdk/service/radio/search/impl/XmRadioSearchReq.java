@@ -52,7 +52,9 @@ public class XmRadioSearchReq {
                 .queryParams(params)
                 .executeAsStr();
         JSONObject radioInfoJson = JSONObject.parseObject(radioInfoBody);
-        JSONObject data = radioInfoJson.getJSONObject("data").getJSONObject("album");
+        JSONObject result = radioInfoJson.getJSONObject("data");
+        JSONObject data = result == null ? null : result.getJSONObject("album");
+        if (data == null || data.getJSONArray("docs") == null) return new CommonResult<>(r, 0);
         t = data.getIntValue("total");
         JSONArray radioArray = data.getJSONArray("docs");
         for (int i = 0, len = radioArray.size(); i < len; i++) {

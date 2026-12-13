@@ -32,8 +32,11 @@ public class XmMusicUrlReq {
         params.put("ptype", 1);
         String playUrlBody = HttpRequest.get(SONG_URL_XM_API)
                 .queryParams(params)
-                .executeAsStr();
+                .executeAsStrIfSuccessful();
+        if (playUrlBody == null || !playUrlBody.trim().startsWith("{")) return "";
         JSONObject urlJson = JSONObject.parseObject(playUrlBody);
-        return urlJson.getJSONObject("data").getString("src");
+        JSONObject data = urlJson.getJSONObject("data");
+        String url = data == null ? null : data.getString("src");
+        return url == null ? "" : url;
     }
 }

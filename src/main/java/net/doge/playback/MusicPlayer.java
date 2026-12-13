@@ -1,6 +1,7 @@
 package net.doge.playback;
 
 import lombok.Getter;
+import net.doge.catalog.model.ArtworkUpdates;
 import net.doge.catalog.model.NetMusicInfo;
 import net.doge.catalog.model.base.MusicResource;
 import net.doge.catalog.source.NetResourceSource;
@@ -20,6 +21,8 @@ import net.doge.util.media.DurationUtil;
 
 import java.awt.image.BufferedImage;
 import java.util.concurrent.Executor;
+import java.util.function.BooleanSupplier;
+import java.util.function.Consumer;
 
 /**
  * @author Doge
@@ -41,6 +44,8 @@ public class MusicPlayer {
     private volatile PlayerStatus status;
     // 当前播放会话
     private volatile GstMediaSession session;
+    @Getter(lombok.AccessLevel.NONE)
+    private long sessionRevision;
 
     // 播放会话错误计数
     private int sessionErrorCount, networkErrorCount;
@@ -48,6 +53,8 @@ public class MusicPlayer {
 
     private final SourceResolver sources;
     private final Executor requests;
+    @Getter(lombok.AccessLevel.NONE)
+    private Consumer<Object> pendingArtwork;
 
     public MusicPlayer(PlaybackEnvironment environment, SourceResolver sources, Executor requests) {
         this.requests = requests;
@@ -82,6 +89,7 @@ public class MusicPlayer {
 
     // 清除上一次的播放数据
     private void clearMetadata() {
+        stopWaitingForArtwork();
         metaMusicInfo.setFormat(null);
         metaMusicInfo.setName(null);
         metaMusicInfo.setArtist(null);
@@ -97,6 +105,7 @@ public class MusicPlayer {
 
     // 清除频谱数据
     public synchronized GstMediaSession unload(boolean fade) {
+        sessionRevision++;
         GstMediaSession outgoing = session;
         session = null;
         if (outgoing != null && (!fade || !outgoing.isPlaying())) {
@@ -194,21 +203,12 @@ public class MusicPlayer {
             metaMusicInfo.setArtist(StringUtil.isEmpty(artist) ? unknown : artist);
             // 专辑名称
             metaMusicInfo.setAlbumName(StringUtil.isEmpty(albumName) ? unknown : albumName);
-            // 专辑图片
-            requests.execute(() -> {
-                if (!musicInfo.hasAlbumImage()) {
-                    musicInfo.setInvokeLater(() -> {
-                        BufferedImage albumImage = musicInfo.getAlbumImage();
-                        // 处理切换歌曲时封面图片混淆的情况
-                        if (!musicInfo.equals(this.musicInfo)) return;
-                        metaMusicInfo.setAlbumImage(albumImage != null ? albumImage : environment.defaultArtwork());
-                        environment.showAlbumImage();
-                    });
-                } else {
-                    metaMusicInfo.setAlbumImage(musicInfo.getAlbumImage());
-                    environment.showAlbumImage();
-                }
-            });
+            // 同时覆盖没有图片请求、请求已完成及稍后才写入缓存的情况。
+            pendingArtwork = item -> {
+                if (item == musicInfo) requests.execute(() -> readNetworkArtwork(musicInfo));
+            };
+            ArtworkUpdates.subscribe(pendingArtwork);
+            requests.execute(() -> readNetworkArtwork(musicInfo));
         }
         // 本地文件的元信息
         else {
@@ -224,12 +224,32 @@ public class MusicPlayer {
             // 获取 MP3 专辑图片
             requests.execute(() -> {
                 BufferedImage albumImage = MediaUtil.getAlbumImage(source);
-                // 处理切换歌曲时封面图片混淆的情况
-                if (!source.equals(audioFile)) return;
-                metaMusicInfo.setAlbumImage(albumImage != null ? albumImage : environment.defaultArtwork());
+                synchronized (this) {
+                    if (source != audioFile || this.musicInfo != null) return;
+                    metaMusicInfo.setAlbumImage(albumImage != null ? albumImage : environment.defaultArtwork());
+                }
                 environment.showAlbumImage();
             });
         }
+    }
+
+    // 缺图立即使用默认封面，后台写入的真图仍可替换它，不占用下载器的一次性回调。
+    private void readNetworkArtwork(NetMusicInfo track) {
+        BufferedImage image = track.hasAlbumImage() ? track.getAlbumImage() : null;
+        synchronized (this) {
+            if (track != musicInfo || pendingArtwork == null) return;
+            if (image != null) stopWaitingForArtwork();
+            else if (metaMusicInfo.getAlbumImage() != null) return;
+            metaMusicInfo.setAlbumImage(image != null ? image : environment.defaultArtwork());
+        }
+        environment.showAlbumImage();
+    }
+
+    // 切歌、卸载或成功读取封面后移除本次订阅。
+    private void stopWaitingForArtwork() {
+        if (pendingArtwork == null) return;
+        ArtworkUpdates.unsubscribe(pendingArtwork);
+        pendingArtwork = null;
     }
 
     // 错误计数
@@ -254,17 +274,39 @@ public class MusicPlayer {
 
     // 切歌时先解除当前引用，再异步释放旧管线
     public synchronized void disposeSession() {
+        sessionRevision++;
         GstMediaSession current = session;
         session = null;
         if (current != null) current.close();
     }
 
     // 为当前曲目构建 GStreamer 管线并提前准备解码
-    public synchronized void initSession() {
-        GstMediaSession session = createSession(audioFile, musicInfo, environment.getMusicOutputSettings(), false, false);
-        this.session = session;
-        environment.initPlayer();
-        session.prepare();
+    public void initSession() {
+        initSession(() -> true);
+    }
+
+    // 缓存、网络和原生设备初始化可能耗时。只在读取曲目和接管管线时持有播放控制锁。
+    public boolean initSession(BooleanSupplier current) {
+        AudioFile file;
+        NetMusicInfo info;
+        long revision;
+        synchronized (this) {
+            if (session != null || !loadedMusicResource() || !current.getAsBoolean()) return false;
+            file = audioFile;
+            info = musicInfo;
+            revision = ++sessionRevision;
+        }
+        GstMediaSession candidate = createSession(file, info, environment.getMusicOutputSettings(), false, false);
+        synchronized (this) {
+            if (revision != sessionRevision || session != null || !current.getAsBoolean()) {
+                candidate.close();
+                return false;
+            }
+            session = candidate;
+            environment.initPlayer();
+            candidate.prepare();
+            return true;
+        }
     }
 
     // 允许下一首在独立会话中预滚，当前曲目的状态与歌词仍由主会话维护

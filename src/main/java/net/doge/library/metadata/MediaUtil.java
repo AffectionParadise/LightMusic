@@ -2,6 +2,7 @@ package net.doge.library.metadata;
 
 import net.doge.catalog.model.MediaInfo;
 import net.doge.catalog.model.NetMusicInfo;
+import net.doge.infra.image.ImageConstants;
 import net.doge.infra.image.ImageFiles;
 import net.doge.infra.io.FileUtil;
 import net.doge.infra.log.LogUtil;
@@ -64,22 +65,22 @@ public class MediaUtil {
      * @param musicInfo
      */
     public static void writeAudioFileInfo(String sourcePath, NetMusicInfo musicInfo) {
-        if (!musicInfo.hasAlbumImage()) musicInfo.setInvokeLater(() -> doWrite(sourcePath, musicInfo));
-        else doWrite(sourcePath, musicInfo);
+        musicInfo.afterCoverLoad(() -> doWrite(sourcePath, musicInfo));
     }
 
     private static void doWrite(String sourcePath, NetMusicInfo musicInfo) {
         String name = musicInfo.getName();
         String artist = musicInfo.getArtist();
         String albumName = musicInfo.getAlbumName();
-        BufferedImage albumImg = musicInfo.getAlbumImage();
+        BufferedImage albumImg = musicInfo.hasAlbumImage() ? musicInfo.getAlbumImage() : null;
 
         File source = new File(sourcePath);
         try {
             org.jaudiotagger.audio.AudioFile af = AudioFileIO.read(source);
             Tag tag = af.getTagAndConvertOrCreateAndSetDefault();
 
-            setAlbumImageToTag(albumImg, tag);
+            // 下载补全信息时，缺图不覆盖音源文件已有的内嵌封面。
+            if (albumImg != null) setAlbumImageToTag(albumImg, tag);
             setFieldToTag(tag, FieldKey.TITLE, name);
             setFieldToTag(tag, FieldKey.ARTIST, artist);
             setFieldToTag(tag, FieldKey.ALBUM, albumName);
@@ -149,6 +150,7 @@ public class MediaUtil {
 
     // 为 Tag 写入封面图片
     private static void setAlbumImageToTag(BufferedImage albumImg, Tag tag) throws FieldDataInvalidException {
+        if (albumImg == ImageConstants.DEFAULT_IMG) return;
         // 设置封面之前必须先清除原有的字段！
         tag.deleteArtworkField();
         if (albumImg == null) return;

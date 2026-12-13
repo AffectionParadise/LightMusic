@@ -16,6 +16,7 @@ import net.doge.ui.widget.checkbox.CustomCheckBox;
 import net.doge.ui.widget.label.CustomLabel;
 import net.doge.ui.widget.menu.CustomSeparator;
 import net.doge.ui.widget.panel.CustomPanel;
+import net.doge.ui.widget.popup.PopupMotion;
 import net.doge.ui.widget.slider.CustomSlider;
 import net.doge.ui.widget.slider.ui.TrackSliderUI;
 
@@ -38,7 +39,11 @@ final class TrayMenu extends CustomPanel {
     private final CustomCheckBox lyrics = new CustomCheckBox();
     private final CustomButton open = new CustomButton(), quit = new CustomButton();
     private JDialog popup;
-    private boolean transparent;
+    private boolean transparent, closing;
+    private int direction;
+    private final PopupMotion motion = new PopupMotion(this::repaint, open -> {
+        if (!open && popup != null) popup.setVisible(false);
+    });
 
     TrayMenu(MainFrame frame, Runnable restore, Runnable exit) {
         this.frame = frame;
@@ -123,6 +128,24 @@ final class TrayMenu extends CustomPanel {
         button.setIconTextGap(scale(12));
         button.setFocusable(true);
         button.addActionListener(e -> runAndHide(action));
+        button.setParentHighlight(true);
+        button.addMouseListener(new MouseAdapter() {
+            @Override
+            public void mouseEntered(MouseEvent e) {
+                if (button.isEnabled()) motion.highlight(button.getBounds(), true);
+            }
+
+            @Override
+            public void mouseExited(MouseEvent e) {
+                SwingUtilities.invokeLater(() -> {
+                    if (!isShowing() || closing) return;
+                    Point p = getMousePosition();
+                    Component child = p == null ? null : getComponentAt(p);
+                    if (child != open && child != quit && child != desktopLock && child != desktopRestore)
+                        motion.highlight(null, false);
+                });
+            }
+        });
         row(button, 36);
     }
 
@@ -177,7 +200,7 @@ final class TrayMenu extends CustomPanel {
         open.setForeground(colors.text);
         open.setThemedIcon(ThemeIcon.load("window.open", 18));
         open.setText(I18n.getText("app.menu.openMainFrame"));
-        quit.setForeground(colors.secondary);
+        quit.setForeground(colors.error);
         quit.setThemedIcon(ThemeIcon.load("window.exit", 18));
         quit.setText(I18n.getText("app.menu.exit"));
     }
@@ -205,17 +228,39 @@ final class TrayMenu extends CustomPanel {
         popup.pack();
         Rectangle area = PopupPlacement.screenArea(null, point);
         popup.setLocation(PopupPlacement.atPoint(point, popup.getSize(), area, point.y > area.getCenterY()));
+        direction = popup.getY() < point.y ? 1 : -1;
+        closing = false;
+        motion.highlight(null, false);
+        motion.run(true);
         popup.setVisible(true);
         popup.toFront();
         playback.requestFocusInWindow();
     }
 
     void hideMenu() {
-        if (popup != null) popup.setVisible(false);
+        if (popup == null || !popup.isVisible() || closing) return;
+        closing = true;
+        motion.run(false);
     }
 
     void dispose() {
+        motion.reset();
         if (popup != null) popup.dispose();
+    }
+
+    @Override
+    public boolean contains(int x, int y) {
+        return !closing && super.contains(x, y);
+    }
+
+    @Override
+    protected boolean isPaintingOrigin() {
+        return motion.progress() < 1;
+    }
+
+    @Override
+    public void paint(Graphics g) {
+        motion.paint(g, getWidth(), getHeight(), 0, direction, super::paint);
     }
 
     @Override
@@ -226,6 +271,7 @@ final class TrayMenu extends CustomPanel {
         g.fillRoundRect(0, 0, getWidth(), getHeight(), arc, arc);
         g.setColor(ThemeManager.colors().border);
         g.drawRoundRect(0, 0, getWidth() - 1, getHeight() - 1, arc, arc);
+        motion.paintHighlight(g, false);
         g.dispose();
     }
 }

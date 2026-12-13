@@ -12,12 +12,13 @@ import net.doge.ui.widget.list.ListAction;
 import net.doge.ui.widget.list.ListLayoutMetrics;
 import net.doge.util.core.collection.MapUtil;
 
+import javax.swing.*;
 import java.awt.*;
 import java.awt.font.TextLayout;
 import java.awt.geom.RoundRectangle2D;
 import java.awt.image.BufferedImage;
 import java.util.Map;
-import javax.swing.*;
+import java.util.Set;
 
 import static net.doge.infra.image.ScaleUtil.scale;
 
@@ -55,8 +56,8 @@ public abstract class ListCellView extends CustomListCellRenderer implements Ext
     public void expand(CustomList<?> list, int index) {
     }
 
-    public void artworkChanged(CustomList<?> list, Object item) {
-        list.repaintVisibleRows(row -> row == item);
+    public void artworkChanged(CustomList<?> list, Set<Object> items) {
+        list.repaintVisibleRows(items::contains);
     }
 
     public void modelChanged() {

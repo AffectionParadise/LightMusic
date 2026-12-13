@@ -1,5 +1,6 @@
 package net.doge.sdk.service.music.info.impl.musicurl;
 
+import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
 import net.doge.catalog.model.NetMusicInfo;
 import net.doge.infra.http.HttpRequest;
@@ -33,8 +34,14 @@ public class BiMusicUrlReq {
         String playUrlBody = HttpRequest.get(SONG_URL_BI_API)
                 .queryParams(params)
                 .cookie(SdkCommon.BI_COOKIE)
-                .executeAsStr();
+                .executeAsStrIfSuccessful();
+        if (playUrlBody == null || !playUrlBody.trim().startsWith("{")) return "";
         JSONObject urlJson = JSONObject.parseObject(playUrlBody);
-        return urlJson.getJSONObject("data").getJSONArray("cdns").getString(0);
+        JSONObject data = urlJson.getJSONObject("data");
+        JSONArray cdns = data == null ? null : data.getJSONArray("cdns");
+        if (cdns != null) for (Object cdn : cdns) {
+            if (cdn instanceof String && ((String) cdn).matches("https?://.+")) return (String) cdn;
+        }
+        return "";
     }
 }

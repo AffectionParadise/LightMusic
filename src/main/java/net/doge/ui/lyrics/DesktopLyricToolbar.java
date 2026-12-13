@@ -10,7 +10,6 @@ import net.doge.ui.theme.Colors;
 import net.doge.ui.theme.ThemeIcon;
 import net.doge.ui.theme.ThemeManager;
 import net.doge.ui.typography.Fonts;
-import net.doge.ui.widget.base.OpacityTransition;
 import net.doge.ui.widget.border.HDEmptyBorder;
 import net.doge.ui.widget.button.CustomButton;
 import net.doge.ui.widget.button.DialogButton;
@@ -18,8 +17,10 @@ import net.doge.ui.widget.checkbox.CustomCheckBox;
 import net.doge.ui.widget.dialog.TipDialog;
 import net.doge.ui.widget.label.CustomLabel;
 import net.doge.ui.widget.menu.CustomPopupMenu;
+import net.doge.ui.widget.menu.CustomSeparator;
 import net.doge.ui.widget.panel.CustomPanel;
 import net.doge.ui.widget.panel.SegmentedControl;
+import net.doge.ui.widget.popup.PopupMotion;
 import net.doge.ui.widget.slider.CustomSlider;
 import net.doge.ui.widget.slider.ui.TrackSliderUI;
 
@@ -28,7 +29,6 @@ import javax.swing.event.PopupMenuEvent;
 import javax.swing.event.PopupMenuListener;
 import java.awt.*;
 import java.awt.event.*;
-import java.awt.image.BufferedImage;
 import java.util.function.IntConsumer;
 
 import static net.doge.infra.image.ScaleUtil.scale;
@@ -44,7 +44,8 @@ final class DesktopLyricToolbar extends JWindow {
     private final CustomButton close = CustomButton.icon("window.close", "lyrics.desktop.close", 34);
     private final CustomPopupMenu popup;
     private final Strip strip = new Strip();
-    private final OpacityTransition reveal = new OpacityTransition(strip, this::animate);
+    private final PopupMotion reveal = new PopupMotion(this::animate, expanded -> {
+    });
     private final Timer enter = new Timer(120, e -> showTools());
     private final Timer leave = new Timer(350, e -> hideTools());
     private boolean held, open, keyboard;
@@ -158,8 +159,7 @@ final class DesktopLyricToolbar extends JWindow {
             place();
             setVisible(true);
         }
-        if (ThemeManager.reduceMotion) reveal.jumpTo(true);
-        else reveal.transitionTo(true);
+        reveal.run(true);
     }
 
     // 交互区域内的指针和键盘操作不会被延时器中断。
@@ -172,8 +172,7 @@ final class DesktopLyricToolbar extends JWindow {
             return;
         }
         open = false;
-        if (ThemeManager.reduceMotion) reveal.jumpTo(false);
-        else reveal.transitionTo(false);
+        reveal.run(false);
         animate();
     }
 
@@ -183,14 +182,14 @@ final class DesktopLyricToolbar extends JWindow {
         enter.stop();
         leave.stop();
         popup.setVisible(false);
-        reveal.jumpTo(false);
+        reveal.reset();
         setVisible(false);
         lyrics.edit(false);
     }
 
-    // 复用统一透明度曲线驱动浮动工具条的四像素位移。
+    // 工具条与弹出菜单使用相同的渐变和位移。
     private void animate() {
-        if (!open && reveal.getProgress() == 0) {
+        if (!open && reveal.progress() == 0) {
             setVisible(false);
             lyrics.edit(false);
         } else {
@@ -207,7 +206,7 @@ final class DesktopLyricToolbar extends JWindow {
         int gap = scale(6);
         int y = owner.getY() - getHeight() - gap;
         if (y < area.y) y = owner.getY() + owner.getHeight() + gap;
-        if (!ThemeManager.reduceMotion) y += Math.round(scale(4) * (1 - reveal.getProgress()));
+        if (!ThemeManager.reduceMotion) y += reveal.offset();
         setLocation(Math.max(area.x, Math.min(x, area.x + area.width - getWidth())),
                 Math.max(area.y, Math.min(y, area.y + area.height - getHeight())));
     }
@@ -294,16 +293,19 @@ final class DesktopLyricToolbar extends JWindow {
     // 将低频选项放在统一面板中，时间偏移复用主播放器操作。
     private void showOptions() {
         popup.removeAll();
+        CustomPanel rows = new CustomPanel();
+        rows.setLayout(new BoxLayout(rows, BoxLayout.Y_AXIS));
+        rows.setBorder(new HDEmptyBorder(5, 10, 6, 10));
         DesktopLyricOptions o = owner.options;
-        popup.add(row("lyrics.desktop.layout", choices(o.layout, i -> o.layout = i,
+        rows.add(row("lyrics.desktop.layout", choices(o.layout, i -> o.layout = i,
                 "lyrics.desktop.single", "lyrics.desktop.bilingual", "lyrics.desktop.singAlong")));
-        popup.add(row("settings.lyricAlignment", choices(o.alignment, i -> o.alignment = i,
+        rows.add(row("settings.lyricAlignment", choices(o.alignment, i -> o.alignment = i,
                 "settings.left", "settings.center", "settings.right")));
-        popup.add(row("theme.background", choices(o.background, i -> o.background = i,
+        rows.add(row("theme.background", choices(o.background, i -> o.background = i,
                 "lyrics.desktop.clear", "lyrics.desktop.soft", "lyrics.desktop.contrast")));
-        popup.add(row("lyrics.desktop.opacity", slider(20, Math.round(f.desktopLyricOpacity * 100), i -> f.desktopLyricOpacity = i / 100f)));
-        popup.add(row("lyrics.desktop.backingOpacity", slider(10, o.backingOpacity, i -> o.backingOpacity = i)));
-        popup.add(row("lyrics.desktop.offset", adjustment(f.lyricOffsetText(),
+        rows.add(row("lyrics.desktop.opacity", slider(20, Math.round(f.desktopLyricOpacity * 100), i -> f.desktopLyricOpacity = i / 100f)));
+        rows.add(row("lyrics.desktop.backingOpacity", slider(10, o.backingOpacity, i -> o.backingOpacity = i)));
+        rows.add(row("lyrics.desktop.offset", adjustment(f.lyricOffsetText(),
                 () -> f.adjustLyricOffset(-.1), () -> f.adjustLyricOffset(.1),
                 () -> f.adjustLyricOffset(0), f::lyricOffsetText)));
         CustomCheckBox top = new CustomCheckBox(I18n.getText("lyrics.desktop.onTop"));
@@ -312,10 +314,10 @@ final class DesktopLyricToolbar extends JWindow {
             f.desktopLyricOnTop = top.isSelected();
             owner.updateOnTop();
         });
-        popup.add(row("lyrics.desktop.colors", choices(ThemeManager.desktopIndependent ? 1 : 0,
+        rows.add(row("lyrics.desktop.colors", choices(ThemeManager.desktopIndependent ? 1 : 0,
                 i -> ThemeManager.desktopIndependent = i == 1, "lyrics.desktop.theme", "lyrics.desktop.custom")));
-        popup.add(top);
-        popup.addSeparator();
+        rows.add(top);
+        rows.add(new CustomSeparator());
         CustomPanel actions = new CustomPanel(new GridLayout(1, 2, scale(6), 0));
         DialogButton restore = new DialogButton(I18n.getText("lyrics.desktop.restore"), ThemeManager.colors().text);
         restore.addActionListener(e -> {
@@ -329,13 +331,14 @@ final class DesktopLyricToolbar extends JWindow {
         });
         actions.add(restore);
         actions.add(settings);
-        popup.add(actions);
+        rows.add(actions);
+        for (Component row : rows.getComponents()) ((JComponent) row).setAlignmentX(LEFT_ALIGNMENT);
+        popup.add(rows);
         popup.show(more, 0, 0);
     }
 
     // 浮动层使用主题表面色，连同所有按钮一起渐隐。
     private final class Strip extends CustomPanel {
-        private BufferedImage buffer;
 
         // 保留独立点击区域和等距间隔。
         Strip() {
@@ -344,21 +347,19 @@ final class DesktopLyricToolbar extends JWindow {
 
         @Override
         public void paint(Graphics graphics) {
-            float alpha = reveal.getProgress();
-            if (alpha <= 0) return;
-            if (buffer == null || buffer.getWidth() != getWidth() || buffer.getHeight() != getHeight())
-                buffer = new BufferedImage(getWidth(), getHeight(), BufferedImage.TYPE_INT_ARGB_PRE);
-            Graphics2D g = GraphicsUtil.setup(buffer.createGraphics());
-            g.setComposite(AlphaComposite.Clear);
-            g.fillRect(0, 0, getWidth(), getHeight());
-            g.setComposite(AlphaComposite.SrcOver);
+            reveal.paint(graphics, getWidth(), getHeight(), 0, 0, super::paint);
+        }
+
+        @Override
+        protected boolean isPaintingOrigin() {
+            return reveal.progress() < 1;
+        }
+
+        @Override
+        public void paintComponent(Graphics graphics) {
+            Graphics2D g = GraphicsUtil.setup(graphics.create());
             g.setColor(ThemeManager.colors().elevated);
             g.fillRoundRect(0, 0, getWidth(), getHeight(), scale(16), scale(16));
-            super.paint(g);
-            g.dispose();
-            g = (Graphics2D) graphics.create();
-            g.setComposite(AlphaComposite.SrcOver.derive(alpha));
-            g.drawImage(buffer, 0, 0, null);
             g.dispose();
         }
     }

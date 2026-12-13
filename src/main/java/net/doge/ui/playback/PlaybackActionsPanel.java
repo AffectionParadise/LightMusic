@@ -1,19 +1,16 @@
 package net.doge.ui.playback;
 
-import net.doge.ui.widget.panel.CustomPanel;
-import net.doge.ui.widget.panel.FrostedSurface;
-
+import net.doge.infra.image.ScaleUtil;
 import net.doge.ui.core.layout.KeywordFlowLayout;
-import net.doge.ui.widget.base.OpacityTransition;
 import net.doge.ui.widget.border.HDEmptyBorder;
 import net.doge.ui.widget.dialog.TipDialog;
-import net.doge.infra.image.GraphicsUtil;
-import net.doge.infra.image.ScaleUtil;
+import net.doge.ui.widget.panel.CustomPanel;
+import net.doge.ui.widget.panel.FrostedSurface;
+import net.doge.ui.widget.popup.PopupMotion;
 
 import javax.swing.*;
 import java.awt.*;
 import java.awt.event.*;
-import java.awt.image.BufferedImage;
 
 /**
  * 点击三点按钮，展开可交互的播放辅助工具。
@@ -22,12 +19,11 @@ public final class PlaybackActionsPanel extends CustomPanel {
     private final FloatingPlaybackBar dock;
     private final KeywordFlowLayout toolsLayout;
     private final FrostedSurface.ContentBackdrop backdrop;
-    private final OpacityTransition reveal;
+    private final PopupMotion reveal;
     private final AWTEventListener dismissalListener = this::dismissOnOutsideEvent;
     private AbstractButton trigger;
     private JPopupMenu[] submenus;
     private boolean open;
-    private BufferedImage fadeBuffer;
 
     public PlaybackActionsPanel(FloatingPlaybackBar dock) {
         this.dock = dock;
@@ -38,7 +34,8 @@ public final class PlaybackActionsPanel extends CustomPanel {
         setLayout(toolsLayout);
         setBorder(new HDEmptyBorder(3, 9, 3, 9));
         setVisible(false);
-        reveal = new OpacityTransition(dock, this::reposition);
+        reveal = new PopupMotion(this::reposition, expanded -> {
+        });
     }
 
     // 将工具弹层绑定到三点按钮，并随播放栏移动和缩放
@@ -76,7 +73,7 @@ public final class PlaybackActionsPanel extends CustomPanel {
         backdrop.setTools(this);
         Toolkit.getDefaultToolkit().addAWTEventListener(dismissalListener,
                 AWTEvent.MOUSE_EVENT_MASK | AWTEvent.KEY_EVENT_MASK | AWTEvent.WINDOW_FOCUS_EVENT_MASK);
-        reveal.transitionTo(true);
+        reveal.run(true);
     }
 
     // 切换页面时收起辅助工具，避免浮层随主控件横穿歌词区
@@ -87,7 +84,7 @@ public final class PlaybackActionsPanel extends CustomPanel {
         for (JPopupMenu submenu : submenus) {
             if (submenu.isVisible()) submenu.setVisible(false);
         }
-        reveal.transitionTo(false);
+        reveal.run(false);
         reposition();
     }
 
@@ -121,7 +118,7 @@ public final class PlaybackActionsPanel extends CustomPanel {
 
     // 普通模式紧贴信息区按钮的右侧，窗口较窄时仍留在控件上方
     public void reposition() {
-        float progress = reveal.getProgress();
+        float progress = reveal.progress();
         if (progress <= 0f || !trigger.isShowing() || dock.isMorphing() || getParent() == null) {
             setVisible(false);
             return;
@@ -138,14 +135,14 @@ public final class PlaybackActionsPanel extends CustomPanel {
         int width = Math.min(openSideways ? room : maxWidth, size.width);
         if (width <= 0) return;
         int height = width < size.width ? toolsLayout.layoutRows(this, width, false).height : size.height;
-        int offset = Math.round(ScaleUtil.scale(14) * (1f - progress));
-        int x = openSideways ? right + offset : anchor.x + anchor.width - width;
+        int offset = reveal.offset();
+        int x = openSideways ? right - offset : anchor.x + anchor.width - width;
         int y;
         if (sidebar) {
             int anchorY = openSideways ? anchor.y + (anchor.height - height) / 2 : anchor.y - height - gap;
             y = Math.min(anchorY, bar.y - height - gap);
         } else {
-            int verticalOffset = Math.round((gap - ScaleUtil.scale(2)) * (1f - progress));
+            int verticalOffset = reveal.offset();
             y = bar.y - height - gap + verticalOffset;
             if (y < gap) y = bar.y + bar.height + gap - verticalOffset;
         }
@@ -175,26 +172,6 @@ public final class PlaybackActionsPanel extends CustomPanel {
 
     @Override
     public void paint(Graphics g) {
-        float progress = reveal.getProgress();
-        int width = getWidth(), height = getHeight();
-        if (progress <= 0f || width <= 0 || height <= 0) return;
-        if (progress >= 1f) {
-            super.paint(g);
-            return;
-        }
-        // 将按钮和滑块连同底色一起渐变，保持整个浮层的透明度一致
-        if (fadeBuffer == null || fadeBuffer.getWidth() != width || fadeBuffer.getHeight() != height)
-            fadeBuffer = new BufferedImage(width, height, BufferedImage.TYPE_INT_ARGB_PRE);
-        Graphics2D layer = fadeBuffer.createGraphics();
-        layer.setComposite(AlphaComposite.Clear);
-        layer.fillRect(0, 0, width, height);
-        layer.setComposite(AlphaComposite.SrcOver);
-        super.paint(layer);
-        layer.dispose();
-
-        Graphics2D canvas = (Graphics2D) g.create();
-        GraphicsUtil.srcOver(canvas, progress);
-        canvas.drawImage(fadeBuffer, 0, 0, null);
-        canvas.dispose();
+        reveal.paint(g, getWidth(), getHeight(), 0, 0, super::paint);
     }
 }

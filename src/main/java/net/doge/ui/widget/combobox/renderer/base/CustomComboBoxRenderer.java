@@ -1,16 +1,15 @@
 package net.doge.ui.widget.combobox.renderer.base;
 
-import net.doge.infra.image.GraphicsUtil;
 import net.doge.infra.image.ScaleUtil;
+import net.doge.ui.theme.ThemeIcon;
 import net.doge.ui.theme.ThemeManager;
 import net.doge.ui.widget.border.HDEmptyBorder;
 import net.doge.ui.widget.combobox.CustomComboBox;
 import net.doge.ui.widget.label.CustomLabel;
-import net.doge.ui.widget.list.CustomList;
 import net.doge.ui.widget.list.renderer.base.CustomListCellRenderer;
 
-import java.awt.*;
 import javax.swing.*;
+import java.awt.*;
 
 public abstract class CustomComboBoxRenderer extends CustomListCellRenderer {
     private final CustomComboBox<?> comboBox;
@@ -22,7 +21,7 @@ public abstract class CustomComboBoxRenderer extends CustomListCellRenderer {
     public CustomComboBoxRenderer(CustomComboBox<?> comboBox) {
         this.comboBox = comboBox;
         popupLabel.setHorizontalAlignment(CustomLabel.LEADING);
-        popupLabel.setBorder(new HDEmptyBorder(6, 12, 6, 6));
+        popupLabel.setBorder(new HDEmptyBorder(4, 30, 4, 10));
     }
 
     private CustomLabel createLabel() {
@@ -37,10 +36,8 @@ public abstract class CustomComboBoxRenderer extends CustomListCellRenderer {
         label.setForeground(comboBox.isEnabled() ? ThemeManager.colors().text : ThemeManager.colors().disabled);
         label.setFont(comboBox.getFont());
         if (index >= 0) {
-            float progress = list instanceof CustomList ? ((CustomList<?>) list).selection(index, selected) : selected ? 1 : 0;
             PopupLabel row = (PopupLabel) label;
             row.current = index == comboBox.getSelectedIndex();
-            row.progress = progress;
             if (row.current && comboBox.isEnabled()) row.setForeground(ThemeManager.colors().accent);
             return label;
         }
@@ -50,36 +47,29 @@ public abstract class CustomComboBoxRenderer extends CustomListCellRenderer {
         return label;
     }
 
-    // 细色条固定标记已提交的选择，悬停背景由弹出列表单独控制
+    // 独立保留勾选列，当前项改变不会引起文字移位。
     private static class PopupLabel extends CustomLabel {
+        private final ThemeIcon check = ThemeIcon.load("action.apply", 16);
         private boolean current;
-        private float progress;
+
+        @Override
+        public Dimension getPreferredSize() {
+            Dimension size = super.getPreferredSize();
+            size.height = Math.max(ScaleUtil.scale(36), size.height);
+            return size;
+        }
 
         @Override
         protected void paintComponent(Graphics graphics) {
+            super.paintComponent(graphics);
+            if (!current) return;
             Graphics2D g = (Graphics2D) graphics.create();
-            g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-            g.setComposite(AlphaComposite.SrcOver.derive(getExtendedOpacity()));
-            int arc = ScaleUtil.scale(8);
-            if (current) {
-                g.setColor(ThemeManager.colors().selection);
-                g.fillRoundRect(0, 0, getWidth(), getHeight(), arc, arc);
-            }
-            if (progress > 0) {
-                g.setComposite(AlphaComposite.SrcOver.derive(getExtendedOpacity() * progress));
-                g.setColor(ThemeManager.colors().hover);
-                g.fillRoundRect(0, 0, getWidth(), getHeight(), arc, arc);
-            }
-            super.paintComponent(GraphicsUtil.text(graphics));
-            if (!current) {
+            try {
+                g.setComposite(AlphaComposite.SrcOver.derive(getExtendedOpacity()));
+                check.tint(getForeground()).paintIcon(this, g, ScaleUtil.scale(7), (getHeight() - check.getIconHeight()) / 2);
+            } finally {
                 g.dispose();
-                return;
             }
-            g.setComposite(AlphaComposite.SrcOver.derive(getExtendedOpacity()));
-            g.setColor(ThemeManager.colors().accent);
-            int w = ScaleUtil.scale(3), h = ScaleUtil.scale(16);
-            g.fillRoundRect(ScaleUtil.scale(4), (getHeight() - h) / 2, w, h, w, w);
-            g.dispose();
         }
     }
 

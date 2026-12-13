@@ -110,11 +110,25 @@ public class BiPlaylistInfoReq {
         params.put("ps", limit);
         String playlistInfoBody = HttpRequest.get(PLAYLIST_SONGS_BI_API)
                 .queryParams(params)
-                .executeAsStr();
-        JSONObject playlistInfoJson = JSONObject.parseObject(playlistInfoBody);
-        JSONObject data = playlistInfoJson.getJSONObject("data");
+                .executeAsStrIfSuccessful();
+        JSONObject response = playlistInfoBody != null && playlistInfoBody.trim().startsWith("{")
+                ? JSONObject.parseObject(playlistInfoBody) : null;
+        JSONObject data = response == null ? null : response.getJSONObject("data");
+        JSONArray songs = data == null ? null : data.getJSONArray("data");
+        if (songs == null || songs.isEmpty()) {
+            List<NetMusicInfo> preview = playlistInfo.getTrackPreview();
+            if (preview == null) return new CommonResult<>(res, 0);
+            int start = Math.min(preview.size(), (page - 1) * limit);
+            res.addAll(preview.subList(start, Math.min(start + limit, preview.size())));
+            return new CommonResult<>(res, preview.size());
+        }
         total = data.getIntValue("totalSize");
-        JSONArray songArray = data.getJSONArray("data");
+        return new CommonResult<>(tracks(songs), total);
+    }
+
+    // 详情和榜单的 audios 使用相同曲目结构，缺少的作者和封面在播放前补全。
+    public static List<NetMusicInfo> tracks(JSONArray songArray) {
+        List<NetMusicInfo> res = new ArrayList<>();
         for (int i = 0, len = songArray.size(); i < len; i++) {
             JSONObject songJson = songArray.getJSONObject(i);
 
@@ -122,7 +136,7 @@ public class BiPlaylistInfoReq {
             String name = songJson.getString("title");
             String artist = songJson.getString("uname");
             String artistId = songJson.getString("uid");
-            Double duration = songJson.getDouble("duration");
+            double duration = songJson.getDoubleValue("duration");
             String albumThumbUrl = TrackCover.first(songJson, "cover", "pic");
 
             NetMusicInfo musicInfo = new NetMusicInfo();
@@ -137,7 +151,7 @@ public class BiPlaylistInfoReq {
             res.add(musicInfo);
         }
 
-        return new CommonResult<>(res, total);
+        return res;
     }
 
     private HttpRequest buildPlaylistDetailRequest(String id) {

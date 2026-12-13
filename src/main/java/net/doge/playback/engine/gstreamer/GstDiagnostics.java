@@ -15,11 +15,13 @@ import java.util.*;
 public final class GstDiagnostics {
     private static final int MAX_LOG_ENTRIES = 48;
     private static final int MAX_LOG_DETAIL_LENGTH = 2400;
+    private static final List<String> H264_DECODERS = Arrays.asList("mfh264dec", "openh264dec", "avdec_h264");
     private static final String[] FACTORIES = {
             "playbin", "playbin3", "autoaudiosink", "audioconvert", "audioresample", "capsfilter", "volume",
             "output-selector", "funnel", "queue2", "downloadbuffer", "appsink", "scaletempo", "spectrum",
             "filesrc", "souphttpsrc", "curlhttpsrc", "hlsdemux", "hlsdemux2", "qtdemux", "tsdemux",
-            "wavparse", "flacdec", "mpg123audiodec", "opusdec", "vorbisdec",
+            "aiffparse", "wavparse", "flacparse", "flacdec", "mpegaudioparse", "mpg123audiodec", "opusdec", "vorbisdec",
+            "aacparse", "h264parse", "oggdemux", "matroskademux", "flvdemux", "videoconvert", "videoscale",
             "pitch", "equalizer-10bands", "equalizer-nbands", "audiopanorama", "stereo", "audiokaraoke",
             "audioecho", "rgvolume", "audiodynamic", "rglimiter", "audiocheblimit", "audiofirfilter"
     };
@@ -68,8 +70,10 @@ public final class GstDiagnostics {
     public static Engine inspectEngine() {
         GstMediaSession.initialize();
         List<String> names = new ArrayList<>(Arrays.asList(FACTORIES));
-        if (Platform.isWindows()) names.addAll(Arrays.asList("wasapisink", "wasapi2sink", "mfaacdec", "mfh264dec"));
-        else if (Platform.isMac()) names.add("osxaudiosink");
+        if (Platform.isWindows()) {
+            names.addAll(Arrays.asList("wasapisink", "wasapi2sink", "mfaacdec", "avdec_aac"));
+            names.addAll(H264_DECODERS);
+        } else if (Platform.isMac()) names.add("osxaudiosink");
         else if (Platform.isLinux()) names.addAll(Arrays.asList("pulsesink", "pipewiresink", "alsasink"));
         Map<String, String> loaded = new HashMap<>(), available = new LinkedHashMap<>();
         Set<String> absent = new LinkedHashSet<>(), unloadable = new LinkedHashSet<>();
@@ -89,6 +93,12 @@ public final class GstDiagnostics {
             String description = loaded.computeIfAbsent(plugin, GstDiagnostics::loadPlugin);
             if (description.isEmpty()) unloadable.add(name + " (" + plugin + ")");
             else available.put(name, description);
+        }
+        // Windows 的硬件和软件解码器可以互替，保留实际加载的名称和加载失败的诊断。
+        if (Platform.isWindows()) {
+            if (!Collections.disjoint(available.keySet(), H264_DECODERS)) absent.removeAll(H264_DECODERS);
+            // Windows 自带 AAC 解码器仅接收部分封装，不能单独保证 ADTS 流可播。
+            if (available.containsKey("avdec_aac")) absent.remove("mfaacdec");
         }
         recordMissing(absent, unloadable);
         return new Engine(Gst.getVersionString(), available, absent, unloadable);

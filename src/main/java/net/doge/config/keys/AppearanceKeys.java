@@ -28,4 +28,6 @@ public final class AppearanceKeys {
     public static final String GROOVE_ON = "grooveOn";
     // 背景效果
     public static final String BACKGROUND_EFFECT = "backgroundEffect";
+    // 主窗口系统毛玻璃
+    public static final String SYSTEM_GLASS = "systemGlass";
 }

@@ -37,7 +37,7 @@ public class CommentReq {
             case NetResourceSource.XM:
                 return XmCommentReq.getInstance().getComments(resource, type, page, limit);
             case NetResourceSource.HF:
-                return HfCommentReq.getInstance().getComments(resource, page, limit);
+                return HfCommentReq.getInstance().getComments(resource, type, page, limit, cursor);
             case NetResourceSource.GG:
                 return GgCommentReq.getInstance().getComments(resource, page, limit);
             case NetResourceSource.FS:

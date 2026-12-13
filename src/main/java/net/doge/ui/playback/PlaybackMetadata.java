@@ -1,11 +1,11 @@
 package net.doge.ui.playback;
 
-import net.doge.util.core.text.StringUtil;
-import net.doge.ui.typography.SwingText;
 import com.ibm.icu.text.BreakIterator;
 import net.doge.ui.typography.Fonts;
+import net.doge.ui.typography.SwingText;
 import net.doge.ui.widget.label.CustomLabel;
 import net.doge.ui.widget.panel.CustomPanel;
+import net.doge.util.core.text.StringUtil;
 
 import javax.swing.*;
 import java.awt.*;
@@ -70,8 +70,10 @@ public final class PlaybackMetadata extends CustomPanel {
         label.setText(SwingText.renderFontFallback(visible, false, true));
     }
 
-    boolean measuredFor(int width) {
-        return measured == width;
+    int reservedHeight() {
+        Font heading = Fonts.NORMAL.deriveFont(Font.BOLD, (float) scale(24));
+        Font detail = Fonts.NORMAL.deriveFont((float) scale(16));
+        return 2 * title.getFontMetrics(heading).getHeight() + artist.getFontMetrics(detail).getHeight() + scale(5);
     }
 
     // 一次测量同时决定点击区、文字截断和父容器需要的高度。

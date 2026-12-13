@@ -10,8 +10,10 @@ import net.doge.platform.SimplePath;
 import net.doge.playback.AudioQuality;
 import net.doge.playback.VideoQuality;
 
+import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.concurrent.ExecutorService;
+import java.util.function.Predicate;
 import java.util.function.Supplier;
 
 // 提交时固定画质、音质及目录，地址解析只改动本次下载的副本。
@@ -28,18 +30,32 @@ public final class DownloadQueue {
 
     // 首次下载、失败重试和从历史记录重启共用队列。
     public void start(Task task) {
+        start(task, DownloadNaming.DEFAULT);
+    }
+
+    public void start(Task task, DownloadNaming naming) {
+        start(task, naming, null);
+    }
+
+    public void start(Task task, DownloadNaming naming, Predicate<Path> confirmRename) {
+        start(task, naming, confirmRename, true);
+    }
+
+    public void start(Task task, DownloadNaming naming, Predicate<Path> confirmRename, boolean downloadLyrics) {
         MediaRequest request = task.isMusic() ? AudioQuality.request(true) : VideoQuality.request(true);
         String folder = task.isMusic() ? SimplePath.downloadMusicPath : SimplePath.downloadMvPath;
-        task.start(workers.get(), Paths.get(folder).toAbsolutePath().normalize(), () -> resolve(task, request));
+        task.start(workers.get(), Paths.get(folder).toAbsolutePath().normalize(),
+                () -> resolve(task, request, downloadLyrics), naming, confirmRename);
     }
 
     // 每次重试重新解析临时地址，避免复用过期链接。
-    private Downloadable resolve(Task task, MediaRequest request) {
+    private Downloadable resolve(Task task, MediaRequest request, boolean downloadLyrics) {
         if (task.isMusic()) {
             NetMusicInfo music = ((NetMusicInfo) task.getResource()).copyForDownload();
             details.fillMusicInfo(music);
             sources.fillMusicUrl(music, request);
-            if (music.hasDownUrl() && !Thread.currentThread().isInterrupted()) details.fillLyric(music);
+            if (downloadLyrics && music.hasDownUrl() && !Thread.currentThread().isInterrupted())
+                details.fillLyric(music);
             return music;
         }
         NetMvInfo video = ((NetMvInfo) task.getResource()).copyForResolution();

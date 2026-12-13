@@ -9,18 +9,23 @@ import net.doge.ui.core.dimension.HDDimension;
 import net.doge.ui.theme.ThemeIcon;
 import net.doge.ui.theme.ThemeManager;
 import net.doge.ui.widget.base.ExtendedOpacitySupported;
+import net.doge.ui.widget.base.OpacityTransition;
 import net.doge.ui.widget.button.base.BaseButton;
 import net.doge.ui.widget.button.listener.CustomButtonMouseAdapter;
 
-import java.awt.*;
 import javax.swing.*;
+import java.awt.*;
 
 public class CustomButton extends BaseButton implements ExtendedOpacitySupported {
-    private boolean drawBg;
-    private boolean drawBgIncreasing;
-    private Timer drawBgTimer;
-    private float bgAlpha;
-    private final float destBgAlpha = 0.2f;
+    private boolean parentHighlight;
+
+    // 连续菜单行由父容器统一绘制移动背景，按钮仍保留图标和前景反馈。
+    public void setParentHighlight(boolean parentHighlight) {
+        this.parentHighlight = parentHighlight;
+        hover.jumpTo(false);
+    }
+
+    private final OpacityTransition hover = new OpacityTransition(this);
     @Getter
     private float extendedOpacity = 1f;
 
@@ -55,23 +60,16 @@ public class CustomButton extends BaseButton implements ExtendedOpacitySupported
     private void init() {
         addMouseListener(new CustomButtonMouseAdapter(this));
 
-        drawBgTimer = new Timer(2, e -> {
-            if (drawBgIncreasing) bgAlpha = Math.min(destBgAlpha, bgAlpha + 0.005f);
-            else bgAlpha = Math.max(0f, bgAlpha - 0.005f);
-            if (bgAlpha >= destBgAlpha) drawBgTimer.stop();
-            else if (bgAlpha <= 0f) {
-                drawBg = false;
-                drawBgTimer.stop();
-            }
-            repaint();
+        addHierarchyListener(e -> {
+            if ((e.getChangeFlags() & java.awt.event.HierarchyEvent.SHOWING_CHANGED) != 0 && !isShowing())
+                hover.jumpTo(false);
         });
     }
 
-    public void transitionDrawBg(boolean drawBgIncreasing) {
-        this.drawBg = true;
-        this.drawBgIncreasing = drawBgIncreasing;
-        if (drawBgTimer.isRunning()) return;
-        drawBgTimer.start();
+    public void transitionDrawBg(boolean active) {
+        if (hover == null || parentHighlight) return;
+        if (ThemeManager.reduceMotion || !isShowing()) hover.jumpTo(active && isEnabled() && isShowing());
+        else hover.transitionTo(active && isEnabled());
     }
 
     @Override
@@ -102,10 +100,10 @@ public class CustomButton extends BaseButton implements ExtendedOpacitySupported
     @Override
     public void paintComponent(Graphics g) {
         // 画背景
-        if (drawBg) {
+        if (hover.getProgress() > 0) {
             Graphics2D g2d = GraphicsUtil.setup(g);
             int w = getWidth(), h = getHeight();
-            GraphicsUtil.srcOver(g2d, extendedOpacity * bgAlpha);
+            GraphicsUtil.srcOver(g2d, extendedOpacity * .2f * hover.getProgress());
             Color hoverColor = getModel().isPressed() ? ThemeManager.colors().pressedAccent : ThemeManager.colors().hoverAccent;
             g2d.setColor(hoverColor);
             paintMask(g2d, w, h, ScaleUtil.scale(12));

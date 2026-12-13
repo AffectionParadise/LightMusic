@@ -4,20 +4,17 @@ import net.doge.catalog.model.NetMusicInfo;
 import net.doge.catalog.model.NetUserInfo;
 import net.doge.catalog.query.CommonResult;
 import net.doge.catalog.source.NetResourceSource;
+import net.doge.catalog.source.SourceSupported;
 import net.doge.infra.http.HttpRequest;
 import net.doge.sdk.common.SdkCommon;
 import net.doge.sdk.common.concurrent.SdkTasks;
+import net.doge.sdk.service.hf.HfCatalog;
+import net.doge.sdk.service.hf.HfPages;
 import net.doge.sdk.util.SdkUtil;
-import net.doge.util.core.text.RegexUtil;
 import net.doge.util.core.text.StringUtil;
-import org.jsoup.Jsoup;
 import org.jsoup.nodes.Document;
-import org.jsoup.nodes.Element;
-import org.jsoup.select.Elements;
 
-import java.awt.image.BufferedImage;
-import java.util.ArrayList;
-import java.util.List;
+import java.util.Collections;
 
 public class HfUserInfoReq {
     private static final class Holder {
@@ -31,107 +28,84 @@ public class HfUserInfoReq {
         return Holder.INSTANCE;
     }
 
-    // 用户信息 API (音乐磁场)
-    private final String USER_DETAIL_HF_API = "https://www.hifiti.net/user-%s.htm";
-    // 用户节目 API (音乐磁场)
-    private final String USER_PROGRAMS_HF_API = "https://www.hifiti.net/user-thread-%s-%s.htm";
+    // 新版歌手合集与旧论坛用户使用独立的标识，旧收藏不会被误认成同编号的歌手。
+    private final String SINGER_HF_API = HfPages.BASE + "singer";
+    private final String USER_DETAIL_HF_API = HfPages.BASE + "user-%s.htm";
+    private final String USER_PROGRAMS_HF_API = HfPages.BASE + "user-thread-%s-%s.htm";
 
-    /**
-     * 根据用户 id 补全用户信息(包括封面图、描述)
-     */
+    // 歌手详情从合集首屏读取头像、简介和实际歌曲数。
     public void fillUserInfo(NetUserInfo userInfo) {
-        userInfo.setSign("");
-        SdkTasks.loadImage(() -> userInfo.setAvatar(SdkUtil.getImageFromUrl(userInfo.getAvatarUrl())));
-        SdkTasks.loadImage(() -> userInfo.setBgImg(SdkUtil.getImageFromUrl("")));
-    }
-
-    /**
-     * 根据用户 id 获取里面歌曲的 id 并获取每首歌曲粗略信息，分页，返回 NetMusicInfo
-     */
-    public CommonResult<NetMusicInfo> getMusicInfoInUser(NetUserInfo userInfo, int page, int limit) {
-        List<NetMusicInfo> res = new ArrayList<>();
-        int total;
-
-        String id = userInfo.getId();
-        String userInfoBody = HttpRequest.get(String.format(USER_PROGRAMS_HF_API, id, page))
-                .cookie(SdkCommon.HF_COOKIE)
-                .executeAsStr();
-        Document doc = Jsoup.parse(userInfoBody);
-        Elements songs = doc.select(".media.thread.tap");
-        Elements ap = doc.select("a.page-link");
-        String ts = RegexUtil.getGroup1("(\\d+)", ap.isEmpty() ? "" : ap.get(ap.size() - 1).text());
-        if (StringUtil.isEmpty(ts))
-            ts = RegexUtil.getGroup1("(\\d+)", ap.isEmpty() ? "" : ap.get(ap.size() - 2).text());
-        boolean hasTs = StringUtil.notEmpty(ts);
-        if (hasTs) total = Integer.parseInt(ts) * limit;
-        else total = limit;
-        for (int i = 0, len = songs.size(); i < len; i++) {
-            Element song = songs.get(i);
-
-            Elements a = song.select(".subject.break-all a");
-            // 用户没有帖子直接跳过
-            if (a.isEmpty()) continue;
-            Element span = song.select(".haya-post-info-username .username").first();
-
-            String songId = RegexUtil.getGroup1("thread-(.*?)\\.htm", a.attr("href"));
-            String songName = a.text();
-            String artist = span.text();
-            String artistId = span.attr("uid");
-
-            NetMusicInfo musicInfo = new NetMusicInfo();
-            musicInfo.setSource(NetResourceSource.HF);
-            musicInfo.setId(songId);
-            musicInfo.setName(songName);
-            musicInfo.setArtist(artist);
-            musicInfo.setArtistId(artistId);
-
-            res.add(musicInfo);
+        if (userInfo.getSign() == null || !userInfo.hasAvatarUrl()) {
+            NetUserInfo profile = profile(userInfo.getId());
+            if (profile == null) return;
+            userInfo.setName(profile.getName());
+            userInfo.setSign(profile.getSign());
+            userInfo.setProgramCount(profile.getProgramCount());
+            userInfo.setAvatarUrl(profile.getAvatarUrl());
+            userInfo.setAvatarThumbUrl(profile.getAvatarThumbUrl());
         }
-
-        return new CommonResult<>(res, total);
+        if (userInfo.hasAvatarUrl() && !userInfo.hasAvatar())
+            SdkTasks.loadImage(() -> userInfo.setAvatar(SdkUtil.getImageFromUrl(userInfo.getAvatarUrl())));
     }
 
-    /**
-     * 获取用户实体 (通过用户 id)
-     *
-     * @return
-     */
+    // 合集首页没有页码，第二页起追加独立路径段。
+    private Document singer(String id, int page) {
+        HttpRequest request = HttpRequest.get(SINGER_HF_API).pathSegment(id);
+        if (page > 1) request.pathSegment(Integer.toString(page));
+        return HfPages.get(request);
+    }
+
+    // 歌手只有在页面明确对应时才补入歌曲，合作曲目不能按单人覆盖。
+    public CommonResult<NetMusicInfo> getMusicInfoInUser(NetUserInfo userInfo, int page, int limit) {
+        String id = userInfo.getId();
+        if (id != null && id.startsWith(HfPages.SINGER_PREFIX)) {
+            String singerId = id.substring(HfPages.SINGER_PREFIX.length());
+            if (!HfPages.validId(singerId)) return CommonResult.create();
+            CommonResult<NetMusicInfo> result = HfCatalog.page(page, limit, SourceSupported.HF_SONG_PAGE_SIZE,
+                    number -> singer(singerId, number));
+            for (NetMusicInfo item : result.data)
+                if (item.hasArtist() && item.getArtist().equals(userInfo.getName())) item.setArtistId(id);
+            return result;
+        }
+        if (!HfPages.validId(id)) return CommonResult.create();
+        return HfCatalog.page(page, limit, limit, number -> HfPages.get(
+                HttpRequest.get(String.format(USER_PROGRAMS_HF_API, id, number)).cookie(SdkCommon.HF_COOKIE)));
+    }
+
+    // 个人资料不可用时返回空结果，不构造空白用户或读取不存在的主题数。
     public CommonResult<NetUserInfo> getUserInfo(String id) {
-        List<NetUserInfo> res = new ArrayList<>();
-        Integer t = 1;
+        NetUserInfo userInfo = profile(id);
+        if (userInfo == null) return CommonResult.create();
+        if (userInfo.hasAvatarUrl())
+            SdkTasks.loadImage(() -> userInfo.setAvatarThumb(SdkUtil.extractCover(userInfo.getAvatarThumbUrl())));
+        return new CommonResult<>(Collections.singletonList(userInfo), 1);
+    }
 
-        String userInfoBody = HttpRequest.get(String.format(USER_DETAIL_HF_API, id))
-                .cookie(SdkCommon.HF_COOKIE)
-                .executeAsStr();
-        Document doc = Jsoup.parse(userInfoBody);
-
-        Elements tc = doc.select(".col-md-2.col-sm-12.text-center");
-        Elements b = tc.select("b");
-        Elements sm = doc.select(".col-4.col-sm-5");
-
-        String userId = id;
-        String userName = b.text().trim();
-        String gender = "保密";
-        String avatarThumbUrl = "https://www.hifiti.net/" + tc.select("img").attr("src");
-        String avatarUrl = avatarThumbUrl;
-        Integer programCount = Integer.parseInt(RegexUtil.getGroup1("主题数：(\\d+)", sm.text()));
+    // 按编号类型解析歌手卡片或历史用户资料。
+    private NetUserInfo profile(String id) {
+        if (StringUtil.isEmpty(id)) return null;
+        boolean isSinger = id.startsWith(HfPages.SINGER_PREFIX);
+        String key = isSinger ? id.substring(HfPages.SINGER_PREFIX.length()) : id;
+        if (!HfPages.validId(key)) return null;
+        Document doc = isSinger ? singer(key, 1) : HfPages.get(
+                HttpRequest.get(String.format(USER_DETAIL_HF_API, key)).cookie(SdkCommon.HF_COOKIE));
+        String name = isSinger ? HfCatalog.singerName(doc.select("h1").text())
+                : doc.select(".col-md-2.col-sm-12.text-center b").text();
+        if (name.isEmpty() || isSinger && doc.selectFirst(".singer-list-title, .singer-brief-container") == null)
+            return null;
+        String sign = doc.select(".singer-brief-container, .user-sign").text();
+        String avatarUrl = HfCatalog.cover(doc.selectFirst(isSinger ? "img.cover-1" : ".col-md-2.col-sm-12.text-center img"));
+        String avatarThumbUrl = avatarUrl;
+        int programCount = HfCatalog.count(doc);
 
         NetUserInfo userInfo = new NetUserInfo();
         userInfo.setSource(NetResourceSource.HF);
-        userInfo.setId(userId);
-        userInfo.setName(userName);
-        userInfo.setGender(gender);
+        userInfo.setId(id);
+        userInfo.setName(name);
+        userInfo.setSign(sign);
         userInfo.setAvatarThumbUrl(avatarThumbUrl);
         userInfo.setAvatarUrl(avatarUrl);
-        userInfo.setProgramCount(programCount);
-
-        SdkTasks.loadImage(() -> {
-            BufferedImage avatarThumb = SdkUtil.extractCover(avatarThumbUrl);
-            userInfo.setAvatarThumb(avatarThumb);
-        });
-
-        res.add(userInfo);
-
-        return new CommonResult<>(res, t);
+        if (programCount > 0) userInfo.setProgramCount(programCount);
+        return userInfo;
     }
 }

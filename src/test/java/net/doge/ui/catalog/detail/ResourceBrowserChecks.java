@@ -2,9 +2,12 @@ package net.doge.ui.catalog.detail;
 
 import net.doge.app.GlobalExecutors;
 import net.doge.catalog.detail.ResourceDetails;
+import net.doge.catalog.model.NetAlbumInfo;
 import net.doge.catalog.model.NetMusicInfo;
 import net.doge.catalog.model.NetPlaylistInfo;
+import net.doge.catalog.model.NetRadioInfo;
 import net.doge.catalog.query.CommonResult;
+import net.doge.catalog.source.NetResourceSource;
 import net.doge.ui.UIPreProcessor;
 import net.doge.ui.catalog.renderer.ItemRecommendListRenderer;
 import net.doge.ui.core.animation.CoverMotion;
@@ -33,10 +36,32 @@ public final class ResourceBrowserChecks {
     private CustomScrollPane owner;
     private final JPanel columns = new JPanel();
 
+    // 播放页应使用当前曲目的专辑或电台 ID，不能复用歌曲 ID 或列表当前行。
+    private static void trackCollection() {
+        NetMusicInfo track = new NetMusicInfo();
+        track.setSource(NetResourceSource.NC);
+        track.setId("101");
+        track.setAlbumId(" 202 ");
+        track.setAlbumName("专辑");
+        track.setArtist("歌手");
+        NetAlbumInfo album = (NetAlbumInfo) ResourceBrowser.trackCollection(track);
+        check("202".equals(album.getId()) && album.getSource() == track.getSource()
+                && "专辑".equals(album.getName()) && "歌手".equals(album.getArtist()), "track album");
+        track.setProgramId("303");
+        NetRadioInfo radio = (NetRadioInfo) ResourceBrowser.trackCollection(track);
+        check("202".equals(radio.getId()) && radio.getSource() == track.getSource(), "track radio");
+        for (String id : new String[]{null, "", "0", "-1", "null", "202,404"}) {
+            track.setAlbumId(id);
+            check(ResourceBrowser.trackCollection(track) == null, "invalid collection " + id);
+        }
+    }
+
     public static void main(String[] args) throws Exception {
+        trackCollection();
         UIPreProcessor.process();
         ResourceBrowserChecks test = new ResourceBrowserChecks();
         try {
+            test.descriptionTransition();
             SwingUtilities.invokeAndWait(ResourceBrowserChecks::toolbar);
             SwingUtilities.invokeAndWait(ResourceBrowserChecks::coverReturn);
             SwingUtilities.invokeAndWait(test::start);
@@ -60,7 +85,63 @@ public final class ResourceBrowserChecks {
         }
     }
 
-    // 在宽、窄两种布局下保留查找框、计数和操作按钮。
+    // 验证简介、标签与下方内容一起移动，快速反向时沿用当前高度。
+    private void descriptionTransition() throws Exception {
+        int[] heights = new int[2];
+        NetPlaylistInfo playlist = new NetPlaylistInfo();
+        playlist.setName("Intro");
+        playlist.setDescription(String.join("\n", Collections.nCopies(16, "简介示例 · description text")));
+        SwingUtilities.invokeAndWait(() -> {
+            page = new ResourcePage();
+            page.display(playlist, null, () -> {
+            }, false);
+            parent = new JPanel(new BorderLayout());
+            parent.add(page.summary(), BorderLayout.NORTH);
+            parent.add(new JLabel("Rows"), BorderLayout.CENTER);
+            parent.setSize(900, 1000);
+            parent.addNotify();
+            parent.validate();
+            heights[0] = page.summary().getHeight();
+            CustomList.setReduceMotion(true);
+            page.toggleDescription();
+            parent.validate();
+            heights[1] = page.summary().getHeight();
+            check(heights[1] > heights[0], "reduced motion expansion");
+            page.toggleDescription();
+            CustomList.setReduceMotion(false);
+            parent.validate();
+            check(page.summary().getHeight() == heights[0], "reduced motion collapse");
+            page.toggleDescription();
+            parent.validate();
+            check(page.summary().getHeight() == heights[0], "description jumped to full height");
+        });
+        CountDownLatch reversed = new CountDownLatch(1);
+        CountDownLatch finished = new CountDownLatch(1);
+        Timer timer = new Timer(15, e -> {
+            parent.validate();
+            int height = page.summary().getHeight();
+            if (height > heights[0] && height < heights[1] && page.isDescriptionExpanded()) {
+                check(parent.getComponent(1).getY() == height, "stale row position");
+                page.toggleDescription();
+                parent.validate();
+                check(page.summary().getHeight() == height, "description jumped during reversal");
+                reversed.countDown();
+            } else if (reversed.getCount() == 0 && height == heights[0]) finished.countDown();
+        });
+        try {
+            timer.start();
+            check(finished.await(4, TimeUnit.SECONDS), "missing description transition");
+        } finally {
+            timer.stop();
+            SwingUtilities.invokeAndWait(() -> {
+                page.finish();
+                parent.removeNotify();
+                parent = null;
+                page = null;
+            });
+        }
+    }
+
     // 验证详情移除后动画仍挂在窗口浮层，且取消时恢复原卡片。
     private static void coverReturn() {
         JPanel host = new JPanel(null);
@@ -112,6 +193,7 @@ public final class ResourceBrowserChecks {
             if (c instanceof Container && c.isVisible()) layoutTree((Container) c);
     }
 
+    // 在宽、窄两种布局下保留查找框、计数和操作按钮。
     private static void toolbar() {
         int[] actions = {0};
         DetailActions bar = new DetailActions(() -> actions[0]++, () -> actions[0] += 10);

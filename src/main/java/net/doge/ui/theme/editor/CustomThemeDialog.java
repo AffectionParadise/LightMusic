@@ -16,6 +16,7 @@ import net.doge.ui.typography.Fonts;
 import net.doge.ui.widget.border.HDEmptyBorder;
 import net.doge.ui.widget.box.CustomBox;
 import net.doge.ui.widget.button.DialogButton;
+import net.doge.ui.widget.combobox.ComboPopupTrigger;
 import net.doge.ui.widget.combobox.CustomComboBox;
 import net.doge.ui.widget.combobox.ui.StringComboBoxUI;
 import net.doge.ui.widget.dialog.base.AbstractTitledDialog;
@@ -122,6 +123,7 @@ public class CustomThemeDialog extends AbstractTitledDialog<MainFrame> implement
 
     public void showDialog() {
         initTitleBar();
+        role.setPopupTrigger(ComboPopupTrigger.CLICK_ONLY);
         role.setUI(new StringComboBoxUI(role, f));
         for (String key : ThemeColors.ROLES) role.addItem(getText("theme.role." + key));
         CustomBox rows = CustomBox.createVerticalBox();
