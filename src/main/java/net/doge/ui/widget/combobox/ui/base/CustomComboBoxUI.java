@@ -20,6 +20,8 @@ import javax.swing.plaf.basic.ComboPopup;
 import java.awt.*;
 import java.awt.event.FocusEvent;
 import java.awt.event.FocusListener;
+import java.awt.geom.AffineTransform;
+import java.awt.geom.RoundRectangle2D;
 import java.beans.PropertyChangeListener;
 
 /**
@@ -137,22 +139,39 @@ public class CustomComboBoxUI extends BasicComboBoxUI {
             listDataListener.contentsChanged(new ListDataEvent(model, ListDataEvent.CONTENTS_CHANGED, 0, model.getSize() - 1));
     }
 
+    // 与 Java2D 矩形裁剪的像素中心规则一致，恰好落在半像素时向下取整。
+    private static double pixelEdge(double coordinate) {
+        return Math.ceil(coordinate - .5);
+    }
+
     @Override
     public void paintCurrentValueBackground(Graphics g, Rectangle bounds, boolean hasFocus) {
         // 画背景
         Graphics2D canvas = GraphicsUtil.setup(g.create());
         try {
             int arc = ScaleUtil.scale(10);
-            int width = comboBox.getWidth(), height = comboBox.getHeight();
+            // 将背景和描边的外沿对齐到相同的设备像素，避免非整数缩放时上下深浅不同。
+            AffineTransform transform = canvas.getTransform();
+            double sx = transform.getScaleX(), sy = transform.getScaleY();
+            if (sx <= 0 || sy <= 0) return;
+            double tx = transform.getTranslateX(), ty = transform.getTranslateY();
+            double left = pixelEdge(tx), top = pixelEdge(ty);
+            double width = (pixelEdge(tx + comboBox.getWidth() * sx) - left) / sx;
+            double height = (pixelEdge(ty + comboBox.getHeight() * sy) - top) / sy;
+            canvas.translate((left - tx) / sx, (top - ty) / sy);
             float alpha = comboBox.getExtendedOpacity();
             canvas.setColor(ThemeManager.colors().text);
             GraphicsUtil.srcOver(canvas, alpha * comboBox.getBgAlpha());
-            canvas.fillRoundRect(0, 0, width, height, arc, arc);
+            canvas.fill(new RoundRectangle2D.Double(0, 0, width, height, arc, arc));
             float outline = hasFocus ? 1 : comboBox.getPopupProgress();
             if (comboBox.isEnabled() && outline > 0) {
                 GraphicsUtil.srcOver(canvas, alpha * outline);
                 canvas.setColor(ThemeManager.colors().focus);
-                canvas.drawRoundRect(0, 0, width - 1, height - 1, arc, arc);
+                // 描边沿路径向内外各延伸一半，四边均完整留在控件内。
+                float stroke = (float) ScaleUtil.scale(1d);
+                canvas.setStroke(new BasicStroke(stroke));
+                canvas.draw(new RoundRectangle2D.Double(stroke / 2d, stroke / 2d,
+                        width - stroke, height - stroke, arc - stroke, arc - stroke));
             }
         } finally {
             canvas.dispose();

@@ -2,12 +2,12 @@ package net.doge.ui.shell;
 
 import net.doge.app.SoftInfo;
 import net.doge.app.update.ReleaseInfo;
+import net.doge.app.update.UpdateLauncher;
 import net.doge.app.update.UpdateService;
 import net.doge.exception.core.InvalidPackageFileException;
 import net.doge.infra.io.FileUtil;
 import net.doge.infra.log.LogUtil;
 import net.doge.platform.DesktopUtil;
-import net.doge.platform.TerminalUtil;
 import net.doge.ui.core.SwingUtil;
 import net.doge.ui.core.layout.HDFlowLayout;
 import net.doge.ui.theme.ThemeIcon;
@@ -30,7 +30,7 @@ import java.awt.*;
 import java.awt.event.KeyEvent;
 import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
-import java.io.File;
+import java.io.IOException;
 import java.net.UnknownHostException;
 import java.util.concurrent.Callable;
 import java.util.concurrent.ExecutionException;
@@ -46,7 +46,7 @@ final class UpdateDialog extends AbstractTitledDialog<MainFrame> {
     private final CustomLabel status = label(""), versions = label(""), heading = label(""), notes = label(""), amount = label("");
     private final CustomSlider progress = new CustomSlider();
     private final CustomPanel transfer = new CustomPanel(new BorderLayout(scale(12), 0));
-    private final DialogButton primary = new DialogButton(null, ThemeManager.target().accent);
+    private final DialogButton primary = new DialogButton(null, null).role(DialogButton.Role.PRIMARY);
     private final DialogButton dismiss = new DialogButton();
     private final CustomCheckBox automatic = new CustomCheckBox(getText("settings.autoUpdate"));
     private final RoundedCard details = new RoundedCard(.08f, false, new BorderLayout(0, scale(8)));
@@ -124,7 +124,7 @@ final class UpdateDialog extends AbstractTitledDialog<MainFrame> {
         automatic.setForeground(ThemeManager.target().text);
         automatic.addActionListener(e -> f.autoUpdate = automatic.isSelected());
         footer.add(automatic, BorderLayout.NORTH);
-        DialogButton releasePage = new DialogButton(getText("action.toRelease"), null);
+        DialogButton releasePage = new DialogButton(getText("action.toRelease"), null).role(DialogButton.Role.LIGHT);
         releasePage.setThemedIcon(ThemeIcon.load("action.external", 15));
         releasePage.addActionListener(e -> DesktopUtil.browse(SoftInfo.RELEASE));
         footer.add(releasePage, BorderLayout.WEST);
@@ -166,7 +166,7 @@ final class UpdateDialog extends AbstractTitledDialog<MainFrame> {
         globalPanel.repaint();
     }
 
-    private void state(String message, String button, Runnable next) {
+    private void showUpdateState(String message, String button, Runnable next) {
         status.setText(getText(message));
         transfer.setVisible("update.downloading".equals(message));
         action = next;
@@ -194,7 +194,7 @@ final class UpdateDialog extends AbstractTitledDialog<MainFrame> {
 
     void check(boolean silent) {
         versions.setText(String.format(getText("update.current"), SoftInfo.VERSION));
-        state("update.checking", null, null);
+        showUpdateState("update.checking", null, null);
         runTask(service::check, this::showRelease, "update.checkFailed", () -> check(false));
         if (!silent) present();
     }
@@ -215,13 +215,13 @@ final class UpdateDialog extends AbstractTitledDialog<MainFrame> {
                 - scroll.getVerticalScrollBar().getPreferredSize().width;
         notes.setText(SwingText.renderFontFallback(SwingText.wrapLineByWidth(text, Math.max(1, width), notes.getFont().getSize())));
         scroll.scrollToTop();
-        if (info.isOlder()) state("update.ahead", null, null);
-        else if (!info.isNewer()) state("update.upToDate", null, null);
-        else if (!info.canDownload()) state("update.manual", null, null);
+        if (info.isOlder()) showUpdateState("update.ahead", null, null);
+        else if (!info.isNewer()) showUpdateState("update.upToDate", null, null);
+        else if (!info.canDownload() || !UpdateLauncher.supported()) showUpdateState("update.manual", null, null);
         else {
-            state("update.validating", null, null);
+            showUpdateState("update.validating", null, null);
             runTask(() -> service.cached(info), key -> {
-                if (key == null) state("update.available", "update.download", this::download);
+                if (key == null) showUpdateState("update.available", "update.download", this::download);
                 else ready(key);
             }, "update.validationFailed", this::download);
         }
@@ -233,10 +233,10 @@ final class UpdateDialog extends AbstractTitledDialog<MainFrame> {
         progress.setValue(0);
         progress.setVisible(release.size > 0);
         amount.setText(FileUtil.getUnitString(0));
-        state("update.downloading", null, null);
+        showUpdateState("update.downloading", null, null);
         runTask(() -> service.download(release,
                         (bytes, total) -> post(() -> showProgress(bytes, total)),
-                        () -> post(() -> state("update.validating", null, null))),
+                        () -> post(() -> showUpdateState("update.validating", null, null))),
                 this::ready, "update.downloadFailed", this::download);
     }
 
@@ -252,27 +252,22 @@ final class UpdateDialog extends AbstractTitledDialog<MainFrame> {
 
     // 用户明确选择重启，且系统成功启动更新器后才退出播放器。
     private void ready(String key) {
-        state("update.ready", "action.restartNow", () -> restart(key));
+        showUpdateState("update.ready", "action.restartNow", () -> restart(key));
     }
 
     // 只运行程序目录中的独立更新器，重启前再次检查临时目录中留存的包。
     private void restart(String key) {
-        File executable = new File(SoftInfo.UPDATER_FILE_NAME + ".exe");
-        File updater = executable.isFile() ? executable : new File(SoftInfo.UPDATER_FILE_NAME);
-        if (!updater.isFile()) {
-            state("update.launchFailed", "update.retry", () -> restart(key));
-            return;
-        }
-        state("update.validating", null, null);
-        runTask(() -> service.cached(release), actual -> {
-            if (!key.equals(actual)) state("update.validationFailed", "update.retry", this::download);
-            else if (!TerminalUtil.launch(updater.getAbsolutePath(), key))
-                state("update.launchFailed", "update.retry", () -> restart(key));
-            else {
+        showUpdateState("update.validating", null, null);
+        runTask(() -> service.prepare(release, key), launcher -> {
+            try {
+                launcher.start();
                 close();
                 exit.run();
+            } catch (IOException failure) {
+                LogUtil.error(getText("update.launchFailed"), failure);
+                showUpdateState("update.launchFailed", "update.retry", () -> restart(key));
             }
-        }, "update.validationFailed", this::download);
+        }, "update.launchFailed", () -> restart(key));
     }
 
     private void post(Runnable update) {
@@ -305,7 +300,7 @@ final class UpdateDialog extends AbstractTitledDialog<MainFrame> {
                     }
                     String message = unresolved ? "update.dnsFailed"
                             : cause instanceof InvalidPackageFileException ? "update.validationFailed" : error;
-                    state(message, "update.retry", retry);
+                    showUpdateState(message, "update.retry", retry);
                 } catch (InterruptedException ex) {
                     Thread.currentThread().interrupt();
                     close();

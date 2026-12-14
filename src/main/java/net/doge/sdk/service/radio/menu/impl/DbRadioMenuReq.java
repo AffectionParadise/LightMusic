@@ -73,7 +73,7 @@ public class DbRadioMenuReq {
             ri.setId(radioId);
             ri.setName(radioName);
             ri.setCoverImgThumbUrl(coverImgThumbUrl);
-            SdkTasks.loadImage(() -> {
+            SdkTasks.loadImage(ri, () -> {
                 BufferedImage coverImgThumb = SdkUtil.extractCover(coverImgThumbUrl);
                 ri.setCoverImgThumb(coverImgThumb);
             });
@@ -114,7 +114,7 @@ public class DbRadioMenuReq {
                 artistInfo.setId(artistId);
                 artistInfo.setName(artistName);
                 artistInfo.setCoverImgThumbUrl(coverImgThumbUrl);
-                SdkTasks.loadImage(() -> {
+                SdkTasks.loadImage(artistInfo, () -> {
                     BufferedImage coverImgThumb = SdkUtil.extractCover(coverImgThumbUrl);
                     artistInfo.setCoverImgThumb(coverImgThumb);
                 });

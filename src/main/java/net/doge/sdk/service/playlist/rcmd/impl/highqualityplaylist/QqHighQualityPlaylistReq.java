@@ -86,7 +86,7 @@ public class QqHighQualityPlaylistReq {
                     playlistInfo.setCreator(creator);
                     playlistInfo.setCoverImgThumbUrl(coverImgThumbUrl);
                     playlistInfo.setPlayCount(playCount);
-                    SdkTasks.loadImage(() -> {
+                    SdkTasks.loadImage(playlistInfo, () -> {
                         BufferedImage coverImgThumb = SdkUtil.extractCover(coverImgThumbUrl);
                         playlistInfo.setCoverImgThumb(coverImgThumb);
                     });
@@ -113,7 +113,7 @@ public class QqHighQualityPlaylistReq {
                     playlistInfo.setCreator(creator);
                     playlistInfo.setCoverImgThumbUrl(coverImgThumbUrl);
                     playlistInfo.setPlayCount(playCount);
-                    SdkTasks.loadImage(() -> {
+                    SdkTasks.loadImage(playlistInfo, () -> {
                         BufferedImage coverImgThumb = SdkUtil.extractCover(coverImgThumbUrl);
                         playlistInfo.setCoverImgThumb(coverImgThumb);
                     });

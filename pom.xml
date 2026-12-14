@@ -17,22 +17,22 @@
     </licenses>
 
     <properties>
-        <maven.compiler.source>8</maven.compiler.source>
-        <maven.compiler.target>8</maven.compiler.target>
+        <maven.compiler.release>25</maven.compiler.release>
+        <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
 
         <jaudiotagger.version>3.0.1</jaudiotagger.version>
         <thumbnailator.version>0.4.21</thumbnailator.version>
-        <jsvg.version>1.7.1</jsvg.version>
+        <jsvg.version>2.2.0</jsvg.version>
         <filters.version>2.0.235-1</filters.version>
         <webp-imageio.version>0.1.6</webp-imageio.version>
         <imageio-jpeg.version>3.15.3</imageio-jpeg.version>
         <fastjson2.version>2.0.66</fastjson2.version>
-        <jsoup.version>1.23.2</jsoup.version>
+        <jsoup.version>1.24.1</jsoup.version>
         <lombok.version>1.18.48</lombok.version>
         <opencc4j.version>1.14.0</opencc4j.version>
         <kuromoji-ipadic.version>0.9.0</kuromoji-ipadic.version>
-        <icu4j.version>77.1</icu4j.version>
+        <icu4j.version>79.1</icu4j.version>
         <jna.version>5.19.1</jna.version>
         <gst1-java-core.version>1.4.0</gst1-java-core.version>
         <jcefmaven.version>152.0.6</jcefmaven.version>
@@ -125,38 +125,12 @@
             <version>${jsoup.version}</version>
         </dependency>
 
-        <!-- cpdetector 检测文件编码格式 -->
-        <dependency>
-            <groupId>cpdetector</groupId>
-            <artifactId>cpdetector</artifactId>
-            <version>1.0.10</version>
-            <scope>system</scope>
-            <systemPath>${project.basedir}/lib/cpdetector_1.0.10.jar</systemPath>
-        </dependency>
-
-        <!-- cpdetector 的插件 chardet -->
-        <dependency>
-            <groupId>chardet</groupId>
-            <artifactId>chardet</artifactId>
-            <version>1.0</version>
-            <scope>system</scope>
-            <systemPath>${project.basedir}/lib/chardet-1.0.jar</systemPath>
-        </dependency>
-
-        <!-- cpdetector 的插件 antlr -->
-        <dependency>
-            <groupId>antlr</groupId>
-            <artifactId>antlr</artifactId>
-            <version>3.0b5</version>
-            <scope>system</scope>
-            <systemPath>${project.basedir}/lib/antlr-2.7.4.jar</systemPath>
-        </dependency>
-
         <!-- lombok -->
         <dependency>
             <groupId>org.projectlombok</groupId>
             <artifactId>lombok</artifactId>
             <version>${lombok.version}</version>
+            <scope>provided</scope>
         </dependency>
 
         <!-- 繁简切换 -->
@@ -212,15 +186,65 @@
         <plugins>
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
-                <artifactId>maven-jar-plugin</artifactId>
+                <artifactId>maven-clean-plugin</artifactId>
                 <version>3.5.0</version>
+            </plugin>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-resources-plugin</artifactId>
+                <version>3.5.0</version>
+            </plugin>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-surefire-plugin</artifactId>
+                <version>3.7.0</version>
+            </plugin>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-dependency-plugin</artifactId>
+                <version>3.11.0</version>
+            </plugin>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-compiler-plugin</artifactId>
+                <version>3.16.0</version>
+                <configuration>
+                    <showDeprecation>true</showDeprecation>
+                    <annotationProcessorPaths>
+                        <path>
+                            <groupId>org.projectlombok</groupId>
+                            <artifactId>lombok</artifactId>
+                            <version>${lombok.version}</version>
+                        </path>
+                    </annotationProcessorPaths>
+                </configuration>
+            </plugin>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-jar-plugin</artifactId>
+                <version>3.5.1</version>
                 <configuration>
                     <archive>
-                        <manifestFile>src/main/resources/META-INF/MANIFEST.MF</manifestFile>
+                        <manifest>
+                            <mainClass>net.doge.App</mainClass>
+                            <addClasspath>true</addClasspath>
+                            <classpathPrefix>lib/</classpathPrefix>
+                        </manifest>
+                        <manifestEntries>
+                            <Enable-Native-Access>ALL-UNNAMED</Enable-Native-Access>
+                        </manifestEntries>
                     </archive>
                 </configuration>
             </plugin>
         </plugins>
     </build>
-
+    <!-- 打包时隔离 IDE 自动编译目录，避免运行检查期间 class 文件被重写。 -->
+    <profiles>
+        <profile>
+            <id>desktop-release</id>
+            <build>
+                <directory>${project.basedir}/target/desktop-release</directory>
+            </build>
+        </profile>
+    </profiles>
 </project>

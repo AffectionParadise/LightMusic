@@ -11,6 +11,8 @@ import net.doge.ui.catalog.SearchController;
 import net.doge.ui.core.animation.CoverMotion;
 import net.doge.ui.shell.Navigator;
 import net.doge.ui.shell.TabIndex;
+import net.doge.ui.theme.ThemeManager;
+import net.doge.ui.widget.button.CustomButton;
 import net.doge.ui.widget.label.CustomLabel;
 
 import javax.swing.*;
@@ -19,6 +21,8 @@ import java.awt.image.BufferedImage;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.TimeUnit;
 
 import static net.doge.infra.image.ScaleUtil.scale;
 
@@ -32,14 +36,27 @@ public final class PlaybackLayoutChecks {
             coverHandoff();
             miniPlacement();
             progress();
+            volumeButtons();
             queue();
             navigation(results);
         });
+        timeTransition();
         SwingUtilities.invokeAndWait(() -> check(results.equals(Arrays.asList("true", "latest", "false")), results.toString()));
     }
 
     // 负坐标副屏、屏幕切换和工作区变化后，保持吸附边与相对位置。
     private static void miniPlacement() {
+        int width = scale(460);
+        Rectangle work = new Rectangle(-scale(1600), 0, scale(1600), scale(900));
+        int x = -scale(1000);
+        check(MiniPlacement.resizeEdge(1, width) == MiniPlacement.LEFT
+                && MiniPlacement.resizeEdge(width - 1, width) == MiniPlacement.RIGHT
+                && MiniPlacement.resizeEdge(width / 2, width) == MiniPlacement.FREE, "resize edges");
+        check(MiniPlacement.resizeWidth(work, x, width, -scale(50), MiniPlacement.LEFT) == 510
+                && MiniPlacement.resizeWidth(work, x, width, scale(50), MiniPlacement.RIGHT) == 510, "symmetric resize");
+        check(MiniPlacement.resizeWidth(work, x, width, scale(600), MiniPlacement.LEFT) == 340
+                && MiniPlacement.resizeWidth(work, x, width, scale(600), MiniPlacement.RIGHT) == 640, "resize limits");
+        check(MiniPlacement.resizeWidth(work, work.x, width, -scale(80), MiniPlacement.LEFT) == 460, "screen boundary");
         Rectangle area = new Rectangle(-1920, 32, 1920, 1048);
         Rectangle window = new Rectangle(300, 900, 460, 84);
         for (int side = MiniPlacement.TOP; side <= MiniPlacement.RIGHT; side++) {
@@ -159,6 +176,63 @@ public final class PlaybackLayoutChecks {
         String family = "👩‍👩‍👧‍👧";
         String fitted = PlaybackMetadata.fit(family + " extra text", metrics, metrics.stringWidth(family + "..."), 1);
         check(fitted.equals(family + "..."), "split grapheme " + fitted);
+    }
+
+    // 进度条右端只在完全透明时切换内容，动画期间使用最新读数。
+    private static void timeTransition() throws Exception {
+        CompletableFuture<Float> changed = new CompletableFuture<>();
+        CompletableFuture<Void> restored = new CompletableFuture<>();
+        SwingUtilities.invokeAndWait(() -> {
+            var host = new JPanel() {
+                @Override
+                public boolean isShowing() {
+                    return true;
+                }
+            };
+            var label = new PlaybackProgress.TimeLabel("03:00");
+            host.add(label);
+            host.addNotify();
+            label.addPropertyChangeListener("text", e -> {
+                if ("−01:29".equals(e.getNewValue())) changed.complete(label.getOpacity());
+            });
+            boolean reduced = ThemeManager.reduceMotion;
+            ThemeManager.reduceMotion = true;
+            label.display("−01:30", false);
+            check("−01:30".equals(label.getText()) && label.getOpacity() == 1, "reduced time transition");
+            label.display("03:00", true);
+            ThemeManager.reduceMotion = reduced;
+            label.display("−01:30", false);
+            label.display("03:00", true);
+            label.display("−01:29", false);
+            check("03:00".equals(label.getText()), "no abrupt time change");
+            Timer poll = new Timer(20, null);
+            restored.whenComplete((result, failure) -> poll.stop());
+            poll.addActionListener(e -> {
+                if (!changed.isDone() || label.getOpacity() != 1) return;
+                poll.stop();
+                host.removeNotify();
+                restored.complete(null);
+            });
+            poll.start();
+        });
+        try {
+            check(changed.get(3, TimeUnit.SECONDS) == 0, "time change at minimum opacity");
+            restored.get(3, TimeUnit.SECONDS);
+        } finally {
+            restored.cancel(false);
+        }
+    }
+
+    // 音量面板高度超过按钮高度时，悬停遮罩仍为圆形。
+    private static void volumeButtons() {
+        CustomButton button = new CustomButton();
+        JPanel slot = PlaybackActionsPanel.volumeButtonSlot(button);
+        for (int height : new int[]{32, 40, 48}) {
+            slot.setSize(scale(30), scale(height));
+            slot.doLayout();
+            check(button.getWidth() == scale(30) && button.getWidth() == button.getHeight()
+                    && Math.abs(2 * button.getY() + button.getHeight() - slot.getHeight()) <= 1, "volume button bounds");
+        }
     }
 
     private static void progress() {

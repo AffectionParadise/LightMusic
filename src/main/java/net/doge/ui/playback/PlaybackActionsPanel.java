@@ -16,6 +16,15 @@ import java.awt.event.*;
  * 点击三点按钮，展开可交互的播放辅助工具。
  */
 public final class PlaybackActionsPanel extends CustomPanel {
+    // 让音量条两端的按钮保持正方形，额外高度由外层容器吸收。
+    public static CustomPanel volumeButtonSlot(AbstractButton button) {
+        int edge = ScaleUtil.scale(30);
+        button.setPreferredSize(new Dimension(edge, edge));
+        CustomPanel slot = new CustomPanel(new GridBagLayout());
+        slot.add(button);
+        return slot;
+    }
+
     private final FloatingPlaybackBar dock;
     private final KeywordFlowLayout toolsLayout;
     private final FrostedSurface.ContentBackdrop backdrop;

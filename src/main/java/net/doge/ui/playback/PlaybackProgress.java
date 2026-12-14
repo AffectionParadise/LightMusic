@@ -4,19 +4,55 @@ import net.doge.i18n.I18n;
 import net.doge.playback.PlaybackController;
 import net.doge.playback.engine.PlaybackClock;
 import net.doge.util.media.DurationUtil;
+import net.doge.ui.theme.ThemeManager;
+import net.doge.ui.widget.base.OpacityTransition;
+import net.doge.ui.widget.label.CustomLabel;
+import net.doge.ui.widget.slider.CustomSlider;
 
 import javax.swing.*;
 import java.awt.*;
-import java.awt.event.KeyEvent;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.util.function.DoubleConsumer;
 import java.util.function.Supplier;
+import java.util.function.IntSupplier;
 
 import static net.doge.infra.image.ScaleUtil.scale;
 
 // 时间条只负责显示和预览，松手时将定位交给开始拖动的那一首歌。
 public final class PlaybackProgress {
+    // 音频和视频共用右端时间，切换期间持续接收最新读数，到完全透明再换字。
+    public static final class TimeLabel extends CustomLabel {
+        private final OpacityTransition fade = new OpacityTransition(this, this::updateOpacity, 95, 135);
+        private boolean displayedTotal = true, targetTotal = true;
+        private String latest;
+
+        public TimeLabel(String text) {
+            super(text);
+        }
+
+        public void display(String text, boolean total) {
+            latest = text;
+            targetTotal = total;
+            if (!isShowing() || ThemeManager.reduceMotion || "--:--".equals(text)) {
+                displayedTotal = total;
+                fade.jumpTo(false);
+            } else fade.transitionTo(displayedTotal != total);
+            if (displayedTotal == total && !text.equals(getText())) setText(text);
+        }
+
+        // 连续点击时从当前透明度反向，读数仅在完全隐去时切换到另一种格式。
+        private void updateOpacity() {
+            setOpacity(1 - fade.getProgress());
+            if (opacity == 0 && displayedTotal != targetTotal) {
+                displayedTotal = targetTotal;
+                setText(latest);
+                fade.transitionTo(false);
+            }
+            repaint();
+        }
+    }
+
     private final JSlider bar;
     private final JLabel elapsed, end;
     private final PlaybackController controller;
@@ -25,6 +61,11 @@ public final class PlaybackProgress {
     private PlaybackController.Binding drag;
     private double duration;
     private boolean showTotal = true;
+    private IntSupplier seekStep = () -> 5;
+
+    public void setSeekStep(IntSupplier step) {
+        seekStep = step;
+    }
 
     public PlaybackProgress(JSlider bar, JLabel elapsed, JLabel end, PlaybackController controller,
                             Supplier<PlaybackClock> session, DoubleConsumer seek) {
@@ -49,8 +90,8 @@ public final class PlaybackProgress {
         bar.setEnabled(false);
         bar.setFocusable(true);
         bar.addChangeListener(event -> changed());
-        bar.registerKeyboardAction(e -> step(-5), KeyStroke.getKeyStroke(KeyEvent.VK_LEFT, 0), JComponent.WHEN_FOCUSED);
-        bar.registerKeyboardAction(e -> step(5), KeyStroke.getKeyStroke(KeyEvent.VK_RIGHT, 0), JComponent.WHEN_FOCUSED);
+        if (bar instanceof CustomSlider)
+            ((CustomSlider) bar).setTimelineStep(direction -> step(direction * seekStep.getAsInt()));
         reset(0);
     }
 
@@ -74,7 +115,9 @@ public final class PlaybackProgress {
 
     // 用实际媒体时长换算进度，避免网络接口返回的曲长与播放文件不一致。
     public void update(PlaybackController.Binding binding, double position, double seconds) {
-        if (!binding.active(session.get())) return;
+        PlaybackClock current = session.get();
+        if (!binding.active(current)) return;
+        TimeSliderUI.updateBuffer(bar, current);
         bar.setEnabled(binding.canSeek());
         if (seconds > 0 && Double.isFinite(seconds) && seconds != duration) {
             duration = seconds;
@@ -84,7 +127,6 @@ public final class PlaybackProgress {
             bar.setValue(duration > 0 ? (int) Math.round(position / duration * bar.getMaximum()) : 0);
             elapsed.setText(DurationUtil.format(position));
         }
-        bar.repaint();
     }
 
     private void step(int seconds) {
@@ -100,6 +142,7 @@ public final class PlaybackProgress {
         } else if (drag != null) {
             PlaybackController.Binding started = drag;
             drag = null;
+            if (bar instanceof CustomSlider && ((CustomSlider) bar).isCancelling()) return;
             if (started.active(session.get()) && started.canSeek())
                 seek.accept(bar.getValue() * duration / bar.getMaximum());
         }
@@ -108,7 +151,9 @@ public final class PlaybackProgress {
     private void showLabels() {
         double position = bar.getValue() * duration / bar.getMaximum();
         elapsed.setText(DurationUtil.format(position));
-        end.setText(endTime(duration, position, showTotal));
+        String right = endTime(duration, position, showTotal);
+        if (end instanceof TimeLabel label) label.display(right, showTotal);
+        else end.setText(right);
     }
 
     public static String endTime(double duration, double position, boolean showTotal) {

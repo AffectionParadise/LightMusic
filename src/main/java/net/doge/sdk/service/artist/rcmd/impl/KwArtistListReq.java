@@ -77,7 +77,7 @@ public class KwArtistListReq {
                     artistInfo.setAlbumNum(albumNum);
                     artistInfo.setMvNum(mvNum);
                     artistInfo.setCoverImgThumbUrl(coverImgThumbUrl);
-                    SdkTasks.loadImage(() -> {
+                    SdkTasks.loadImage(artistInfo, () -> {
                         BufferedImage coverImgThumb = SdkUtil.extractCover(coverImgThumbUrl);
                         artistInfo.setCoverImgThumb(coverImgThumb);
                     });
@@ -133,7 +133,7 @@ public class KwArtistListReq {
                     artistInfo.setAlbumNum(albumNum);
                     artistInfo.setMvNum(mvNum);
                     artistInfo.setCoverImgThumbUrl(coverImgThumbUrl);
-                    SdkTasks.loadImage(() -> {
+                    SdkTasks.loadImage(artistInfo, () -> {
                         BufferedImage coverImgThumb = SdkUtil.extractCover(coverImgThumbUrl);
                         artistInfo.setCoverImgThumb(coverImgThumb);
                     });

@@ -282,7 +282,7 @@ final class DesktopLyricToolbar extends JWindow {
         slider.setMinimum(min);
         slider.setValue(value);
         slider.setUI(new TrackSliderUI(slider));
-        slider.setPreferredSize(new HDDimension(170, 28));
+        slider.setPreferredSize(new HDDimension(170, 32));
         slider.addChangeListener(e -> {
             save.accept(slider.getValue());
             lyrics.opacity(f.desktopLyricOpacity);
@@ -319,7 +319,7 @@ final class DesktopLyricToolbar extends JWindow {
         rows.add(top);
         rows.add(new CustomSeparator());
         CustomPanel actions = new CustomPanel(new GridLayout(1, 2, scale(6), 0));
-        DialogButton restore = new DialogButton(I18n.getText("lyrics.desktop.restore"), ThemeManager.colors().text);
+        DialogButton restore = new DialogButton(I18n.getText("lyrics.desktop.restore"), ThemeManager.colors().text).role(DialogButton.Role.LIGHT);
         restore.addActionListener(e -> {
             dismiss();
             owner.recenter();

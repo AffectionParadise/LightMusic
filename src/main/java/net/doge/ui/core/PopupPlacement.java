@@ -49,6 +49,22 @@ public final class PopupPlacement {
         return new Point(x, clamp(y, area.y, area.height, size.height));
     }
 
+    // 托盘菜单以指针为中心贴近任务栏，溢出面板内的图标则优先向空间充足的一侧展开。
+    public static Point forTray(Point anchor, Dimension size, Rectangle area) {
+        int gap = ScaleUtil.scale(5);
+        int x = anchor.x - size.width / 2, y = anchor.y - size.height / 2;
+        if (anchor.x < area.x) x = area.x + gap;
+        else if (anchor.x >= area.x + area.width) x = area.x + area.width - gap - size.width;
+        else {
+            int edge = Math.clamp(anchor.y, area.y, area.y + area.height);
+            y = edge > area.getCenterY() ? edge - gap - size.height : edge + gap;
+        }
+        int horizontal = Math.min(gap, Math.max(0, (area.width - size.width) / 2));
+        int vertical = Math.min(gap, Math.max(0, (area.height - size.height) / 2));
+        return new Point(clamp(x, area.x + horizontal, area.width - 2 * horizontal, size.width),
+                clamp(y, area.y + vertical, area.height - 2 * vertical, size.height));
+    }
+
     // 右键菜单以指针为起点，靠近屏幕边缘时反向展开
     public static Point atPoint(Point anchor, Dimension size, Rectangle area, boolean preferAbove) {
         int above = anchor.y - area.y;

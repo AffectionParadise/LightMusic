@@ -73,7 +73,7 @@ public class MeArtistMenuReq {
             userInfo.setGender(gender);
             userInfo.setAvatarThumbUrl(avatarThumbUrl);
 
-            SdkTasks.loadImage(() -> {
+            SdkTasks.loadImage(userInfo, () -> {
                 BufferedImage avatarThumb = SdkUtil.extractCover(avatarThumbUrl);
                 userInfo.setAvatarThumb(avatarThumb);
             });
@@ -117,7 +117,7 @@ public class MeArtistMenuReq {
             artistInfo.setName(artistName);
             artistInfo.setCoverImgThumbUrl(coverImgThumbUrl);
 
-            SdkTasks.loadImage(() -> {
+            SdkTasks.loadImage(artistInfo, () -> {
                 BufferedImage coverImgThumb = SdkUtil.extractCover(coverImgThumbUrl);
                 artistInfo.setCoverImgThumb(coverImgThumb);
             });
@@ -163,7 +163,7 @@ public class MeArtistMenuReq {
                 radioInfo.setName(radioName);
                 radioInfo.setDj(dj);
                 radioInfo.setCoverImgThumbUrl(coverImgThumbUrl);
-                SdkTasks.loadImage(() -> {
+                SdkTasks.loadImage(radioInfo, () -> {
                     BufferedImage coverImgThumb = SdkUtil.extractCover(coverImgThumbUrl);
                     radioInfo.setCoverImgThumb(coverImgThumb);
                 });
@@ -200,7 +200,7 @@ public class MeArtistMenuReq {
                 radioInfo.setCoverImgThumbUrl(coverImgThumbUrl);
                 radioInfo.setPlayCount(playCount);
                 radioInfo.setCategory(category);
-                SdkTasks.loadImage(() -> {
+                SdkTasks.loadImage(radioInfo, () -> {
                     BufferedImage coverImgThumb = SdkUtil.extractCover(coverImgThumbUrl);
                     radioInfo.setCoverImgThumb(coverImgThumb);
                 });

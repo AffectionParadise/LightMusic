@@ -2,6 +2,7 @@ package net.doge.ui.lyrics;
 
 import net.doge.infra.image.ColorUtil;
 import net.doge.infra.image.GraphicsUtil;
+import net.doge.infra.image.ImageSampling;
 import net.doge.lyrics.Statement;
 import net.doge.ui.theme.color.ColorContrast;
 import net.doge.util.core.collection.MapUtil;
@@ -28,6 +29,16 @@ final class DesktopLyricLine {
     private double left;
     private double lastTime = Double.NaN;
     private BufferedImage viewport;
+    private double density = 1;
+
+    // 跨屏时只更新像素缓存，沿用逻辑字宽、播放进度和滚动位置。
+    void setDensity(double scale) {
+        if (density == scale) return;
+        density = scale;
+        viewport = null;
+        tiles.clear();
+        glow = null;
+    }
 
     // 主行复用字素布局和逐字时间，副行只有文本，不模拟逐字高亮。
     DesktopLyricLine(String value, Font font, Statement line) {
@@ -78,13 +89,16 @@ final class DesktopLyricLine {
         lastTime = frame.elapsed;
         int start = rtl ? width - visible - (int) Math.round(left) : (int) Math.round(left);
         int w = visible + 2 * padding;
-        if (viewport == null || viewport.getWidth() != w)
-            viewport = new BufferedImage(w, height, BufferedImage.TYPE_INT_ARGB_PRE);
+        setDensity(dest.getTransform().getScaleX());
+        int pixels = ImageSampling.pixels(w, density);
+        if (viewport == null || viewport.getWidth() != pixels)
+            viewport = new BufferedImage(pixels, ImageSampling.pixels(height, density), BufferedImage.TYPE_INT_ARGB_PRE);
         Graphics2D g = viewport.createGraphics();
         try {
             g.setComposite(AlphaComposite.Clear);
-            g.fillRect(0, 0, w, height);
+            g.fillRect(0, 0, pixels, viewport.getHeight());
             g.setComposite(AlphaComposite.SrcOver);
+            g.scale(density, density);
             int split = padding + (int) Math.round(width * (rtl ? 1 - progress : progress)) - start;
             if (progress <= 0) split = rtl ? w : 0;
             if (progress >= 1) split = rtl ? 0 : w;
@@ -109,7 +123,7 @@ final class DesktopLyricLine {
             g.dispose();
         }
         int x = options.alignment == 0 ? 0 : options.alignment == 2 ? area - w : (area - w) / 2;
-        dest.drawImage(viewport, x, top - height / 2, null);
+        ImageSampling.draw(dest, viewport, x, top - height / 2, w, height);
     }
 
     // 字色或动态效果变化时只清除分块，不改变已测量的字形位置。
@@ -125,7 +139,7 @@ final class DesktopLyricLine {
 
     // 初次高亮或切换主题时才创建局部光辉层。
     private void prepareGlow(int center) {
-        if (glow == null) glow = new DesktopLyricGlow(size, height, sung, light);
+        if (glow == null) glow = new DesktopLyricGlow(size, height, sung, light, density == 1);
         glow.prepare(text, padding, baseline, center);
     }
 
@@ -149,7 +163,7 @@ final class DesktopLyricLine {
             tiles.put(key, image);
         }
         g.setClip(a, 0, b - a, height);
-        g.drawImage(image, x, 0, null);
+        ImageSampling.draw(g, image, x, 0, TILE, height);
     }
 
     // 渐变沿整行坐标取色，跨过分块时保持色相连续。副行与高对比度模式使用纯色。
@@ -164,9 +178,11 @@ final class DesktopLyricLine {
 
     // 细轮廓随文字亮度反转，保留轻微的下投影以适应复杂桌面背景。
     private BufferedImage raster(int index, boolean played) {
-        BufferedImage image = new BufferedImage(TILE, height, BufferedImage.TYPE_INT_ARGB_PRE);
+        BufferedImage image = new BufferedImage(ImageSampling.pixels(TILE, density),
+                ImageSampling.pixels(height, density), BufferedImage.TYPE_INT_ARGB_PRE);
         Graphics2D g = GraphicsUtil.setup(image.createGraphics());
         try {
+            g.scale(density, density);
             int x = padding - index * TILE;
             Color color = played ? sung : pending;
             g.setColor(new Color(0, 0, 0, 55));

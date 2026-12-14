@@ -73,7 +73,7 @@ public class QqMvMenuReq {
             mvInfo.setCreatorId(creatorId);
             mvInfo.setCoverImgUrl(coverImgUrl);
             mvInfo.setPlayCount(playCount);
-            SdkTasks.loadImage(() -> {
+            SdkTasks.loadImage(mvInfo, () -> {
                 BufferedImage coverImgThumb = SdkUtil.extractMvCover(coverImgUrl);
                 mvInfo.setCoverImgThumb(coverImgThumb);
             });
@@ -128,7 +128,7 @@ public class QqMvMenuReq {
             mvInfo.setPlayCount(playCount);
             mvInfo.setDuration(duration);
             mvInfo.setPubTime(pubTime);
-            SdkTasks.loadImage(() -> {
+            SdkTasks.loadImage(mvInfo, () -> {
                 BufferedImage coverImgThumb = SdkUtil.extractMvCover(coverImgUrl);
                 mvInfo.setCoverImgThumb(coverImgThumb);
             });

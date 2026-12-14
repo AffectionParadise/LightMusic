@@ -6,7 +6,10 @@ import net.doge.playback.audio.EqualizerResponse;
 import net.doge.playback.audio.SpectrumConstants;
 import net.doge.playback.engine.AudioOutputSettings;
 import org.freedesktop.gstreamer.*;
-import org.freedesktop.gstreamer.event.EOSEvent;
+import com.sun.jna.NativeLong;
+import com.sun.jna.Pointer;
+import org.freedesktop.gstreamer.lowlevel.GstPadAPI;
+import org.freedesktop.gstreamer.lowlevel.GstPadProbeInfo;
 import org.freedesktop.gstreamer.event.Event;
 import org.freedesktop.gstreamer.event.EventType;
 import org.freedesktop.gstreamer.lowlevel.GObjectAPI;
@@ -52,9 +55,15 @@ final class AudioFilter implements AutoCloseable {
 
         FlowReturn gst_pad_store_sticky_event(Pad pad, Event event);
 
-        int gst_event_get_seqnum(Event event);
+        NativeLong gst_pad_add_probe(Pad pad, int mask, GstPadAPI.PadProbeCallback callback, Pointer data, Pointer destroy);
 
-        void gst_event_set_seqnum(Event event, int seqnum);
+        void gst_pad_remove_probe(Pad pad, NativeLong id);
+
+        Pointer gst_pad_probe_info_get_event(GstPadProbeInfo info);
+
+        Pointer gst_mini_object_ref(Pointer event);
+
+        boolean gst_pad_push_event(Pad pad, Pointer event);
     }
 
     public interface TransformApi extends Library {
@@ -68,12 +77,12 @@ final class AudioFilter implements AutoCloseable {
     final Bin bin;
     private final Map<String, Element> elements = new HashMap<>();
     private final Map<String, Map<String, Object>> properties = new HashMap<>();
-    private final Route tempo;
-    private final Route effects;
-    private final Route pitch;
-    private final Route replayGain;
-    private final Route stereo;
-    private final Route mono;
+    private final AudioRoute tempo;
+    private final AudioRoute effects;
+    private final AudioRoute pitch;
+    private final AudioRoute replayGain;
+    private final AudioRoute stereo;
+    private final AudioRoute mono;
     private final GstObject[] bands;
     private AudioEffectSettings previous;
     private final boolean bypassEffects;
@@ -101,19 +110,20 @@ final class AudioFilter implements AutoCloseable {
                 .append(" threshold=").append(SpectrumConstants.THRESHOLD)
                 .append(" interval=").append(Math.round(SpectrumConstants.UPDATE_INTERVAL * SECOND));
         bin = Gst.parseBinFromDescription(graph.toString(), true);
-        tempo = new Route("tempo", true);
-        effects = new Route("effects", !bypassEffects);
-        pitch = new Route("tone", supported.contains(Feature.PITCH));
-        stereo = new Route("width", supported.contains(Feature.STEREO));
-        mono = new Route("mono", !bypassEffects);
-        replayGain = new Route("replay", supported.contains(Feature.REPLAY_GAIN));
+        tempo = new AudioRoute(this::element, "tempo", true);
+        effects = new AudioRoute(this::element, "effects", !bypassEffects);
+        pitch = new AudioRoute(this::element, "tone", supported.contains(Feature.PITCH));
+        stereo = new AudioRoute(this::element, "width", supported.contains(Feature.STEREO));
+        mono = new AudioRoute(this::element, "mono", !bypassEffects);
+        replayGain = new AudioRoute(this::element, "replay", supported.contains(Feature.REPLAY_GAIN));
         bands = new GstObject[supported.contains(Feature.PARAMETRIC) ? AudioEffectSettings.PARAMETRIC_BANDS : 0];
         for (int i = 0; i < bands.length; i++) {
             bands[i] = FilterApi.INSTANCE.gst_child_proxy_get_child_by_index(element("parametric"), i);
             bands[i].set("type", 0);
         }
-        if (bypassEffects) tempo.select(false);
-        else apply(new AudioEffectSettings());
+        // 首次解码只接通直通支路，收到实际启用的音效时再写入参数。
+        tempo.select(false);
+        effects.select(false);
     }
 
     private static void effectsGraph(StringBuilder graph, EnumSet<Feature> supported) {
@@ -175,7 +185,7 @@ final class AudioFilter implements AutoCloseable {
         return result;
     }
 
-    private GstDiagnostics.EffectState routeState(Route route, boolean processing) {
+    private GstDiagnostics.EffectState routeState(AudioRoute route, boolean processing) {
         return state(route.out != null, processing && route.selected == 1);
     }
 
@@ -222,6 +232,13 @@ final class AudioFilter implements AutoCloseable {
         tape = on && settings.enabled(TAPE);
         boolean tempoChanged = tempo.select(speed != 1 && !tape);
         int semitones = on && !tape ? settings.get(PITCH) : 0;
+        // 关闭处理支路时保留最后写入的参数，重新开启时仍按实际值增量更新。
+        if (!on || semitones == 0 && !settings.enabled(REPLAY_GAIN) && !settings.enabled(EQUALIZER)
+                && !settings.enabled(BALANCE) && !settings.enabled(MONO) && !settings.enabled(STEREO)
+                && !settings.enabled(KARAOKE) && !settings.enabled(ECHO) && !settings.enabled(REVERB)
+                && !settings.enabled(HIGH_PASS) && !settings.enabled(LOW_PASS) && !settings.enabled(FIR)
+                && !settings.enabled(COMPRESSOR) && !settings.enabled(LIMITER))
+            return effects.select(false) || tempoChanged;
         set("pitch", "pitch", (float) Math.pow(2, semitones / 12.0));
         pitch.select(semitones != 0);
         set("replayGain", "album-mode", settings.enabled(ALBUM_GAIN));
@@ -348,72 +365,9 @@ final class AudioFilter implements AutoCloseable {
 
     @Override
     public void close() {
-        for (Route route : new Route[]{tempo, effects, pitch, replayGain, stereo, mono}) route.close();
+        for (AudioRoute route : new AudioRoute[]{tempo, effects, pitch, replayGain, stereo, mono}) route.close();
         for (GstObject band : bands) band.dispose();
         elements.values().stream().filter(Objects::nonNull).forEach(Element::dispose);
         bin.dispose();
-    }
-
-    private final class Route {
-        private final Element out;
-        private final Pad sink;
-        private final Pad[] outputs;
-        private final Pad mergeOutput;
-        private final Iterable<Pad> mergeInputs;
-        private final Pad.PROBE endOfStream;
-        private int selected = -1;
-
-        Route(String name, boolean present) {
-            out = present ? element(name + "Out") : null;
-            sink = out == null ? null : out.getStaticPad("sink");
-            outputs = out == null ? new Pad[0] : new Pad[]{out.getStaticPad("src_0"), out.getStaticPad("src_1")};
-            Element merge = out != null && ("tempo".equals(name) || "effects".equals(name)) ? element(name + "In") : null;
-            mergeInputs = merge == null ? Collections.emptyList() : merge.getSinkPads();
-            mergeOutput = merge == null ? null : merge.getStaticPad("src");
-            endOfStream = merge == null ? null : (pad, info) -> {
-                // ACTIVE 模式只有当前分支会结束，从汇合点直接下发 EOS
-                Event event = info.getEvent();
-                if (!(event instanceof EOSEvent)) return PadProbeReturn.OK;
-                Event end = new EOSEvent();
-                FilterApi.INSTANCE.gst_event_set_seqnum(end, FilterApi.INSTANCE.gst_event_get_seqnum(event));
-                mergeOutput.pushEvent(end);
-                return PadProbeReturn.DROP;
-            };
-            for (Pad input : mergeInputs) input.addProbe(PadProbeType.EVENT_DOWNSTREAM, endOfStream);
-        }
-
-        boolean select(boolean useEffect) {
-            int index = useEffect ? 1 : 0;
-            if (out == null || selected == index) return false;
-            // 补齐闲置路径的流信息和 ReplayGain 元数据，再切换或下发分段
-            copySticky(EventType.STREAM_START, outputs[index]);
-            copySticky(EventType.CAPS, outputs[index]);
-            copySticky(EventType.TAG, outputs[index]);
-            out.set("active-pad", outputs[index]);
-            selected = index;
-            return true;
-        }
-
-        private void copySticky(EventType type, Pad output) {
-            for (int index = 0; ; index++) {
-                Event event = FilterApi.INSTANCE.gst_pad_get_sticky_event(sink, type, index);
-                if (event == null) return;
-                try {
-                    FilterApi.INSTANCE.gst_pad_store_sticky_event(output, event);
-                } finally {
-                    event.dispose();
-                }
-            }
-        }
-
-        void close() {
-            for (Pad pad : outputs) pad.dispose();
-            for (Pad input : mergeInputs) {
-                input.removeProbe(endOfStream);
-                input.dispose();
-            }
-            if (mergeOutput != null) mergeOutput.dispose();
-            if (sink != null) sink.dispose();
-        }
     }
 }

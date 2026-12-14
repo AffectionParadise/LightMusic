@@ -29,6 +29,8 @@ import static net.doge.ui.widget.list.ListAction.*;
 public class MusicListRenderer extends ListCellView {
     private final MusicPlayer player;
     private final TrackArtwork covers = new TrackArtwork();
+    private MusicColumnLayout columns;
+    private int columnWidth, columnHeight;
     private IntSupplier currentIndex;
     private boolean floatingQueue;
     @lombok.Setter
@@ -84,6 +86,11 @@ public class MusicListRenderer extends ListCellView {
     }
 
     @Override
+    protected int artworkCacheEdge() {
+        return MusicColumnLayout.COVER_EDGE;
+    }
+
+    @Override
     public ListLayoutMetrics metrics(CustomList<?> list) {
         return ListLayoutMetrics.MUSIC;
     }
@@ -130,7 +137,12 @@ public class MusicListRenderer extends ListCellView {
     @Override
     protected void paintContent(Graphics2D g) {
         if (!(item instanceof MusicResource)) return;
-        MusicColumnLayout c = new MusicColumnLayout(getWidth(), getHeight());
+        if (columns == null || columnWidth != getWidth() || columnHeight != getHeight()) {
+            columnWidth = getWidth();
+            columnHeight = getHeight();
+            columns = new MusicColumnLayout(columnWidth, columnHeight);
+        }
+        MusicColumnLayout c = columns;
         NetMusicInfo net = item instanceof NetMusicInfo ? (NetMusicInfo) item : null;
         AudioFile file = net == null ? (AudioFile) item : null;
         boolean active = currentIndex == null ? player.loadedMusicResource((MusicResource) item)
@@ -150,9 +162,11 @@ public class MusicListRenderer extends ListCellView {
             String icon = net != null && net.hasMv() ? "media.videoTrack" : net != null && net.isProgram() ? "media.podcast" : "media.track";
             // 蓝色默认封面只用于播放界面，缺图的列表行仍使用半透明类型图标。
             BufferedImage playing = active ? player.getMetaMusicInfo().getAlbumImage() : null;
-            BufferedImage image = covers.get(owner, (MusicResource) item, playing == ImageConstants.DEFAULT_IMG ? null : playing);
-            artwork(g, c.cover, image, icon, false, 1);
-            if (!floatingQueue && net != null && net.hasMv() && pointer != null && c.cover.contains(pointer)) {
+            // 密度变化只改变绘制范围，始终复用标准行的缩略图和圆角蒙版。
+            BufferedImage image = covers.get(owner, (MusicResource) item,
+                    playing == ImageConstants.DEFAULT_IMG ? null : playing);
+            artwork(g, c.cover, image, c.cover.width < scale(20) ? null : icon, false, 1);
+            if (c.cover.width >= scale(20) && !floatingQueue && net != null && net.hasMv() && pointer != null && c.cover.contains(pointer)) {
                 ink(g, Color.BLACK, .45f);
                 g.fillRoundRect(c.cover.x, c.cover.y, c.cover.width, c.cover.height, scale(10), scale(10));
                 icon(g, "media.video", 20, (int) c.cover.getCenterX(), y, 1);
@@ -163,26 +177,34 @@ public class MusicListRenderer extends ListCellView {
         String album = net != null ? net.getAlbumName() : file.getAlbum();
         String lyric = net != null && net.hasLyricMatch() ? net.getLyricMatch() : null;
         String detail = details(c.stacked ? artist : null, lyric);
-        boolean two = getHeight() >= scale(56);
         boolean badges = TrackBadges.source(net) != null || TrackBadges.quality(net) != null
                 || TrackBadges.resolvedFormat(net) != null;
-        two &= badges || !detail.isEmpty();
+        // 行内徽标先淡出，再让第二行浮现，避免在标题移动途中叠字。
+        float split = badges || !detail.isEmpty() ? (c.stacked ? 1 : c.expansion) : 0;
         int titleX = c.title.x, detailX = c.title.x;
         int right = c.title.x + c.title.width;
-        ink(g, textColor, 1);
-        if (two) detailX = TrackBadges.paint(g, net, file, detailX, y + scale(11), c.title.width);
-        else
-            titleX = TrackBadges.paint(g, net, file, titleX, y, Math.min(c.title.width * 2 / 5, c.title.width - scale(48)));
+        float detailAlpha = Math.max(0, split * 2 - 1);
+        if (split < 1) {
+            float inline = Math.max(0, 1 - split * 3);
+            ink(g, textColor, inline);
+            int end = TrackBadges.paint(inline > 0 ? g : null, net, file, titleX, y,
+                    Math.min(c.title.width * 2 / 5, c.title.width - scale(48)));
+            titleX = split == 0 ? end : titleX + Math.round((end - titleX) * (1 - c.coverProgress));
+        }
+        if (detailAlpha > 0) {
+            ink(g, textColor, detailAlpha);
+            detailX = TrackBadges.paint(g, net, file, detailX, y + scale(11), c.title.width);
+        }
         if (active) {
             ink(g, iconColor == null ? textColor : iconColor, .95f);
             g.fillRoundRect(scale(2), y - scale(12), scale(3), scale(24), scale(3), scale(3));
         }
-        line(g, name, titleX, two ? y - scale(11) : y, right - titleX, Fonts.NORMAL,
+        line(g, name, titleX, y - Math.round(scale(11) * split), right - titleX, Fonts.NORMAL,
                 active ? ThemeManager.colors().playing : textColor, 1, LEFT);
-        if (two && right > detailX) {
+        if (detailAlpha > 0 && right > detailX) {
             boolean hot = !floatingQueue && c.stacked && net != null && net.hasArtist() && pointer != null && pointer.y >= y
                     && pointer.x < right && overArtist(owner, detailX, pointer, artist);
-            text(g, detail, detailX, y + scale(11), right - detailX, Fonts.NORMAL_TINY, hot ? 1 : .72f);
+            text(g, detail, detailX, y + scale(11), right - detailX, Fonts.NORMAL_TINY, detailAlpha * (hot ? 1 : .72f));
         }
         text(g, artist, c.artist.x, y, c.artist.width, Fonts.NAVIGATION, hot(c.artist, artist) ? 1 : .8f);
         text(g, album, c.album.x, y, c.album.width, Fonts.NAVIGATION, hot(c.album, album) ? 1 : .7f);

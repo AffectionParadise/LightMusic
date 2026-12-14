@@ -102,23 +102,23 @@ public final class NavigationButton extends BaseButton implements ExtendedOpacit
         repaint();
     }
 
+    // 容器移动的选中背景与按钮自身的悬停背景共用同一轮廓。
+    public void paintSelectionBackground(Graphics2D canvas, int width, int height, float opacity) {
+        GraphicsUtil.srcOver(canvas, extendedOpacity * opacity);
+        canvas.setColor(getBackground());
+        int radius = ScaleUtil.scale(8);
+        int gap = ScaleUtil.scale(2);
+        if (Math.abs(width - height) <= 1) CustomButton.paintMask(canvas, width, height, radius);
+        else canvas.fillRoundRect(0, gap, width, height - 2 * gap, radius, radius);
+    }
+
     @Override
     protected void paintComponent(Graphics g) {
         Graphics2D canvas = GraphicsUtil.setup(g.create());
         float progress = selection.getProgress();
         float hoverProgress = hover.getProgress();
-        if (!underline) {
-            float backgroundOpacity = progress + 0.3f * hoverProgress * (1f - progress);
-            if (backgroundOpacity > 0f) {
-                GraphicsUtil.srcOver(canvas, extendedOpacity * backgroundOpacity);
-                canvas.setColor(getBackground());
-                int radius = ScaleUtil.scale(8);
-                int gap = ScaleUtil.scale(2);
-                if (Math.abs(getWidth() - getHeight()) <= 1)
-                    CustomButton.paintMask(canvas, getWidth(), getHeight(), radius);
-                else canvas.fillRoundRect(0, gap, getWidth(), getHeight() - 2 * gap, radius, radius);
-            }
-        }
+        if (!underline && hoverProgress > 0 && progress < 1f)
+            paintSelectionBackground(canvas, getWidth(), getHeight(), .3f * hoverProgress * (1f - progress));
         float brightness = underline ? Math.max(progress, 0.35f * hoverProgress) : progress;
         GraphicsUtil.srcOver(canvas, extendedOpacity * (0.75f + 0.25f * brightness));
         super.paintComponent(canvas);

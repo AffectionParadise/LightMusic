@@ -36,7 +36,7 @@ import javax.swing.event.ListDataListener;
  * 也不会触发自动滚动或弹簧动画。外部视口位置变化仍由视口自身控制，不会被自动跟随逻辑抢回。
  * 不在 JScrollPane 中时，仍支持原有的居中歌词模式。
  * 本组件主要用于几百行以内的歌词列表，不适合数百万行的大型数据列表。
- * 兼容 Java 8+，无第三方依赖。
+ * 使用 Swing 和 Java2D 绘制。
  */
 public class LyricList<E> extends CustomList<E> {
     private static final long serialVersionUID = 2L;

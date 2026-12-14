@@ -70,7 +70,7 @@ public class QiRecommendMvReq {
             mvInfo.setDuration(duration);
             mvInfo.setPubTime(pubTime);
             mvInfo.setCoverImgUrl(coverImgUrl);
-            SdkTasks.loadImage(() -> {
+            SdkTasks.loadImage(mvInfo, () -> {
                 BufferedImage coverImgThumb = SdkUtil.extractMvCover(coverImgUrl);
                 mvInfo.setCoverImgThumb(coverImgThumb);
             });

@@ -60,7 +60,7 @@ public class DbAlbumMenuReq {
             ai.setId(albumId);
             ai.setName(albumName);
             ai.setCoverImgThumbUrl(coverImgThumbUrl);
-            SdkTasks.loadImage(() -> {
+            SdkTasks.loadImage(ai, () -> {
                 BufferedImage coverImgThumb = SdkUtil.extractCover(coverImgThumbUrl);
                 ai.setCoverImgThumb(coverImgThumb);
             });

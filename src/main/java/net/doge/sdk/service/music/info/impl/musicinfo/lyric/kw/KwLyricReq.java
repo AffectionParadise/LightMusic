@@ -54,8 +54,9 @@ public class KwLyricReq {
         byte[] bodyBytes = HttpRequest.get(LYRIC_KW_API)
                 .queryParams(params)
                 .executeAsBytes();
-        if (!"tp=content".equalsIgnoreCase(new String(bodyBytes, 0, 10))) return;
+        if (bodyBytes == null || bodyBytes.length < 10 || !"tp=content".equalsIgnoreCase(new String(bodyBytes, 0, 10, StandardCharsets.US_ASCII))) return;
         int index = ArrayUtil.indexOf(bodyBytes, "\r\n\r\n".getBytes(StandardCharsets.UTF_8)) + 4;
+        if (index < 4 || index >= bodyBytes.length) return;
         byte[] nBytes = Arrays.copyOfRange(bodyBytes, index, bodyBytes.length);
         byte[] lyricRawData = CryptoUtil.decompress(nBytes);
         String lyricStr;

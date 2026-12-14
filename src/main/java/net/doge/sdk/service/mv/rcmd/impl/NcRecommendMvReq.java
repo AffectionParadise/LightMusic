@@ -84,7 +84,7 @@ public class NcRecommendMvReq {
                 mvInfo.setDuration(duration);
                 mvInfo.setPubTime(pubTime);
                 mvInfo.setCoverImgUrl(coverImgUrl);
-                SdkTasks.loadImage(() -> {
+                SdkTasks.loadImage(mvInfo, () -> {
                     BufferedImage coverImgThumb = SdkUtil.extractMvCover(coverImgUrl);
                     mvInfo.setCoverImgThumb(coverImgThumb);
                 });
@@ -128,7 +128,7 @@ public class NcRecommendMvReq {
                 mvInfo.setCreatorId(creatorId);
                 mvInfo.setPlayCount(playCount);
                 mvInfo.setCoverImgUrl(coverImgUrl);
-                SdkTasks.loadImage(() -> {
+                SdkTasks.loadImage(mvInfo, () -> {
                     BufferedImage coverImgThumb = SdkUtil.extractMvCover(coverImgUrl);
                     mvInfo.setCoverImgThumb(coverImgThumb);
                 });
@@ -177,7 +177,7 @@ public class NcRecommendMvReq {
                 mvInfo.setPlayCount(playCount);
                 mvInfo.setDuration(duration);
                 mvInfo.setCoverImgUrl(coverImgUrl);
-                SdkTasks.loadImage(() -> {
+                SdkTasks.loadImage(mvInfo, () -> {
                     BufferedImage coverImgThumb = SdkUtil.extractMvCover(coverImgUrl);
                     mvInfo.setCoverImgThumb(coverImgThumb);
                 });
@@ -220,7 +220,7 @@ public class NcRecommendMvReq {
             mvInfo.setPlayCount(playCount);
             mvInfo.setDuration(duration);
             mvInfo.setCoverImgUrl(coverImgUrl);
-            SdkTasks.loadImage(() -> {
+            SdkTasks.loadImage(mvInfo, () -> {
                 BufferedImage coverImgThumb = SdkUtil.extractMvCover(coverImgUrl);
                 mvInfo.setCoverImgThumb(coverImgThumb);
             });
@@ -263,7 +263,7 @@ public class NcRecommendMvReq {
             mvInfo.setPlayCount(playCount);
 //                mvInfo.setDuration(duration);
             mvInfo.setCoverImgUrl(coverImgUrl);
-            SdkTasks.loadImage(() -> {
+            SdkTasks.loadImage(mvInfo, () -> {
                 BufferedImage coverImgThumb = SdkUtil.extractMvCover(coverImgUrl);
                 mvInfo.setCoverImgThumb(coverImgThumb);
             });

@@ -9,12 +9,46 @@ import java.util.Arrays;
 public final class WindowSurfaceChecks {
     public static void main(String[] args) throws Exception {
         SwingUtilities.invokeAndWait(() -> {
+            for (double scale : new double[]{1, 1.25, 1.5, 2}) miniCorners(scale);
             for (int scale : new int[]{1, 2}) {
                 check(scale, 0, 255);
                 check(scale, 12, 255);
                 check(scale, 12, 32);
             }
         });
+    }
+
+    // 收起时只有把手可见，展开后清空旧区域并在四角保留中间透明度。
+    private static void miniCorners(double scale) {
+        WindowSurface pane = new WindowSurface();
+        pane.setOpaque(false);
+        JPanel content = new JPanel();
+        content.setBackground(Color.WHITE);
+        pane.setContentPane(content);
+        pane.setSize(192, 80);
+        pane.doLayout();
+        BufferedImage image = new BufferedImage((int) (192 * scale), (int) (80 * scale), BufferedImage.TYPE_INT_ARGB_PRE);
+        Graphics2D g = image.createGraphics();
+        try {
+            g.scale(scale, scale);
+            for (int offset : new int[]{0, 180, 0}) {
+                pane.setRoundedRegion(new Rectangle(offset, 0, 192 - offset, 80), 18);
+                pane.paint(g);
+                int left = (int) (offset * scale);
+                if ((image.getRGB(0, 0) >>> 24) != 0 || (image.getRGB(left + 4, 40) >>> 24) != 255
+                        || offset > 0 && image.getRGB(40, 40) != 0)
+                    throw new AssertionError("mini region " + offset);
+                int partial = 0;
+                for (int x = left; x < image.getWidth(); x++)
+                    for (int y = 0; y < 18 * scale; y++) {
+                        int alpha = image.getRGB(x, y) >>> 24;
+                        if (alpha > 0 && alpha < 255) partial++;
+                    }
+                if (partial < 4) throw new AssertionError("mini corner " + scale);
+            }
+        } finally {
+            g.dispose();
+        }
     }
 
     private static void check(int scale, int pad, int alpha) {

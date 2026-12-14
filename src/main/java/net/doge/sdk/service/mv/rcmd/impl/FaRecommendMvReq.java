@@ -86,7 +86,7 @@ public class FaRecommendMvReq {
                 mvInfo.setCoverImgUrl(coverImgUrl);
                 mvInfo.setPlayCount(playCount);
                 mvInfo.setPubTime(pubTime);
-                SdkTasks.loadImage(() -> {
+                SdkTasks.loadImage(mvInfo, () -> {
                     BufferedImage coverImgThumb = SdkUtil.extractMvCover(coverImgUrl);
                     mvInfo.setCoverImgThumb(coverImgThumb);
                 });
@@ -145,7 +145,7 @@ public class FaRecommendMvReq {
                 mvInfo.setCoverImgUrl(coverImgUrl);
                 mvInfo.setPlayCount(playCount);
                 mvInfo.setPubTime(pubTime);
-                SdkTasks.loadImage(() -> {
+                SdkTasks.loadImage(mvInfo, () -> {
                     BufferedImage coverImgThumb = SdkUtil.extractMvCover(coverImgUrl);
                     mvInfo.setCoverImgThumb(coverImgThumb);
                 });

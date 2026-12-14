@@ -81,7 +81,7 @@ public class LzRecommendMvReq {
                 mvInfo.setArtist(artist);
                 mvInfo.setCoverImgUrl(coverImgUrl);
                 mvInfo.setPubTime(pubTime);
-                if (StringUtil.notEmpty(coverImgUrl)) SdkTasks.loadImage(() -> {
+                if (StringUtil.notEmpty(coverImgUrl)) SdkTasks.loadImage(mvInfo, () -> {
                     BufferedImage coverImgThumb = SdkUtil.extractMvCover(coverImgUrl);
                     mvInfo.setCoverImgThumb(coverImgThumb);
                 });

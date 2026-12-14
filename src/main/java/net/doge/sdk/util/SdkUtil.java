@@ -4,8 +4,8 @@ import com.alibaba.fastjson2.JSONObject;
 import net.doge.catalog.model.ArtistCredits;
 import net.doge.infra.image.ImageConstants;
 import net.doge.infra.image.ImageFiles;
+import net.doge.infra.image.ImageSampling;
 import net.doge.infra.image.ImageUtil;
-import net.doge.infra.image.ScaleUtil;
 
 import java.awt.image.BufferedImage;
 import java.util.ArrayList;
@@ -21,9 +21,6 @@ public class SdkUtil {
     private static final String[] ARTIST_IDS = {"singermid", "singer_mid", "singerMID", "singerMid", "artistMid", "mid",
             "singerid", "singerId", "singer_id", "artistCode", "artistId", "artist_id", "artistid",
             "author_id", "authorId", "userId", "user_id", "id", "AuthorId", "SingerId"};
-
-    // 图片圆角
-    private static final double ARC = ScaleUtil.scale(0.1);
 
     // 允许无专辑或无电台信息的单曲继续读取自身的封面和其他字段。
     public static JSONObject optionalObject(JSONObject parent, String key) {
@@ -129,9 +126,10 @@ public class SdkUtil {
      * @return
      */
     public static BufferedImage extractProfile(String imgUrl) {
-        BufferedImage img = ImageUtil.width(ImageFiles.readFromUrl(imgUrl), ImageConstants.PROFILE_WIDTH);
-        if (img == null) img = ImageUtil.width(ImageConstants.DEFAULT_IMG, ImageConstants.PROFILE_WIDTH);
-        return ImageUtil.radius(img, ARC);
+        BufferedImage img = ImageFiles.readFromUrl(imgUrl);
+        if (img == null) img = ImageConstants.DEFAULT_IMG;
+        int edge = Math.min(ImageConstants.PROFILE_WIDTH, Math.min(img.getWidth(), img.getHeight()));
+        return ImageSampling.cover(img, edge, edge);
     }
 
     // QQ 歌单有两种封面结构，优先使用大图，缺少大图地址时沿用小图。
@@ -169,7 +167,8 @@ public class SdkUtil {
         int target = wide ? ImageConstants.MV_COVER_WIDTH : ImageConstants.COVER_WIDTH;
         if (width == cropWidth && height == cropHeight && width <= target) return source;
         BufferedImage crop = source.getSubimage((width - cropWidth) / 2, (height - cropHeight) / 2, cropWidth, cropHeight);
-        if (cropWidth > target) return ImageUtil.width(crop, target);
+        if (cropWidth > target)
+            return ImageSampling.resize(crop, target, ImageSampling.pixels(cropHeight, (double) target / cropWidth));
         // 小图不插值放大，也不让子图一直持有整张原图。
         return ImageUtil.coverCenter(source, cropWidth, cropHeight);
     }

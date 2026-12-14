@@ -29,7 +29,7 @@
 
 <p align="center"><a href="README.md">简体中文</a> · <strong>English</strong></p>
 
-<p align="center">A desktop music player built with Java 8, Swing, and GStreamer, with a local music library, multi-source search, and word-by-word lyrics.</p>
+<p align="center">A desktop music player built with Java 25, Swing, and GStreamer, with a local music library, multi-source search, and word-by-word lyrics.</p>
 
 <p align="center">
     <a href="https://github.com/AffectionParadise/LightMusic/releases/tag/application"><strong>Download for Windows</strong></a>
@@ -41,10 +41,10 @@
 
 ## Download and launch
 
-Windows 7 and later are the primary supported platforms. Support for macOS and Linux is still in
+The Windows x64 package includes Eclipse Temurin 25 and has been tested on Windows 11. macOS and Linux support is in
 development. [Report a compatibility issue](https://github.com/AffectionParadise/LightMusic/issues)
 
-1. Download `LightMusic.zip` under **Assets** on the official release
+1. Download `LightMusic-windows-x64-jdk25.zip` under **Assets** on the official release
    page. [GitHub Releases](https://github.com/AffectionParadise/LightMusic/releases/tag/application)
 2. Extract the entire archive to a writable folder. Keep the launchers and bundled runtime together.
 3. Run `LightMusic.exe` from the extracted folder and read the first-run guide. You can reopen it from the main menu.
@@ -168,7 +168,7 @@ maximized. The regular background returns when system blur is unavailable.
 - **macOS** uses AppKit shadows and visual effects. Reduce Transparency or Increase Contrast disables blur. If a modular
   JDK blocks Cocoa window access, add `--add-exports=java.desktop/sun.awt=ALL-UNNAMED`,
   `--add-exports=java.desktop/sun.lwawt=ALL-UNNAMED` and `--add-exports=java.desktop/sun.lwawt.macosx=ALL-UNNAMED` to
-  the JVM options. Java 8 needs none of these options.
+  the JVM options. Use these flags only for the affected macOS window features.
 - **Linux** draws corners and shadows on composited desktops with per-pixel transparency. Blur requires an X11 or
   XWayland compositor advertising the KDE blur protocol, such as KWin with blur enabled. Native Wayland toolkits use the
   regular background.
@@ -268,8 +268,8 @@ local configuration and data in the working directory. For the Windows release, 
 - Choose **Check for updates** from the main menu to compare versions and read release notes. Startup checks only
   prompt when an update is available. Choose **Download update**, then **Restart and update** after verification.
   **Later** keeps the verified package for the next check.
-- For a manual update, open **Release page**, exit LightMusic, back up your data, extract the new release over the
-  app folder, and run `LightMusic.exe` again.
+- When upgrading from Java 8, exit the old player and back it up. Extract the entire Java 25 package to a **new folder**.
+  Copy your settings and custom themes. Keep the old installation for rollback. Replacing the JAR alone will break startup.
 
 ## Troubleshooting
 
@@ -288,14 +288,14 @@ similarly named track, switch sources manually and check the artist and album.
 
 ### GStreamer runtime and codecs
 
-On Windows with an x64 Java 8 runtime, LightMusic includes [GStreamer](src/main/resources/gstreamer).
+On Windows with an x64 Java 25 runtime, LightMusic includes [GStreamer](src/main/resources/gstreamer).
 Both IDE and packaged builds extract libraries on demand to
 `~/.lightmusic/runtime/gstreamer/<manifest hash>/` and use SHA-256 to detect and repair missing or corrupt files.
 Close the app before removing caches of older versions. On other platforms install
 [GStreamer 1.20+](https://gstreamer.freedesktop.org/download/) and playback plugins matching the JVM architecture.
 
-On Windows, `-Dlightmusic.gstreamer.home=<directory>`, then `gstreamer/` beside the app or in the working directory,
-take precedence over the embedded runtime. Keep `bin/`, `lib/`, and `libexec/` together. After changing bundled
+Windows x64 loads the verified bundled runtime by default. An explicit `-Dlightmusic.gstreamer.home=<trusted absolute path>`
+overrides it. Keep `bin/`, `lib/`, and `libexec/` together. After changing bundled
 binaries,
 update their `runtime.sha256` files. Use a lowercase SHA-256 digest, two spaces and a relative path with forward
 slashes.
@@ -372,29 +372,26 @@ Check the cache location and size limit in **Settings → Network & cache**. To 
 
 ### Development environment
 
-| Tool          | Requirements                                                                                                       |
-|---------------|--------------------------------------------------------------------------------------------------------------------|
-| JDK           | Use JDK 8. The player and updater POMs both target Java 8                                                          |
-| Maven         | Use Maven to resolve dependencies. When running Maven under JDK 8, choose a compatible version such as Maven 3.9.x |
-| IntelliJ IDEA | The repository includes JAR artifact configurations for the player and updater                                     |
-
-Run `java -version` and `mvn -version` to confirm which Java versions the shell and Maven
-use. [Apache Maven releases and Java requirements](https://maven.apache.org/docs/history.html)
+Use a stable **JDK 25** and Maven 3.9.x. Eclipse Temurin is recommended. Set `JAVA_HOME` to the full development JDK.
+Check that `java -version`, `javac -version`, and `mvn -version` all report Java 25. Both projects target release 25
+on the classpath. Maven runs Lombok explicitly at compile time. Text encoding detection uses ICU4J.
 
 ### Run from source
 
-```sh
+```shell
 git clone https://github.com/AffectionParadise/LightMusic.git
 cd LightMusic
+mvn clean package dependency:copy-dependencies -DincludeScope=runtime -DoutputDirectory=target/runtime-lib
+mvn -f LightMusic-Updater/pom.xml clean package
+java scripts/Checks.java
+java --enable-native-access=ALL-UNNAMED --sun-misc-unsafe-memory-access=allow -cp "target/classes;target/runtime-lib/*" net.doge.App
 ```
 
-1. Open the repository root in IntelliJ IDEA and import the root [pom.xml](pom.xml).
-2. Set the project SDK and run configuration JRE to JDK 8. Let Maven resolve the dependencies and keep the
-   repository's `lib/` directory. Use a 64-bit JDK on Windows x64 for the bundled runtime.
-3. Run the player entry point [net.doge.App](src/main/java/net/doge/App.java) with the repository root as the working
-   directory for local settings and data. Maven and IDEA load the bundled assets from `src/main/resources`.
-4. The updater is a separate Maven project with its own entry point also named `net.doge.App`. Select the entry point
-   from the main project when running or debugging the player.
+On macOS and Linux use a colon as the classpath separator and install GStreamer with matching plugins.
+In IntelliJ IDEA, import the root POM, select JDK 25 for the project, module, Maven importer and runner, and use the
+shared `LightMusic` configuration. If you run `App.main` in a temporary configuration, add both JVM flags shown above
+to its VM options. Use the repository root as the working directory. Open the updater separately.
+Both applications launch `net.doge.App` and need separate classpaths. See the [migration guide](docs/jdk-migration.md).
 
 ### Maintain bundled themes
 
@@ -426,26 +423,24 @@ The two payment codes in `icon/payment/` retain their original PNG bytes for the
 
 ### Create a Windows release
 
-1. In IDEA, use **Build → Build Artifacts** to build `LightMusic:jar`. The output is
-   `out/artifacts/LightMusic_jar/LightMusic.jar`.
-2. Open the [LightMusic-Updater](LightMusic-Updater/pom.xml) project separately and build `LightMusic-Updater:jar`. The
-   output is `LightMusic-Updater/out/artifacts/LightMusic_Updater_jar/LightMusic-Updater.jar`.
-3. Use a launcher tool such as exe4j or Launch4j to wrap the JARs as `LightMusic.exe` and `Updater.exe`. Configure the
-   player to use its executable folder as its working directory and an x64 Java 8 runtime. Keep `gstreamer/` and
-   `curl-impersonate/` inside the main JAR. No additional runtime folders are required beside the executable.
-4. Assemble the release using the layout below. The player JAR inside `LightMusic.exe` contains the bundled assets, and
-   the app creates writable directories as needed. Place the JRE at the location configured in the launcher.
+Run [release.cmd](release.cmd) with a Windows x64 JDK 25 and Maven. It builds both projects, runs the offline checks,
+creates a jpackage app image with a full Temurin 25 JRE, and checks the installed files and ZIP with the bundled JVM.
+The script verifies the SHA-256 of its pinned JRE download. To use an existing verified JRE, set `LIGHTMUSIC_JRE`
+to its directory. Set `LIGHTMUSIC_MVN` to the path of mvn.cmd if Maven is unavailable on PATH.
 
-```text
-LightMusic/
-├── LightMusic.exe
-├── Updater.exe
-└── jre/
-```
+Find the runnable `LightMusic/` folder, `LightMusic-windows-x64-jdk25.zip`, and the matching SHA-256 file in
+`out/release/<timestamp>/`. The script produces local files only. Keep the ZIP name and the `application` release tag,
+and include the version in the release title. `LightMusic.exe` loads `runtime/`, `app/LightMusic.jar`, and `app/lib/`.
+The player starts a temporary copy of `Updater.jar` with a private runtime to replace locked files after the old process exits.
 
-The player checks for and downloads updates. It launches `Updater.exe` to install them. To test the package, extract it
-to a clean folder and verify that the app starts, loads themes, plays local MP3 and FLAC files and an MV, and opens the
-lyrics and settings screens. On the same release page as the binaries, provide a complete source archive from the
+By default a successful local build keeps the three latest builds. To pin a build, create an empty `.keep` file in
+its timestamped folder. Set `LIGHTMUSIC_KEEP_RELEASES` to change the limit or set it to `0` to disable cleanup.
+Modified or unverifiable folders are left in place.
+
+Maintainers can use [publish.cmd](publish.cmd) with a GitHub token or run the [manual workflow](.github/workflows/publish.yml).
+See the [release and rollback guide](docs/jdk-migration.md#发布到-github) and [toolbar review](docs/toolbar-review.md) (in Chinese).
+
+On the same release page as the binaries, provide a complete source archive from the
 exact build commit. Include the upstream snapshot, LIZI, IronTime and community mod sources, adaptations and build
 scripts in `third-party/folia/`, plus
 the launcher configuration used for that release. Retain the license and attribution notices. Verify **Normal**,
@@ -490,7 +485,7 @@ implementation details and checks (in Chinese).
 | [`src/test/java/net/doge/tools/`](src/test/java/net/doge/tools)                                          | Resource generators and developer tools, excluded from the player JAR                 |
 | [`src/main/resources/`](src/main/resources)                                                              | JAR manifest, default assets, Windows x64 native libraries, and the Folia renderer    |
 | [`third-party/folia/`](third-party/folia)                                                                | Folia snapshot, mod sources, licenses, and renderer build scripts                     |
-| [`lib/`](lib)                                                                                            | Local JARs referenced by Maven                                                        |
+| [`scripts/`](scripts) | Isolated checks and verified Windows packaging |
 | [`gstreamer/`](src/main/resources/gstreamer), [`curl-impersonate/`](src/main/resources/curl-impersonate) | Windows x64 native libraries and checksum manifests                                   |
 | [`font/`](font), [`icon/`](icon), [`theme/`](theme)                                                      | Source assets used to generate the bundled fonts, icons, and themes                   |
 | [`LightMusic-Updater/`](LightMusic-Updater)                                                              | Standalone updater that verifies and extracts update packages and restarts the player |

@@ -1,6 +1,8 @@
 package net.doge.ui.lyrics;
 
 import net.doge.infra.image.GraphicsUtil;
+import net.doge.infra.image.ImageSampling;
+import net.doge.infra.image.ScaleUtil;
 import net.doge.lyrics.Statement;
 import net.doge.ui.theme.ThemeColors;
 import net.doge.ui.theme.ThemeManager;
@@ -173,12 +175,14 @@ public final class DesktopLyricView extends JComponent {
         upcoming = null;
         if (next == null || !isShowing()) return;
         String lyric = next.getLyric();
+        double density = ScaleUtil.deviceScale(this);
         Font font = primary;
         Color active = accent, normal = text, halo = light;
         boolean strong = options.background == CONTRAST, reduced = ThemeManager.reduceMotion, simulate = options.simulate;
         PREPARE.execute(() -> {
             Statement snapshot = new Statement(lyric);
             DesktopLyricLine line = new DesktopLyricLine(snapshot.getPlainLyric(), font, snapshot);
+            line.setDensity(density);
             line.warm(active, normal, halo, strong, !reduced && (simulate || line.timing.isByWord()));
             SwingUtilities.invokeLater(() -> {
                 if (token == revision && isShowing()) upcoming = line;
@@ -196,15 +200,18 @@ public final class DesktopLyricView extends JComponent {
     }
 
     // 主行和副行独立滚动，整层合成避免边缘渐隐擦掉背景。
-    private void compose() {
+    private void compose(double density) {
         int width = getWidth() - 2 * inset;
-        if (layer == null || layer.getWidth() != getWidth() || layer.getHeight() != getHeight())
-            layer = new BufferedImage(getWidth(), getHeight(), BufferedImage.TYPE_INT_ARGB_PRE);
+        int w = ImageSampling.pixels(getWidth(), density), h = ImageSampling.pixels(getHeight(), density);
+        if (previous != null && (previous.getWidth() != w || previous.getHeight() != h)) previous = null;
+        if (layer == null || layer.getWidth() != w || layer.getHeight() != h)
+            layer = new BufferedImage(w, h, BufferedImage.TYPE_INT_ARGB_PRE);
         Graphics2D g = layer.createGraphics();
         try {
             g.setComposite(AlphaComposite.Clear);
-            g.fillRect(0, 0, getWidth(), getHeight());
+            g.fillRect(0, 0, w, h);
             g.setComposite(AlphaComposite.SrcOver);
+            g.scale(density, density);
             g.translate(inset, scale(3));
             boolean strong = options.background == CONTRAST;
             boolean reduced = ThemeManager.reduceMotion;
@@ -254,14 +261,14 @@ public final class DesktopLyricView extends JComponent {
                 }
             }
             if (frame == null) return;
-            compose();
+            compose(Math.clamp(g.getTransform().getScaleX(), 1, 4));
             float blend = previous == null ? 1 : Math.min(1f, (System.nanoTime() - changed) / 140_000_000f);
             if (blend < 1) {
                 g.setComposite(AlphaComposite.SrcOver.derive((1 - blend) * opacity));
-                g.drawImage(previous, 0, 0, null);
+                ImageSampling.draw(g, previous, 0, 0, getWidth(), getHeight());
             }
             g.setComposite(AlphaComposite.SrcOver.derive(blend * opacity));
-            g.drawImage(layer, 0, 0, null);
+            ImageSampling.draw(g, layer, 0, 0, getWidth(), getHeight());
         } finally {
             g.dispose();
         }

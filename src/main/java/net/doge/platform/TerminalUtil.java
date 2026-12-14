@@ -20,7 +20,7 @@ public final class TerminalUtil {
         run(false, 1800, commands);
     }
 
-    // 等操作系统确认子进程已启动，更新器就绪后主程序才能退出。
+    // 按参数启动外部应用，不拼接命令行。
     public static boolean launch(String... commands) {
         try {
             new ProcessBuilder(commands).inheritIO().start();

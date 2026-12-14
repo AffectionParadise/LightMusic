@@ -2,7 +2,7 @@ package net.doge.ui.widget.toolbar;
 
 import net.doge.infra.image.ScaleUtil;
 import net.doge.ui.core.layout.KeywordFlowLayout;
-import net.doge.ui.widget.base.SlidingUnderline;
+import net.doge.ui.widget.base.SlidingSelection;
 import net.doge.ui.widget.button.NavigationButton;
 
 import javax.swing.*;
@@ -16,7 +16,7 @@ import java.util.function.IntSupplier;
  */
 public final class WrappingToolBar extends CustomToolBar {
     private final KeywordFlowLayout wrappingLayout = new KeywordFlowLayout();
-    private final SlidingUnderline underline = new SlidingUnderline(this);
+    private final SlidingSelection underline = new SlidingSelection(this);
 
     private final IntSupplier availableWidth;
 

@@ -141,8 +141,7 @@ public class CustomComboPopup extends BasicComboPopup implements ExtendedOpacity
                 if (e.getID() == MouseEvent.MOUSE_PRESSED &&
                         !((CustomComboBox<?>) comboBox).isItemEnabled(locationToIndex(e.getPoint()))) return;
                 // 下拉列表里的快捷键加单击按普通单击处理，避免清空已选项
-                int shortcutMask = getToolkit().getMenuShortcutKeyMask() == InputEvent.META_MASK
-                        ? InputEvent.META_DOWN_MASK : InputEvent.CTRL_DOWN_MASK;
+                int shortcutMask = getToolkit().getMenuShortcutKeyMaskEx();
                 int modifiers = e.getModifiersEx();
                 if (SwingUtilities.isLeftMouseButton(e) && (modifiers & shortcutMask) != 0) {
                     e = new MouseEvent(this, e.getID(), e.getWhen(), modifiers & ~shortcutMask,

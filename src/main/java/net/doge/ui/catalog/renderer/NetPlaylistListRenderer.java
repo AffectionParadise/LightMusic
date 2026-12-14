@@ -11,7 +11,7 @@ public class NetPlaylistListRenderer extends CoverListCellRenderer {
     protected Card describe(Object value) {
         NetPlaylistInfo playlistInfo = (NetPlaylistInfo) value;
         String name = playlistInfo.hasName() ? playlistInfo.getName() : "";
-        return new Card(bestArtwork(playlistInfo.getCoverImgThumb(), playlistInfo.getCoverImg()), "media.playlist", name,
+        return Card.withArtwork(playlistInfo.getCoverImgThumb(), playlistInfo.getCoverImg(), "media.playlist", name,
                 playlistInfo.getPlayCount(), playlistInfo.getCreator(), count(playlistInfo.getTrackCount(), "list.unit.tracks"));
     }
 }

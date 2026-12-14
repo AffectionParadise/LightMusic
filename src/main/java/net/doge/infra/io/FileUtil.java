@@ -1,6 +1,5 @@
 package net.doge.infra.io;
 
-import info.monitorenter.cpdetector.io.*;
 import net.doge.infra.log.LogUtil;
 
 import java.io.BufferedReader;
@@ -267,13 +266,14 @@ public class FileUtil {
     }
 
     /**
-     * 从文件读取字符串，指定编码
+     * 使用已检测的字符集读取文本并去掉开头的 BOM
      *
      * @param file
      * @return
      */
-    public static String readStr(File file, String charsetName) {
-        return cn.hutool.core.io.FileUtil.readString(file, Charset.forName(charsetName));
+    public static String readStr(File file, Charset charset) {
+        String text = cn.hutool.core.io.FileUtil.readString(file, charset);
+        return text.startsWith("\uFEFF") ? text.substring(1) : text;
     }
 
     /**
@@ -317,35 +317,18 @@ public class FileUtil {
     }
 
     /**
-     * 获取文件编码字符串
+     * 检测文件编码，无法读取时回退到 UTF-8
      *
      * @param file
      * @return
      */
-    public static String getCharsetName(File file) {
-        if (file == null || !file.isFile()) return StandardCharsets.UTF_8.name();
+    public static Charset getCharset(File file) {
+        if (file == null || !file.isFile()) return StandardCharsets.UTF_8;
         try {
-            Charset charset = Detector.detect(file);
-            if (charset != null && Charset.isSupported(charset.name())) return charset.name();
-        } catch (Exception e) {
+            return TextEncoding.detect(file.toPath());
+        } catch (IOException e) {
             LogUtil.error(e);
-        }
-        return StandardCharsets.UTF_8.name();
-    }
-
-    // 探测器共享内部状态，首次使用时注册一次，并串行检测不同的歌词文件。
-    private static final class Detector {
-        private static final CodepageDetectorProxy INSTANCE = CodepageDetectorProxy.getInstance();
-
-        static {
-            INSTANCE.add(new ParsingDetector(false));
-            INSTANCE.add(JChardetFacade.getInstance());
-            INSTANCE.add(ASCIIDetector.getInstance());
-            INSTANCE.add(UnicodeDetector.getInstance());
-        }
-
-        private static synchronized Charset detect(File file) throws IOException {
-            return INSTANCE.detectCodepage(file.toURI().toURL());
+            return StandardCharsets.UTF_8;
         }
     }
 }

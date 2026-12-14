@@ -1,9 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 20 20">
     <title>希</title>
-    <rect width="20" height="20" rx="5" fill="#E6ECF4"/>
-    <g transform="translate(.4 .1) scale(.8)">
-        <path d="M6 3l12 4M18 3L6 7M4 9h16M10 7l-6 8M7 18v-6h11v5h-2M12.5 10v9" fill="none" stroke="#243248"
+    <rect width="20" height="20" rx="5" fill="#ff8147"/>
+    <g transform="translate(-.32 .54) scale(.86)">
+        <path d="M6 3l12 4M18 3L6 7M4 9h16M10 7l-6 8M7 18v-6h11v5h-2M12.5 10v9" fill="none" stroke="#101827"
               stroke-width="1.68" stroke-linecap="round" stroke-linejoin="round"/>
     </g>
-    <rect x="3" y="17" width="14" height="2" rx="1" fill="#ff8147"/>
 </svg>

@@ -11,7 +11,7 @@ public class NetRadioListRenderer extends CoverListCellRenderer {
     protected Card describe(Object value) {
         NetRadioInfo radioInfo = (NetRadioInfo) value;
         String name = radioInfo.hasName() ? radioInfo.getName() : "";
-        return new Card(bestArtwork(radioInfo.getCoverImgThumb(), radioInfo.getCoverImg()), "media.radio", name,
+        return Card.withArtwork(radioInfo.getCoverImgThumb(), radioInfo.getCoverImg(), "media.radio", name,
                 radioInfo.getPlayCount(), radioInfo.getDj(), radioInfo.getCategory(), count(radioInfo.getTrackCount(), "list.unit.episodes"));
     }
 }

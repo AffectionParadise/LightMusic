@@ -1,252 +1,259 @@
-# LightMusic 从 Java 8 迁移到较高版本 JDK
+# LightMusic · JDK 25 迁移与发布
 
-评估日期为 2026-12-13。本文记录仓库现状、隔离验证和建议实施步骤。主项目与更新器仍以 Java 8 构建，下文的补丁和参数是迁移方案。
+本文记录 2026-12-14 在 Windows 11 x64 的构建、运行和升级验证。应用版本沿用 `SoftInfo.VERSION` 的 3.1。开发和构建使用完整 JDK 25，Windows x64 便携包附带完整的 Temurin 25 JRE。默认打包只产出本地文件，另提供独立的发布入口。
 
-## 1. 版本选择
+## 一键生成 Windows 便携包
 
-建议以 **JDK 25 LTS** 为首选目标，先完成 Windows x64 的可发布版本，再扩展到其他目标平台。保留 Swing、GStreamer、Folia 和
-Maven，第一阶段继续用 classpath。若选定发行版与 JCEF 或原生库不兼容，优先评估 **JDK 21 LTS**。17、21、25
-均列在 [Oracle 长期支持版本路线图](https://www.oracle.com/java/technologies/java-se-support-roadmap.html)
-中。具体维护周期、发行许可和可再分发包以实际提供方为准。
+克隆源码后准备 Windows x64 正式版 JDK 25 和 Maven 3.9.x。建议使用 Eclipse Temurin。将 `JAVA_HOME` 指向包含 `bin/jpackage.exe` 的 JDK，将 Maven 的 bin 加入 PATH，或设置 `LIGHTMUSIC_MVN` 为 mvn.cmd 完整路径。首次获取 Maven 依赖、运行时需要联网。
 
-| 候选方案 | 本项目的证据                                             | 取舍                                                                      |
-|----------|----------------------------------------------------------|---------------------------------------------------------------------------|
-| 保持 8   | 当前构建与 52 个检查入口通过                             | 留作对照和回滚版本。开发机升级 Maven 所用 JDK 时仍要处理注解处理器        |
-| 17       | 显式配置 Lombok 后，原业务源码可以按 `--release 17` 编译 | 适合作为定位工具链问题的中间点，仍有模块封装、HiDPI、原生库等适配成本     |
-| 21       | 修复更新对话框方法解析冲突后，以 `--release 21` 打包成功 | 若第三方运行时仅验证到 21，可作为保守落点。必须用真实 JDK 21 重跑运行测试 |
-| 25       | 同一编译修复后可打包，另用 JBR 25 对迁移方案做运行验证   | 首选。锁定具体发行商、版本与架构，再做安装包验收                          |
-
-**编译目标和实际运行时要分别记录。** `--release` 约束平台 API 和字节码，不能模拟另一版本的字体、DLL 加载、渲染和垃圾回收器。只把编译目标降到
-21、运行时仍用 25，无法验证 21 的兼容性。
-
-### 实测边界
-
-- Windows 11 x64，2560 × 1600，系统缩放 125%。对照为 Oracle JDK 8u441，试验用 IntelliJ 自带的 JetBrains Runtime
-  25.0.5.1，Maven 3.9.16 离线构建。主工程编译 964 个生产源文件、54 个测试源文件，独立更新器 4 个源文件。
-- 使用隔离的源码、POM、编译目录、用户目录和插件注册表，单独执行 52 个 `*Checks` 的 `main`。`mvn package` 成功本身并不表示这
-  52 项已经执行。
-- 原 POM 直接交给新版编译器会丢失 Lombok 生成的方法。配置处理器后，21 和 25 暴露出同一个 `Future.state()` 名称冲突。更新器单独以
-  25 为目标编译通过。
-- 在仅修复编译的版本中，初跑 48 项通过。两项界面断言失败，另两项受沙箱临时目录写权限影响。改用可写环境复测后，内置运行库检查通过，GStreamer
-  仍无法创建 `playbin`。后文分开说明各项根因。
-- 在加入下文所列临时兼容改动的隔离副本后，JBR 25 下 **52/52 项通过**。其中 50 项为常规检查，另 2 项为
-  `BundledRuntimeChecks` 和 `GstPlaybackChecks`。最终静音 WAV 测试在 0.5×、1×、2× 下分别测得 0.51×、1.02×、2.02×，频谱报告采样率
-  32000 Hz。
-- 尚未覆盖通用 OpenJDK 25 发行包、真实 JDK 17/21、完整 GUI 操作、Chromium 启动与 GPU 合成、真实耳机或独占输出、多屏跨
-  DPI、macOS/Linux、旧版自动更新和安装包升级。暂不据此判断性能一定提升或正式版已具备发布条件。
-
-## 2. 先解决可重复构建
-
-### 主工程和更新器
-
-分别修改 [主工程 POM](../pom.xml) 和 [更新器 POM](../LightMusic-Updater/pom.xml)。两个项目都有 `net.doge.App`
-，需要独立入口、类路径和产物目录。建议把以下属性合并到现有配置，删除旧的 `maven.compiler.source` 和 `maven.compiler.target`
-，同时检查插件内、IDE 和命令行有无覆盖。
-
-```xml
-<properties>
-    <maven.compiler.release>25</maven.compiler.release>
-    <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-    <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
-    <lombok.version>1.18.48</lombok.version>
-</properties>
+```bat
+release.cmd
 ```
 
-主工程保留一个 `org.projectlombok:lombok` 依赖，使用同一版本属性，作用域设为 `provided`。在 `build/plugins`
-中合并以下插件。更新器只需固定编译插件版本与 release，省略 Lombok。JDK 23
-起应显式声明处理器，详见 [Lombok 的 Maven 配置](https://projectlombok.org/setup/maven)
-和 [Maven Compiler Plugin 参数](https://maven.apache.org/plugins/maven-compiler-plugin/compile-mojo.html)。
-
-```xml
-<plugin>
-    <groupId>org.apache.maven.plugins</groupId>
-    <artifactId>maven-compiler-plugin</artifactId>
-    <version>3.15.0</version>
-    <configuration>
-        <annotationProcessorPaths>
-            <path>
-                <groupId>org.projectlombok</groupId>
-                <artifactId>lombok</artifactId>
-                <version>${lombok.version}</version>
-            </path>
-        </annotationProcessorPaths>
-        <showDeprecation>true</showDeprecation>
-    </configuration>
-</plugin>
-```
-
-- 本地和 CI 统一 `JAVA_HOME`、Maven 运行 JDK、Toolchains、IDEA 的项目与模块 SDK、语言级别、字节码目标、Maven 导入器和运行器。检查两份
-  `.idea/misc.xml` 和注解处理选项。用 `mvn -v`、`java -version` 和 `javac -version` 核对实际进程。
-- [.idea/artifacts/LightMusic_jar.xml](../.idea/artifacts/LightMusic_jar.xml) 仍有解包 Lombok 的配置。核对 Maven
-  依赖树和最终产物，排除编译器依赖，并确认旧的 `gst1-java-swing-0.9.0` 没有被历史打包配置带回。建议以同一份 Maven
-  依赖清单生成发布包。
-- `lib` 下 `cpdetector_1.0.10.jar`、`chardet-1.0.jar`、`antlr-2.7.4.jar` 由系统路径提供。核对坐标、实际文件版本与校验值，尤其是
-  chardet 的声明与文件名差异。首版明确复制到运行时类路径，随后再评估受控仓库或替代库。
-- 双版本过渡期需要 8 兼容包时，单独保留 8 的构建和运行回归。避免把 25 的启动参数、依赖字节码或只在新版存在的 API 混入旧包。
-
-### 源码修复
-
-| 位置                                                                                              | 处理与验收                                                                                                                                                                                                                                                                                                    |
-|---------------------------------------------------------------------------------------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| [UpdateDialog.java](../src/main/java/net/doge/ui/shell/UpdateDialog.java) 的匿名 `SwingWorker`    | 将第 293 行调用改成 `UpdateDialog.this.state(message, "update.retry", retry)`，或整体重命名外层辅助方法。自 Java 19 起继承的 [Future.state()](https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/Future.html#state%28%29) 使原未限定调用解析失败。验证检查更新、失败重试和取消 |
-| [CustomComboPopup.java](../src/main/java/net/doge/ui/widget/combobox/popup/CustomComboPopup.java) | 放弃 8 基线后用 [getMenuShortcutKeyMaskEx()](https://docs.oracle.com/en/java/javase/25/docs/api/java.desktop/java/awt/Toolkit.html#getMenuShortcutKeyMaskEx%28%29)、`META_DOWN_MASK`、`CTRL_DOWN_MASK` 和 `getModifiersEx()`，不要混用两套掩码。回归 Ctrl/Cmd 单击保持选中、键盘导航和菜单关闭                |
-| [更新器 App.java](../LightMusic-Updater/src/main/java/net/doge/App.java)                          | 将单字符串 [Runtime.exec](https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Runtime.html) 改为 `ProcessBuilder`，显式传入主程序绝对路径、每个参数和工作目录。覆盖中文目录、空格和失败返回                                                                                                |
-| `AudioFile`、`CustomTextArea`、`LyricListRenderer`                                                | 编译警告涉及 `equals/hashCode` 和父类语义。按对象身份与业务键分别核对，特别检查文件去重和哈希集合，避免全局修改 Lombok 配置影响 Swing 对象                                                                                                                                                                    |
-
-未发现需要恢复 JavaFX 或整体替换 GStreamer 的编译依赖。当前源码无需为升级而引入 `module-info.java`
-或重写所有后端。保留后端废弃接口、签名辅助逻辑和注释示例，独立回归旧接口。
-
-## 3. 运行时与本地库
-
-### Windows 下先验证 GStreamer
-
-[GstNativeRuntime.prepareWindows](../src/main/java/net/doge/playback/engine/gstreamer/GstNativeRuntime.java) 当前用
-`SetEnvironmentVariableW` 修改进程 `PATH`，并以绝对路径加载核心库。在本机 JBR 25 使用新插件注册表做了三次对照。
-
-| 处理方式                                                                                                                                                            | 结果                                               |
-|---------------------------------------------------------------------------------------------------------------------------------------------------------------------|----------------------------------------------------|
-| 使用现有初始化路径                                                                                                                                                  | 核心库加载后，插件依赖解析失败，无法创建 `playbin` |
-| 父进程启动 Java 前把同一 `bin` 加入 `PATH`                                                                                                                          | 仍失败                                             |
-| 加载前通过 JNA 调用 [AddDllDirectory](https://learn.microsoft.com/en-us/windows/win32/api/libloaderapi/nf-libloaderapi-adddlldirectory) 注册已验证的绝对 `bin` 目录 | 发现播放插件，静音播放测试通过                     |
-
-这是该发行版在这台机器上的可复现差异。正式实现需要在选定的 JVM 上确认加载方式及 Windows 的 DLL 搜索策略。
-
-1. [BundledRuntime](../src/main/java/net/doge/platform/BundledRuntime.java) 继续校验清单和 SHA-256，再从版本隔离的运行库目录定位
-   DLL。校验 OS、CPU 架构、主库、依赖库、插件和扫描器。仅注册可信目录，禁止把工作目录或任意下载路径加入 DLL 搜索范围。
-2. 在首次加载绑定及插件之前完成注册。检查返回值，失败时记录路径来源与系统错误码。保证多会话初始化幂等，保存注册句柄至全部媒体组件退出，失败时撤销本次注册。避免全局放宽
-   DLL 搜索策略。
-3. 扫描器是独立进程，保留子进程所需的 `PATH`
-   与插件路径。核对 [GstMediaSession](../src/main/java/net/doge/playback/engine/gstreamer/GstMediaSession.java)、
-   `lightmusic.gstreamer.home` 和 `lightmusic.gstreamer.plugin.path`
-   。按架构、运行库版本隔离插件注册表，验证首次提取、旧黑名单、缓存复用及只读安装目录。禁止为修复一次失败清空用户全部缓存。
-4. Windows 的内置 GStreamer 与 curl、JNA 临时目录都要在干净用户环境验证。Linux/macOS 另查对应架构的 GStreamer
-   1.20+、插件目录及系统动态链接器，不套用 Windows 修复。
-5. 分别检测 `playbin`、解码器、HTTP/HLS、`scaletempo`、`pitch`、均衡器、混音器、频谱、视频与设备输出插件。缺失可选插件时禁用对应功能并给出诊断，缺失核心组件时明确报告路径与插件名称。
-
-### JVM 参数、JCEF 与平台交互
-
-JDK 24 起对受限的原生操作提供警告。主程序继续在 classpath 上使用 JNA/JNI 时，在开发、测试和正式启动器分别配置
-`--enable-native-access=ALL-UNNAMED`。模块化之后按模块缩小权限。该参数不能替代 DLL
-注册或包开放。参见 [JDK 25 原生访问说明](https://docs.oracle.com/en/java/javase/25/core/restricted-methods.html)。
-
-[FoliaLyricPanel](../src/main/java/net/doge/ui/lyrics/folia/FoliaLyricPanel.java) 使用 JCEF
-离屏渲染。根据 [jcefmaven 的 JOGL 与 macOS 说明](https://github.com/jcefmaven/jcefmaven#limitations)，在实际 JCEF
-构建上逐项验证以下参数，保留确实需要的项。JVM 参数应放在主类或 `-jar` 之前，不能交给 Chromium 的命令行参数。
+- 也可以直接使用本地工具目录。未指定环境变量时脚本识别 `out/toolchains/jdk-25.0.5.1+2` 和 `out/toolchains/apache-maven-3.9.16`。二者由开发者准备，不纳入 Git。脚本只在本进程中调整环境。
+- 默认复用或下载 `out/toolchains/OpenJDK25U-jre_x64_windows_hotspot_25.0.5.1_2.zip`，必须匹配脚本固定的 SHA-256。离线时先备齐缓存。也可以把 `LIGHTMUSIC_JRE` 指向自行验证过的 Windows x64 Temurin 25 JRE 根目录，不能指向开发 JDK。这个覆盖项检查运行时元数据，来源和完整性由提供者负责。
+- 两个 POM 使用 `desktop-release` 配置，各自构建到 `target/desktop-release/`。独立于普通增量编译目录。先构建主程序和运行依赖，再构建更新器，运行离线、Swing、更新器检查。构建、检查或校验失败均返回非零退出码。请勿同时在同一工作区运行两次发布或在发布期间清空整个 target。
+- [Release.java](../scripts/Release.java) 检查两个入口的字节码、依赖、运行时和版本，使用 JDK 的 jpackage app-image 启动器。无需额外安装 exe4j、Launch4j 或安装包制作工具。选用完整 JRE，无需自行 jlink 或配置服务绑定。保留依赖原 JAR 的服务声明、签名、词典和原生库。
+- 本地默认保留最近 3 次构建，含刚完成的一次。PowerShell 中可先执行 `$env:LIGHTMUSIC_KEEP_RELEASES = "5"` 调整数量，设为 `"0"` 关闭清理。需要长期保留的版本，在时间目录内创建 `.keep` 文件，该版本不计入限额。
+- 只有在镜像、ZIP 通过验证并更新 `latest.txt` 后，才会清理较早的本地时间目录。删除前复核 ZIP 摘要、包内清单和镜像全部文件，跳过运行中、带额外文件、内容变化、含链接或校验失败的目录。不清理 GitHub 发布页、工具链和手工归档。
+- 每次使用新的 `out/release/yyyyMMdd-HHmmss-SSS/`，含可运行的 `LightMusic/`、`LightMusic-windows-x64-jdk25.zip` 和同名 `.zip.sha256`。镜像和压缩包分别交给包内运行时与更新器校验。用新的空目录解压，直接运行 LightMusic.exe。请把应用放在有写权限的目录。
+- [CI](../.github/workflows/java25.yml) 在拉取请求或手动调度时检查三个系统。仅手动运行会保存 Windows 构件，不创建公开发行版。此次没有触发远程工作流。
 
 ```text
---add-exports=java.base/java.lang=ALL-UNNAMED
---add-exports=java.desktop/sun.awt=ALL-UNNAMED
---add-exports=java.desktop/sun.java2d=ALL-UNNAMED
+LightMusic/
+├── LightMusic.exe
+├── app/
+│   ├── LightMusic.cfg
+│   ├── LightMusic.jar
+│   ├── lib/                 Maven 运行时依赖
+│   └── LICENSE、README.md、README.en.md
+├── runtime/                 含 bin/java.exe、lib/modules 及 legal
+├── Updater.jar
+└── files.sha256
 ```
 
-macOS 另测深反射所需的开放范围。
+主程序 JAR 内含 lmdata、GStreamer、curl-impersonate 和 Folia 等项目资源。Folia 浏览器二进制仍按原有机制单独准备，首次启用可能需要网络。离线启动主窗口不依赖下载 Chromium。打包不复制个人配置、浏览器数据、下载和缓存。分发时保留 [项目许可证](../LICENSE)、[第三方说明](../README.md)、各原生组件与模组的许可证、源码链接和运行时 legal 目录。
+
+## 发布到 GitHub
+
+`release.cmd` 仅打包。脚本将根目录的 `favicon.ico` 嵌入 Windows 启动器，在安装目录和 ZIP 都通过检查后才更新 `out/release/latest.txt`。同一工作区同时只运行一次构建。若版本相同，旧产物仍可能配有不同的依赖，重发前应重新构建并核对 SHA-256。
+
+1. 维护者先更新 `SoftInfo.VERSION` 和对应的 `docs/releases/<版本>.md`，确认发布源码及第三方声明可获取。发布针对现有、公开、可编辑的 `application` 正式发行页，标题版本必须严格递增。脚本不会替你提交、推送、移动标签或创建发行页。
+2. 本地只检查时先运行 `release.cmd`，再执行 `pwsh -NoProfile -File scripts/Publish.ps1` 和 `pwsh -NoProfile -File scripts/PublishChecks.ps1`。前者核对最近一次成功构建的摘要、文件名、版本和说明，后者用模拟接口检查正常发布、构建输入未提交、远端提交不匹配、错误摘要、改名回滚、响应丢失和降级保护。均不访问 GitHub。可传 `-Directory` 选择某次构建的输出目录。
+3. 正式发布可在默认分支手动触发 [Publish Windows release](../.github/workflows/publish.yml)，建议为 `github-release` 环境配置审核人。或在 Windows 本地准备 PowerShell 7、JDK 25、Maven，通过环境变量 `GH_TOKEN` 或 `GITHUB_TOKEN` 提供仅目标仓库 Contents 读写权限，运行 `publish.cmd`。它会重新构建并运行离线发布检查，最后才使用令牌。不要把令牌写进脚本或仓库。
+4. 上传前核对工作区构建输入、当前 HEAD 和远端提交，发布说明中加入该提交的源码入口和[源码 ZIP](https://docs.github.com/en/repositories/working-with-files/using-files/downloading-source-code-archives)。上传阶段以临时名上传 ZIP 和摘要，核对 GitHub 返回的状态、长度和 SHA-256。刷新远端版本和说明后，旧文件改名为带旧版本前缀的归档，新文件换成约定名称，最后更新发行标题和正文。自动更新只认正式的 ZIP 文件名。协议见 GitHub 的[发行资产](https://docs.github.com/en/rest/releases/assets)和[发行页](https://docs.github.com/en/rest/releases/releases)文档。
+5. 远程改名和编辑分多次完成。操作中断可能留下 `incoming-…` 临时文件。改名失败时脚本尝试按逆序恢复，最后一次编辑超时时先回读发行页。断网或服务器状态不明时，先核对远端标题、摘要、资产 ID 和文件名，按提示恢复原名，确认客户端可更新后再处理临时文件。不要同时从本地和工作流发布。
+
+## 开发和复验
+
+实际使用 Windows 11 amd64、Eclipse Adoptium Temurin 25.0.5.1+2-LTS HotSpot 64 位、Apache Maven 3.9.16。JDK 与 JRE 使用正式构建，安装包分别按 Adoptium 摘要核验。Maven 按 Apache SHA-512 核验。保留系统原 Java 配置。
 
 ```text
---add-opens=java.desktop/sun.awt=ALL-UNNAMED
---add-opens=java.desktop/sun.lwawt=ALL-UNNAMED
---add-opens=java.desktop/sun.lwawt.macosx=ALL-UNNAMED
+JDK SHA-256  849d380ab0a64d9098e7d3a2de28beb73841c3b255c8284f019ccd8748c5eb5b
+JRE SHA-256  3260a1b9899f30ac80d737daafc053042c525249f52d066101fbf81d78d73f25
 ```
 
-- `java.lang` 本身已公开导出。区分直接访问的 `exports` 与深反射的 `opens`
-  。不要把全部参数照搬到各系统或独立更新器。强封装相关变化见 [Oracle 的 JDK 8 迁移指南](https://docs.oracle.com/en/java/javase/25/migrate/migrating-jdk-8-later-jdk-releases.html)。
-- [MacWindowClickThroughHelper](../src/main/java/net/doge/platform/window/MacWindowClickThroughHelper.java) 反射访问
-  `AWTAccessor`、`LWWindowPeer`、`CFRetainedResource` 及其回调。检查目标版本类名、签名和主线程约束。遇到不支持的窗口实现应保留解锁入口，回退为可交互窗口。Linux
-  区分 X11、XWayland 和 Wayland。Windows 验证穿透、置顶、全局快捷键、定时器、托盘和系统文件选择器。
-- 核对 JCEF、JOGL、GlueGen 与 Chromium 二进制平台。实测首次安装、离线复用、旧 `resource/folia/chromium` 与 `profile`
-  升级、透明合成、切歌、暂停恢复、拖动进度、连续换效果和退出后子进程释放。`BundledVisualizerChecks` 和帧缓冲检查无法替代真实浏览器启动。Windows
-  ARM64 先核对上游 OSR 支持，缺失时回退普通歌词。
-- `FoliaObsSource` 使用的 `com.sun.net.httpserver` 由 `jdk.httpserver` 提供。裁剪运行时需保留该模块，验证回环地址、端口占用和停止服务。
+使用普通开发目录时在仓库根目录执行以下命令。先确认 java、javac 及 Maven 显示的 Java 版本一致。
 
-## 4. Swing、缩放与图形渲染
-
-| 现象                                   | 原因和适配方式                                                                                                                                                                                                                                                                                                                                                                                 |
-|----------------------------------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| 125% 下可能重复放大                    | [ScaleUtil](../src/main/java/net/doge/infra/image/ScaleUtil.java) 用 `DPI / 96` 得到 1.25。实测 JDK 8 的默认图形变换为 1，JBR 25 为 1.25，后者报告 2048 × 1280 逻辑屏幕。两次乘 1.25 会变成 156.25%。布局使用逻辑单位，单独保留用户缩放。按所在屏幕的 `GraphicsConfiguration.getDefaultTransform()` 决定栅格密度，跨屏时失效缓存。临时验证采用 `SCALE = 1f`，正式方案需覆盖混合 DPI            |
-| 图标、专辑封面、歌词模糊或点击位置偏移 | `LMIconManager`、`SvgIcon` 和封面缓存区分逻辑尺寸与物理像素，缓存键包含设备比例。离屏缓冲按实际像素生成，绘回原逻辑大小。检查圆角、阴影、桌面歌词、视频、Folia、频谱、毛玻璃采样、弹出菜单定位、托盘以及跨屏窗口恢复。旧坐标只在明确旧单位时迁移一次，移出可见区时重新约束                                                                                                                     |
-| 切页文字边缘异常                       | [GraphicsUtil.srcOver](../src/main/java/net/doge/infra/image/GraphicsUtil.java) 在全不透明处使用 `Math.nextDown(1f)`。同一测试字节码下，1× HTML 样本在 8 上超出容差的像素为 0，JBR 25 为 1647。隔离版改为标准 `AlphaComposite.SrcOver.derive(opacity)` 后 `PageTransitionChecks` 通过。保留 8 时隔离旧兼容分支，复查 `ComponentChangeFadingAnimation` 的预乘透明快照与纯文本、HTML、多倍率渲染 |
-| 三点按钮随歌名移动                     | 原始 JBR 25 在 900 × 620 布局用例下横坐标从 363 变到 367。单改缩放仍失败。[PlaybackSidebar](../src/main/java/net/doge/ui/playback/PlaybackSidebar.java) 测封面时为两行标题、一行艺人、间距和状态行预留稳定高度，实际内容按 `PlaybackMetadata.heightFor` 居中。隔离版通过 `PlaybackLayoutChecks`。再验证窄屏堆叠、频谱展开、暂停缩放和字体热切换                                                |
-
-不要长期依赖禁用 HiDPI、关闭硬件加速或强制全局缩放的内部属性。测试中分别记录屏幕变换、字形边界、EDT
-耗时和帧间隔，避免把字体度量差异误当成动画性能下降。
-
-## 5. 依赖、文本、网络和数据兼容
-
-先锁定当前依赖建立可回归版本，按实际故障逐组升级。下表中的版本对应本次评估的主工程。
-
-| 依赖或子系统                                                                                        | 需要处理的内容                                                                                                                                                                                                                                                                                                               |
-|-----------------------------------------------------------------------------------------------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| Lombok 1.18.48、Fastjson2 2.0.66                                                                    | 已观察到编译期 `Permit::objectFieldOffset` 与运行期 `JDKUtils::arrayBaseOffset` 的 `Unsafe` 警告。跟踪支持目标 JDK 的版本，回归序列化、缓存与旧配置读取。当前警告没有阻断构建，勿全局隐藏。参见 [JDK 24 变更](https://docs.oracle.com/en/java/javase/25/migrate/significant-changes-jdk-24.html)                             |
-| JNA 5.19.1、gst1-java-core 1.4.0、curl-impersonate                                                  | 统一 JVM 与原生库位数，检查受限方法、回调线程、异常释放、短路径和中文临时目录。回归异常断网、切歌、退出、并发启动和本地回环传输                                                                                                                                                                                              |
-| JCEFMaven 152.0.6、JOGL/GlueGen 2.4.0                                                               | 固定经过联调的组合，检查原生包、离屏渲染、JVM 参数和子进程。避免只更新 Java 包或复用不匹配的旧 Chromium                                                                                                                                                                                                                      |
-| OkHttp JVM 5.5.1、Kotlin 2.1.21、Hutool 5.8.48                                                      | 核对 TLS、根证书、代理、重定向、连接超时、压缩、响应关闭、签名输入字节与第三方服务限流。检查 [HttpClient](../src/main/java/net/doge/infra/http/HttpClient.java) 现有宽松的证书及主机名验证，单独安排恢复默认校验与错误证书负例。升级 JDK 不会自动纠正自定义信任策略                                                          |
-| jaudiotagger 3.0.1、Thumbnailator 0.4.21、JSVG 1.7.1、WebP ImageIO 0.1.6、TwelveMonkeys JPEG 3.15.3 | 回归标签读写、损坏封面、渐进 JPEG、WebP 原生解码、SVG 着色、透明边缘、ImageIO 服务发现与多分辨率图像。使用发布包再测一次                                                                                                                                                                                                     |
-| jsoup 1.23.2、opencc4j 1.14.0、Kuromoji 0.9.0、ICU4J 77.1                                           | 验证词典和字体资源在打包后仍可读取。覆盖简繁转换、假名、罗马音、组合字符、表情、RTL、逐字时间和截断边界                                                                                                                                                                                                                      |
-| 配置、缓存、日志、国际化                                                                            | `ConfigStore`、`LMDataUtil`、`I18n` 已有显式 UTF-8 路径。审计无字符集的 `getBytes()`、`new String(byte[])`、Reader/Writer、日志与外部进程流。JDK 18 起默认字符集变为 UTF-8，旧 Windows 文件可能为 GBK。保留 `FileUtil` 的探测和回退，覆盖 UTF-8 BOM、GB18030、Shift_JIS、LRC、M3U 和中文路径。按格式读写，禁止启动时整库转码 |
-
-旧版 `config.lmd`、备份、播放列表、收藏、主题、歌词偏移、窗口位置和音效参数都要做旧读新写与回滚测试。日期、数值和签名使用明确的时区、区域设置及字符集，避免默认
-Locale 改变协议内容。跨版本若调整存储结构，先备份、写入临时文件、验证后原子替换。
-
-## 6. 发布包和自动更新
-
-1. **首版优先保留现有 EXE 入口。** 核对 exe4j 或 Launch4j 版本能识别目标 JVM。`LightMusic.exe` 和 `Updater.exe`
-   分别指向正确的主类、类路径和运行时，限制最低版本与 x64。新版 JDK 根目录不再内置老式 `jre/` 子目录，可保留发行目录名 `jre`
-   或改为 `runtime`，启动器应指向实际含 `bin` 的运行时根目录。使用可再分发的独立运行时，不复制开发者 IDE 的 JBR。
-2. **明确工作目录和用户数据。** 便携版保持主程序目录为工作目录，验证 `config.lmd`
-   、下载、缓存、资源和日志路径。若改用安装包，安装目录可能只读，应先设计用户目录迁移与旧数据回滚。验证无系统 Java、无系统
-   GStreamer 的新机器。
-3. **确保依赖完整。** 优先主 JAR 加 `lib/*`，显式包含系统路径依赖。使用合并 JAR 时保留 `META-INF/services`、多版本 JAR
-   条目和正确清单，处理签名冲突，检查 ImageIO、词典、字体、`lmdata`、Folia、`gstreamer/`、`curl-impersonate/`
-   。升级本身不要求重生成图标包或重写主题。
-4. **先解决更新器自替换。** [更新器 App](../LightMusic-Updater/src/main/java/net/doge/App.java) 当前按 MD5 校验临时目录中的
-   ZIP，再解压到相对路径。[FileUtil](../LightMusic-Updater/src/main/java/net/doge/util/os/FileUtil.java)
-   的文件替换异常需向上传递。Windows 可能锁定正在运行的 JVM、更新器自身和原生
-   DLL。建议采用独立引导进程或版本目录并行安装，等待旧主进程退出，校验包签名、SHA-256
-   与解压路径，写入暂存目录，验证完整性后切换，启动失败时回滚。保留配置与缓存，失败时不要误删唯一恢复包。
-5. **规划 8 → 25 首次升级。** 若旧更新器无法安全替换运行时，先发可在 8 上运行的过渡更新器，或引导下载完整包。仅推送高版本
-   JAR 会让旧 JVM 在主类加载阶段失败。分别模拟更新中止、磁盘不足、旧 JVM 被占用、离线和重复更新。
-6. **最后再瘦身。** 完整运行时通过验收后才考虑 `jlink` 或 `jpackage`。JDK 25 的 `jpackage` 默认不再由 `jlink` 自动绑定服务，按需添加
-   `--bind-services`
-   并保留原计划的其他链接选项。详见 [JDK 25 应用打包说明](https://docs.oracle.com/en/java/javase/25/jpackage/packaging-overview.html)
-   。不同平台独立构建并检查签名、权限和原生库加载。
-
-### 构建与审计命令
-
-以下命令供迁移分支使用，假定已配置完整 JDK 25 和 Maven，且主工程运行时依赖已复制至 `target/runtime-lib`。`$app`
-取自主工程当前默认产物名。检查扫描错误并补齐缺失类，不用忽略缺失依赖的选项掩盖打包问题。
-
-```powershell
+```sh
 java -version
 javac -version
-mvn -v
-mvn clean package
-mvn -f LightMusic-Updater/pom.xml clean package
-mvn dependency:tree
-mvn dependency:copy-dependencies "-DincludeScope=runtime" "-DoutputDirectory=target/runtime-lib"
-# 显式列出第三方依赖，包含项目的三个 systemPath JAR
-$app = "target/LightMusic-1.0-SNAPSHOT.jar"
-$deps = (Get-ChildItem -Path "target/runtime-lib/*.jar","lib/*.jar" -File).FullName -join [IO.Path]::PathSeparator
-jdeps --multi-release 25 --jdk-internals --class-path $deps $app
-jdeps --multi-release 25 --print-module-deps --class-path $deps $app
-jdeprscan --release 25 --for-removal --class-path $deps $app
-jnativescan --class-path "$app;$deps"
+mvn -version
+mvn -B -ntp clean package dependency:copy-dependencies -DincludeScope=runtime -DoutputDirectory=target/runtime-lib
+mvn -B -ntp -f LightMusic-Updater/pom.xml clean package
+java scripts/Checks.java
+java --enable-native-access=ALL-UNNAMED --sun-misc-unsafe-memory-access=allow -cp "target/classes;target/runtime-lib/*" net.doge.App
 ```
 
-本次 JBR
-缺少部分发行工具，上述静态扫描、运行时裁剪和安装包构建尚未实跑。也要对更新器和最终发布依赖执行同类检查。按 [jdeps](https://docs.oracle.com/en/java/javase/25/docs/specs/man/jdeps.html)
-和 [jnativescan](https://docs.oracle.com/en/java/javase/25/docs/specs/man/jnativescan.html)
-的实际结果核对模块，另查反射、服务加载和动态库。候选模块包括 `java.desktop`、`java.logging`、`java.xml`、`java.management`、
-`jdk.httpserver`、`jdk.unsupported`、`jdk.crypto.ec`、`jdk.charsets`、`jdk.localedata`。这份列表不能直接当作裁剪白名单。
+macOS 和 Linux 使用下文的类路径。IDEA 分别导入两个 POM，项目 SDK 名称设为 `25`，语言级别 25，模块继承项目 SDK，Maven 导入器和运行器选项目 JDK。仓库提供共享运行配置和构件定义。两个入口均为 `net.doge.App`，必须分别运行，禁止合并到同一类路径。开发时使用独立工作目录或备份配置。
 
-## 7. 实施顺序与发布门槛
+主程序可直接选择共享运行配置 `LightMusic`。如果从 `App.main` 启动后仍看到 Fastjson2 的 `Unsafe` 或 JNA 的原生访问警告，请检查 IDEA 工具栏当前选中的配置。临时的 `App` 配置可能没有继承共享配置中的参数。在“运行/调试配置”中选择主程序的 `App`，通过“修改选项 → 添加虚拟机选项”填入上方命令的两个 JVM 参数，保存为固定配置。下次启动时生效，独立更新器不需要这些参数。
 
-| 阶段          | 验收标准                                                                                                                                                                                                      |
-|---------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| 1. 冻结基线   | 留存 8 的可回滚安装包、脱敏旧配置、相同音视频样本与界面截图。记录启动耗时、内存、EDT 帧间隔和音频中断次数                                                                                                     |
-| 2. 双构建     | 主工程和更新器都能从干净目录构建。把 `src/test/java` 下的独立检查接入 CI，每项在独立 JVM 运行，失败返回非零，原生与 GUI 任务分组。记录发行商、JDK 补丁号与架构                                                |
-| 3. 播放与设备 | 本地和网络、缓冲与重连、0.5×/1×/2×、Seek、暂停与恢复、淡入淡出、无缝与交叉淡化、EQ、变调、设备拔插和 WASAPI 回退通过。核对响度、音高、歌词与视频时间轴，静音测试不能代替听感与真实设备测试                    |
-| 4. 桌面回归   | 100%、125%、150%、200% 和混合 DPI，深浅主题、长歌名、多语言、切页、列表滚动、迷你模式、桌面歌词、窗口穿透、快捷键、托盘、系统选择器、Folia 和全屏视频均可用。对比相同硬件与内容下的帧间隔和内存               |
-| 5. 发布演练   | 用实际发行 JDK 在目标系统的干净用户环境离线启动，分别验证首次运行、缓存复用、从 8 升级、失败回滚与卸载。分平台公布已验证范围                                                                                  |
-| 6. 文档切换   | 验收后统一 README 中英文版、构建与打包章节、[架构说明](package-architecture.md)、[结构路线图](structure-roadmap.md)、IDE 配置、CI、软件内指南和关于页面。发布说明列出最低 Java 版本、内置运行时和旧版升级路径 |
+### 检查入口
 
-完成兼容迁移后再独立评估虚拟线程、记录类、模块化和新的并发 API。Swing 组件访问仍需遵守 EDT 约束，GStreamer 与 JCEF
-回调仍需遵守各自线程和生命周期约束。
+[Checks.java](../scripts/Checks.java) 从两个工程动态发现带 main 的 *Checks 源文件，逐个启动 JVM，启用断言，隔离工作目录、用户目录与临时文件。单项限时 75 秒，网络组 150 秒。日志在对应构建目录的 `checks/run-*/<完整类名>/output.log`。未选择的分组或缺少样本会明确计为 SKIP。完整验收应检查汇总中的 SKIP 为零。Maven 打包本身不会自动执行这些 main 入口。
+
+| 分组 | 用途及前提 |
+| --- | --- |
+| offline、swing、updater | 默认运行。逻辑、离屏绘制、配置与更新事务 |
+| window | 桌面会话。真实控件、菜单和 Combo 弹层交互 |
+| native | Windows 内置 GStreamer、插件及原生依赖 |
+| media | 可用音频设备。设置 LIGHTMUSIC_TEST_MEDIA 为专用样本目录 |
+| chromium | 可显示窗口，准备匹配架构的 JCEF，已有 resource/folia/chromium 时复用二进制 |
+| network | 设置 LIGHTMUSIC_TEST_VIDEO 为仍有效的公开 LZ 视频标识，需要网络 |
+
+媒体样本目录只放测试文件。需要约 2 秒的 tone.wav、tone.mp3、tone.flac、tone.ogg、tone.aiff、tone.m4a，带音轨的 clip.mp4 以及含相对路径分片的 live.m3u8。本次视频约 5 秒，为 320×180、25 fps、H.264 和 AAC。测试会临时通过 127.0.0.1 提供该目录。样本与用户媒体均不进 Git。
+
+```bat
+java scripts/Checks.java offline swing updater native media window chromium network
+release.cmd native media window chromium network
+```
+
+第一行复验开发构建，第二行从干净的发布构建开始并打包。检查程序不运行 LMDataGenerator。
+
+## 迁移内容
+
+| 范围 | 主要变动及原因 |
+| --- | --- |
+| 两个 pom.xml、IDEA、.run | 统一 UTF-8 和 `--release 25`，class 主版本 69、次版本 0。不启用预览，保留 classpath。固定 compiler 3.16.0、resources 3.5.0、jar 3.5.1、surefire 3.7.0、clean 3.5.0。主工程另固定 dependency 3.11.0。用 Maven 生成入口和依赖清单 |
+| 注解处理和依赖 | Lombok 沿用 1.18.48，改为 provided，显式注册注解处理器，避免进入运行目录。保留已验证的 JNA 5.19.1、gst1-java-core 1.4.0、JCEF Maven 152.0.6、Fastjson2 2.0.66、OkHttp 5.5.1。运行依赖 39 个 JAR，排除多版本变体和模块描述符后扫描 12,225 个类，未发现重名 |
+| SvgIcon、HTML 解析 | JSVG 2.2.0 使用新版 ViewBox 和 ResourcePolicy，保留禁止外部资源加载的策略。jsoup 升至 1.24.1。图标检查遍历 icon.lmd 并验证不同像素密度下的徽标 |
+| FileUtil、TextEncoding、KwLyricReq | 移除本地 cpdetector、chardet、antlr 及 systemPath。统一从 FileUtil 调用探测器，最多读 64 KiB 加一个边界字节，优先 BOM、无 BOM UTF-16 特征和严格 UTF-8，旧编码使用 ICU4J 79.1 并校验解码。读取歌词时处理 BOM，协议标记明确用 ASCII。旧编码的短文本或高度重复文本仍有歧义，例如 GB18030 和 Big5 可能混淆，不回写原文件 |
+| AudioFile、配置、Swing | 固定原 JDK 8 序列化标识，保留旧配置、播放记录、收藏和主题格式。处理 Future 新方法与更新状态方法重名、组件自动生成方法冲突。快捷键改用扩展修饰键掩码 |
+| ScaleUtil、GraphicsUtil、ThemeIcon、ListCellView、X11Glass | 系统 DPI 交给 Java2D，应用缩放独立计算，按组件所在屏幕取变换。图标按实际像素重新栅格化，修正透明合成及文本边界。保留无边框窗口、系统特效及失败降级 |
+| MainFrame、FoliaLyricPanel、AudioFilter | 抽出 TrackSorter、FoliaLyrics 和 AudioRoute。排序、歌词时间轴整理和音效路由分别维护。保留界面入口和原有线程归属，未把整个 MainFrame 一次重写 |
+| GstNativeRuntime、BundledRuntime | Windows 优先使用校验过的随包资源，在用户目录隔离原生库与 GStreamer 注册表。使用绝对 DLL、插件及扫描器路径，过滤不可信搜索路径，不从工作目录自动选 DLL。不修改系统环境变量 |
+| AudioRoute、GstMediaSession | 连续播放 Ogg、AIFF、HLS 时发现流结束通知偶发缺失。原生地址可复用，旧 Java 包装器类型会误判。改为从探针当前借用的 GstEvent 读取类型，转发结束事件前增加引用，退出时清理探针 |
+| App、ReleaseInfo、UpdateService、UpdateLauncher、独立更新器 | 修正快捷方式的工作目录，隔离运行时和替换进程，校验完整包与文件清单，加入启动确认和可回滚安装。更新下载使用独立 TLS 客户端，保留原后端 API 与签名逻辑 |
+
+### JVM 参数及诊断
+
+- 可执行主 JAR 声明 `Enable-Native-Access: ALL-UNNAMED`。启动器和涉及原生库的检查使用 `--enable-native-access=ALL-UNNAMED`，允许 classpath 下的 JNA、GStreamer、JCEF、JOGL、GlueGen 和 WebP 加载原生代码。独立更新器无需此参数。未全局开放内部包。
+- `-Dlightmusic.uiScale=1` 为可选的应用逻辑缩放，允许 0.75 到 3。默认不强制系统 DPI 或 Java2D 渲染管线。仅调试自备 Windows 运行库时设置 `-Dlightmusic.gstreamer.home=<可信的绝对路径>`。
+- 测试另带 `-ea`、`-Dfile.encoding=UTF-8`、隔离的 user.home、java.io.tmpdir 和源码位置 lightmusic.root。未向最终用户添加固定堆容量、GC 或虚拟线程参数。
+- 以 JDK 25 对两个产物运行 jdeps、jdeprscan 和 jnativescan。静态依赖包含 java.base、java.compiler、java.desktop、java.management、java.naming、java.net.http、java.sql、jdk.httpserver、jdk.unsupported。更新器仅需 java.base。反射、JNI、ImageIO 及服务发现仍依赖动态加载，未据此裁剪运行时。
+- jdeprscan 的待移除 API 检查未发现两个工程直接命中。Fastjson2 使用 Unsafe，Lombok 编译期也会出现 Unsafe 警告。JCEF 的 macOS 内部 AWT 引用在 Windows 不可解析。ResourceViewChecks 已补全对话框泛型。每次升级后应去掉下述参数重新检查。
+
+## 首轮迁移实测结果
+
+原始 JDK 8 基线使用 Oracle 1.8.0_441-b07 x64。两个工程在隔离目录构建。原 65 个入口中 62 个首轮通过，两个依赖源码根目录的检查指定 lightmusic.root 后通过，剩余一个缺少在线 LZ 视频参数。保留本机 `out/jdk25-verification/jdk8/` 供回查，不随项目分发。
+
+JDK 25 主程序编译 1,004 个生产源文件、69 个测试源文件，独立更新器编译 5 个生产源文件、1 个测试源文件。两者均通过 clean package 和依赖检查。清除 JAVA_HOME、LIGHTMUSIC_MVN、LIGHTMUSIC_JRE 并从 PATH 移除 Java 和 Maven 后，通过本地工具目录再次完成一键发布。最终镜像的清单包含 367 个文件，ZIP 为 185,418,529 字节。完整组发现主程序 67 个入口和更新器 1 个入口，**通过 68、失败 0、跳过 0、未执行 0**。此统计只包含可运行的 *Checks，另有下述实际启动、网络、升级和性能验证。复验时曾有普通构建目录被改写，产生 31 个找不到类的错误，已改用隔离发布目录复测。
+
+- 界面及数据覆盖配置、依赖、国际化、主题、快捷控件、缓存、下载、队列、预加载、菜单、组合框、视频、桌面歌词、频谱和页面转换。离屏测试覆盖 100%、125%、150%、175%、200% 变换。Windows 真实主窗口完成显示、移动、调整尺寸、最大化、还原、页面切换及正常退出。用 JDK 8 测试配置副本启动 JDK 25，未接触正式安装目录。
+- GStreamer 真实运行 WAV、MP3、Ogg/Vorbis、FLAC、M4A/AAC、AIFF、本地 MP4、回环 HTTP MP3 与 HLS，连续三轮共 27 次到达结束。最终隔离发布检查中 MP4 和 HLS 各读到 126 帧，首帧分别约 133 和 124 ms。0.5、1、2 倍速下实测时钟倍率为 0.49、1.02、2.00。覆盖静音、音量、暂停、恢复、定位、变速、频谱及变调与均衡器路径。媒体测试静音，不评价听感。
+- JCEF 在 640×400 真实窗口运行 Folia。商籁、凝彩、隐藏并恢复后的商籁各获取至少 6 张不同的非空浏览器帧，最后释放浏览器。使用已有二进制，未验证从零下载、全部模组和所有 GPU。
+- 联网查询 QQ 音乐、网易云音乐的“稻香”分别取得 5 条结果，另取得网易云专辑、详情、封面地址、歌词及播放地址。地址返回不能证明整曲可播放。LZ 列表取得 4 项，实际 1280×720 视频播放至约 5.02 秒读取 152 帧，定位至 30 秒后又读取 63 帧至约 32.04 秒。更新接口读取到 3.0，未上传本地版本。
+
+## 首轮迁移性能对照
+
+同一台 Windows 11 x64 机器、相同系统缩放、1080×720 测试窗口、44.1 kHz 静音 WAV，使用独立配置和用户目录。各阶段约 2.5 秒，按进程占用的整机 CPU 比例统计。堆为采样已用量，受 GC 时机影响，未测进程常驻集或长时间稳定值。首次窗口记录为 2,045 / 1,957 ms，后者带旧配置，两次均未清空 OS 文件缓存，不能视作严格的冷启动对照。
+
+| 指标 | Oracle 8 | Temurin 25 |
+| --- | ---: | ---: |
+| 再次启动到主窗口显示 | 2,230 ms | 1,834 ms |
+| 空闲堆 / 播放阶段末堆 / 观测峰值 | 567 / 1,004 / 1,004 MiB | 242 / 203 / 330 MiB |
+| 空闲 / 播放 CPU | 0.24% / 2.19% | 0.26% / 2.78% |
+| 空闲 / 播放时活动线程数 | 17 / 26 | 17 / 26 |
+| 音频首次时钟推进 | 563 ms | 577 ms |
+| 切页时 16 ms 定时器间隔 P95 / 最大 | 18 / 35 ms | 18 / 32 ms |
+| 切页时 EDT 探测最大等待 | 19 ms | 5 ms |
+| 包含退出的 GC 暂停次数 / 累计 / 最长 | 10 / 334.25 / 157.88 ms | 18 / 105.77 / 23.99 ms |
+| 新用户目录的 GStreamer 初始化 | 9,048 ms | 7,264 ms |
+| 初始化后首次 MP4 帧 / 随后三次中位数 | 656 / 27 ms | 774 / 31 ms |
+
+视频对照为同一静音 MP4、同一帧通知方法，初始化时间单列，含首次原生库提取与扫描。与已预热的媒体套件测量条件不同。定时器间隔只反映调度，不能代替物理显示器帧率。
+
+另在 960×580 ARGB_PRE 离屏缓冲上预热 60 次后测量 300 次。下表为单帧耗时 P50 / P95。
+
+| 绘制任务 | Oracle 8 | Temurin 25 |
+| --- | ---: | ---: |
+| 桌面长歌词 | 1.574 / 1.811 ms | 1.443 / 1.693 ms |
+| 67 根频谱柱 | 1.204 / 2.955 ms | 1.081 / 1.283 ms |
+| 300 项合成列表滚动 | 0.963 / 1.525 ms | 1.203 / 1.971 ms |
+
+本次切页最大等待和 GC 总暂停降低，但播放 CPU、首次解码耗时和列表 P95 上升。短测不能排除调度噪声、长时间内存增长、原生资源泄漏或设备音频中断。未据此修改全局垃圾回收器、线程模型或默认画质。
+
+## JDK 25 优化前后复测
+
+以下是同一 JDK 25 环境下的专项复测。手段和上面的全窗口基线不同，数据不能直接相减。每版各启动三个进程交替测试，使用已准备好的本机插件缓存。表中 CPU 取九个时间段的中位数，列表取每轮统计量的中位数，每种缩放九轮，视频取三个新进程各自首次播放的中位数。
+
+| 项目 | 优化前 | 优化后 |
+| --- | ---: | ---: |
+| 静音播放 WAV，进程占整机 CPU | 2.31% | 0.17% |
+| 100% 离屏滚动绘制，中位 / P95 | 0.363 / 0.731 ms | 0.262 / 0.462 ms |
+| 150% 离屏滚动绘制，中位 / P95 | 0.599 / 0.946 ms | 0.566 / 0.720 ms |
+| 首次视频会话构建 | 103 ms | 83 ms |
+| 从构建到首次收到本地视频帧 | 156 ms | 134 ms |
+
+- 播放测试用 44.1 kHz 立体声 WAV，预热 1.8 秒后取三段各 3.5 秒进程 CPU 时间，除以墙钟时间和 24 个逻辑处理器。无主窗口和歌词渲染。单独采集的 JFR 中，优化前有 947 个分配采样栈包含 `Structure.getValues`，优化后为 0。频谱读取改用 GStreamer 和 GObject 的类型化取值接口，避免逐频带构建 JNA 结构与浮点装箱。保留不同数据格式的兼容路径。回归使用 1 kHz 音调，在 0.5、1、2 倍速下检查实际频谱峰值。
+- 列表用 300 条数据，在 960×580 逻辑像素视图预热 90 帧后滚动绘制 450 帧，步长 23。复用列布局、文本测量与封面数据，减少透明文字绘制的额外合成。150% 下两组均出现过整轮中位数接近或超过 2 ms 的抖动。离屏耗时不能代表显示器帧率。弹出菜单另在 100%、125%、150%、175%、200% 下逐像素比较直接绘制与离屏合成，检查过渡前后字形一致性。
+- 本地 H.264/AAC MP4 为 320×180，计时从创建接收端和会话开始，到收到首帧为止，不含全局引擎初始化、网络请求和上屏。按需设置音效参数，在线视频地址解析期间提前准备引擎。三个进程的实测首帧分别为 195、150、156 ms 与 453、134、132 ms。优化后仍有一次慢启动，同次引擎初始化也耗时 589 ms。样本不足以断言冷启动尾部延迟已解决。
+
+### 首次打开视频的耗时拆分
+
+打开音乐馆的 MV 分类、推荐 MV、收藏 MV 或实体的 MV 列表时，播放器在后台准备一次视频接收端，并分批加载本机可用的解封装和解码插件。预热不打开音视频设备或媒体文件。直接打开视频时，引擎初始化与视频地址解析并行。会话仍按照实际媒体格式协商解码器。
+
+本机使用同一个本地 MP4、同一份代码和已有插件缓存，交替启动两组各 6 个独立进程。每组在引擎初始化后均留出 650 ms 模拟浏览列表的时间。接收端创建耗时由 29～35 ms 降至 4～7 ms，视频会话开始构建到收到首帧的中位数从 138 ms 降至 103 ms。没有预热的组为 132～143 ms，预热组为 101～129 ms。预热把部分工作提前到浏览阶段，以上数字不含引擎初始化、等待、网络和首次上屏。首次生成缓存时还曾单独测到约 4 秒的引擎初始化，不能用热缓存结果推断首次安装的总耗时。
+
+### 用发行包复测
+
+[Performance.java](../scripts/Performance.java) 是独立诊断入口，只依赖发行目录和 JDK 25。先将 `LIGHTMUSIC_TEST_VIDEO_FILE` 设为一段可解码的本地视频绝对路径，以下 PowerShell 命令在仓库根目录执行。切换 `$id` 即可测试保留的其他 JDK 25 发行包。用相同的样本和处理器电源模式分别运行，避免同时构建。
+
+```powershell
+$id = (Get-Content out/release/latest.txt -Raw).Trim()
+$app = (Resolve-Path "out/release/$id/LightMusic/app").Path
+$work = (New-Item -ItemType Directory -Force out/benchmark).FullName
+$libs = "$app/LightMusic.jar;$app/lib/*"
+javac -encoding UTF-8 -cp $libs -d $work scripts/Performance.java
+if ($LASTEXITCODE) { throw "Compile failed" }
+$opts = @("--enable-native-access=ALL-UNNAMED", "-Duser.home=$work", "-Djava.io.tmpdir=$work",
+          "-cp", "$work;$libs", "net.doge.ui.playback.video.Performance")
+Push-Location $work
+try {
+    java @opts list
+    if ($LASTEXITCODE) { throw "List benchmark failed" }
+    java @opts media $env:LIGHTMUSIC_TEST_VIDEO_FILE
+    if ($LASTEXITCODE) { throw "Media benchmark failed" }
+    # 两个进程使用同一份本地样本，只比较各自的 video 0。旧版不含 warmVideo 接口，可跳过 video-warm。
+    java @opts video $env:LIGHTMUSIC_TEST_VIDEO_FILE
+    if ($LASTEXITCODE) { throw "Video benchmark failed" }
+    java @opts video-warm $env:LIGHTMUSIC_TEST_VIDEO_FILE
+    if ($LASTEXITCODE) { throw "Warm video benchmark failed" }
+} finally { Pop-Location }
+```
+
+首次在空用户目录运行会解压并扫描插件。记录 `GStreamer init`，单独比较 `video 0` 和其余三次播放。若出现插件扫描器无法启动的提示，先检查测试进程能否运行 `gst-plugin-scanner.exe`，避免把受限环境的回退耗时计入正常启动。诊断入口不会联网获取媒体，也不会写入已安装播放器的配置。
+
+### 最终便携包验证
+
+2026-12-14 在 Windows x64 运行 `release.cmd native media window chromium network`，68 项通过，失败和跳过均为 0。使用独立的媒体样本、用户目录及浏览器缓存。此次本地 MP4 和 HLS 各收到 126 帧并正常结束，首帧分别为 126 和 134 ms。在线 LZ 视频初始 5.04 秒收到 153 帧，定位到 30 秒后又收到 61 帧。商籁、凝彩与恢复显示后的商籁各收到 6 张不同的画面。
+
+- 在包含中文及空格的独立目录解压 ZIP，移除系统 Java 路径，只允许本机 DNS 解析。包内 Java 启动的 JAR 和 EXE 均出现可响应的主窗口。安装验证和归档验证通过，Windows 从 EXE 提取出的图标与 `favicon.ico` 对比 1,024 个像素均一致。
+- 离线自动刷新一言保留已有文字，连接失败记入诊断，主动刷新仍提示错误。两种启动方式都没有原生访问警告。Fastjson2 2.0.66 的 `JDKUtils` 仍调用 `Unsafe.arrayBaseOffset`，Lombok 编译期调用 `Unsafe.objectFieldOffset`。日常启动的 EXE、IDEA 运行配置和本文启动命令使用 `--sun-misc-unsafe-memory-access=allow`，会关闭该桌面 JVM 中所有依赖的此类迁移提醒，其他异常和日志正常输出。诊断时可去掉该参数或改为 `warn`，构建和测试仍使用 JVM 默认提示。跟进 [Fastjson2 上游问题](https://github.com/alibaba/fastjson2/issues/3790)。
+- 上传脚本的七种场景均通过本地模拟，未对公开发行页进行写入。首次从 Java 8 升级仍需按下文在新目录安装。
+
+## 升级、验证与回滚
+
+**首次从 JDK 8 升级使用并行安装。** 旧 JVM 无法加载主版本 69 的更新器。保留旧安装目录，退出播放器，备份 config.lmd、config.lmd.bak、主题、本地图片和需要的下载。将新 ZIP 完整解压到新的可写目录，复制配置及用户资源，保持曲库文件路径有效。不要覆盖新 app、runtime、EXE 或 DLL，也不要把新包改名成旧版 LightMusic.zip。核对播放列表、收藏、历史记录和设置后再切换快捷方式。若需回退，退出新程序并从保留的旧目录和原始配置重新启动。
+
+**后续 JDK 25 更新** 仅面向已安装完整便携包的 Windows x64 版本。源码启动、其他系统和不支持的布局可访问发布页。沿用正式标签 `application`，发布标题应包含应用版本。只对更高版本和精确资产名启用下载。优先读取资产 SHA-256，未提供时要求在说明中把完整文件名与 SHA-256 写在同一行。MD5 不足以触发安装。摘要只能证明内容一致，不能替代签名。
+
+1. 校验下载，复制更新器和运行时至安装目录的私有事务目录。等待原进程退出并取得更新锁。不要在升级过程中移动安装目录。
+2. 对即将解压的私有副本再验 SHA-256。拒绝路径逃逸、重名和异常目录。限制为 20,000 项、实际解压总量 2 GiB，按 files.sha256 检查每个发行文件。
+3. 仅更换 runtime、app、Updater.jar、LightMusic.exe 和 files.sha256。原文件先移至同卷备份。新窗口在约 60 秒内报告就绪才确认成功，随后清理临时副本。不要把用户文件放入 app 或 runtime。
+4. 失败时逆序恢复，完整回滚后重启原程序。若磁盘断连、进程被强制结束或回滚不完整，保留 `.lm-update-*/update.log` 和 backup。退出相关进程，另行备份用户数据，再从上一个校验过的完整包恢复。没有模拟断电。
+
+在解压后的目录使用 PowerShell 进行只读验证。第二条命令示例假定 ZIP 在安装目录的上一级，摘要须来自可信渠道。
+
+```powershell
+.\runtime\bin\java.exe -jar Updater.jar --verify $PWD.Path
+.\runtime\bin\java.exe -jar Updater.jar --check-archive ..\LightMusic-windows-x64-jdk25.zip $sha256
+```
+
+实测在带中文及空格的隔离路径中解压，移除系统 Java 路径，网络域名解析仅留本机，使用 JDK 8 生成的测试配置。对 JDK 25 样本安装锁住 Updater.jar，触发部分替换后的实际回滚。原有标记文件保留并重新显示窗口。解除占用后重试，更新后窗口可见，旧标记消失，配置摘要不变，安装校验退出码为 0。这里用本地产物验证安装事务，未覆盖真实安装，也未通过公网推送升级。
+
+## 跨平台与余留验收
+
+Windows x64 是本次实测平台。macOS、Linux 目前只提供源码路径和构建任务，未用本机结果代替其他系统验收。在带桌面的目标机准备同架构 Temurin 25、Maven、GStreamer 1.20+ 及实际解码插件。先执行上文两条 Maven 构建命令，再运行以下命令。
+
+```sh
+java scripts/Checks.java offline swing updater window
+java --enable-native-access=ALL-UNNAMED --sun-misc-unsafe-memory-access=allow -cp "target/classes:target/runtime-lib/*" net.doge.App
+```
+
+- macOS 检查 Intel 或 Apple Silicon 架构一致性、AppKit 材质、托盘、快捷键和系统文件选择器。仅在 Cocoa 访问受限时尝试 README 列出的三个定向 add-exports，验证未开启时的降级行为。
+- Linux 分别测试 X11、Wayland/XWayland 下的窗口边缘、合成器支持、托盘及目录选择。配置 KDialog 或 Zenity。运行 `gst-inspect-1.0 playbin` 并用本地样本验证解码与输出。原生库需要匹配平台，不要复制 Windows DLL。
+- 多显示器请采用不同 DPI，拖动主窗、弹层及桌面歌词跨屏，再测试最大化、还原、全屏及睡眠唤醒。硬件检查应切换默认设备、插拔耳机并检查暂停状态、倍速和播放位置。逐项验证设备独占回退、断流重连、交叉淡化和无缝衔接。
+- 未完整人工遍历真实曲库和所有在线源、批量下载与取消、视频字幕及全屏、托盘和系统选择器、各系统窗口材质、全部语言和主题组合。建议在发布目标机补做长时间播放和原生内存监测。已有 SDK 的历史网络兼容策略未全面替换。当前包未经发布者代码签名，未实际公开发布。
+
+## 推荐提交说明
+
+```text
+build!: 将 LightMusic 与更新器迁移至 JDK 25，支持 Windows 便携包和升级回滚
+
+- 统一 Maven、IDEA、原生访问和 HiDPI 渲染配置
+- 重构编码识别、排序、歌词数据与音频路由，修复流结束事件误判
+- 集成隔离检查、内置 Temurin 运行时、文件校验和可回滚更新
+- 补充运行验证、性能对照和旧版并行升级说明
+```

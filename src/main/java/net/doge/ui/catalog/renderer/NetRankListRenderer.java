@@ -10,7 +10,7 @@ public class NetRankListRenderer extends CoverListCellRenderer {
     protected Card describe(Object value) {
         NetRankInfo rankInfo = (NetRankInfo) value;
         String name = rankInfo.hasName() ? rankInfo.getName() : "";
-        return new Card(bestArtwork(rankInfo.getCoverImgThumb(), rankInfo.getCoverImg()), "media.chart", name,
+        return Card.withArtwork(rankInfo.getCoverImgThumb(), rankInfo.getCoverImg(), "media.chart", name,
                 rankInfo.getPlayCount(), rankInfo.getUpdateFre(),
                 rankInfo.hasUpdateTime() ? String.format(I18n.getText("list.updated"), rankInfo.getUpdateTime()) : "");
     }

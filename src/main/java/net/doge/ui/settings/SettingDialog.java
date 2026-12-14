@@ -5,8 +5,6 @@ import net.doge.config.ConfigValues;
 import net.doge.i18n.I18n;
 import net.doge.infra.image.GraphicsUtil;
 import net.doge.infra.image.ScaleUtil;
-import net.doge.platform.DesktopUtil;
-import net.doge.platform.chooser.PathChooser;
 import net.doge.platform.window.WindowEffects;
 import net.doge.playback.AudioQuality;
 import net.doge.playback.PlaybackPreferences;
@@ -32,14 +30,12 @@ import net.doge.ui.theme.color.ColorContrast;
 import net.doge.ui.theme.editor.ColorChooserDialog;
 import net.doge.ui.theme.editor.ManageCustomThemeDialog;
 import net.doge.ui.typography.Fonts;
-import net.doge.ui.widget.base.TextSelectionTheme;
+import net.doge.ui.widget.base.SlidingSelection;
 import net.doge.ui.widget.border.HDEmptyBorder;
 import net.doge.ui.widget.box.CustomBox;
 import net.doge.ui.widget.button.DialogButton;
 import net.doge.ui.widget.checkbox.CustomCheckBox;
-import net.doge.ui.widget.combobox.ComboPopupTrigger;
 import net.doge.ui.widget.combobox.CustomComboBox;
-import net.doge.ui.widget.combobox.ui.StringComboBoxUI;
 import net.doge.ui.widget.dialog.TipDialog;
 import net.doge.ui.widget.dialog.base.AbstractTitledDialog;
 import net.doge.ui.widget.label.CustomLabel;
@@ -57,9 +53,7 @@ import javax.swing.*;
 import javax.swing.event.DocumentEvent;
 import javax.swing.event.DocumentListener;
 import java.awt.*;
-import java.io.File;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
 
 /**
@@ -68,9 +62,6 @@ import java.util.List;
  * @date 2020/12/15
  */
 public class SettingDialog extends AbstractTitledDialog<MainFrame> implements ThemeAware {
-    private final SettingControlColumn comboColumn = new SettingControlColumn();
-    private final SettingControlColumn fieldColumn = new SettingControlColumn();
-    private final SettingControlColumn spinnerColumn = new SettingControlColumn();
     final PreferenceSettings preferences = new PreferenceSettings();
     private final PlaybackSettingsPage playbackPage = new PlaybackSettingsPage();
     private final SegmentedControl startup = choices("settings.startMain", "settings.startMini", "settings.startTray");
@@ -88,6 +79,7 @@ public class SettingDialog extends AbstractTitledDialog<MainFrame> implements Th
     private final DownloadSettingsPage downloads = new DownloadSettingsPage();
     private final EngineSettingsPage engine = new EngineSettingsPage();
     private final StorageSettingsPage storage = new StorageSettingsPage();
+    private final SettingRows form;
     private Color textColor = ThemeManager.target().text;
     private Color iconColor = ThemeManager.target().icon;
     private Color secondaryTextColor = ThemeManager.target().secondary;
@@ -99,7 +91,19 @@ public class SettingDialog extends AbstractTitledDialog<MainFrame> implements Th
     private final HDEmptyBorder contentPadding = new HDEmptyBorder(12, 20, 0, 18);
     private final HDEmptyBorder cardPadding = new HDEmptyBorder(13, 15, 12, 15);
     private final CustomPanel buttonPanel = new CustomPanel(new HDFlowLayout(FlowLayout.TRAILING, 10, 0));
-    private final CustomBox navigation = CustomBox.createVerticalBox();
+    private final CustomBox navigation = new CustomBox(BoxLayout.Y_AXIS) {
+        @Override
+        protected boolean isPaintingOrigin() {
+            return true;
+        }
+
+        @Override
+        protected void paintChildren(Graphics g) {
+            sidebarSelection.paint(g);
+            super.paintChildren(g);
+        }
+    };
+    private final SlidingSelection sidebarSelection = new SlidingSelection(navigation);
     private final WrappingToolBar anchorBar = new WrappingToolBar(this::getMainColumnWidth);
     private final CustomScrollPane settingsScrollPane = new CustomScrollPane();
     private final CustomTextField settingsSearchField = new CustomTextField(10, false, false) {
@@ -207,8 +211,9 @@ public class SettingDialog extends AbstractTitledDialog<MainFrame> implements Th
 
     public SettingDialog(MainFrame f) {
         super(f, I18n.getText("settings.title"));
+        form = new SettingRows(this, f, this::getSettingRowWidth, textColor);
 
-        okButton = new DialogButton(I18n.getText("action.save"), textColor);
+        okButton = new DialogButton(I18n.getText("action.save"), textColor).role(DialogButton.Role.PRIMARY);
         applyButton = new DialogButton(I18n.getText("action.apply"), textColor);
         cancelButton = new DialogButton(I18n.getText("action.cancel"), textColor);
     }
@@ -295,9 +300,9 @@ public class SettingDialog extends AbstractTitledDialog<MainFrame> implements Th
             new TipDialog(f, I18n.getText("settings.applySuccess"), true).showDialog();
         });
         cancelButton.addActionListener(e -> close());
-        buttonPanel.add(okButton);
-        buttonPanel.add(applyButton);
         buttonPanel.add(cancelButton);
+        buttonPanel.add(applyButton);
+        buttonPanel.add(okButton);
         buttonPanel.setBorder(new HDEmptyBorder(8, 18, 12, 18));
         CustomPanel main = new CustomPanel(new BorderLayout());
         main.add(header, BorderLayout.NORTH);
@@ -348,6 +353,7 @@ public class SettingDialog extends AbstractTitledDialog<MainFrame> implements Th
     @Override
     public void applyTheme(ThemeColors colors) {
         textColor = colors.text;
+        form.setTextColor(textColor);
         iconColor = colors.icon;
         secondaryTextColor = colors.secondary;
     }
@@ -364,7 +370,7 @@ public class SettingDialog extends AbstractTitledDialog<MainFrame> implements Th
         CustomBox backdrop = addCard(page, "theme.surface").rows;
         addSettingRow(backdrop, new CustomPanel(), label("theme.glass", textColor), themeGlass);
         addDescribedSettingRow(backdrop, new CustomPanel(), "theme.readable.help", themeReadable);
-        addSettingRow(backdrop, new CustomPanel(), themeMotion);
+        addDescribedSettingRow(backdrop, new CustomPanel(), "theme.motion.help", themeMotion);
         CustomBox playback = addCard(page, "theme.playback").rows;
         addSettingRow(playback, new CustomPanel(), label("theme.folia", textColor), themeFolia);
         addSettingRow(playback, new CustomPanel(), label("theme.spectrum", textColor), themeSpectrum);
@@ -439,7 +445,7 @@ public class SettingDialog extends AbstractTitledDialog<MainFrame> implements Th
 
         CustomBox sidebar = addCard(page, "settings.navigation").rows;
         addSettingRow(sidebar, showTabTextPanel, showTabTextCheckBox);
-        addSettingRow(sidebar, new CustomPanel(), reduceListMotion);
+        addDescribedSettingRow(sidebar, new CustomPanel(), "list.reduceMotion.help", reduceListMotion);
         addSettingRow(sidebar, new CustomPanel(), compactLists);
         addSettingRow(sidebar, new CustomPanel(), recommendTabEnabledCheckBox);
         addSettingRow(sidebar, new CustomPanel(), rankTabEnabledCheckBox);
@@ -530,7 +536,7 @@ public class SettingDialog extends AbstractTitledDialog<MainFrame> implements Th
         settingsSearchField.setBorder(new HDEmptyBorder(2, 0, 2, 0));
         settingsSearchField.setHorizontalAlignment(SwingConstants.LEADING);
         settingsSearchField.setFont(Fonts.NORMAL_TINY);
-        applyTextFieldTheme(settingsSearchField);
+        form.applyTextFieldTheme(settingsSearchField);
         settingsSearchField.getAccessibleContext().setAccessibleName(I18n.getText("settings.search"));
         settingsSearchField.getDocument().addDocumentListener(new DocumentListener() {
             @Override
@@ -597,6 +603,7 @@ public class SettingDialog extends AbstractTitledDialog<MainFrame> implements Th
         anchors.activate(page);
         currentPage = page;
         engine.activate(page);
+        sidebarSelection.select(page.button);
         for (SettingsPage item : pages) item.button.setSelected(item == page);
         titleLabel.setText(page.button.getText());
         setTitle(I18n.getText("settings.title") + " · " + titleLabel.getText());
@@ -618,6 +625,7 @@ public class SettingDialog extends AbstractTitledDialog<MainFrame> implements Th
         anchors.stop();
         SettingsPage firstMatch = SettingsSearch.filter(settingsSearchField.getText(), pages, navigationGroups);
         if (firstMatch == null) {
+            sidebarSelection.select(null);
             titleLabel.setText(I18n.getText("settings.search"));
             anchorBar.select(null);
             anchorBar.setVisible(false);
@@ -696,169 +704,34 @@ public class SettingDialog extends AbstractTitledDialog<MainFrame> implements Th
         return result;
     }
 
-    // 添加一行设置项
-    void addSettingRow(CustomBox contentBox, CustomPanel panel, JComponent... components) {
-        panel.setBorder(new HDEmptyBorder(5, 0, 5, 0));
-        if (components.length > 1 && components[0] instanceof JLabel) {
-            JLabel title = (JLabel) components[0];
-            title.setForeground(textColor);
-            title.setHorizontalAlignment(SwingConstants.LEADING);
-            layoutLabeledSettingRow(panel, title, Arrays.copyOfRange(components, 1, components.length));
-        } else if (components.length == 1 && components[0] instanceof JLabel) {
-            panel.setLayout(new BorderLayout());
-            addSettingComponents(panel, components);
-        } else {
-            panel.setLayout(new HDFlowLayout(FlowLayout.LEADING, components.length > 1 ? 8 : 0, 0));
-            addSettingComponents(panel, components);
-        }
-        if (!(panel.getLayout() instanceof SettingRowLayout))
-            panel.setMaximumSize(new Dimension(Integer.MAX_VALUE, panel.getPreferredSize().height));
-        contentBox.add(panel);
+    // 各子页面复用同一组布局列。
+    void addSettingRow(CustomBox content, CustomPanel row, JComponent... controls) {
+        form.addSettingRow(content, row, controls);
     }
 
-    // 胶囊开关使用同一条右边线，标题保留在左侧并可点击
-    void addSettingRow(CustomBox content, CustomPanel row, CustomCheckBox checkBox) {
-        row.setBorder(new HDEmptyBorder(5, 0, 5, 0));
-        layoutLabeledSettingRow(row, new SettingHeading(checkBox.getText(), checkBox, textColor), checkBox);
-        content.add(row);
+    void addSettingRow(CustomBox content, CustomPanel row, CustomCheckBox control) {
+        form.addSettingRow(content, row, control);
     }
 
-    // 设置标题和右侧控件沿用同一套行布局
-    private void layoutLabeledSettingRow(CustomPanel panel, JComponent heading, JComponent... components) {
-        panel.setLayout(new SettingRowLayout(this::getSettingRowWidth, heading instanceof SettingHeading));
-        panel.add(heading, BorderLayout.LINE_START);
-        SettingControlColumn column = null;
-        if (components.length == 1) {
-            JComponent input = components[0];
-            if (input instanceof CustomComboBox) column = comboColumn;
-            else if (input instanceof CustomTextField) column = fieldColumn;
-            else if (input instanceof CustomSpinner) column = spinnerColumn;
-        }
-        CustomPanel controls;
-        if (components.length == 1 && components[0] instanceof SegmentedControl) {
-            controls = SettingControlColumn.fitSegmented((SegmentedControl) components[0], this::getSettingRowWidth);
-        } else if (column == null) {
-            controls = new CustomPanel(new HDFlowLayout(FlowLayout.TRAILING, 8, 0));
-            addSettingComponents(controls, components);
-        } else {
-            applySettingComponentTheme(components[0]);
-            controls = column.add(components[0], this::getSettingRowWidth);
-        }
-        panel.add(controls, BorderLayout.CENTER);
+    void addDescribedSettingRow(CustomBox content, CustomPanel row, String key, JLabel title, JComponent control) {
+        form.addDescribedSettingRow(content, row, key, title, control);
     }
 
-    // 在标题旁放置说明入口，说明内容在当前设置项下方展开
-    void addDescribedSettingRow(CustomBox content, CustomPanel row, String descriptionKey,
-                                        JLabel title, JComponent control) {
-        SettingExplanation explanation = new SettingExplanation(title.getText(), I18n.getText(descriptionKey), textColor, this::getSettingRowWidth);
-        title.setForeground(textColor);
-        title.setHorizontalAlignment(SwingConstants.LEADING);
-        title.setLabelFor(control);
-        CustomPanel heading = new CustomPanel(new BorderLayout(ScaleUtil.scale(4), 0));
-        heading.add(title, BorderLayout.CENTER);
-        heading.add(explanation.getButton(), BorderLayout.LINE_END);
-        addExplainedSettingRow(content, row, heading, control, explanation);
+    void addDescribedSettingRow(CustomBox content, CustomPanel row, String key, CustomCheckBox control) {
+        form.addDescribedSettingRow(content, row, key, control);
     }
 
-    // 说明内容独立于控件行，占用当前卡片的整行宽度
-    private void addExplainedSettingRow(CustomBox content, CustomPanel row, JComponent heading,
-                                        JComponent control, SettingExplanation explanation) {
-        row.setBorder(new HDEmptyBorder(5, 0, 5, 0));
-        layoutLabeledSettingRow(row, heading, control);
-
-        CustomPanel setting = new CustomPanel(new BorderLayout()) {
-            @Override
-            public Dimension getMaximumSize() {
-                return new Dimension(Integer.MAX_VALUE, getPreferredSize().height);
-            }
-        };
-        setting.add(row, BorderLayout.NORTH);
-        setting.add(explanation, BorderLayout.CENTER);
-        content.add(setting);
+    void addComboRow(CustomBox content, CustomPanel row, CustomLabel title, CustomComboBox<String> combo, String... choices) {
+        form.addComboRow(content, row, title, combo, choices);
     }
 
-    // 说明按钮紧贴开关名称，点击名称仍可切换原来的复选框
-    void addDescribedSettingRow(CustomBox content, CustomPanel row, String descriptionKey, CustomCheckBox checkBox) {
-        SettingHeading heading = new SettingHeading(checkBox.getText(), checkBox, textColor);
-        SettingExplanation explanation = new SettingExplanation(heading.getTitle(), I18n.getText(descriptionKey), textColor, this::getSettingRowWidth);
-        heading.add(explanation.getButton(), BorderLayout.LINE_END);
-        addExplainedSettingRow(content, row, heading, checkBox, explanation);
+    void addDescribedComboRow(CustomBox content, CustomPanel row, String key, CustomLabel title,
+                              CustomComboBox<String> combo, String... choices) {
+        form.addDescribedComboRow(content, row, key, title, combo, choices);
     }
 
-    // 在设置项 Panel 中添加组件
-    private void addSettingComponents(CustomPanel panel, JComponent... components) {
-        for (JComponent component : components) {
-            applySettingComponentTheme(component);
-            panel.add(component);
-        }
-    }
-
-    // 列式输入框和其他设置控件共用主题样式
-    private void applySettingComponentTheme(JComponent component) {
-        component.setForeground(textColor);
-        if (component instanceof CustomCheckBox) ((CustomCheckBox) component).updateIconTheme();
-        else if (component instanceof CustomTextField) applyTextFieldTheme((CustomTextField) component);
-    }
-
-    // 搜索和输入框共用主题文字、光标和选区颜色
-    private void applyTextFieldTheme(JTextField field) {
-        field.setForeground(textColor);
-        field.setCaretColor(textColor);
-        TextSelectionTheme.apply(field);
-    }
-
-    // 添加一行下拉框设置项
-    void addComboRow(CustomBox contentBox, CustomPanel panel, CustomLabel label,
-                             CustomComboBox<String> comboBox, String... choices) {
-        prepareComboBox(comboBox, choices);
-        addSettingRow(contentBox, panel, label, comboBox);
-    }
-
-    // 为带说明的下拉设置沿用通用下拉框样式和候选项
-    void addDescribedComboRow(CustomBox content, CustomPanel panel, String descriptionKey, CustomLabel label,
-                                      CustomComboBox<String> comboBox, String... choices) {
-        prepareComboBox(comboBox, choices);
-        addDescribedSettingRow(content, panel, descriptionKey, label, comboBox);
-    }
-
-    // 应用设置页使用的下拉框样式并填充选项
-    private void prepareComboBox(CustomComboBox<String> comboBox, String... choices) {
-        comboBox.setPopupTrigger(ComboPopupTrigger.CLICK_ONLY);
-        comboBox.setUI(new StringComboBoxUI(comboBox, f));
-        for (String choice : choices) comboBox.addItem(choice);
-    }
-
-    // 添加一行文件夹设置项
-    void addDirectoryRow(CustomBox contentBox, CustomPanel panel, CustomLabel label, CustomTextField field) {
-        DialogButton changeButton = new DialogButton(I18n.getText("settings.change"), textColor);
-        changeButton.setThemedIcon(ThemeIcon.load("action.folder", 15));
-        changeButton.addActionListener(e -> {
-            File dir = PathChooser.openDirectory(this, I18n.getText("settings.chooseFolder"), new File(field.getText()));
-            if (dir != null) field.setText(dir.getAbsolutePath());
-        });
-
-        DialogButton openButton = new DialogButton(I18n.getText("action.open"), textColor);
-        openButton.setThemedIcon(ThemeIcon.load("action.open", 15));
-        openButton.addActionListener(e -> {
-            File dir = new File(field.getText());
-            if (dir.exists()) DesktopUtil.open(dir);
-            else new TipDialog(f, I18n.getText("library.folder.notFound"), true).showDialog();
-        });
-
-        panel.setLayout(new BorderLayout(0, ScaleUtil.scale(5)));
-        panel.setBorder(new HDEmptyBorder(5, 0, 5, 0));
-        label.setForeground(textColor);
-        label.setHorizontalAlignment(SwingConstants.LEADING);
-        panel.add(label, BorderLayout.NORTH);
-        CustomPanel path = new CustomPanel(new BorderLayout(ScaleUtil.scale(8), 0));
-        addSettingComponents(path, field);
-        field.setHorizontalAlignment(SwingConstants.LEADING);
-        CustomPanel actions = new CustomPanel(new HDFlowLayout(FlowLayout.TRAILING, 8, 0));
-        addSettingComponents(actions, changeButton, openButton);
-        path.add(actions, BorderLayout.LINE_END);
-        panel.add(path, BorderLayout.CENTER);
-        panel.setMaximumSize(new Dimension(Integer.MAX_VALUE, panel.getPreferredSize().height));
-        contentBox.add(panel);
+    void addDirectoryRow(CustomBox content, CustomPanel row, CustomLabel title, CustomTextField field) {
+        form.addDirectoryRow(content, row, title, field);
     }
 
     @Override
@@ -993,6 +866,8 @@ public class SettingDialog extends AbstractTitledDialog<MainFrame> implements Th
         f.setSearchSuggestions(suggestions.isSelected());
         preferences.apply(f);
         f.applyMiniOptions(miniPin.isSelected(), miniHide.isSelected(), miniLyric.isSelected());
+        applyThemeSettings();
+        CustomList.setReduceMotion(reduceListMotion.isSelected());
         f.setCompactLists(compactLists.isSelected());
 
         // 外观
@@ -1000,7 +875,6 @@ public class SettingDialog extends AbstractTitledDialog<MainFrame> implements Th
         if (size >= 0 && size != f.windowSize) f.applyWindowSize(size);
 
         f.showTabText = showTabTextCheckBox.isSelected();
-        CustomList.setReduceMotion(reduceListMotion.isSelected());
         f.updateTabSize();
         f.recommendTabEnabled = recommendTabEnabledCheckBox.isSelected();
         f.rankTabEnabled = rankTabEnabledCheckBox.isSelected();
@@ -1060,18 +934,10 @@ public class SettingDialog extends AbstractTitledDialog<MainFrame> implements Th
         for (int i = f.maxHistoryCount, s = f.historyModel.size(); i < s; i++)
             f.historyModel.remove(f.maxHistoryCount);
 
-        f.maxSearchHistoryCount = draft.searches;
-        CustomPanel[] searchHistoryPanels = {f.netMusicHistorySearchInnerPanel2, f.netPlaylistHistorySearchInnerPanel2,
-                f.netAlbumHistorySearchInnerPanel2, f.netArtistHistorySearchInnerPanel2, f.netRadioHistorySearchInnerPanel2,
-                f.netMvHistorySearchInnerPanel2, f.netUserHistorySearchInnerPanel2};
-        for (CustomPanel panel : searchHistoryPanels) {
-            for (int i = f.maxSearchHistoryCount, count = panel.getComponentCount(); i < count; i++)
-                panel.remove(f.maxSearchHistoryCount);
-        }
+        f.setSearchHistoryLimit(draft.searches);
 
         // 快捷键
         shortcuts.apply(f.shortcuts);
-        applyThemeSettings();
         desktopPreview.refresh();
         f.applyAppearance(langOptions.getSelectedIndex(), fontOptions.getSelectedIndex(), this);
     }

@@ -71,7 +71,7 @@ public class LzNewAlbumReq {
             albumInfo.setDescription(description);
             albumInfo.setPublishTime(publishTime);
             albumInfo.setSongNum(songNum);
-            if (StringUtil.notEmpty(coverImgThumbUrl)) SdkTasks.loadImage(() -> {
+            if (StringUtil.notEmpty(coverImgThumbUrl)) SdkTasks.loadImage(albumInfo, () -> {
                 BufferedImage coverImgThumb = SdkUtil.extractCover(coverImgThumbUrl);
                 albumInfo.setCoverImgThumb(coverImgThumb);
             });

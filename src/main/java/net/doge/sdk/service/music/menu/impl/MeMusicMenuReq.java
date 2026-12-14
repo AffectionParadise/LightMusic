@@ -106,7 +106,7 @@ public class MeMusicMenuReq {
             radioInfo.setName(radioName);
             radioInfo.setPlayCount(playCount);
             radioInfo.setCoverImgThumbUrl(coverImgThumbUrl);
-            SdkTasks.loadImage(() -> {
+            SdkTasks.loadImage(radioInfo, () -> {
                 BufferedImage coverImgThumb = SdkUtil.extractCover(coverImgThumbUrl);
                 radioInfo.setCoverImgThumb(coverImgThumb);
             });

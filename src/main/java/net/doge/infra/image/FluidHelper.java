@@ -10,7 +10,7 @@ import java.util.Objects;
 
 /**
  * 一个不可变、线程安全的艺术作品调色板与流体背景渲染器
- * 仅使用 Java 8 / Java2D，源图像仅被采样，绝不会被修改或保留
+ * 使用 Java2D，源图像仅被采样，绝不会被修改或保留
  */
 public class FluidHelper {
     private static final int MAX_FIELD_SIZE = 256;

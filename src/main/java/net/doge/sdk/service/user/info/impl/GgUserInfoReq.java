@@ -6,15 +6,13 @@ import net.doge.catalog.query.CommonResult;
 import net.doge.catalog.source.NetResourceSource;
 import net.doge.infra.http.HttpRequest;
 import net.doge.sdk.common.concurrent.SdkTasks;
+import net.doge.sdk.service.music.GgPage;
 import net.doge.sdk.util.SdkUtil;
 import net.doge.util.core.text.RegexUtil;
-import net.doge.util.core.text.StringUtil;
 import org.jsoup.Jsoup;
 import org.jsoup.nodes.Document;
 import org.jsoup.nodes.Element;
-import org.jsoup.select.Elements;
 
-import java.awt.image.BufferedImage;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -30,100 +28,47 @@ public class GgUserInfoReq {
         return Holder.INSTANCE;
     }
 
-    // 用户信息 API (咕咕咕音乐)
-    private final String USER_DETAIL_GG_API = "http://www.gggmusic.com/user-%s.htm";
-    // 用户节目 API (咕咕咕音乐)
-    private final String USER_PROGRAMS_GG_API = "http://www.gggmusic.com/user-thread-%s-%s.htm";
+    private final String USER_DETAIL_GG_API = GgPage.ROOT + "user-%s.htm";
+    private final String USER_PROGRAMS_GG_API = GgPage.ROOT + "user-thread-%s-%s.htm";
 
-    /**
-     * 根据用户 id 补全用户信息(包括封面图、描述)
-     */
+    // 没有公开头像或背景地址时不发起空请求。
     public void fillUserInfo(NetUserInfo userInfo) {
         userInfo.setSign("");
-        SdkTasks.loadImage(() -> userInfo.setAvatar(SdkUtil.getImageFromUrl(userInfo.getAvatarUrl())));
-        SdkTasks.loadImage(() -> userInfo.setBgImg(SdkUtil.getImageFromUrl("")));
+        if (userInfo.hasAvatarUrl())
+            SdkTasks.loadImage(() -> userInfo.setAvatar(SdkUtil.getImageFromUrl(userInfo.getAvatarUrl())));
     }
 
-    /**
-     * 根据用户 id 获取里面歌曲的 id 并获取每首歌曲粗略信息，分页，返回 NetMusicInfo
-     */
+    // 站点未允许查看用户主题时，结果为空。
     public CommonResult<NetMusicInfo> getMusicInfoInUser(NetUserInfo userInfo, int page, int limit) {
-        List<NetMusicInfo> res = new ArrayList<>();
-        int total;
-
-        String id = userInfo.getId();
-        String userInfoBody = HttpRequest.get(String.format(USER_PROGRAMS_GG_API, id, page))
+        String body = HttpRequest.get(String.format(USER_PROGRAMS_GG_API, userInfo.getId(), page))
                 .executeAsStr();
-        Document doc = Jsoup.parse(userInfoBody);
-        Elements songs = doc.select(".media.thread.tap");
-        Elements ap = doc.select("a.page-link");
-        String ts = RegexUtil.getGroup1("(\\d+)", ap.isEmpty() ? "" : ap.get(ap.size() - 1).text());
-        if (StringUtil.isEmpty(ts))
-            ts = RegexUtil.getGroup1("(\\d+)", ap.isEmpty() ? "" : ap.get(ap.size() - 2).text());
-        boolean hasTs = StringUtil.notEmpty(ts);
-        if (hasTs) total = Integer.parseInt(ts) * limit;
-        else total = limit;
-        for (int i = 0, len = songs.size(); i < len; i++) {
-            Element song = songs.get(i);
-
-            Elements a = song.select(".subject.break-all a");
-            // 用户没有帖子直接跳过
-            if (a.isEmpty()) continue;
-
-            String songId = RegexUtil.getGroup1("thread-(.*?)\\.htm", a.attr("href"));
-            String songName = a.text();
-
-            NetMusicInfo musicInfo = new NetMusicInfo();
-            musicInfo.setSource(NetResourceSource.GG);
-            musicInfo.setId(songId);
-            musicInfo.setName(songName);
-
-            res.add(musicInfo);
-        }
-
-        return new CommonResult<>(res, total);
+        return GgPage.songs(Jsoup.parse(body, GgPage.ROOT), page, limit);
     }
 
-    /**
-     * 获取用户实体 (通过用户 id)
-     *
-     * @return
-     */
+    // 仅在资料卡存在时创建用户，权限提示页也可能返回 HTTP 200。
     public CommonResult<NetUserInfo> getUserInfo(String id) {
-        List<NetUserInfo> res = new ArrayList<>();
-        Integer t = 1;
-
-        String userInfoBody = HttpRequest.get(String.format(USER_DETAIL_GG_API, id))
+        String url = String.format(USER_DETAIL_GG_API, id);
+        String body = HttpRequest.get(url)
                 .executeAsStr();
-        Document doc = Jsoup.parse(userInfoBody);
-
-        Elements tc = doc.select(".col-md-2.col-sm-12.text-center");
-        Elements b = tc.select("b");
-        Elements sm = doc.select(".col-4.col-sm-5");
-
-        String userId = id;
-        String userName = b.text().trim();
-        String gender = "保密";
-        String avatarThumbUrl = "http://www.gggmusic.com/" + tc.select("img").attr("src");
-        String avatarUrl = avatarThumbUrl;
-        Integer programCount = Integer.parseInt(RegexUtil.getGroup1("主题数：(\\d+)", sm.text()));
+        Document doc = Jsoup.parse(body, url);
+        Element card = doc.selectFirst(".col-md-2.col-sm-12.text-center, .user-info");
+        if (card == null) return CommonResult.create();
+        String name = card.select("b, .username").text().trim();
+        if (name.isEmpty()) return CommonResult.create();
+        String avatarThumbUrl = card.select("img[src]").attr("abs:src");
+        String count = RegexUtil.getGroup1("主题数\\s*[:：]\\s*(\\d{1,9})", doc.text());
+        int programCount = count == null ? 0 : Integer.parseInt(count);
 
         NetUserInfo userInfo = new NetUserInfo();
         userInfo.setSource(NetResourceSource.GG);
-        userInfo.setId(userId);
-        userInfo.setName(userName);
-        userInfo.setGender(gender);
+        userInfo.setId(id);
+        userInfo.setName(name);
+        userInfo.setGender("保密");
         userInfo.setAvatarThumbUrl(avatarThumbUrl);
-        userInfo.setAvatarUrl(avatarUrl);
+        userInfo.setAvatarUrl(avatarThumbUrl);
         userInfo.setProgramCount(programCount);
-
-        SdkTasks.loadImage(() -> {
-            BufferedImage avatarThumb = SdkUtil.extractCover(avatarThumbUrl);
-            userInfo.setAvatarThumb(avatarThumb);
-        });
-
-        res.add(userInfo);
-
-        return new CommonResult<>(res, t);
+        if (!avatarThumbUrl.isEmpty())
+            SdkTasks.loadImage(() -> userInfo.setAvatarThumb(SdkUtil.extractCover(avatarThumbUrl)));
+        return new CommonResult<>(new ArrayList<>(List.of(userInfo)), 1);
     }
 }

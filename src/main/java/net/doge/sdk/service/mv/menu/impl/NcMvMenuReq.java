@@ -85,7 +85,7 @@ public class NcMvMenuReq {
             mvInfo.setPlayCount(playCount);
             mvInfo.setDuration(duration);
             mvInfo.setPubTime(pubTime);
-            SdkTasks.loadImage(() -> {
+            SdkTasks.loadImage(mvInfo, () -> {
                 BufferedImage coverImgThumb = SdkUtil.extractMvCover(coverImgUrl);
                 mvInfo.setCoverImgThumb(coverImgThumb);
             });
@@ -147,7 +147,7 @@ public class NcMvMenuReq {
                 mvInfo.setCoverImgUrl(coverImgUrl);
                 mvInfo.setPlayCount(playCount);
                 mvInfo.setDuration(duration);
-                SdkTasks.loadImage(() -> {
+                SdkTasks.loadImage(mvInfo, () -> {
                     BufferedImage coverImgThumb = SdkUtil.extractMvCover(coverImgUrl);
                     mvInfo.setCoverImgThumb(coverImgThumb);
                 });
@@ -183,7 +183,7 @@ public class NcMvMenuReq {
                 mvInfo.setCoverImgUrl(coverImgUrl);
                 mvInfo.setPlayCount(playCount);
                 mvInfo.setDuration(duration);
-                SdkTasks.loadImage(() -> {
+                SdkTasks.loadImage(mvInfo, () -> {
                     BufferedImage coverImgThumb = SdkUtil.extractMvCover(coverImgUrl);
                     mvInfo.setCoverImgThumb(coverImgThumb);
                 });

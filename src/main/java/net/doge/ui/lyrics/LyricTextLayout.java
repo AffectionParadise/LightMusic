@@ -183,6 +183,11 @@ public final class LyricTextLayout {
 
     // 在已排版的多行上延续同一条逐字高亮进度
     public Icon getHighlightedIcon(int width, int alignment, Color highlight, Color unplayed, double progress) {
+        return getHighlightedIcon(width, alignment, highlight, unplayed, progress, null);
+    }
+
+    // 复用普通行的原生排版，动效只改变绘制位置，不改变断行和占位。
+    Icon getHighlightedIcon(int width, int alignment, Color highlight, Color unplayed, double progress, LyricWordPainter words) {
         WrappedIcon layout = getWrappedIcon(width, alignment);
         return new Icon() {
             @Override
@@ -197,7 +202,7 @@ public final class LyricTextLayout {
 
             @Override
             public void paintIcon(Component component, Graphics g, int x, int y) {
-                layout.paint(g, x, y, highlight, unplayed, progress);
+                layout.paint(g, x, y, highlight, unplayed, progress, words);
             }
         };
     }
@@ -220,6 +225,7 @@ public final class LyricTextLayout {
 
     private final class WrappedIcon implements Icon {
         private final TextLayout[] lines;
+        private final int[] ends = lineEnds;
         private final float[] lineAdvances;
         private final int width, alignment;
 
@@ -245,12 +251,14 @@ public final class LyricTextLayout {
 
         @Override
         public void paintIcon(Component component, Graphics g, int x, int y) {
-            paint(g, x, y, component.getForeground(), component.getForeground(), 0);
+            paint(g, x, y, component.getForeground(), component.getForeground(), 0, null);
         }
 
-        private void paint(Graphics g, int x, int y, Color highlight, Color unplayed, double progress) {
+        private void paint(Graphics g, int x, int y, Color highlight, Color unplayed, double progress, LyricWordPainter words) {
             Graphics2D canvas = GraphicsUtil.setup(g.create());
-            canvas.clipRect(x, y, width, getIconHeight());
+            canvas.setRenderingHint(RenderingHints.KEY_FRACTIONALMETRICS, RenderingHints.VALUE_FRACTIONALMETRICS_ON);
+            int margin = words == null ? 0 : lineHeight / 2;
+            canvas.clipRect(x, y - margin, width, getIconHeight() + margin * 2);
             double played = progress * lineAdvances[lines.length];
             for (int i = 0; i < lines.length; i++) {
                 TextLayout line = lines[i];
@@ -267,7 +275,13 @@ public final class LyricTextLayout {
                     canvas.setPaint(new GradientPaint(edge, 0, highlight,
                             edge + (line.isLeftToRight() ? fade : -fade), 0, unplayed));
                 }
-                line.draw(canvas, left, top + baseline);
+                if (words == null) line.draw(canvas, left, top + baseline);
+                else {
+                    int start = i == 0 ? 0 : ends[i - 1], end = ends[i];
+                    if (end > start && hardBreak(end - 1)) end--;
+                    words.paint(canvas, line, offsets, start, end, left, top + baseline,
+                            (float) (played - lineAdvances[i]), highlight);
+                }
             }
             canvas.dispose();
         }

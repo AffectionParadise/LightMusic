@@ -51,10 +51,10 @@ public final class PlaybackMetadata extends CustomPanel {
         BreakIterator it = BreakIterator.getCharacterInstance(Locale.ROOT);
         it.setText(text);
         String suffix = lines == 1 ? "..." : "";
-        int available = width - metrics.stringWidth(suffix);
+        // 字体回退和组合字符可能改变字距，按最终绘制的整行测量。
         int last = 0, space = -1;
         for (int i = it.next(); i != BreakIterator.DONE; i = it.next()) {
-            if (metrics.stringWidth(text.substring(0, i)) > available) break;
+            if (metrics.stringWidth(text.substring(0, i) + suffix) > width) break;
             last = i;
             if (Character.isWhitespace(text.codePointBefore(i))) space = i;
         }

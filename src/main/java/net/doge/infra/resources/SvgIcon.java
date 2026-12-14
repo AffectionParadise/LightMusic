@@ -1,9 +1,9 @@
 package net.doge.infra.resources;
 
 import com.github.weisj.jsvg.SVGDocument;
-import com.github.weisj.jsvg.attributes.ViewBox;
+import com.github.weisj.jsvg.view.ViewBox;
 import com.github.weisj.jsvg.parser.LoaderContext;
-import com.github.weisj.jsvg.parser.ResourcePolicy;
+import com.github.weisj.jsvg.parser.resources.ResourcePolicy;
 import com.github.weisj.jsvg.parser.SVGLoader;
 import net.doge.infra.image.GraphicsUtil;
 

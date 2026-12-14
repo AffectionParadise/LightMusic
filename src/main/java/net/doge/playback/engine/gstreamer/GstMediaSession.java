@@ -22,9 +22,7 @@ import org.freedesktop.gstreamer.event.SeekType;
 import org.freedesktop.gstreamer.lowlevel.GstAPI.GErrorStruct;
 import org.freedesktop.gstreamer.lowlevel.GstAPI.GstCallback;
 import org.freedesktop.gstreamer.lowlevel.GstNative;
-import org.freedesktop.gstreamer.lowlevel.annotations.CallerOwnsReturn;
 import org.freedesktop.gstreamer.message.Message;
-import org.freedesktop.gstreamer.query.Query;
 
 import java.io.IOException;
 import java.net.URI;
@@ -160,22 +158,6 @@ public final class GstMediaSession implements AutoCloseable, PlaybackClock {
         void found(Element element, int probability, Caps format);
     }
 
-    // Java 绑定尚未封装缓冲区间查询，复用其原生类型映射和所有权管理
-    public interface BufferingApi extends Library {
-        BufferingApi INSTANCE = GstNative.load(BufferingApi.class);
-
-        @CallerOwnsReturn
-        Query gst_query_new_buffering(Format format);
-
-        void gst_query_parse_buffering_range(Query query, int[] format, long[] start, long[] stop, long[] estimatedTotal);
-
-        int gst_query_get_n_buffering_ranges(Query query);
-
-        int gst_query_parse_nth_buffering_range(Query query, int index, long[] start, long[] stop);
-
-        boolean gst_pad_peer_query_duration(Pad pad, Format format, long[] duration);
-    }
-
     public interface AudioTimingApi extends Library {
         AudioTimingApi INSTANCE = GstNative.load(AudioTimingApi.class);
 
@@ -184,7 +166,39 @@ public final class GstMediaSession implements AutoCloseable, PlaybackClock {
         long gst_segment_to_stream_time(Pointer segment, Format format, long position);
     }
 
-    private static boolean ownsRuntime, shuttingDown;
+    private static boolean ownsRuntime;
+    private static volatile boolean shuttingDown;
+    private static final AtomicBoolean warmingVideo = new AtomicBoolean();
+
+    // 只在用户进入视频列表后预热，拆成独立任务让播放、暂停与定位可穿插执行。
+    public static void warmVideo(Supplier<Element> sink) {
+        if (shuttingDown || !warmingVideo.compareAndSet(false, true)) return;
+        MEDIA_THREAD.execute(() -> {
+            try {
+                initialize();
+                sink.get().dispose();
+                loadVideoPlugin(0);
+            } catch (RuntimeException | LinkageError error) {
+                warmingVideo.set(false);
+                if (!shuttingDown) GstDiagnostics.recordFailure("Video warmup", error);
+            }
+        });
+    }
+
+    // 只加载已安装的插件，不打开媒体、设备或网络，不改变实际解码器选择。
+    private static final List<String> VIDEO_PLUGINS = List.of("playback", "isomp4", "videoconvertscale", "libav");
+
+    private static synchronized void loadVideoPlugin(int index) {
+        if (shuttingDown || index == VIDEO_PLUGINS.size()) return;
+        String name = VIDEO_PLUGINS.get(index);
+        try {
+            Plugin plugin = Registry.get().findPlugin(name);
+            if (plugin != null && !plugin.isLoaded()) Plugin.loadByName(name);
+        } catch (RuntimeException | LinkageError error) {
+            GstDiagnostics.recordFailure("Video plugin " + name, error);
+        }
+        MEDIA_THREAD.schedule(() -> loadVideoPlugin(index + 1), 15, TimeUnit.MILLISECONDS);
+    }
 
     public static synchronized void initialize() {
         if (shuttingDown) throw new IllegalStateException("GStreamer is shutting down");
@@ -194,11 +208,14 @@ public final class GstMediaSession implements AutoCloseable, PlaybackClock {
                 Gst.init(Version.of(1, 20));
                 ownsRuntime = true;
                 String pluginPath = System.getProperty("lightmusic.gstreamer.plugin.path");
-                if (pluginPath != null && !pluginPath.trim().isEmpty())
+                if (pluginPath != null && !pluginPath.isBlank()) {
+                    GstNativeRuntime.requireAbsolute(java.nio.file.Path.of(pluginPath.trim()));
                     Registry.get().scanPath(pluginPath.trim());
+                }
                 GstNativeRuntime.configureAudioOutput();
             }
         } catch (RuntimeException | LinkageError failure) {
+            if (!ownsRuntime) GstNativeRuntime.releaseDllDirectory();
             throw initializationFailure("GStreamer 1.20+ runtime could not be loaded", failure);
         }
     }
@@ -269,9 +286,11 @@ public final class GstMediaSession implements AutoCloseable, PlaybackClock {
                     flags.add(PlayFlags.DOWNLOAD);
                     watchDownloadBuffer();
                 }
-                SourceSetup setup = (owner, element) -> configureSource(element);
+                SourceSetup setup = (owner, element) ->
+                        NetworkSource.configureSource(element, networkSettings, currentUri, bilibili);
                 pipeline.connect("source-setup", SourceSetup.class, setup, setup);
-                pipeline.connect((Bin.DEEP_ELEMENT_ADDED) (parent, child, element) -> configureNetworkElement(element));
+                pipeline.connect((Bin.DEEP_ELEMENT_ADDED) (parent, child, element) ->
+                        NetworkSource.configureNetworkElement(element, networkSettings, adaptive, () -> detectedHls = true));
             }
             if (videoSink != null) {
                 flags.add(PlayFlags.VIDEO);
@@ -297,54 +316,6 @@ public final class GstMediaSession implements AutoCloseable, PlaybackClock {
         bus = pipeline.getBus();
         bindBus();
         clock = MEDIA_THREAD.scheduleWithFixedDelay(this::tick, 40, 40, TimeUnit.MILLISECONDS);
-    }
-
-    // soup 与 curl 的 timeout 都以秒计，重试预算由应用统一控制
-    private static boolean lizhiMedia(URI uri) {
-        return uri != null && "media.tinglizhi.com".equalsIgnoreCase(uri.getHost());
-    }
-
-    private void configureSource(Element source) {
-        ElementFactory factory = source.getFactory();
-        if (factory == null) return;
-        String name = factory.getName();
-        if ("souphttpsrc".equals(name) || "curlhttpsrc".equals(name)) {
-            List<String> properties = source.listPropertyNames();
-            if (properties.contains("timeout")) source.set("timeout", networkSettings.timeout);
-            if (properties.contains("retries")) source.set("retries", 0);
-            if (!networkSettings.proxy.isEmpty() && properties.contains("proxy"))
-                source.set("proxy", networkSettings.proxy);
-        }
-        if (!source.listPropertyNames().contains("extra-headers")) return;
-        String fields;
-        if (bilibili) fields = "Referer=(string)\"https://www.bilibili.com/\"";
-        else if (lizhiMedia(currentUri))
-            fields = "Referer=(string)\"https://www.lizhinb.com/\", Origin=(string)\"https://www.lizhinb.com\"";
-        else return;
-        Structure headers = Structure.fromString("headers, " + fields + ";");
-        try {
-            source.set("extra-headers", headers);
-        } finally {
-            headers.dispose();
-        }
-    }
-
-    private void configureNetworkElement(Element element) {
-        ElementFactory factory = element.getFactory();
-        if (factory == null) return;
-        String name = factory.getName();
-        if ("hlsdemux2".equals(name)) {
-            List<String> properties = element.listPropertyNames();
-            if (properties.contains("max-retries")) element.set("max-retries", networkSettings.retries);
-            if (networkSettings.bufferSeconds > 0 && properties.contains("max-buffering-time"))
-                element.set("max-buffering-time", TimeUnit.SECONDS.toNanos(networkSettings.bufferSeconds));
-        }
-        if (!adaptive && "typefind".equals(name)) {
-            HaveType find = (source, probability, caps) -> {
-                if (caps.size() > 0 && "application/x-hls".equals(caps.getStructure(0).getName())) detectedHls = true;
-            };
-            element.connect("have-type", HaveType.class, find, find);
-        }
     }
 
     // 下载缓冲器可能在解码器就绪或产生缓冲消息前就已开始接收数据
@@ -411,9 +382,7 @@ public final class GstMediaSession implements AutoCloseable, PlaybackClock {
             if (received < seekSettlingUntil || !desiredPlaying || buffering && !live) return;
             if (spectrumRate == 0 && message.getSource() instanceof Element)
                 spectrumRate = readSampleRate((Element) message.getSource());
-            List<Float> values = data.getValues(Float.class, "magnitude");
-            float[] levels = new float[values.size()];
-            for (int i = 0; i < levels.length; i++) levels[i] = values.get(i);
+            float[] levels = SpectrumReader.read(data);
             if (generation == spectrumGeneration.get() && levels.length > 0)
                 magnitudes.set(new SpectrumFrame(generation, received, spectrumRate, levels));
         });
@@ -542,12 +511,12 @@ public final class GstMediaSession implements AutoCloseable, PlaybackClock {
                 || !currentUri.equals(downloadUri)) return;
         Pad input = downloadBuffer.getStaticPad("sink");
         if (input == null) return;
-        long[] bytes = {-1};
-        if (!BufferingApi.INSTANCE.gst_pad_peer_query_duration(input, Format.BYTES, bytes) || bytes[0] <= 0) return;
-        BufferedRange available = queryBufferedRange(downloadBuffer, Format.BYTES, bytes[0], 0);
+        long bytes = BufferingQuery.byteLength(input);
+        if (bytes <= 0) return;
+        BufferedRange available = BufferingQuery.range(downloadBuffer, Format.BYTES, bytes, 0);
         if (available == null || available.getStart() != 0 || available.getEnd() != 1) return;
         String location = (String) downloadBuffer.get("temp-location");
-        if (location == null || Files.size(Paths.get(location)) != bytes[0]) return;
+        if (location == null || Files.size(Paths.get(location)) != bytes) return;
         completeCachePath = location;
         storeCompletedDownload();
     }
@@ -673,7 +642,7 @@ public final class GstMediaSession implements AutoCloseable, PlaybackClock {
         URI uri = URI.create(URI.create(source.replace(" ", "%20")).toASCIIString());
         if (videoSink != null || adaptive || cacheLease != null
                 || network == "file".equalsIgnoreCase(uri.getScheme()) || network && bilibili != requiresReferer
-                || lizhiMedia(currentUri) != lizhiMedia(uri)
+                || NetworkSource.lizhiMedia(currentUri) != NetworkSource.lizhiMedia(uri)
                 || uri.getPath() != null && uri.getPath().toLowerCase(Locale.ROOT).endsWith(".m3u8"))
             return false;
         synchronized (gaplessLock) {
@@ -1341,11 +1310,11 @@ public final class GstMediaSession implements AutoCloseable, PlaybackClock {
 
     // 下载缓冲器提供稳定的下载区间，其他流优先采用已经可用的时间格式
     private BufferedRange queryBufferedRange(double current) {
-        if (downloadBuffer != null) return queryBufferedRange(downloadBuffer, Format.PERCENT, GST_PERCENT_MAX, current);
+        if (downloadBuffer != null) return BufferingQuery.range(downloadBuffer, Format.PERCENT, GST_PERCENT_MAX, current);
         BufferedRange range = prepared && duration > 0
-                ? queryBufferedRange(pipeline, Format.TIME, duration * NANOS_PER_SECOND, current) : null;
+                ? BufferingQuery.range(pipeline, Format.TIME, duration * NANOS_PER_SECOND, current) : null;
         if (range != null) timeBufferingKnown = true;
-        return timeBufferingKnown ? range : queryBufferedRange(pipeline, Format.PERCENT, GST_PERCENT_MAX, current);
+        return timeBufferingKnown ? range : BufferingQuery.range(pipeline, Format.PERCENT, GST_PERCENT_MAX, current);
     }
 
     private void setBufferedRange(double start, double end) {
@@ -1355,37 +1324,6 @@ public final class GstMediaSession implements AutoCloseable, PlaybackClock {
 
     private double getPositionProgress() {
         return duration > 0 ? MathUtil.clamp(position / duration, 0, 1) : 0;
-    }
-
-    // 只返回包含当前位置的连续区间，合并相邻区间并保留缓存之间真实存在的空白
-    private BufferedRange queryBufferedRange(Element source, Format format, double total, double current) {
-        BufferingApi api = BufferingApi.INSTANCE;
-        Query query = api.gst_query_new_buffering(format);
-        try {
-            if (!source.query(query)) return null;
-            long position = Math.round(current * total);
-            long[] start = {-1}, stop = {-1};
-            int[] reportedFormat = {-1};
-            api.gst_query_parse_buffering_range(query, reportedFormat, start, stop, null);
-            if (reportedFormat[0] != format.intValue()) return null;
-
-            int ranges = api.gst_query_get_n_buffering_ranges(query);
-            long rangeStart = start[0], rangeEnd = stop[0];
-            if (ranges > 0) {
-                rangeStart = rangeEnd = -1;
-                for (int i = 0; i < ranges; i++) {
-                    if (api.gst_query_parse_nth_buffering_range(query, i, start, stop) == 0
-                            || start[0] < 0 || stop[0] <= start[0]) continue;
-                    if (start[0] > position && start[0] > rangeEnd) break;
-                    if (start[0] > rangeEnd) rangeStart = start[0];
-                    rangeEnd = Math.max(rangeEnd, stop[0]);
-                }
-            }
-            if (rangeStart < 0 || rangeStart > position || rangeEnd < position || rangeEnd <= rangeStart) return null;
-            return new BufferedRange(Math.min(rangeStart / total, current), MathUtil.clamp(rangeEnd / total, current, 1));
-        } finally {
-            query.dispose();
-        }
     }
 
     private void publishClock() {
@@ -1476,8 +1414,11 @@ public final class GstMediaSession implements AutoCloseable, PlaybackClock {
         boolean drained = awaitPendingClose();
         AudioDevices.shutdown();
         if (drained && ownsRuntime) {
-            Gst.deinit();
-            GstNativeRuntime.releaseDllDirectory();
+            try {
+                Gst.deinit();
+            } finally {
+                GstNativeRuntime.releaseDllDirectory();
+            }
         }
     }
 

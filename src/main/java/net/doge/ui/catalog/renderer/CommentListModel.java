@@ -3,7 +3,6 @@ package net.doge.ui.catalog.renderer;
 import net.doge.catalog.model.NetCommentInfo;
 import net.doge.catalog.query.CommonResult;
 import net.doge.infra.log.LogUtil;
-import net.doge.ui.theme.ThemeManager;
 import net.doge.ui.typography.Fonts;
 import net.doge.ui.typography.SwingText;
 import net.doge.ui.widget.list.CustomList;
@@ -112,7 +111,7 @@ public final class CommentListModel extends AbstractListModel<NetCommentInfo> {
 
     // 后台只测量换行。切换展开状态或滚动条出现导致重排时，从当前可见高度继续。
     private void applyLayout(CustomList<?> list, List<Body> next) {
-        boolean animate = list.isShowing() && !ThemeManager.reduceMotion && !CustomList.isReduceMotion();
+        boolean animate = list.isShowing() && !CustomList.skipAnimations();
         long now = System.nanoTime();
         int first = next.size(), last = -1;
         for (int i = 0; i < next.size(); i++) {
@@ -133,7 +132,7 @@ public final class CommentListModel extends AbstractListModel<NetCommentInfo> {
     // 一页共用一个时钟，同一帧只更新一次变动的行区间。
     private void step(CustomList<?> list) {
         boolean finish = list.getModel() != this || !list.isShowing()
-                || ThemeManager.reduceMotion || CustomList.isReduceMotion();
+                || CustomList.skipAnimations();
         long now = System.nanoTime();
         int first = bodies.size(), last = -1;
         boolean moving = false;

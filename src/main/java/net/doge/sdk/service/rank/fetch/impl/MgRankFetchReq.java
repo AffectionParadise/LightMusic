@@ -66,7 +66,7 @@ public class MgRankFetchReq {
                         rankInfo.setCoverImgUrl(coverImgUrl);
 //                        rankInfo.setPlayCount(playCount);
 //                        rankInfo.setUpdateTime(updateTime);
-                        SdkTasks.loadImage(() -> {
+                        SdkTasks.loadImage(rankInfo, () -> {
                             BufferedImage coverImgThumb = SdkUtil.extractCover(coverImgUrl);
                             rankInfo.setCoverImgThumb(coverImgThumb);
                         });
@@ -110,7 +110,7 @@ public class MgRankFetchReq {
                     rankInfo.setName(rankName);
                     rankInfo.setUpdateFre(updateFre);
                     rankInfo.setCoverImgUrl(coverImgUrl);
-                    SdkTasks.loadImage(() -> {
+                    SdkTasks.loadImage(rankInfo, () -> {
                         BufferedImage coverImgThumb = SdkUtil.extractCover(coverImgUrl);
                         rankInfo.setCoverImgThumb(coverImgThumb);
                     });

@@ -4,6 +4,7 @@ import net.doge.catalog.model.base.MusicResource;
 import net.doge.i18n.I18n;
 import net.doge.infra.image.GraphicsUtil;
 import net.doge.infra.image.ImageUtil;
+import net.doge.ui.widget.label.PreviewIcon;
 import net.doge.playback.PlaybackController;
 import net.doge.ui.shell.MainFrame;
 import net.doge.ui.shell.navigation.ChangePaneButton;
@@ -21,6 +22,7 @@ import net.doge.ui.widget.menu.CustomCheckBoxMenuItem;
 import net.doge.ui.widget.menu.CustomMenuItem;
 import net.doge.ui.widget.menu.CustomPopupMenu;
 import net.doge.ui.widget.panel.CustomPanel;
+import net.doge.ui.widget.panel.WindowSurface;
 import net.doge.ui.widget.scrollpane.CustomScrollPane;
 import net.doge.ui.widget.slider.CustomSlider;
 
@@ -100,6 +102,25 @@ public class MiniDialog extends AbstractMiniDialog {
     private String title = "", currentLine = "";
     private int coverSize;
     private long lastCheck;
+
+    // 透明窗口用主窗同款像素覆盖蒙版，避免系统二值圆角裁剪形成锯齿。
+    @Override
+    protected JRootPane createRootPane() {
+        WindowSurface surface = new WindowSurface();
+        surface.setOpaque(false);
+        return surface;
+    }
+
+    // 贴边收起只用矩形限制原生鼠标区域，圆角保留在合成层。
+    void updateOutline(int x, int y) {
+        Rectangle visible = new Rectangle(Math.max(0, -x), Math.max(0, -y),
+                getWidth() - Math.abs(x), getHeight() - Math.abs(y));
+        ((WindowSurface) getRootPane()).setRoundedRegion(visible, scale(18));
+        if (getGraphicsConfiguration().getDevice().isWindowTranslucencySupported(GraphicsDevice.WindowTranslucency.PERPIXEL_TRANSPARENT)) {
+            if (x != 0 || y != 0) setShape(visible);
+            else if (getShape() != null) setShape(null);
+        }
+    }
 
     public MiniDialog(MainFrame f) {
         super(f);
@@ -262,7 +283,7 @@ public class MiniDialog extends AbstractMiniDialog {
         int width = f.miniWidth;
         compact = width < (isShowing() && compact ? 432 : 420);
         wide = width >= (isShowing() && wide ? 508 : 520);
-        setSize(scale(width), scale((compact ? 76 : 84) + (f.miniLyric ? 30 : 0)));
+        setBounds(f.miniX, f.miniY, scale(width), scale((compact ? 76 : 84) + (f.miniLyric ? 30 : 0)));
         if (coverSize != scale(compact ? 40 : 48)) {
             coverSize = scale(compact ? 40 : 48);
             updateCover();
@@ -277,7 +298,7 @@ public class MiniDialog extends AbstractMiniDialog {
 
     private void layoutPlayer() {
         int w = body.getWidth(), h = body.getHeight();
-        int left = scale(12), x = w - scale(10), y = (h - scale(f.miniLyric ? 46 : 16)) / 2;
+        int left = scale(12), x = w - scale(10), y = (h - scale(f.miniLyric ? 58 : 32)) / 2;
         for (CustomButton b : new CustomButton[]{restore, more, tracks, audio, next, playback, previous}) {
             if (!b.isVisible()) continue;
             int edge = scale(b == playback ? 44 : b == next || b == previous ? 36 : 32);
@@ -286,8 +307,8 @@ public class MiniDialog extends AbstractMiniDialog {
             x -= scale(4);
         }
         trackCard.setBounds(left, Math.max(0, y - coverSize / 2), Math.max(0, x - left - scale(4)), coverSize);
-        lyric.setBounds(left, h - scale(50), Math.max(0, w - left * 2), scale(26));
-        timeline.setBounds(scale(6), h - scale(24), Math.max(1, w - scale(12)), scale(20));
+        lyric.setBounds(left, h - scale(58), Math.max(0, w - left * 2), scale(26));
+        timeline.setBounds(scale(6), h - scale(32), Math.max(1, w - scale(12)), scale(32));
         if (f.miniLyric) showLine();
     }
 
@@ -298,10 +319,7 @@ public class MiniDialog extends AbstractMiniDialog {
         }
         if (disposed) return;
         Icon icon = f.changePaneButton.getIcon();
-        if (icon instanceof ImageIcon && ((ImageIcon) icon).getImage() instanceof BufferedImage && coverSize > 0) {
-            BufferedImage source = (BufferedImage) ((ImageIcon) icon).getImage();
-            icon = new ImageIcon(ImageUtil.width(source, coverSize));
-        }
+        if (icon instanceof PreviewIcon preview && coverSize > 0) icon = preview.atSize(coverSize);
         trackCard.setIcon(icon);
     }
 
@@ -319,6 +337,11 @@ public class MiniDialog extends AbstractMiniDialog {
         title = song;
         trackCard.setTrackText(song, detail.isEmpty() ? singer : detail, "");
         trackCard.setToolTipText(SwingText.renderFontFallback(song + (singer.isEmpty() ? "" : "\n" + singer)));
+    }
+
+    public void cancelDrag() {
+        timeline.cancelDrag();
+        volume.cancelDrag();
     }
 
     public void resetProgress() {
@@ -365,8 +388,8 @@ public class MiniDialog extends AbstractMiniDialog {
 
     private void initSound() {
         volume.setModel(f.volumeSlider.getModel());
-        volume.setUI(TimeSliderUI.volume(volume, this, true));
-        volume.setPreferredSize(new Dimension(scale(164), scale(30)));
+        volume.setUI(TimeSliderUI.volume(volume));
+        volume.setPreferredSize(new Dimension(scale(164), scale(32)));
         mute.addActionListener(e -> f.togglePlaybackMute());
         MouseWheelListener wheel = event -> {
             int delta = Math.max(1, volume.getMaximum() / 50);
@@ -377,14 +400,14 @@ public class MiniDialog extends AbstractMiniDialog {
         volume.addMouseWheelListener(wheel);
         CustomPanel controls = new CustomPanel(new BorderLayout(scale(6), 0));
         controls.setBorder(new HDEmptyBorder(6, 8, 6, 8));
-        controls.add(mute, BorderLayout.WEST);
+        controls.add(PlaybackActionsPanel.volumeButtonSlot(mute), BorderLayout.WEST);
         controls.add(volume, BorderLayout.CENTER);
         CustomButton device = button("player.output", "settings.audioDefault");
         device.addActionListener(e -> {
             sound.setVisible(false);
             f.showMiniDevices(wide ? audio : more);
         });
-        controls.add(device, BorderLayout.EAST);
+        controls.add(PlaybackActionsPanel.volumeButtonSlot(device), BorderLayout.EAST);
         sound.add(controls);
     }
 

@@ -68,7 +68,7 @@ public class MgHotRadioReq {
                 // 咪咕无电台详情接口，提前写入封面图片 url
                 radioInfo.setCoverImgUrl(coverImgUrl);
                 radioInfo.setCoverImgThumbUrl(coverImgThumbUrl);
-                SdkTasks.loadImage(() -> {
+                SdkTasks.loadImage(radioInfo, () -> {
                     BufferedImage coverImgThumb = SdkUtil.extractCover(coverImgThumbUrl);
                     radioInfo.setCoverImgThumb(coverImgThumb);
                 });

@@ -78,7 +78,7 @@ public class BiRecommendPlaylistReq {
             }
             playlistInfo.setTrackCount(trackCount);
             playlistInfo.setPlayCount(playCount);
-            SdkTasks.loadImage(() -> {
+            SdkTasks.loadImage(playlistInfo, () -> {
                 BufferedImage coverImgThumb = SdkUtil.extractCover(coverImgThumbUrl);
                 playlistInfo.setCoverImgThumb(coverImgThumb);
             });
@@ -131,7 +131,7 @@ public class BiRecommendPlaylistReq {
             }
             playlistInfo.setTrackCount(trackCount);
             playlistInfo.setPlayCount(playCount);
-            SdkTasks.loadImage(() -> {
+            SdkTasks.loadImage(playlistInfo, () -> {
                 BufferedImage coverImgThumb = SdkUtil.extractCover(coverImgThumbUrl);
                 playlistInfo.setCoverImgThumb(coverImgThumb);
             });
@@ -184,7 +184,7 @@ public class BiRecommendPlaylistReq {
             }
             playlistInfo.setTrackCount(trackCount);
             playlistInfo.setPlayCount(playCount);
-            SdkTasks.loadImage(() -> {
+            SdkTasks.loadImage(playlistInfo, () -> {
                 BufferedImage coverImgThumb = SdkUtil.extractCover(coverImgThumbUrl);
                 playlistInfo.setCoverImgThumb(coverImgThumb);
             });

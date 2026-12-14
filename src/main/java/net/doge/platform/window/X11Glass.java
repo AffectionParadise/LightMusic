@@ -1,6 +1,7 @@
 package net.doge.platform.window;
 
 import com.sun.jna.*;
+import net.doge.infra.image.ScaleUtil;
 import com.sun.jna.ptr.IntByReference;
 
 import java.awt.*;
@@ -69,7 +70,7 @@ final class X11Glass {
             if (handle.longValue() == 0) return false;
             if (request == Request.REMOVE) return x.XDeleteProperty(display, handle, property) != 0;
 
-            double scale = window.getGraphicsConfiguration().getDefaultTransform().getScaleX();
+            double scale = ScaleUtil.deviceScale(window);
             int[] data = region((int) Math.round(window.getWidth() * scale), (int) Math.round(window.getHeight() * scale),
                     (int) Math.round(inset * scale), (int) Math.round(radius * scale));
             if (data.length == 0) return false;

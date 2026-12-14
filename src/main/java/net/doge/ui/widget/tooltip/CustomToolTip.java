@@ -23,6 +23,14 @@ public class CustomToolTip extends JToolTip {
     private String lastText;
     private Font lastFont;
     private int lastWidth;
+    private int pointer = -1;
+    private boolean below;
+
+    // 气泡贴边时只移动尖端，保持与滑块的实际位置对齐。
+    public void setPointer(int x, boolean below) {
+        pointer = x;
+        this.below = below;
+    }
 
     // 滑条靠近窗口边缘时按可用空间换行，给边框和文字内边距留出余量。
     public void fitToWidth(int width) {
@@ -108,6 +116,12 @@ public class CustomToolTip extends JToolTip {
         for (int i = 0; i < pixels; i++) {
             g2d.setColor(ColorUtil.deriveAlpha(Colors.BLACK, step * i));
             g2d.drawRoundRect(i, i, w - i * 2, h - i * 2, arc, arc);
+        }
+        if (pointer >= 0) {
+            int x = Math.max(pixels, Math.min(pointer, w - pixels));
+            int base = below ? pixels + 1 : h - pixels - 1;
+            g2d.setColor(ThemeManager.colors().elevated);
+            g2d.fillPolygon(new int[]{x - pixels, x, x + pixels}, new int[]{base, below ? 0 : h, base}, 3);
         }
         GraphicsUtil.srcOver(g2d);
         super.paintComponent(g);

@@ -12,6 +12,7 @@ import java.security.NoSuchAlgorithmException;
 // IDE 和 JAR 使用同一份版本缓存，避免已加载的 DLL 锁定构建目录。
 public final class BundledRuntime {
     public static synchronized Path locate(String name) {
+        if (!name.matches("[a-zA-Z0-9_-]+")) throw new IllegalArgumentException("Invalid runtime name");
         String prefix = "/" + name + "/";
         URL manifest = BundledRuntime.class.getResource(prefix + "runtime.sha256");
         if (manifest == null) return null;
@@ -22,7 +23,7 @@ public final class BundledRuntime {
             while ((size = in.read(buffer)) != -1) bytes.write(buffer, 0, size);
             byte[] data = bytes.toByteArray();
             String version = hex(sha256().digest(data)).substring(0, 16);
-            Path cache = Paths.get(System.getProperty("user.home"), ".lightmusic", "runtime", name, version);
+            Path cache = Paths.get(System.getProperty("user.home"), ".lightmusic", "runtime", name, version).toAbsolutePath().normalize();
             for (String line : new String(data, StandardCharsets.UTF_8).split("\r?\n")) {
                 if (!line.matches("[a-f0-9]{64}  [a-zA-Z0-9._/-]+"))
                     throw new IOException("Invalid runtime manifest: " + name);

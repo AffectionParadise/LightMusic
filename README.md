@@ -29,7 +29,7 @@
 
 <p align="center"><strong>简体中文</strong> · <a href="README.en.md">English</a></p>
 
-<p align="center">基于 Java 8、Swing 和 GStreamer 的桌面音乐播放器，支持本地曲库、多音源搜索和逐字歌词。</p>
+<p align="center">基于 Java 25、Swing 和 GStreamer 的桌面音乐播放器，支持本地曲库、多音源搜索和逐字歌词。</p>
 
 <p align="center">
     <a href="https://github.com/AffectionParadise/LightMusic/releases/tag/application"><strong>下载 Windows 版</strong></a>
@@ -41,11 +41,11 @@
 
 ## 下载与启动
 
-Windows 7 及以上是项目主要支持的平台。macOS 和 Linux 仍在适配，可通过 GitHub Issues
+当前 Windows 便携包面向 x64，内置 Eclipse Temurin 25 JRE，已在 Windows 11 验证。macOS 和 Linux 可从源码运行，欢迎通过 GitHub Issues
 反馈兼容性问题。[问题列表](https://github.com/AffectionParadise/LightMusic/issues)
 
 1. 打开 GitHub 官方发布页，在 **Assets** 下选择
-   `LightMusic.zip`。[官方发布页](https://github.com/AffectionParadise/LightMusic/releases/tag/application)
+   `LightMusic-windows-x64-jdk25.zip`。[官方发布页](https://github.com/AffectionParadise/LightMusic/releases/tag/application)
 2. 将压缩包完整解压到有写入权限的目录，保留其中的启动器及运行环境。
 3. 运行解压目录中的 `LightMusic.exe`，首次启动时阅读应用内的指南。也可通过主菜单的 **指南** 重新打开。
 
@@ -134,8 +134,8 @@ Windows 7 及以上是项目主要支持的平台。macOS 和 Linux 仍在适配
 - **Windows** 需要 Windows 10 1803 或更高版本开启透明效果并关闭高对比度模式。Windows 11 使用系统圆角和投影。
 - **macOS** 使用 AppKit 窗口阴影和系统材质。开启“降低透明度”或“增强对比度”时停用模糊。使用模块化 JDK 时，如果无法访问 Cocoa
   窗口，可在启动参数中加入 `--add-exports=java.desktop/sun.awt=ALL-UNNAMED`、
-  `--add-exports=java.desktop/sun.lwawt=ALL-UNNAMED` 和 `--add-exports=java.desktop/sun.lwawt.macosx=ALL-UNNAMED`。Java 8
-  无需这些参数。
+  `--add-exports=java.desktop/sun.lwawt=ALL-UNNAMED` 和 `--add-exports=java.desktop/sun.lwawt.macosx=ALL-UNNAMED`。
+  这些参数只用于排查 macOS 的特定窗口功能。
 - **Linux** 在支持逐像素透明的合成桌面上绘制圆角和阴影。毛玻璃需要 X11 或 XWayland 合成器声明并启用 KDE 背景模糊协议，例如开启模糊特效的
   KWin。原生 Wayland 工具包使用普通背景。
 
@@ -215,7 +215,7 @@ Windows 发布包时通常是解压后的程序目录。
 - 迁移应用数据前，先退出应用，再备份 `config.lmd` 和自定义主题图片。需要保留的下载文件可一并复制。
 - 在主菜单选择 **检查更新**，查看当前版本、发布版本和更新内容。启动时自动检查仅在发现新版本时提示。
   选择 **下载更新** 后，校验通过即可点 **重启更新**。选择 **以后再说** 会保留已校验的更新包。
-- 无法自动更新时点 **查看发布页**。退出应用并备份数据后，将新发布包解压并覆盖程序目录，再运行 `LightMusic.exe`。
+- 从 Java 8 版首次升级时，退出并备份原目录。将完整的 Java 25 包解压到**新目录**，复制配置和自定义主题，保留旧版以便回退。只替换 JAR 将无法启动。详见[升级与恢复](docs/jdk-migration.md)。
 
 ## 常见问题
 
@@ -237,12 +237,12 @@ JAR 内是否包含 `folia/app.asar`。
 
 ### GStreamer 运行环境与解码
 
-Windows x64 版 Java 8 可直接使用 [内置 GStreamer](src/main/resources/gstreamer)。IDE 和 JAR 启动时都将运行库按需释放到
+Windows x64 版 Java 25 可直接使用 [内置 GStreamer](src/main/resources/gstreamer)。IDE 和 JAR 启动时都将运行库按需释放到
 `~/.lightmusic/runtime/gstreamer/<清单指纹>/`，并按 SHA-256 校验、修复缺失或损坏的文件。
 更换运行时后可在退出播放器后清理旧版缓存。其他平台请安装与 JVM
 架构一致的 [GStreamer 1.20+](https://gstreamer.freedesktop.org/download/) 及播放插件。
 
-在 Windows 上，`-Dlightmusic.gstreamer.home=安装目录`、程序旁和工作目录中的 `gstreamer/` 优先于内置版本。
+Windows x64 默认加载校验过的内置运行库，只有显式设置 `-Dlightmusic.gstreamer.home=受信任的绝对路径` 时才使用指定安装。
 自备运行时需保留 `bin/`、`lib/` 和 `libexec/` 的目录结构。更新内置文件时同步更新对应的 `runtime.sha256`，每行采用小写
 SHA-256、两个空格和以 `/` 分隔的相对路径。
 
@@ -297,27 +297,24 @@ Zenity，KDE 优先使用 KDialog，其他桌面优先使用 Zenity。
 
 ### 开发环境
 
-| 工具          | 项目要求                                                                    |
-|---------------|-----------------------------------------------------------------------------|
-| JDK           | 使用 JDK 8。主程序与更新器的 POM 均将 Java 源码和目标版本设为 8             |
-| Maven         | 用于导入依赖。若由 JDK 8 直接运行 Maven，请选择兼容的版本，例如 Maven 3.9.x |
-| IntelliJ IDEA | 仓库包含主程序和更新器各自的 JAR 工件配置，可直接按下文构建                 |
-
-在 JDK 8 环境使用命令行 Maven 前，可运行 `java -version` 和 `mvn -version`，检查终端和 Maven 实际使用的 Java
-版本。[Apache Maven 版本与 Java 要求](https://maven.apache.org/docs/history.html)
+使用稳定版 **JDK 25** 和 Maven 3.9.x。推荐 Eclipse Temurin x64。将 `JAVA_HOME` 指向完整开发 JDK，检查
+`java -version`、`javac -version` 和 `mvn -version` 均为 25。两个工程都使用 `--release 25`，保持 classpath 运行，
+Maven 显式执行 Lombok 注解处理。文件编码检测复用 ICU4J。
 
 ### 从源码运行
 
-```sh
+```shell
 git clone https://github.com/AffectionParadise/LightMusic.git
 cd LightMusic
+mvn clean package dependency:copy-dependencies -DincludeScope=runtime -DoutputDirectory=target/runtime-lib
+mvn -f LightMusic-Updater/pom.xml clean package
+java scripts/Checks.java
+java --enable-native-access=ALL-UNNAMED --sun-misc-unsafe-memory-access=allow -cp "target/classes;target/runtime-lib/*" net.doge.App
 ```
 
-1. 用 IntelliJ IDEA 打开仓库根目录，导入根目录的 [pom.xml](pom.xml)。
-2. 将项目 SDK 和运行配置的 JRE 指向 JDK 8，Windows x64 推荐使用 64 位 JDK。等待 Maven 导入依赖并保留仓库中的 `lib/`。
-3. 运行主项目的 [net.doge.App](src/main/java/net/doge/App.java)，将工作目录设为仓库根目录，以便读写该目录下的本地配置和数据。
-   Maven 和 IDEA 从 `src/main/resources` 加载内置资源。
-4. 更新器是拥有独立 POM 的 Maven 项目，其入口同样叫 `net.doge.App`。开发和调试播放器时，请选择主项目的入口。
+上面的启动命令使用 Windows 类路径分隔符。macOS 和 Linux 将 `;` 换成 `:`，并安装匹配 JVM 架构的 GStreamer 运行库与插件。
+IDEA 导入根 POM 后，项目、模块、Maven 导入器和运行器均选 JDK 25，选择共享运行配置 `LightMusic`。从 `App.main` 创建的临时配置可能缺少上方两项 JVM 参数，可在“虚拟机选项”中补齐。工作目录默认为仓库根目录。
+更新器单独导入，其入口也叫 `net.doge.App`，两个模块的类路径必须分开。更多检查组见[迁移与构建说明](docs/jdk-migration.md)。
 
 ### 维护内置主题
 
@@ -344,22 +341,21 @@ cd LightMusic
 
 ### 生成 Windows 发布包
 
-1. 在 IDEA 的 **Build → Build Artifacts** 中构建 `LightMusic:jar`，输出为 `out/artifacts/LightMusic_jar/LightMusic.jar`。
-2. 单独打开 [LightMusic-Updater](LightMusic-Updater/pom.xml) 项目，构建 `LightMusic-Updater:jar`，输出为
-   `LightMusic-Updater/out/artifacts/LightMusic_Updater_jar/LightMusic-Updater.jar`。
-3. 使用 exe4j 或 Launch4j 等工具，将两个 JAR 分别封装成 `LightMusic.exe` 和 `Updater.exe`。设置主程序以可执行文件所在目录为工作目录，并配置
-   x64 Java 8 运行环境。保留 JAR 内的 `gstreamer/` 和 `curl-impersonate/`，无需再复制到发布目录。
-4. 按下列布局组装发布包。默认资源随主程序 JAR 分发，运行环境路径应与启动器配置一致。
+在安装了 x64 JDK 25 和 Maven 的 Windows 主机运行 [release.cmd](release.cmd)。脚本依次构建两个工程，运行离线检查，
+使用 jpackage 和完整 Temurin 25 JRE 制作便携包，再用包内 Java 验证安装目录与 ZIP。默认下载固定版本的 JRE 并校验 SHA-256，
+也可以将 `LIGHTMUSIC_JRE` 指向已校验的本地 Temurin 25 x64 JRE。Maven 不在 PATH 中时，可用 `LIGHTMUSIC_MVN` 指定 mvn.cmd 的路径。
 
-```text
-LightMusic/
-├── LightMusic.exe
-├── Updater.exe
-└── jre/
-```
+产物位于 `out/release/<构建时间>/`，包括可直接启动的 `LightMusic/`、`LightMusic-windows-x64-jdk25.zip` 和同名的
+`.sha256` 文件。脚本只在本地生成文件。发布时保持 ZIP 名称和 `application` 标签，发布标题包含版本号。
+`LightMusic.exe` 使用 `runtime/`、`app/LightMusic.jar` 和 `app/lib/`。更新器由播放器复制到独立目录后通过
+`java -jar Updater.jar` 启动，等待旧进程退出并保留用户数据。请保留运行时和模组的许可证、归属及源码说明。
 
-主程序负责检查版本与下载更新，`Updater.exe` 由主程序在安装更新时调用。打包后可将发布包解压到新目录，检查程序能否启动、读取主题、播放本地
-MP3 和 FLAC、播放 MV，并正常打开歌词和设置界面。保留运行时和模组的许可证、归属及源码说明。
+本地打包成功后默认保留最近 3 次构建。需要长期保留某一版时，在对应时间目录内创建空文件 `.keep`。
+环境变量 `LIGHTMUSIC_KEEP_RELEASES` 可调整保留数，设为 `0` 关闭清理。已有改动或校验不通过的目录会保留。
+
+维护者可以在配置好 GitHub 令牌后运行 [publish.cmd](publish.cmd) 构建并上传，或手动触发 [GitHub Actions 发布流程](.github/workflows/publish.yml)。
+请先阅读[发布前检查与回滚](docs/jdk-migration.md#发布到-github)和[工具栏设计建议](docs/toolbar-review.md)。
+
 发布二进制时，在同一发布页提供与构建提交对应的完整源码压缩包及源码入口，包括 `third-party/folia/` 中的上游快照、
 LIZI、IronTime 和社区模组源码、适配和构建脚本，以及本次发布使用的启动器配置。
 发布前可在新目录验证 **普通**、**52Hz**、**IronTime** 和一个 **LIZI** 样式。内置样式的渲染资源随主程序 JAR 分发，Chromium
@@ -399,7 +395,7 @@ LIZI、IronTime 和社区模组源码、适配和构建脚本，以及本次发�
 | [`src/test/java/net/doge/tools/`](src/test/java/net/doge/tools)                                          | 资源生成和开发工具，不随播放器 JAR 发布                     |
 | [`src/main/resources/`](src/main/resources)                                                              | 启动清单、默认资源包、Windows x64 原生运行库和 Folia 渲染器 |
 | [`third-party/folia/`](third-party/folia)                                                                | Folia 快照、模组源码、许可及渲染资源构建脚本                |
-| [`lib/`](lib)                                                                                            | Maven 引用的本地 JAR                                        |
+| [`scripts/`](scripts) | 独立检查入口、Windows 便携包构建和校验 |
 | [`gstreamer/`](src/main/resources/gstreamer)、[`curl-impersonate/`](src/main/resources/curl-impersonate) | Windows x64 原生运行库及校验清单                            |
 | [`font/`](font)、[`icon/`](icon)、[`theme/`](theme)                                                      | 生成内置字体、图标和主题资源包使用的原始素材                |
 | [`LightMusic-Updater/`](LightMusic-Updater)                                                              | 独立更新器，校验、解压更新包并重新启动主程序                |

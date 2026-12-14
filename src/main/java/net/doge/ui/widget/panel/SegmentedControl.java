@@ -16,8 +16,11 @@ import net.doge.ui.widget.button.CustomToggleButton;
 import javax.swing.*;
 import javax.swing.event.ChangeEvent;
 import javax.swing.event.ChangeListener;
-import javax.swing.plaf.basic.BasicHTML;
-import javax.swing.text.View;
+import java.awt.font.FontRenderContext;
+import java.awt.font.LineBreakMeasurer;
+import java.awt.font.TextLayout;
+import java.text.AttributedString;
+import java.util.ArrayList;
 import java.awt.*;
 import java.awt.event.ActionEvent;
 import java.awt.event.HierarchyEvent;
@@ -28,6 +31,7 @@ import java.awt.geom.RoundRectangle2D;
  * 用等高的圆角分段显示少量固定选项。
  */
 public final class SegmentedControl extends CustomPanel implements ThemeAware {
+    private static final FontRenderContext METRICS = new FontRenderContext(null, true, true);
     private static final long SLIDE_NANOS = 220_000_000L;
     private static final float OUTLINE_OPACITY = .34f;
     private final int padding = ScaleUtil.scale(3);
@@ -125,12 +129,9 @@ public final class SegmentedControl extends CustomPanel implements ThemeAware {
         int[] widths = segmentWidths(width);
         for (int i = 0; i < segments.length; i++) {
             Segment segment = segments[i];
+            segment.layoutText(widths[i]);
             Insets insets = segment.getInsets();
-            View html = (View) segment.getClientProperty(BasicHTML.propertyKey);
-            if (html != null) {
-                html.setSize(Math.max(1, widths[i] - insets.left - insets.right), 0);
-                height = Math.max(height, (int) Math.ceil(html.getPreferredSpan(View.Y_AXIS)) + 2 * padding + insets.top + insets.bottom);
-            }
+            height = Math.max(height, segment.textHeight + 2 * padding + insets.top + insets.bottom);
         }
         return height;
     }
@@ -147,17 +148,25 @@ public final class SegmentedControl extends CustomPanel implements ThemeAware {
         }
     }
 
-    // 按标签宽度分配紧缺空间，额外空间均匀填充
+    // 优先保证每个标签的单行宽度，再分配内边距及额外空间。按累计边界取整，避免末项独占余数。
     private int[] segmentWidths(int width) {
-        int room = Math.max(0, width - 2 * padding), natural = 0;
-        for (Segment segment : segments) natural += segment.naturalWidth;
+        int room = Math.max(0, width - 2 * padding);
+        int natural = 0, compact = 0;
+        for (Segment segment : segments) {
+            natural += segment.naturalWidth;
+            compact += segment.compactWidth;
+        }
         int[] widths = new int[segments.length];
-        int x = 0;
+        int min = 0, preferred = 0, left = 0;
         for (int i = 0; i < segments.length; i++) {
-            int size = segments[i].naturalWidth;
-            widths[i] = i == segments.length - 1 ? room - x
-                    : room >= natural ? size + (room - natural) / segments.length : (int) ((long) room * size / natural);
-            x += widths[i];
+            min += segments[i].compactWidth;
+            preferred += segments[i].naturalWidth;
+            int end;
+            if (room >= natural) end = preferred + (room - natural) * (i + 1) / segments.length;
+            else if (room >= compact) end = min + (room - compact) * (preferred - min) / (natural - compact);
+            else end = Math.round((float) room * min / compact);
+            widths[i] = end - left;
+            left = end;
         }
         return widths;
     }
@@ -241,7 +250,10 @@ public final class SegmentedControl extends CustomPanel implements ThemeAware {
     }
 
     private final class Segment extends CustomToggleButton {
-        private int naturalWidth;
+        private int naturalWidth, compactWidth, measuredWidth = -1, textHeight;
+        private AttributedString attributed;
+        private TextLayout single;
+        private final ArrayList<TextLayout> lines = new ArrayList<>();
         private final String option;
         private final OpacityTransition selection = new OpacityTransition(this);
         private final OpacityTransition hover = new OpacityTransition(this);
@@ -261,9 +273,36 @@ public final class SegmentedControl extends CustomPanel implements ThemeAware {
         private void refreshText() {
             setFont(Fonts.NORMAL);
             String text = I18n.localize(option);
-            setText(SwingText.renderFontFallback(text));
+            putClientProperty("html.disable", true);
+            setText(text);
             getAccessibleContext().setAccessibleName(text);
-            naturalWidth = Math.max(ScaleUtil.scale(44), super.getPreferredSize().width);
+            attributed = SwingText.attributed(text.isEmpty() ? " " : text, getFont());
+            single = new TextLayout(attributed.getIterator(), METRICS);
+            int advance = (int) Math.ceil(Math.max(single.getAdvance(), single.getBounds().getMaxX()));
+            Insets insets = getInsets();
+            compactWidth = advance + 2 * padding;
+            naturalWidth = Math.max(ScaleUtil.scale(44), advance + insets.left + insets.right);
+            measuredWidth = -1;
+        }
+
+        // 测量与绘制共用字形。先缩减文字两侧留白，只有整段确实放不下才允许换行。
+        private void layoutText(int width) {
+            if (measuredWidth == width) return;
+            measuredWidth = width;
+            lines.clear();
+            if (width >= compactWidth) lines.add(single);
+            else {
+                var iterator = attributed.getIterator();
+                var measure = new LineBreakMeasurer(iterator, METRICS);
+                float room = Math.max(1, width - 2 * padding);
+                while (measure.getPosition() < iterator.getEndIndex()) lines.add(measure.nextLayout(room));
+            }
+            textHeight = 0;
+            for (var line : lines) textHeight += lineHeight(line);
+        }
+
+        private int lineHeight(TextLayout line) {
+            return (int) Math.ceil(line.getAscent() + line.getDescent() + line.getLeading());
         }
 
         private void bindArrow(int index, int key, int direction) {
@@ -293,7 +332,14 @@ public final class SegmentedControl extends CustomPanel implements ThemeAware {
                 canvas.drawRoundRect(0, 0, getWidth() - 1, getHeight() - 1, arc, arc);
             }
             GraphicsUtil.srcOver(canvas, enabled * (.72f + .28f * Math.max(active, hot)));
-            super.paintComponent(canvas);
+            layoutText(getWidth());
+            canvas.setRenderingHint(RenderingHints.KEY_FRACTIONALMETRICS, RenderingHints.VALUE_FRACTIONALMETRICS_ON);
+            canvas.setColor(getForeground());
+            float y = (getHeight() - textHeight) / 2f;
+            for (var line : lines) {
+                line.draw(canvas, (getWidth() - line.getVisibleAdvance()) / 2f, y + line.getAscent());
+                y += lineHeight(line);
+            }
             canvas.dispose();
         }
     }

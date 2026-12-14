@@ -3,6 +3,7 @@ package net.doge.ui.shell;
 import net.doge.i18n.I18n;
 import net.doge.infra.image.GraphicsUtil;
 import net.doge.ui.core.PopupPlacement;
+import net.doge.ui.core.SwingUtil;
 import net.doge.ui.core.dimension.HDDimension;
 import net.doge.ui.playback.PlaybackTransportLayout;
 import net.doge.ui.shell.navigation.ChangePaneButton;
@@ -18,7 +19,7 @@ import net.doge.ui.widget.menu.CustomSeparator;
 import net.doge.ui.widget.panel.CustomPanel;
 import net.doge.ui.widget.popup.PopupMotion;
 import net.doge.ui.widget.slider.CustomSlider;
-import net.doge.ui.widget.slider.ui.TrackSliderUI;
+import net.doge.ui.playback.TimeSliderUI;
 
 import javax.swing.*;
 import java.awt.*;
@@ -40,7 +41,7 @@ final class TrayMenu extends CustomPanel {
     private final CustomButton open = new CustomButton(), quit = new CustomButton();
     private JDialog popup;
     private boolean transparent, closing;
-    private int direction;
+    private int directionX, directionY;
     private final PopupMotion motion = new PopupMotion(this::repaint, open -> {
         if (!open && popup != null) popup.setVisible(false);
     });
@@ -67,7 +68,7 @@ final class TrayMenu extends CustomPanel {
         mute.setPreferredSize(new HDDimension(34, 34));
         mute.addActionListener(e -> frame.muteButton.doClick(0));
         volume.setModel(frame.volumeSlider.getModel());
-        volume.setUI(new TrackSliderUI(volume));
+        volume.setUI(TimeSliderUI.volume(volume));
         volume.setFocusable(true);
         volume.addChangeListener(e -> updateLevel());
         level.setHorizontalAlignment(SwingConstants.RIGHT);
@@ -107,6 +108,10 @@ final class TrayMenu extends CustomPanel {
     }
 
     // 菜单行与其他面板统一使用按显示比例换算的点击区域。
+    void cancelDrag() {
+        volume.cancelDrag();
+    }
+
     private void row(JComponent child, int height) {
         child.setAlignmentX(LEFT_ALIGNMENT);
         child.setMaximumSize(new Dimension(Integer.MAX_VALUE, scale(height)));
@@ -206,9 +211,18 @@ final class TrayMenu extends CustomPanel {
     }
 
     // 以托盘所在屏幕的可用范围定位，点击桌面、切换窗口或按 Esc 时关闭。
-    void showAt(Point point) {
+    void showAt(Point eventPoint) {
+        // TrayIcon 的事件坐标在部分缩放环境下是物理像素，优先取 Swing 同坐标系的指针和显示器。
+        PointerInfo pointer = MouseInfo.getPointerInfo();
+        Point point = pointer == null ? eventPoint : pointer.getLocation();
+        GraphicsConfiguration screen = pointer == null ? null : pointer.getDevice().getDefaultConfiguration();
+        Rectangle area = screen == null ? PopupPlacement.screenArea(null, point) : SwingUtil.usableBounds(screen);
+        if (popup != null && screen != null && popup.getGraphicsConfiguration().getDevice() != screen.getDevice()) {
+            dispose();
+            popup = null;
+        }
         if (popup == null) {
-            popup = new JDialog((Frame) null);
+            popup = new JDialog((Frame) null, "", false, screen);
             popup.setUndecorated(true);
             popup.setType(Window.Type.POPUP);
             popup.setAlwaysOnTop(true);
@@ -219,16 +233,16 @@ final class TrayMenu extends CustomPanel {
             popup.addWindowFocusListener(new WindowAdapter() {
                 @Override
                 public void windowLostFocus(WindowEvent event) {
-                    hideMenu();
+                    if (event.getWindow() == popup) hideMenu();
                 }
             });
             registerKeyboardAction(e -> hideMenu(), KeyStroke.getKeyStroke(KeyEvent.VK_ESCAPE, 0), WHEN_IN_FOCUSED_WINDOW);
         }
         refresh();
         popup.pack();
-        Rectangle area = PopupPlacement.screenArea(null, point);
-        popup.setLocation(PopupPlacement.atPoint(point, popup.getSize(), area, point.y > area.getCenterY()));
-        direction = popup.getY() < point.y ? 1 : -1;
+        popup.setLocation(PopupPlacement.forTray(point, popup.getSize(), area));
+        directionX = point.x < area.x ? -1 : point.x >= area.x + area.width ? 1 : 0;
+        directionY = directionX != 0 ? 0 : popup.getY() < point.y ? 1 : -1;
         closing = false;
         motion.highlight(null, false);
         motion.run(true);
@@ -260,7 +274,7 @@ final class TrayMenu extends CustomPanel {
 
     @Override
     public void paint(Graphics g) {
-        motion.paint(g, getWidth(), getHeight(), 0, direction, super::paint);
+        motion.paint(g, getWidth(), getHeight(), directionX, directionY, super::paint);
     }
 
     @Override

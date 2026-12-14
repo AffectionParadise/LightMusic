@@ -55,7 +55,7 @@ public class CustomThemeDialog extends AbstractTitledDialog<MainFrame> implement
     private final CustomLabel alphaValue = new CustomLabel();
     private final CustomLabel message = new CustomLabel();
     private final DialogButton pick = button("theme.color", this::pick);
-    private final DialogButton save = button("action.save", this::save);
+    private final DialogButton save = button("action.save", this::save).role(DialogButton.Role.PRIMARY);
     private final DialogButton extract = button("theme.extract", this::extract);
     private final CustomPanel swatches = new CustomPanel(new HDFlowLayout(FlowLayout.RIGHT, 4, 0));
     private final ThemePreviewPanel preview = new ThemePreviewPanel();

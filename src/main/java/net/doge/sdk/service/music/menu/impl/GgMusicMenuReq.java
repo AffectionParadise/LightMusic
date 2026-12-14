@@ -2,16 +2,14 @@ package net.doge.sdk.service.music.menu.impl;
 
 import net.doge.catalog.model.NetMusicInfo;
 import net.doge.catalog.query.CommonResult;
-import net.doge.catalog.source.NetResourceSource;
-import net.doge.infra.http.HttpRequest;
-import net.doge.util.core.text.RegexUtil;
-import org.jsoup.Jsoup;
+import net.doge.sdk.service.music.GgPage;
 import org.jsoup.nodes.Document;
 import org.jsoup.nodes.Element;
-import org.jsoup.select.Elements;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 public class GgMusicMenuReq {
     private static final class Holder {
@@ -25,38 +23,17 @@ public class GgMusicMenuReq {
         return Holder.INSTANCE;
     }
 
-    // 歌曲信息 API (咕咕咕音乐)
-    private final String SONG_DETAIL_GG_API = "http://www.gggmusic.com/thread-%s.htm";
-
-    /**
-     * 获取相似歌曲
-     *
-     * @return
-     */
+    // 只保留相关推荐中的音乐主题，排除评论链接、当前歌曲和重复项。
     public CommonResult<NetMusicInfo> getSimilarSongs(NetMusicInfo netMusicInfo) {
-        List<NetMusicInfo> res = new ArrayList<>();
-        int t;
-
         String id = netMusicInfo.getId();
-        String musicInfoBody = HttpRequest.get(String.format(SONG_DETAIL_GG_API, id))
-                .executeAsStr();
-        Document doc = Jsoup.parse(musicInfoBody);
-        Elements songs = doc.select("ul.text-middle.break-all li a");
-        t = songs.size();
-        for (int i = 0, len = songs.size(); i < len; i++) {
-            Element song = songs.get(i);
-
-            String songId = RegexUtil.getGroup1("thread-(.*?)\\.htm", song.attr("href"));
-            String songName = song.text();
-
-            NetMusicInfo musicInfo = new NetMusicInfo();
-            musicInfo.setSource(NetResourceSource.GG);
-            musicInfo.setId(songId);
-            musicInfo.setName(songName);
-
-            res.add(musicInfo);
+        Document doc = GgPage.detail(id);
+        List<NetMusicInfo> res = new ArrayList<>();
+        Set<String> seen = new HashSet<>();
+        seen.add(id);
+        for (Element link : doc.select("ul.text-middle.break-all li a, ul.list-unstyled li.text-truncate a[href*=thread-]")) {
+            NetMusicInfo musicInfo = GgPage.song(link);
+            if (musicInfo != null && seen.add(musicInfo.getId())) res.add(musicInfo);
         }
-
-        return new CommonResult<>(res, t);
+        return new CommonResult<>(res, res.size());
     }
 }

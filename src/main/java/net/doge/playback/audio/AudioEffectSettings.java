@@ -23,7 +23,7 @@ public final class AudioEffectSettings {
 
         public final int min;
         public final int max;
-        private final int initial;
+        public final int initial;
 
         Parameter(int initial) {
             this(0, 1, initial);

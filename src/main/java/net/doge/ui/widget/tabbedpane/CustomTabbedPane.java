@@ -7,7 +7,7 @@ import net.doge.infra.image.GraphicsUtil;
 import net.doge.ui.core.SwingUtil;
 import net.doge.ui.theme.ThemeManager;
 import net.doge.ui.widget.base.ExtendedOpacitySupported;
-import net.doge.ui.widget.base.SlidingUnderline;
+import net.doge.ui.widget.base.SlidingSelection;
 import net.doge.ui.widget.button.NavigationButton;
 import net.doge.ui.widget.label.CustomLabel;
 import net.doge.ui.widget.panel.CustomPanel;
@@ -23,7 +23,7 @@ import javax.swing.*;
  * @date 2020/12/13
  */
 public class CustomTabbedPane extends JTabbedPane implements ExtendedOpacitySupported {
-    private final SlidingUnderline underline = new SlidingUnderline(this);
+    private final SlidingSelection selection = new SlidingSelection(this);
     @Getter
     private float extendedOpacity = 1f;
 
@@ -45,13 +45,13 @@ public class CustomTabbedPane extends JTabbedPane implements ExtendedOpacitySupp
 
     private void init() {
         setFocusable(false);
-        addChangeListener(e -> updateUnderline());
+        addChangeListener(e -> updateSelection());
     }
 
     @Override
     public void setTabComponentAt(int index, Component component) {
         super.setTabComponentAt(index, component);
-        updateUnderline();
+        updateSelection();
         if (component == null) return;
         // 设置标签卡鼠标指针
         component.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
@@ -89,11 +89,10 @@ public class CustomTabbedPane extends JTabbedPane implements ExtendedOpacitySupp
     }
 
     // 一级导航使用背景标记，横向分类由标签容器绘制移动指示线
-    private void updateUnderline() {
+    private void updateSelection() {
         int index = getSelectedIndex();
         Component header = index < 0 || index >= getTabCount() ? null : getTabComponentAt(index);
-        underline.select(header instanceof NavigationButton && ((NavigationButton) header).isUnderline()
-                ? (NavigationButton) header : null);
+        selection.select(header instanceof NavigationButton button ? button : null);
     }
 
     @Override
@@ -115,13 +114,14 @@ public class CustomTabbedPane extends JTabbedPane implements ExtendedOpacitySupp
 
     @Override
     protected void paintChildren(Graphics g) {
+        if (tabStripVisible && selection.isBackground()) selection.paint(g);
         super.paintChildren(g);
-        if (tabStripVisible) underline.paint(g);
+        if (tabStripVisible && !selection.isBackground()) selection.paint(g);
     }
 
     @Override
     protected boolean isPaintingOrigin() {
-        return ComponentChangeFadingAnimation.active(this) || underline != null && getTabPlacement() == TOP;
+        return ComponentChangeFadingAnimation.active(this) || selection != null && tabStripVisible;
     }
 
     @Override

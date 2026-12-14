@@ -43,6 +43,7 @@ public final class ControlThemeChecks {
         try {
             SwingUtilities.invokeAndWait(() -> {
                 checkSubMenuBounds();
+                checkTrayBounds();
                 CustomPopupMenu root = new CustomPopupMenu(null);
                 root.setInvoker(new JPanel());
                 CustomSubMenu quality = new CustomSubMenu("画质", "video.quality");
@@ -79,6 +80,25 @@ public final class ControlThemeChecks {
         if (edge.x != -474 || !area.contains(new Rectangle(edge, size))) throw new AssertionError("Submenu clipping");
     }
 
+    // 托盘可能位于任一屏幕的四条边，也可能在任务栏的折叠面板内。
+    private static void checkTrayBounds() {
+        Rectangle area = new Rectangle(-1920, -120, 1920, 1000);
+        Dimension size = new Dimension(260, 300);
+        int gap = net.doge.infra.image.ScaleUtil.scale(5);
+        for (Point anchor : new Point[]{new Point(-820, 899), new Point(-820, -145),
+                new Point(-1940, 270), new Point(12, 270), new Point(-28, 825), new Point(-1907, -98)}) {
+            Point p = PopupPlacement.forTray(anchor, size, area);
+            Rectangle menu = new Rectangle(p, size);
+            if (!area.contains(menu) || menu.contains(anchor)) throw new AssertionError("Tray overlaps " + anchor);
+            if (anchor.x == -820 && (menu.getCenterX() != anchor.x ||
+                    menu.y != (anchor.y < area.y ? area.y + gap : area.y + area.height - gap - size.height)))
+                throw new AssertionError("Tray vertical alignment " + menu);
+            if (anchor.y == 270 && (menu.getCenterY() != anchor.y ||
+                    menu.x != (anchor.x < area.x ? area.x + gap : area.x + area.width - gap - size.width)))
+                throw new AssertionError("Tray horizontal alignment " + menu);
+        }
+    }
+
     // 检查等边按钮的圆形切角和拉伸按钮的圆角矩形切角。
     private static void checkButtonMask(int width, int height, boolean circle) {
         DialogButton button = new DialogButton();
@@ -90,6 +110,36 @@ public final class ControlThemeChecks {
         if ((mask.getRGB(width / 2, height / 2) >>> 24) == 0
                 || ((mask.getRGB(5, 4) >>> 24) == 0) != circle)
             throw new AssertionError("Button mask " + width + " x " + height);
+    }
+
+    // 在非整数缩放与偏移下检查四边，避免描边被组件裁掉一半。
+    private static void checkComboOutline(CustomComboBox<String> combo) {
+        int width = 153, height = 31;
+        combo.setSize(width, height);
+        for (double scale : new double[]{1, 1.25, 1.5, 1.75, 2}) {
+            BufferedImage image = new BufferedImage(320, 72, BufferedImage.TYPE_INT_ARGB);
+            Graphics2D g = image.createGraphics();
+            try {
+                g.scale(scale, scale);
+                g.translate(1, 2);
+                g.clipRect(0, 0, width, height);
+                ((StringComboBoxUI) combo.getUI()).paintCurrentValueBackground(g, new Rectangle(combo.getSize()), true);
+            } finally {
+                g.dispose();
+            }
+            int x = (int) Math.ceil(scale - .5), y = (int) Math.ceil(2 * scale - .5);
+            int right = (int) Math.ceil((width + 1) * scale - .5) - 1;
+            int bottom = (int) Math.ceil((height + 2) * scale - .5) - 1;
+            int cx = (x + right) / 2, cy = (y + bottom) / 2;
+            if ((image.getRGB(cx, y) >>> 24) <= (image.getRGB(cx, cy) >>> 24))
+                throw new AssertionError("Missing combo outline at " + scale);
+            for (int i = 0; i < 3; i++) {
+                int topAlpha = image.getRGB(cx, y + i) >>> 24, bottomAlpha = image.getRGB(cx, bottom - i) >>> 24;
+                int leftAlpha = image.getRGB(x + i, cy) >>> 24, rightAlpha = image.getRGB(right - i, cy) >>> 24;
+                if (Math.abs(topAlpha - bottomAlpha) > 3 || Math.abs(leftAlpha - rightAlpha) > 3)
+                    throw new AssertionError("Uneven combo outline at " + scale + " inset " + i);
+            }
+        }
     }
 
     private static void check() {
@@ -104,6 +154,7 @@ public final class ControlThemeChecks {
         combo.setSelectedIndex(0);
         combo.updateUI();
         if (!(combo.getUI() instanceof StringComboBoxUI) || combo.getPopup() == null) throw new AssertionError("UI");
+        checkComboOutline(combo);
         int shortWidth = combo.getPreferredSize().width;
         combo.addItem("A long output device name that should change the width");
         if (combo.getPreferredSize().width <= shortWidth) throw new AssertionError("model resize");

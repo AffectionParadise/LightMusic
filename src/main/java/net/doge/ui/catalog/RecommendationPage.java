@@ -9,6 +9,7 @@ import net.doge.catalog.source.SourceSupported;
 import net.doge.catalog.tag.TagTable;
 import net.doge.catalog.tag.Tags;
 import net.doge.ui.shell.RecommendTabIndex;
+import net.doge.ui.widget.button.CustomButton;
 import net.doge.ui.widget.combobox.CustomComboBox;
 
 import java.awt.event.ItemEvent;
@@ -85,6 +86,7 @@ public final class RecommendationPage {
         this.limit = limit;
     }
     private boolean changing;
+    private final CustomButton reset = CustomButton.icon("action.reset", "toolbar.resetFilters", 30);
     private Section<?> active;
     private IntConsumer fetch;
     private int pendingPage;
@@ -100,6 +102,8 @@ public final class RecommendationPage {
 
     // 批量替换选项时屏蔽中间事件，避免额外发起默认标签请求。
     public void bindFilters() {
+        reset.setVisible(false);
+        reset.addActionListener(e -> resetFilters());
         for (String name : NetResourceSource.NAMES) sources.addItem(name);
         sources.addItemListener(e -> {
             if (changing || active == null || e.getStateChange() != ItemEvent.SELECTED) return;
@@ -129,6 +133,7 @@ public final class RecommendationPage {
     // 从其他页面回来时，只有离开前被取消的查询需要重发。
     public void resume() {
         if (pendingPage > 0) goTo(pendingPage);
+        else if (sources.isVisible()) requests.resumeArtwork();
     }
 
     public void cancel() {
@@ -136,7 +141,39 @@ public final class RecommendationPage {
     }
 
     public void goTo(int page) {
+        reset.setVisible(sources.isVisible() && filtered());
         if (fetch != null) fetch.accept(page);
+    }
+
+    public CustomButton resetButton() {
+        return reset;
+    }
+
+    // 进入实体详情后连同来源、标签一起收起，返回时保留本分类筛选。
+    public void showFilters(boolean visible) {
+        if (visible) requests.resumeArtwork();
+        else requests.pauseArtwork();
+        sources.setVisible(visible);
+        tags.setVisible(visible && hasTags());
+        reset.setVisible(visible && filtered());
+    }
+
+    private boolean filtered() {
+        return active != null && (sources.getSelectedIndex() != active.sources[0]
+                || hasTags() && tags.getSelectedIndex() > 0);
+    }
+
+    // 一次性恢复来源和标签，屏蔽中间选择事件，只请求一次第一页。
+    void resetFilters() {
+        if (!filtered()) return;
+        changing = true;
+        try {
+            sources.setSelectedIndex(active.sources[0]);
+        } finally {
+            changing = false;
+        }
+        refreshTags(false);
+        goTo(1);
     }
 
     public boolean hasTags() {
@@ -167,7 +204,7 @@ public final class RecommendationPage {
         String name = (String) tags.getSelectedItem();
         boolean needsTags = section.tags != null && section.tags.needsRefresh();
         pendingPage = page;
-        requests.submitRelated(() -> {
+        requests.submitPage(null, () -> {
             if (needsTags) section.initialize.accept(service);
             return section.fetch.load(service, source, TagTable.isDefault(name) ? TagTable.defaultName() : name, page, limit);
         }, result -> {

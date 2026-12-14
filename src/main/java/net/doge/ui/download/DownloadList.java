@@ -74,7 +74,7 @@ public final class DownloadList extends CustomList<Task> implements Task.Observe
             dirty.clear();
         }
         if (status >= 0 && update) refresh();
-        if (update && !isSelectionEmpty()) firePropertyChange("taskStatus", false, true);
+        if (update) firePropertyChange("taskStatus", false, true);
         if (!isShowing() || changed.isEmpty()) return;
         int end = getLastVisibleIndex();
         for (int i = Math.max(0, getFirstVisibleIndex()); i <= end; i++) {

@@ -77,7 +77,7 @@ public class NcNewRadioReq {
             radioInfo.setTrackCount(trackCount);
             radioInfo.setCategory(category);
 //            radioInfo.setCreateTime(createTime);
-            SdkTasks.loadImage(() -> {
+            SdkTasks.loadImage(radioInfo, () -> {
                 BufferedImage coverImgThumb = SdkUtil.extractCover(coverImgThumbUrl);
                 radioInfo.setCoverImgThumb(coverImgThumb);
             });
@@ -126,7 +126,7 @@ public class NcNewRadioReq {
             radioInfo.setTrackCount(trackCount);
             radioInfo.setCategory(category);
 //            radioInfo.setCreateTime(createTime);
-            SdkTasks.loadImage(() -> {
+            SdkTasks.loadImage(radioInfo, () -> {
                 BufferedImage coverImgThumb = SdkUtil.extractCover(coverImgThumbUrl);
                 radioInfo.setCoverImgThumb(coverImgThumb);
             });
@@ -173,7 +173,7 @@ public class NcNewRadioReq {
             radioInfo.setTrackCount(trackCount);
             radioInfo.setCategory(category);
 //            radioInfo.setCreateTime(createTime);
-            SdkTasks.loadImage(() -> {
+            SdkTasks.loadImage(radioInfo, () -> {
                 BufferedImage coverImgThumb = SdkUtil.extractCover(coverImgThumbUrl);
                 radioInfo.setCoverImgThumb(coverImgThumb);
             });
@@ -217,7 +217,7 @@ public class NcNewRadioReq {
 //                radioInfo.setTrackCount(trackCount);
 //                radioInfo.setCategory(category);
 //            radioInfo.setCreateTime(createTime);
-            SdkTasks.loadImage(() -> {
+            SdkTasks.loadImage(radioInfo, () -> {
                 BufferedImage coverImgThumb = SdkUtil.extractCover(coverImgThumbUrl);
                 radioInfo.setCoverImgThumb(coverImgThumb);
             });
@@ -265,7 +265,7 @@ public class NcNewRadioReq {
             radioInfo.setTrackCount(trackCount);
 //                radioInfo.setCategory(category);
 //            radioInfo.setCreateTime(createTime);
-            SdkTasks.loadImage(() -> {
+            SdkTasks.loadImage(radioInfo, () -> {
                 BufferedImage coverImgThumb = SdkUtil.extractCover(coverImgThumbUrl);
                 radioInfo.setCoverImgThumb(coverImgThumb);
             });

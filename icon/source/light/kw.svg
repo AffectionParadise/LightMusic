@@ -1,9 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 20 20">
     <title>窝</title>
-    <rect width="20" height="20" rx="5" fill="#E6ECF4"/>
-    <g transform="translate(.4 .1) scale(.8)">
+    <rect width="20" height="20" rx="5" fill="#ffc536"/>
+    <g transform="translate(-.32 .54) scale(.86)">
         <path d="M11 2.5l1 1.5M4 7V4.8h16V7M8 7.5h8v3H8zM5 19v-6h14v6h-2M12 11q0 4-4 6M12.5 14l3 2.5" fill="none"
-              stroke="#243248" stroke-width="1.68" stroke-linecap="round" stroke-linejoin="round"/>
+              stroke="#101827" stroke-width="1.68" stroke-linecap="round" stroke-linejoin="round"/>
     </g>
-    <rect x="3" y="17" width="14" height="2" rx="1" fill="#ffc536"/>
 </svg>

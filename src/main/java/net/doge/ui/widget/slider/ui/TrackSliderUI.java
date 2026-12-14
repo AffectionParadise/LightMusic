@@ -1,15 +1,13 @@
 package net.doge.ui.widget.slider.ui;
 
-import net.doge.ui.theme.ThemeManager;
 import net.doge.ui.theme.Theme;
-import net.doge.ui.core.dimension.HDDimension;
-import net.doge.util.core.math.MathUtil;
+import net.doge.ui.theme.ThemeManager;
+import net.doge.ui.widget.slider.CustomSlider;
 import net.doge.infra.image.GraphicsUtil;
 import net.doge.infra.image.ScaleUtil;
 
 import javax.swing.*;
 import java.awt.*;
-import java.awt.event.MouseEvent;
 
 /**
  * 允许在水平轨道上直接拖动，同时保留 Swing 的键盘步进。
@@ -20,58 +18,33 @@ public final class TrackSliderUI extends FocuslessSliderUI {
     }
 
     @Override
-    protected Dimension getThumbSize() {
-        return new HDDimension(18, 18);
-    }
-
-    @Override
     public void paintTrack(Graphics g) {
-        Graphics2D canvas = GraphicsUtil.setup(g.create());
+        Graphics2D canvas = trackCanvas(g);
         int thickness = ScaleUtil.scale(4);
-        int y = trackRect.y + (trackRect.height - thickness) / 2;
+        int y = (int) Math.round(thumbRect.getCenterY() - thickness / 2d);
         Color color = ThemeManager.colors().slider;
         GraphicsUtil.srcOver(canvas, .66f);
         canvas.setColor(ThemeManager.colors().track);
         canvas.fillRoundRect(trackRect.x, y, trackRect.width, thickness, thickness, thickness);
-        int filled = MathUtil.clamp(thumbRect.x + thumbRect.width / 2 - trackRect.x, 0, trackRect.width);
-        paintFilledTrack(canvas, color, trackRect.x, y, filled, thickness);
+        int position = thumbRect.x + thumbRect.width / 2;
+        int origin = xPositionForValue(slider.getMinimum());
+        if (slider instanceof CustomSlider) {
+            Integer neutral = ((CustomSlider) slider).neutral();
+            if (neutral != null && neutral > slider.getMinimum() && neutral < slider.getMaximum()) {
+                int mark = xPositionForValue(neutral);
+                canvas.setColor(ThemeManager.colors().secondary);
+                canvas.drawLine(mark, y - thickness, mark, y + 2 * thickness);
+                if (neutral == 0) origin = mark;
+            }
+        }
+        paintFilledTrack(canvas, color, Math.min(position, origin), y, Math.abs(position - origin), thickness);
         canvas.dispose();
     }
 
     @Override
     public void paintThumb(Graphics g) {
         Theme theme = ThemeManager.displayed();
-        paintThumbIcon(g, 18, 0, theme.getTextColor(), theme.getSliderColor(), slider.isEnabled() ? 1f : .32f);
+        paintThumbIcon(g, theme.getTextColor(), theme.getSliderColor(), 1f);
     }
 
-    @Override
-    protected TrackListener createTrackListener(JSlider slider) {
-        return new TrackListener() {
-            @Override
-            public void mousePressed(MouseEvent e) {
-                if (!slider.isEnabled() || !SwingUtilities.isLeftMouseButton(e)) return;
-                slider.requestFocusInWindow();
-                slider.setValueIsAdjusting(true);
-                updateValue(e);
-            }
-
-            @Override
-            public void mouseDragged(MouseEvent e) {
-                if (slider.getValueIsAdjusting()) updateValue(e);
-            }
-
-            @Override
-            public void mouseReleased(MouseEvent e) {
-                if (!slider.getValueIsAdjusting() || !SwingUtilities.isLeftMouseButton(e)) return;
-                updateValue(e);
-                slider.setValueIsAdjusting(false);
-            }
-
-            private void updateValue(MouseEvent e) {
-                int value = valueForXPosition(e.getX());
-                int step = slider.getSnapToTicks() ? Math.max(1, slider.getMinorTickSpacing()) : 1;
-                slider.setValue(MathUtil.clamp(Math.round((float) value / step) * step, slider.getMinimum(), slider.getMaximum()));
-            }
-        };
-    }
 }

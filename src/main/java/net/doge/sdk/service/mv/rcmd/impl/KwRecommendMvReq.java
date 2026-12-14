@@ -79,7 +79,7 @@ public class KwRecommendMvReq {
                     mvInfo.setPlayCount(playCount);
                     mvInfo.setDuration(duration);
                     mvInfo.setCoverImgUrl(coverImgUrl);
-                    SdkTasks.loadImage(() -> {
+                    SdkTasks.loadImage(mvInfo, () -> {
                         BufferedImage coverImgThumb = SdkUtil.extractMvCover(coverImgUrl);
                         mvInfo.setCoverImgThumb(coverImgThumb);
                     });

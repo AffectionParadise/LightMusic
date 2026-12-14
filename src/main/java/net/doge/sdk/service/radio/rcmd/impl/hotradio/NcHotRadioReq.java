@@ -107,7 +107,7 @@ public class NcHotRadioReq {
 //                String createTime = TimeUtils.msToDate(ms);
 //                radioInfo.setCreateTime(createTime);
 //            }
-            SdkTasks.loadImage(() -> {
+            SdkTasks.loadImage(radioInfo, () -> {
                 BufferedImage coverImgThumb = SdkUtil.extractCover(coverImgThumbUrl);
                 radioInfo.setCoverImgThumb(coverImgThumb);
             });
@@ -153,7 +153,7 @@ public class NcHotRadioReq {
             radioInfo.setTrackCount(trackCount);
             radioInfo.setCategory(category);
 
-            SdkTasks.loadImage(() -> {
+            SdkTasks.loadImage(radioInfo, () -> {
                 BufferedImage coverImgThumb = SdkUtil.extractCover(coverImgThumbUrl);
                 radioInfo.setCoverImgThumb(coverImgThumb);
             });
@@ -199,7 +199,7 @@ public class NcHotRadioReq {
             radioInfo.setTrackCount(trackCount);
             radioInfo.setCategory(category);
 
-            SdkTasks.loadImage(() -> {
+            SdkTasks.loadImage(radioInfo, () -> {
                 BufferedImage coverImgThumb = SdkUtil.extractCover(coverImgThumbUrl);
                 radioInfo.setCoverImgThumb(coverImgThumb);
             });
@@ -245,7 +245,7 @@ public class NcHotRadioReq {
             radioInfo.setTrackCount(trackCount);
             radioInfo.setCategory(category);
 
-            SdkTasks.loadImage(() -> {
+            SdkTasks.loadImage(radioInfo, () -> {
                 BufferedImage coverImgThumb = SdkUtil.extractCover(coverImgThumbUrl);
                 radioInfo.setCoverImgThumb(coverImgThumb);
             });
@@ -295,7 +295,7 @@ public class NcHotRadioReq {
                 radioInfo.setTrackCount(trackCount);
                 radioInfo.setCategory(category);
 
-                SdkTasks.loadImage(() -> {
+                SdkTasks.loadImage(radioInfo, () -> {
                     BufferedImage coverImgThumb = SdkUtil.extractCover(coverImgThumbUrl);
                     radioInfo.setCoverImgThumb(coverImgThumb);
                 });
@@ -345,7 +345,7 @@ public class NcHotRadioReq {
                 radioInfo.setTrackCount(trackCount);
                 radioInfo.setCategory(category);
 
-                SdkTasks.loadImage(() -> {
+                SdkTasks.loadImage(radioInfo, () -> {
                     BufferedImage coverImgThumb = SdkUtil.extractCover(coverImgThumbUrl);
                     radioInfo.setCoverImgThumb(coverImgThumb);
                 });

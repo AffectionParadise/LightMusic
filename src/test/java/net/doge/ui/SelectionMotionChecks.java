@@ -1,6 +1,8 @@
 package net.doge.ui;
 
+import net.doge.ui.theme.ThemeManager;
 import net.doge.ui.widget.list.CustomList;
+import net.doge.ui.widget.list.MusicColumnLayout;
 import net.doge.ui.widget.list.ListLayoutMetrics;
 import net.doge.ui.widget.list.renderer.base.ListCellView;
 import net.doge.ui.widget.menu.CustomMenuItem;
@@ -11,6 +13,11 @@ import java.awt.*;
 import java.awt.event.MouseEvent;
 import java.awt.image.BufferedImage;
 import java.util.Arrays;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.TimeUnit;
+
+import static net.doge.infra.image.ScaleUtil.scale;
 
 // 使用真实 Swing 选区事件和离屏绘制验证动画，测试期间无需打开窗口。
 public final class SelectionMotionChecks {
@@ -83,6 +90,69 @@ public final class SelectionMotionChecks {
     private Item item;
     private int[] normal;
     private int selectedAlpha;
+
+    // 在大列表中途反向切换，刷新缩略图也不能打断动画或丢失锚点。
+    private void density() throws Exception {
+        JViewport port = new JViewport();
+        int standard = scale(56), compact = scale(42), row = 701;
+        CountDownLatch complete = new CountDownLatch(1);
+        CompletableFuture<Boolean> reverse = new CompletableFuture<>();
+        SwingUtilities.invokeAndWait(() -> {
+            list.visible = false;
+            list.setListData(new String[2000]);
+            port.setSize(scale(900), scale(270));
+            list.setSize(port.getSize());
+            port.setView(list);
+            port.doLayout();
+            list.setSelectedIndices(new int[]{row + 1, row + 3});
+            port.setViewPosition(new Point(0, row * standard + 5));
+            list.addPropertyChangeListener("fixedCellHeight", e -> {
+                int h = (int) e.getNewValue();
+                if (h > compact && h < standard && !reverse.isDone()) {
+                    SwingUtilities.invokeLater(() -> {
+                        if (reverse.isDone()) return;
+                        int current = list.getFixedCellHeight();
+                        list.refreshMetrics();
+                        boolean stable = list.getFixedCellHeight() == current && port.getViewPosition().y == row * current + 5;
+                        list.setCompact(false);
+                        reverse.complete(stable && list.getFixedCellHeight() == current);
+                    });
+                } else if (h == standard) complete.countDown();
+            });
+            list.visible = true;
+            list.setCompact(true);
+            require(list.getFixedCellHeight() == standard, "density snapped");
+        });
+        require(reverse.get(2, TimeUnit.SECONDS) && complete.await(2, TimeUnit.SECONDS), "density reversal or anchor jumped");
+        SwingUtilities.invokeAndWait(() -> {
+            require(port.getViewPosition().y == row * standard + 5, "lost position on reversal");
+            require(Arrays.equals(list.getSelectedIndices(), new int[]{row + 1, row + 3}), "density changed selection");
+            boolean global = ThemeManager.reduceMotion;
+            try {
+                ThemeManager.reduceMotion = true;
+                list.setCompact(true);
+                require(!CustomList.isReduceMotion() && list.getFixedCellHeight() == compact, "global override");
+                require(port.getViewPosition().y == row * compact + 5, "compact anchor");
+                ThemeManager.reduceMotion = false;
+                CustomList.setReduceMotion(true);
+                list.setCompact(false);
+                require(list.getFixedCellHeight() == standard && port.getViewPosition().y == row * standard + 5, "standard anchor");
+                int narrow = scale(520);
+                port.setSize(narrow, port.getHeight());
+                port.doLayout();
+                list.setCompact(true);
+                MusicColumnLayout columns = new MusicColumnLayout(narrow, list.getFixedCellHeight());
+                require(columns.stacked && columns.cover.width == 0 && columns.title.height == scale(56), "narrow compact");
+                list.visible = false;
+                CustomList.setReduceMotion(false);
+                list.setCompact(false);
+                require(list.getFixedCellHeight() == scale(64), "hidden transition");
+            } finally {
+                ThemeManager.reduceMotion = global;
+                CustomList.setReduceMotion(false);
+            }
+        });
+    }
 
     private void run() throws Exception {
         SwingUtilities.invokeAndWait(() -> {
@@ -175,6 +245,7 @@ public final class SelectionMotionChecks {
                 CustomList.setReduceMotion(false);
             }
         });
-        System.out.println("Selection and menu animation checks passed");
+        density();
+        System.out.println("Selection, density and menu animation checks passed");
     }
 }

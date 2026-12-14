@@ -1,9 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 20 20">
     <title>悦</title>
-    <rect width="20" height="20" rx="5" fill="#E6ECF4"/>
-    <g transform="translate(.4 .1) scale(.8)">
+    <rect width="20" height="20" rx="5" fill="#ecbc52"/>
+    <g transform="translate(-.32 .54) scale(.86)">
         <path d="M3 8l-.5 4M6 3v16M8 7l1 2M12 3l2 3M19 3l-2 3M11 7h9v5h-9zM14 12q0 5-5 7M17 12v5q0 2 4 1v-1.5"
-              fill="none" stroke="#243248" stroke-width="1.68" stroke-linecap="round" stroke-linejoin="round"/>
+              fill="none" stroke="#101827" stroke-width="1.68" stroke-linecap="round" stroke-linejoin="round"/>
     </g>
-    <rect x="3" y="17" width="14" height="2" rx="1" fill="#ecbc52"/>
 </svg>

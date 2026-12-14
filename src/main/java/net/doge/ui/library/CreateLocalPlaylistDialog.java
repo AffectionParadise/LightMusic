@@ -50,7 +50,7 @@ public class CreateLocalPlaylistDialog extends AbstractTitledDialog<MainFrame> {
         super(f, I18n.getText("favorites.create"));
 
         Color textColor = ThemeManager.target().text;
-        okButton = new DialogButton(I18n.getText("action.save"), textColor);
+        okButton = new DialogButton(I18n.getText("action.save"), textColor).role(DialogButton.Role.PRIMARY);
         cancelButton = new DialogButton(I18n.getText("action.cancel"), textColor);
     }
 
@@ -106,8 +106,8 @@ public class CreateLocalPlaylistDialog extends AbstractTitledDialog<MainFrame> {
             close();
         });
         cancelButton.addActionListener(e -> close());
-        buttonPanel.add(okButton);
         buttonPanel.add(cancelButton);
+        buttonPanel.add(okButton);
         buttonPanel.setBorder(new HDEmptyBorder(10, 0, 10, 0));
         globalPanel.add(buttonPanel, BorderLayout.SOUTH);
     }

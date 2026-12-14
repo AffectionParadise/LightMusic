@@ -89,5 +89,20 @@ public final class RecommendationPageChecks {
         if (sources.getSelectedIndex() != NetResourceSource.NC || tags.isVisible() || tasks.size() != 2)
             throw new AssertionError("unsupported source retained or duplicate request");
         page.cancel();
+        page.select(RecommendationPage.RECOMMEND_PLAYLIST, (p, r) -> delivered.add("playlist" + p));
+        int defaultSource = page.supportedSources()[0];
+        sources.setSelectedIndex(defaultSource == NetResourceSource.QQ ? NetResourceSource.NC : NetResourceSource.QQ);
+        tags.setSelectedIndex(1);
+        int before = tasks.size();
+        if (!page.resetButton().isVisible()) throw new AssertionError("Missing filter reset");
+        page.showFilters(false);
+        if (page.resetButton().isVisible()) throw new AssertionError("Reset shown over details");
+        page.showFilters(true);
+        page.resetButton().doClick(0);
+        page.resetFilters();
+        if (sources.getSelectedIndex() != defaultSource || tags.getSelectedIndex() != 0
+                || page.resetButton().isVisible() || tasks.size() != before + 1)
+            throw new AssertionError("Reset must make only one request");
+        page.cancel();
     }
 }

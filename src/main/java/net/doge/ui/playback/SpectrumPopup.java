@@ -85,7 +85,7 @@ public final class SpectrumPopup extends CustomPopupMenu {
         opacity.setMinimum(10);
         opacity.setValue(Math.round(frame.specOpacity * 100));
         opacity.setUI(new TrackSliderUI(opacity));
-        opacity.setPreferredSize(new Dimension(scale(132), scale(26)));
+        opacity.setPreferredSize(new Dimension(scale(132), scale(32)));
         CustomLabel value = new CustomLabel(String.format(I18n.getText("spectrum.opacity"), opacity.getValue()));
         opacity.addChangeListener(e -> {
             frame.specOpacity = opacity.getValue() / 100f;
@@ -93,8 +93,8 @@ public final class SpectrumPopup extends CustomPopupMenu {
             panel.repaint();
         });
         rows.add(row(value, opacity));
-        DialogButton advanced = new DialogButton(I18n.getText("effects.advanced"), ThemeManager.colors().text);
-        DialogButton reset = new DialogButton(I18n.getText("action.reset"), ThemeManager.colors().text);
+        DialogButton advanced = new DialogButton(I18n.getText("effects.advanced"), ThemeManager.colors().text).role(DialogButton.Role.LIGHT);
+        DialogButton reset = new DialogButton(I18n.getText("action.reset"), ThemeManager.colors().text).role(DialogButton.Role.LIGHT);
         CustomPanel extra = new CustomPanel(new GridLayout(0, 1, 0, scale(2)));
         extra.add(choices(panel.density, n -> panel.density = n, "spectrum.sparse", "spectrum.normal", "spectrum.dense"));
         extra.add(choices(panel.range, n -> panel.range = n, "spectrum.low", "spectrum.mid", "spectrum.high"));

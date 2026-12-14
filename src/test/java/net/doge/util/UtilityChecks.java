@@ -44,6 +44,7 @@ public final class UtilityChecks {
         checkCollections();
         checkRendering();
         checkFiles();
+        checkEncodings();
         if (!"音乐".equals(StringUtil.trimStringWith(" -音乐- ", ' ', '-'))) throw new AssertionError("Trim");
         if (ArrayUtil.removeLastEmpty(new String[]{"A", null}).length != 1
                 || ArrayUtil.removeFirstEmpty(new String[]{"", "B"}).length != 1)
@@ -148,9 +149,31 @@ public final class UtilityChecks {
         try {
             Files.write(sample, "\uFEFF \n {\"标题\":1}".getBytes(StandardCharsets.UTF_8));
             if (!FileUtil.startsWithLeftBrace(sample.toFile())) throw new AssertionError("JSON prefix");
-            if (!"UTF-8".equals(FileUtil.getCharsetName(sample.toFile()))) throw new AssertionError("UTF-8 BOM");
+            if (!StandardCharsets.UTF_8.equals(FileUtil.getCharset(sample.toFile()))) throw new AssertionError("UTF-8 BOM");
         } finally {
             Files.deleteIfExists(sample);
+        }
+    }
+    // BOM、旧歌词编码、截断边界及探测后原文件不变。
+    private static void checkEncodings() throws Exception {
+        Path file = Files.createTempFile("歌词 sample", ".lrc");
+        try {
+            for (String name : new String[]{"UTF-8", "UTF-16LE", "UTF-16BE", "UTF-32LE", "UTF-32BE", "GB18030", "Shift_JIS"}) {
+                String text = name.equals("Shift_JIS") ? "[00:01.23]あなたがわたしのそばにいてくれるだけで世界が七色に染まっていく"
+                        : "[00:01.23]我和我的祖国，一刻也不能分割。春天的风和温柔的阳光";
+                String source = (name.startsWith("UTF-") ? "\uFEFF" : "") + text;
+                byte[] raw = source.getBytes(java.nio.charset.Charset.forName(name));
+                Files.write(file, raw);
+                var detected = FileUtil.getCharset(file.toFile());
+                if (!text.equals(FileUtil.readStr(file.toFile(), detected)) || !Arrays.equals(raw, Files.readAllBytes(file)))
+                    throw new AssertionError(name + " -> " + detected);
+            }
+            for (String text : new String[]{"", "abc", "a".repeat(65535) + "音乐"}) {
+                Files.writeString(file, text);
+                if (!FileUtil.getCharset(file.toFile()).equals(StandardCharsets.UTF_8)) throw new AssertionError("UTF-8");
+            }
+        } finally {
+            Files.deleteIfExists(file);
         }
     }
 }

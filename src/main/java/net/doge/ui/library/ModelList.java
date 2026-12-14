@@ -16,7 +16,7 @@ public final class ModelList<E> extends AbstractList<E> implements RandomAccess 
         this.model = model;
     }
 
-    // Java 8 的 DefaultListModel 尚无 addAll。仅合并尾部追加通知，删除和单项编辑沿用 Swing 语义。
+    // 兼容通过回调逐项追加的列表。仅合并尾部追加通知，删除和单项编辑沿用 Swing 语义。
     public static final class BatchModel<E> extends DefaultListModel<E> {
         private boolean appending;
 

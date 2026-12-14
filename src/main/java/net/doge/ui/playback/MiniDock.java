@@ -3,12 +3,10 @@ package net.doge.ui.playback;
 import net.doge.ui.core.SwingUtil;
 import net.doge.ui.shell.MainFrame;
 import net.doge.ui.theme.ThemeManager;
-import net.doge.util.core.math.MathUtil;
 
 import javax.swing.*;
 import java.awt.*;
 import java.awt.event.*;
-import java.awt.geom.RoundRectangle2D;
 
 import static net.doge.infra.image.ScaleUtil.scale;
 import static net.doge.ui.playback.MiniPlacement.*;
@@ -22,7 +20,8 @@ final class MiniDock extends MouseAdapter {
     private final Timer motion = new Timer(16, e -> advance());
     private final Timer resize = new Timer(120, e -> commitSize());
     private Point press, origin;
-    private boolean dragging, resizing, keyboard;
+    private boolean dragging, keyboard;
+    private int resizeEdge;
     private final KeyEventDispatcher navigation = this::trackKeyboard;
 
     private int initialWidth;
@@ -116,14 +115,15 @@ final class MiniDock extends MouseAdapter {
         press = e.getLocationOnScreen();
         origin = new Point(frame.miniX, frame.miniY);
         initialWidth = dialog.getWidth();
-        resizing = press.x >= origin.x + initialWidth - scale(8);
+        resizeEdge = progress > 0 ? FREE : resizeEdge(press.x - origin.x, initialWidth);
         dragging = false;
     }
 
     @Override
     public void mouseMoved(MouseEvent e) {
-        boolean edge = e.getXOnScreen() >= dialog.getX() + dialog.getWidth() - scale(8);
-        e.getComponent().setCursor(Cursor.getPredefinedCursor(edge ? Cursor.E_RESIZE_CURSOR : Cursor.DEFAULT_CURSOR));
+        int edge = progress > 0 ? FREE : resizeEdge(e.getXOnScreen() - dialog.getX(), dialog.getWidth());
+        int cursor = edge == LEFT ? Cursor.W_RESIZE_CURSOR : edge == RIGHT ? Cursor.E_RESIZE_CURSOR : Cursor.DEFAULT_CURSOR;
+        e.getComponent().setCursor(Cursor.getPredefinedCursor(cursor));
     }
 
     @Override
@@ -136,9 +136,12 @@ final class MiniDock extends MouseAdapter {
         frame.miniEdge = FREE;
         motion.stop();
         progress = target = 0;
-        if (resizing) {
-            frame.miniWidth = MathUtil.clamp(Math.round((initialWidth + dx) / net.doge.infra.image.ScaleUtil.SCALE), 340, 640);
+        if (resizeEdge != FREE) {
+            frame.miniWidth = resizeWidth(work, origin.x, initialWidth, dx, resizeEdge);
+            int left = resizeEdge == LEFT ? origin.x + initialWidth - scale(frame.miniWidth) : origin.x;
+            frame.miniX = left;
             dialog.resizePlayer();
+            apply();
             resize.restart();
         } else {
             for (GraphicsDevice device : GraphicsEnvironment.getLocalGraphicsEnvironment().getScreenDevices()) {
@@ -160,16 +163,17 @@ final class MiniDock extends MouseAdapter {
             frame.miniEdge = nearest(work, bounds);
             frame.miniPosition = fraction(work, bounds, frame.miniEdge);
             place();
-            if (resizing) {
+            if (resizeEdge != FREE) {
                 resize.stop();
                 dialog.updateBgImg();
             }
-        } else if (e.getClickCount() == 2 && !resizing) {
+        } else if (e.getClickCount() == 2 && resizeEdge == FREE) {
             dialog.restoreMainWindow();
             frame.showMiniPlaybackPage();
             return;
         }
-        dragging = resizing = false;
+        dragging = false;
+        resizeEdge = FREE;
         hide.restart();
     }
 
@@ -228,11 +232,7 @@ final class MiniDock extends MouseAdapter {
         int edge = frame.miniEdge;
         if (edge == LEFT || edge == RIGHT) x = Math.round((w - scale(10)) * progress) * (edge == LEFT ? -1 : 1);
         if (edge == TOP || edge == BOTTOM) y = Math.round((h - scale(10)) * progress) * (edge == TOP ? -1 : 1);
-        if (dialog.getGraphicsConfiguration().getDevice().isWindowTranslucencySupported(GraphicsDevice.WindowTranslucency.PERPIXEL_TRANSPARENT)) {
-            int arc = Math.min(scale(36), Math.min(w - Math.abs(x), h - Math.abs(y)));
-            dialog.setShape(new RoundRectangle2D.Double(Math.max(0, -x), Math.max(0, -y),
-                    w - Math.abs(x), h - Math.abs(y), arc, arc));
-        }
+        dialog.updateOutline(x, y);
         dialog.setLocation(frame.miniX + x, frame.miniY + y);
         dialog.updateHandle(progress == 1, edge);
     }

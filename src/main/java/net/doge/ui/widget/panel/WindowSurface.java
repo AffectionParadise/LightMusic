@@ -14,6 +14,15 @@ public final class WindowSurface extends JRootPane {
     private int radius, inset;
     private BufferedImage mask, shadow;
     private int tile;
+    private Rectangle region;
+
+    // 迷你窗口贴边时按实际可见区域定位四角，整窗展开时仍允许局部刷新。
+    public void setRoundedRegion(Rectangle visible, int corner) {
+        if (visible.equals(region) && radius == Math.min(corner, Math.min(visible.width, visible.height) / 2)) return;
+        region = new Rectangle(visible);
+        setEdges(0, Math.min(corner, Math.min(visible.width, visible.height) / 2));
+        repaint();
+    }
 
     public WindowSurface() {
         setOpaque(true);
@@ -81,9 +90,28 @@ public final class WindowSurface extends JRootPane {
 
     @Override
     public void paint(Graphics g) {
-        super.paint(g);
-        int w = getWidth(), h = getHeight(), n = radius + inset;
-        if (radius == 0 || w <= 2 * n || h <= 2 * n) return;
+        if (region == null) {
+            super.paint(g);
+            paintEdges(g, getWidth(), getHeight());
+            return;
+        }
+        Graphics2D visible = (Graphics2D) g.create();
+        try {
+            visible.setComposite(AlphaComposite.Clear);
+            visible.fillRect(0, 0, getWidth(), getHeight());
+            visible.setComposite(AlphaComposite.SrcOver);
+            visible.clip(region);
+            super.paint(visible);
+            visible.translate(region.x, region.y);
+            paintEdges(visible, region.width, region.height);
+        } finally {
+            visible.dispose();
+        }
+    }
+
+    private void paintEdges(Graphics g, int w, int h) {
+        int n = radius + inset;
+        if (radius == 0 || w < 2 * n || h < 2 * n) return;
         if (!g.hitClip(0, 0, w, n) && !g.hitClip(0, h - n, w, n)
                 && !g.hitClip(0, n, n, h - 2 * n) && !g.hitClip(w - n, n, n, h - 2 * n)) return;
         Graphics2D canvas = (Graphics2D) g.create();

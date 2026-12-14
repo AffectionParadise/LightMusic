@@ -5,7 +5,7 @@ import net.doge.catalog.model.base.NetResource;
 import net.doge.catalog.source.NetResourceSource;
 import net.doge.i18n.I18n;
 import net.doge.infra.io.FileUtil;
-import net.doge.infra.resources.manager.LMIconManager;
+import net.doge.ui.theme.ThemeIcon;
 import net.doge.library.model.AudioFile;
 import net.doge.platform.Format;
 import net.doge.playback.AudioQuality;
@@ -13,7 +13,6 @@ import net.doge.ui.theme.ThemeManager;
 import net.doge.util.core.text.StringUtil;
 
 import java.awt.*;
-import java.awt.image.BufferedImage;
 import java.util.HashMap;
 import java.util.Locale;
 import java.util.Map;
@@ -29,6 +28,8 @@ public final class TrackBadges {
     };
     private static final String[] QUALITY = {"quality.hr", "quality.sq", "quality.hq", "quality.mq", "quality.lq"};
 
+    // 同一个原色 SVG 在不同显示器上交给 ThemeIcon 按目标像素栅格化。
+    private static final Map<String, ThemeIcon> ICONS = new java.util.concurrent.ConcurrentHashMap<>();
     private static final Map<String, String> FORMATS = new HashMap<>();
 
     static {
@@ -43,13 +44,13 @@ public final class TrackBadges {
         return source >= 0 && source < SOURCES.length ? SOURCES[source] : null;
     }
 
-    // 未知音质和新平台返回的越界标识都留空。
     // 详情页复用歌曲行的彩色来源徽标，不进行单色染色。
-    public static BufferedImage sourceImage(NetResource item, boolean light) {
+    public static ThemeIcon sourceIcon(NetResource item, boolean light) {
         String key = source(item);
-        return key == null ? null : LMIconManager.getImage(variant(key, light));
+        return key == null ? null : ICONS.computeIfAbsent(variant(key, light), ThemeIcon::load);
     }
 
+    // 未知音质和新平台返回的越界标识都留空。
     static String quality(NetMusicInfo track) {
         int type = track == null ? AudioQuality.UNKNOWN : track.getQualityType();
         return type >= 0 && type < QUALITY.length ? QUALITY[type] : null;
@@ -62,7 +63,6 @@ public final class TrackBadges {
         return quality(track) == null ? platform : platform + " " + AudioQuality.QT_NAMES[track.getQualityType()];
     }
 
-    // 返回后续文字可用的起始位置，最窄的列表中优先保留来源。
     // 标签尚未读取时使用本地文件后缀。音质始终由独立的质量字段提供。
     static String fileFormat(AudioFile file) {
         String format = file.getFormat();
@@ -99,14 +99,14 @@ public final class TrackBadges {
     public static int paintDownload(Graphics2D g, NetResource resource, String suffix, int left, int center, int width) {
         int right = left + width;
         String icon = format(suffix);
-        int room = width - image(icon).getWidth() - scale(5);
+        int room = width - image(icon).getIconWidth() - scale(5);
         int x = resource == null || room < scale(20) ? left : badge(g, source(resource), left, center, right);
         return badge(g, icon, x, center, right);
     }
 
-    // 深浅主题分别加载原色资源，保持平台色条、音质文字和格式轮廓独立。
-    private static BufferedImage image(String key) {
-        return LMIconManager.getImage(variant(key, ThemeManager.colors().light));
+    // 深浅主题分别加载原色资源，保持平台底色、音质文字和格式轮廓独立。
+    private static ThemeIcon image(String key) {
+        return ICONS.computeIfAbsent(variant(key, ThemeManager.colors().light), ThemeIcon::load);
     }
 
     static String variant(String key, boolean light) {
@@ -115,9 +115,9 @@ public final class TrackBadges {
 
     private static int badge(Graphics2D g, String key, int x, int center, int right) {
         if (key == null || x >= right) return x;
-        BufferedImage image = image(key);
-        if (x + image.getWidth() > right) return x;
-        if (g != null) g.drawImage(image, x, center - image.getHeight() / 2, null);
-        return x + image.getWidth() + scale(5);
+        ThemeIcon image = image(key);
+        if (x + image.getIconWidth() > right) return x;
+        if (g != null) image.paintIcon(null, g, x, center - image.getIconHeight() / 2);
+        return x + image.getIconWidth() + scale(5);
     }
 }

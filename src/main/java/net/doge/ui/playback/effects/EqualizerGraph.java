@@ -21,6 +21,13 @@ import static net.doge.playback.audio.AudioEffectSettings.Parameter.*;
 // 在对数频轴上绘制均衡器组合响应，图表只读取音效参数。
 public final class EqualizerGraph extends CustomPanel {
     private final AudioEffectSettings settings;
+    private int activeBand = -1;
+
+    // 拖动十段均衡器时强调对应频点。
+    public void setActiveBand(int band) {
+        activeBand = band;
+        repaint();
+    }
 
     public EqualizerGraph(AudioEffectSettings settings) {
         this.settings = settings;
@@ -66,12 +73,14 @@ public final class EqualizerGraph extends CustomPanel {
         for (int i = 1; i < gains.length; i++)
             line.lineTo(left + (right - left) * i / (gains.length - 1.0), gainY(gains[i], top, bottom, limit));
         canvas.draw(line);
-        canvas.setColor(ColorUtil.deriveAlpha(theme.getSliderColor(), .57f));
         for (int i = 0; i < (eq.parametric ? eq.parametricGains.length : eq.gains.length); i++) {
             int x = frequencyX(eq.parametric ? eq.frequencies[i] : AudioEffectSettings.GRAPHIC_FREQUENCIES[i], left, right);
             int y = gainY(eq.parametric ? eq.parametricGains[i] : eq.gains[i], top, bottom, limit);
-            int radius = ScaleUtil.scale(2);
-            canvas.drawOval(x - radius, y - radius, 2 * radius, 2 * radius);
+            boolean active = !eq.parametric && i == activeBand;
+            canvas.setColor(active ? ThemeManager.colors().accent : ColorUtil.deriveAlpha(theme.getSliderColor(), .57f));
+            int radius = ScaleUtil.scale(active ? 5 : 2);
+            if (active) canvas.fillOval(x - radius, y - radius, 2 * radius, 2 * radius);
+            else canvas.drawOval(x - radius, y - radius, 2 * radius, 2 * radius);
         }
         canvas.dispose();
     }

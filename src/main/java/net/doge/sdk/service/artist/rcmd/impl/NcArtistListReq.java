@@ -73,7 +73,7 @@ public class NcArtistListReq {
                 artistInfo.setCoverImgThumbUrl(coverImgThumbUrl);
                 artistInfo.setSongNum(songNum);
                 artistInfo.setAlbumNum(albumNum);
-                SdkTasks.loadImage(() -> {
+                SdkTasks.loadImage(artistInfo, () -> {
                     BufferedImage coverImgThumb = SdkUtil.extractCover(coverImgThumbUrl);
                     artistInfo.setCoverImgThumb(coverImgThumb);
                 });
@@ -113,7 +113,7 @@ public class NcArtistListReq {
             artistInfo.setCoverImgThumbUrl(coverImgThumbUrl);
             artistInfo.setSongNum(songNum);
             artistInfo.setAlbumNum(albumNum);
-            SdkTasks.loadImage(() -> {
+            SdkTasks.loadImage(artistInfo, () -> {
                 BufferedImage coverImgThumb = SdkUtil.extractCover(coverImgThumbUrl);
                 artistInfo.setCoverImgThumb(coverImgThumb);
             });
@@ -157,7 +157,7 @@ public class NcArtistListReq {
                 artistInfo.setCoverImgThumbUrl(coverImgThumbUrl);
                 artistInfo.setSongNum(songNum);
                 artistInfo.setAlbumNum(albumNum);
-                SdkTasks.loadImage(() -> {
+                SdkTasks.loadImage(artistInfo, () -> {
                     BufferedImage coverImgThumb = SdkUtil.extractCover(coverImgThumbUrl);
                     artistInfo.setCoverImgThumb(coverImgThumb);
                 });
@@ -201,7 +201,7 @@ public class NcArtistListReq {
                 artistInfo.setCoverImgThumbUrl(coverImgThumbUrl);
                 artistInfo.setSongNum(songNum);
                 artistInfo.setAlbumNum(albumNum);
-                SdkTasks.loadImage(() -> {
+                SdkTasks.loadImage(artistInfo, () -> {
                     BufferedImage coverImgThumb = SdkUtil.extractCover(coverImgThumbUrl);
                     artistInfo.setCoverImgThumb(coverImgThumb);
                 });

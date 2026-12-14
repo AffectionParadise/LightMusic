@@ -13,15 +13,20 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.function.BooleanSupplier;
 
-// 在独立 JVM 中运行，需要本机 GStreamer 和可用音频设备。用静音 WAV 检查真实媒体时钟。
+// 在独立 JVM 中运行，需要本机 GStreamer 和可用音频设备。静音播放 1 kHz WAV，验证时钟与频谱。
 public final class GstPlaybackChecks {
     public static void main(String[] args) throws Exception {
         Path source = Files.createTempFile("lightmusic-seek-", ".wav");
         try {
             int rate = 32000, frames = rate * 8;
             AudioFormat format = new AudioFormat(rate, 16, 2, true, false);
-            byte[] silence = new byte[frames * format.getFrameSize()];
-            try (AudioInputStream stream = new AudioInputStream(new ByteArrayInputStream(silence), format, frames)) {
+            byte[] tone = new byte[frames * format.getFrameSize()];
+            for (int i = 0; i < frames; i++) {
+                int sample = (int) (4000 * Math.sin(2 * Math.PI * 1000 * i / rate));
+                tone[4 * i] = tone[4 * i + 2] = (byte) sample;
+                tone[4 * i + 1] = tone[4 * i + 3] = (byte) (sample >> 8);
+            }
+            try (AudioInputStream stream = new AudioInputStream(new ByteArrayInputStream(tone), format, frames)) {
                 AudioSystem.write(stream, AudioFileFormat.Type.WAVE, source.toFile());
             }
             for (double speed : new double[]{.5, 1, 2}) verifySpeed(source, speed);
@@ -59,6 +64,13 @@ public final class GstPlaybackChecks {
                 if (frame.rate <= 0 || frame.magnitudes().length != SpectrumConstants.NUM_BANDS
                         || frame.generation != session.spectrumGeneration())
                     throw new AssertionError("Invalid spectrum frame");
+                // 1 kHz 正弦波应在对应频带出现峰值，检测原生取值错误、全零帧及音调改变。
+                float[] bands = frame.magnitudes();
+                int peak = 0;
+                for (int i = 1; i < bands.length; i++) if (bands[i] > bands[peak]) peak = i;
+                double frequency = (double) peak * frame.rate / (2 * bands.length);
+                if (Math.abs(frequency - 1000) > 65 || bands[peak] <= SpectrumConstants.THRESHOLD)
+                    throw new AssertionError("Spectrum peak at " + frequency + " Hz");
                 binding.seek(3);
                 until(() -> frame.generation != session.spectrumGeneration(), "spectrum generation after seek");
                 until(() -> session.lastSpectrum() != null && session.lastSpectrum().generation != frame.generation,

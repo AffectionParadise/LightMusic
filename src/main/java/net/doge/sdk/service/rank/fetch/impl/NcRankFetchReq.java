@@ -65,7 +65,7 @@ public class NcRankFetchReq {
             rankInfo.setPlayCount(playCount);
             rankInfo.setUpdateFre(updateFre);
             rankInfo.setUpdateTime(updateTime);
-            SdkTasks.loadImage(() -> {
+            SdkTasks.loadImage(rankInfo, () -> {
                 BufferedImage coverImgThumb = SdkUtil.extractCover(coverImgUrl);
                 rankInfo.setCoverImgThumb(coverImgThumb);
             });

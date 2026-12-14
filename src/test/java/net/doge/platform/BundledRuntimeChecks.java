@@ -34,10 +34,11 @@ public final class BundledRuntimeChecks {
     private static void checkMediaRuntime(Path gst) {
         if (!Files.isRegularFile(gst.resolve("lib/gio/modules/gioopenssl.dll")))
             throw new AssertionError("Missing GStreamer TLS module");
-        System.setProperty("lightmusic.gstreamer.home", gst.toString());
+        if (!gst.isAbsolute()) throw new AssertionError("GStreamer must resolve to an absolute path");
         try {
             GstDiagnostics.Engine engine = GstDiagnostics.inspectEngine();
-            for (String factory : new String[]{"souphttpsrc", "playbin3", "hlsdemux2", "hlsdemux", "tsdemux",
+            for (String factory : new String[]{"souphttpsrc", "playbin", "scaletempo", "pitch", "spectrum",
+                    "equalizer-10bands", "equalizer-nbands", "vorbisdec", "appsink", "playbin3", "hlsdemux2", "hlsdemux", "tsdemux",
                     "aiffparse", "qtdemux", "aacparse", "avdec_aac", "avdec_h264"}) {
                 if (!engine.available.containsKey(factory))
                     throw new AssertionError("Missing or unloadable GStreamer element " + factory);

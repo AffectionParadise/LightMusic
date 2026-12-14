@@ -1,14 +1,10 @@
 package net.doge.ui.widget.slider.ui;
 
-import net.doge.ui.theme.ThemeManager;
-
-import net.doge.ui.core.dimension.HDDimension;
-import net.doge.infra.image.GraphicsUtil;
 import net.doge.infra.image.ScaleUtil;
+import net.doge.ui.theme.ThemeManager;
 
 import javax.swing.*;
 import java.awt.*;
-import java.awt.event.MouseEvent;
 
 /**
  * @author Doge
@@ -22,55 +18,22 @@ public class VerticalSliderUI extends FocuslessSliderUI {
     }
 
     @Override
-    protected Dimension getThumbSize() {
-        return new HDDimension(20, 16);
-    }
-
-    /**
-     * 自定义把手
-     *
-     * @param g
-     */
-    @Override
     public void paintThumb(Graphics g) {
-        paintThumbIcon(g, 16, ScaleUtil.scale(2), ThemeManager.colors().slider, null, 1f);
+        paintThumbIcon(g, ThemeManager.colors().slider, null, 1f);
     }
 
-    /**
-     * 自定义滑道
-     *
-     * @param g
-     */
+    // 正负增益从同一条 0 dB 基准线向两端绘制。
     @Override
     public void paintTrack(Graphics g) {
-        Graphics2D canvas = GraphicsUtil.setup(g.create());
-        int x = trackRect.x + ScaleUtil.scale(9), width = trackRect.width - ScaleUtil.scale(14);
-        int y = Math.max(trackRect.y, thumbRect.y + thumbRect.height / 2);
+        Graphics2D canvas = trackCanvas(g);
+        int width = ScaleUtil.scale(4);
+        int x = (int) Math.round(thumbRect.getCenterX() - width / 2d);
+        int y = thumbRect.y + thumbRect.height / 2, zero = yPositionForValue(0);
         canvas.setColor(ThemeManager.colors().track);
-        GraphicsUtil.srcOver(canvas, .66f);
         canvas.fillRoundRect(x, trackRect.y, width, trackRect.height, width, width);
-        paintFilledTrack(canvas, ThemeManager.colors().slider, x, y, width, trackRect.y + trackRect.height - y);
+        paintFilledTrack(canvas, ThemeManager.colors().slider, x, Math.min(y, zero), width, Math.abs(y - zero));
+        canvas.setColor(ThemeManager.colors().secondary);
+        canvas.drawLine(x - width, zero, x + 2 * width, zero);
         canvas.dispose();
-    }
-
-    @Override
-    protected TrackListener createTrackListener(JSlider s) {
-        return new TrackListener() {
-            private void update(MouseEvent e) {
-                int min = s.getMinimum(), max = s.getMaximum();
-                s.setValue((int) (min + (double) (trackRect.height - e.getY() + trackRect.y) / trackRect.height * (max - min)));
-            }
-
-            @Override
-            public void mousePressed(MouseEvent e) {
-                update(e);
-            }
-
-            // 拖动时重绘，避免滑块重叠绘制！
-            @Override
-            public void mouseDragged(MouseEvent e) {
-                update(e);
-            }
-        };
     }
 }

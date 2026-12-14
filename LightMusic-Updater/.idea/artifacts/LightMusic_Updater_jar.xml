@@ -1,8 +1,9 @@
 <component name="ArtifactManager">
-  <artifact type="jar" name="LightMusic-Updater:jar">
-    <output-path>$PROJECT_DIR$/out/artifacts/LightMusic_Updater_jar</output-path>
-    <root id="archive" name="LightMusic-Updater.jar">
-      <element id="module-output" name="LightMusic-Updater" />
+  <artifact type="plain" name="LightMusic-Updater: Maven">
+    <output-path>$PROJECT_DIR$/out/artifacts/LightMusic-Updater</output-path>
+    <root id="root">
+      <element id="file-copy" path="$PROJECT_DIR$/target/LightMusic-Updater-1.0-SNAPSHOT.jar" />
+
     </root>
   </artifact>
 </component>

@@ -61,7 +61,7 @@ public class MeNewRadioReq {
             radioInfo.setDj(dj);
             radioInfo.setCoverImgThumbUrl(coverImgThumbUrl);
             radioInfo.setDescription(description);
-            SdkTasks.loadImage(() -> {
+            SdkTasks.loadImage(radioInfo, () -> {
                 BufferedImage coverImgThumb = SdkUtil.extractCover(coverImgThumbUrl);
                 radioInfo.setCoverImgThumb(coverImgThumb);
             });
@@ -99,7 +99,7 @@ public class MeNewRadioReq {
                     radioInfo.setName(radioName);
                     radioInfo.setDj(dj);
                     radioInfo.setCoverImgThumbUrl(coverImgThumbUrl);
-                    SdkTasks.loadImage(() -> {
+                    SdkTasks.loadImage(radioInfo, () -> {
                         BufferedImage coverImgThumb = SdkUtil.extractCover(coverImgThumbUrl);
                         radioInfo.setCoverImgThumb(coverImgThumb);
                     });

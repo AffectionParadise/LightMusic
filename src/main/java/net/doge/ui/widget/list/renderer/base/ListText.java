@@ -15,7 +15,10 @@ import java.util.Map;
 public final class ListText {
     private Font primary;
     private FontRenderContext lastContext;
-    private final Map<String, TextLayout> cache = MapUtil.lruCache(512);
+    // 不在每次绘制时拼接文本与字体属性，Font 也保留变换及字形属性。
+    private record Key(int width, Font font, String text) {}
+
+    private final Map<Key, TextLayout> cache = MapUtil.lruCache(768);
 
     // 按可见像素截断，保留完整的 Unicode 字符，不解析 HTML 特殊字符
     TextLayout fit(Graphics2D g, String text, Font font, int width) {
@@ -27,10 +30,18 @@ public final class ListText {
             primary = Fonts.NORMAL;
             cache.clear();
         }
-        String key = width + "/" + font.getName() + "/" + font.getStyle() + "/" + font.getSize2D() + "/" + text;
+        Key key = new Key(width, font, text);
         TextLayout line = cache.get(key);
         if (line != null) return line;
         text = text.replace('\n', ' ').replace('\r', ' ').replace('\t', ' ');
+        // 单一字体且能完整显示时不创建 TextMeasurer 及字符属性区间。
+        if (font.canDisplayUpTo(text) < 0) {
+            line = new TextLayout(text, font, context);
+            if (line.getAdvance() <= width) {
+                cache.put(key, line);
+                return line;
+            }
+        }
         AttributedString value = SwingText.attributed(text, font);
         TextMeasurer tm = new TextMeasurer(value.getIterator(), context);
         int end = tm.getLineBreakIndex(0, width);

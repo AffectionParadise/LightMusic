@@ -40,7 +40,7 @@ public final class PlaybackController {
     public Command ended(PlayMode mode, int index, int count) {
         if (mode == PlayMode.DISABLED) return Command.STOP;
         if (mode == PlayMode.SINGLE) return Command.REPLAY;
-        return queue.next(mode, index, count, true) < 0 ? Command.UNLOAD : Command.NEXT;
+        return mode.canAdvance(index, count) ? Command.NEXT : Command.UNLOAD;
     }
 
     // 无缝播放可能复用同一个原生会话，每首歌仍需独立的回调身份。
@@ -67,9 +67,14 @@ public final class PlaybackController {
             return current == this && clock == actual;
         }
 
+        // 已接收播放命令不等于已准备好，预滚和实际缓冲都结束才可移除加载提示。
+        public boolean ready() {
+            return clock.isPrepared() && !clock.isNetworkLoading();
+        }
+
         public State state() {
             if (!clock.isPlayRequested()) return State.PAUSED;
-            if (clock.isNetworkLoading()) return State.LOADING;
+            if (!ready()) return State.LOADING;
             return clock.isPlaying() ? State.PLAYING : State.STARTING;
         }
 

@@ -8,6 +8,7 @@ import net.doge.platform.Format;
 import net.doge.playback.AudioQuality;
 import net.doge.ui.UIPreProcessor;
 import net.doge.ui.download.DownloadColumnLayout;
+import net.doge.ui.theme.ThemeManager;
 
 import java.awt.*;
 import java.awt.image.BufferedImage;
@@ -25,16 +26,54 @@ public final class TrackBadgesChecks {
         for (boolean light : new boolean[]{false, true}) checkPalette(track, light);
         checkFormats(track);
         checkWidths(track);
+        track.setSource(NetResourceSource.NC);
+        track.setQualityType(AudioQuality.HR);
+        for (double dpi : new double[]{1, 1.25, 1.5, 1.75, 2}) checkDevicePixels(track, dpi);
+    }
+
+    // 歌曲行与下载行均应使用目标尺寸的矢量原图，避免分数缩放导致描边变糊。
+    private static void checkDevicePixels(NetMusicInfo track, double dpi) {
+        var canvas = new BufferedImage(scale(240), scale(180), BufferedImage.TYPE_INT_ARGB);
+        var g = canvas.createGraphics();
+        try {
+            g.translate(.32, .61);
+            g.scale(dpi, dpi);
+            g.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BILINEAR);
+            TrackBadges.paint(g, track, null, 3, scale(20), scale(98));
+            TrackBadges.paintDownload(g, track, "FLAC", 3, scale(60), scale(98));
+        } finally {
+            g.dispose();
+        }
+        int second = 3 + scale(20) + scale(5);
+        checkRaster(canvas, TrackBadges.source(track), 20, 3, scale(20), dpi);
+        checkRaster(canvas, TrackBadges.quality(track), 30, second, scale(20), dpi);
+        checkRaster(canvas, TrackBadges.format("flac"), 44, second, scale(60), dpi);
+    }
+
+    // 在像素网格上逐点核对图标透明度。
+    private static void checkRaster(BufferedImage canvas, String key, int width, int x, int center, double dpi) {
+        String variant = TrackBadges.variant(key, ThemeManager.colors().light);
+        var raw = LMIconManager.raster(variant, (int) Math.round(scale(width) * dpi));
+        int left = (int) Math.round(.32 + x * dpi);
+        int top = (int) Math.round(.61 + (center - scale(20) / 2) * dpi);
+        for (int row = 0; row < raw.getHeight(); row++)
+            for (int col = 0; col < raw.getWidth(); col++)
+                if (raw.getRGB(col, row) >>> 24 != canvas.getRGB(left + col, top + row) >>> 24)
+                    throw new AssertionError(key + " resampled at " + dpi + " (" + col + ", " + row + ")");
     }
 
     private static void checkPalette(NetMusicInfo track, boolean light) {
-        Set<Integer> stripes = new HashSet<>(), colors = new HashSet<>();
+        Set<Integer> backgrounds = new HashSet<>(), colors = new HashSet<>();
         for (int i = 0; i <= NetResourceSource.ALL; i++) {
             track.setSource(i);
             NetMusicInfo row = i == NetResourceSource.ALL ? null : track;
             BufferedImage image = LMIconManager.getImage(TrackBadges.variant(TrackBadges.source(row), light));
             require(image.getHeight() == scale(20) && image.getWidth() == image.getHeight(), "source size");
-            require(stripes.add(image.getRGB(image.getWidth() / 2, image.getHeight() * 11 / 12)), "stripe " + i);
+            int middle = image.getWidth() / 2;
+            int background = image.getRGB(0, middle);
+            require(backgrounds.add(background), "source color " + i);
+            require(background == image.getRGB(middle, image.getHeight() - 2)
+                    && (background >>> 24) == 255 && (image.getRGB(0, 0) >>> 24) < 128, "rounded color fill " + i);
             require(!TrackBadges.description(row).isEmpty(), "accessible source");
         }
         require(TrackBadges.source(track) == null && TrackBadges.quality(null) == null, "aggregate or local");

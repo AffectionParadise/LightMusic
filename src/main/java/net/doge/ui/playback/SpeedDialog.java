@@ -47,7 +47,7 @@ public final class SpeedDialog extends AbstractShadowDialog<MainFrame> {
     private final CustomLabel valueLabel = new CustomLabel();
     private final CustomLabel modeLabel = new CustomLabel();
     private final CustomLabel pitchLabel = new CustomLabel();
-    private final DialogButton reset = new DialogButton(I18n.getText("action.reset"), null);
+    private final DialogButton reset = new DialogButton(I18n.getText("action.reset"), null).role(DialogButton.Role.LIGHT);
     private final CustomButton closeButton = new CustomButton();
     private final SpeedButton slower = new SpeedButton(null, true);
     private final SpeedButton faster = new SpeedButton(null, true);
@@ -148,6 +148,7 @@ public final class SpeedDialog extends AbstractShadowDialog<MainFrame> {
         slider.setMinimum(PlaybackSpeed.MIN);
         slider.setMaximum(PlaybackSpeed.MAX);
         slider.setMinorTickSpacing(PlaybackSpeed.STEP);
+        slider.setNeutral(PlaybackSpeed.NORMAL);
         slider.setSnapToTicks(true);
         slider.setFocusable(true);
         slider.setPreferredSize(new HDDimension(218, 52));
@@ -162,8 +163,8 @@ public final class SpeedDialog extends AbstractShadowDialog<MainFrame> {
         slider.setPaintLabels(true);
         slider.addChangeListener(e -> {
             updateSelection();
-            // 拖动时只预览倍率，松开后再跳播一次以应用速度
-            if (!slider.getValueIsAdjusting()) applySpeed(PlaybackSpeed.toMultiplier(slider.getValue()));
+            // 合并连续预听请求，松手时立即应用最终速度。
+            slider.preview(95, () -> applySpeed(PlaybackSpeed.toMultiplier(slider.getValue())));
         });
 
         slower.setToolTipText(I18n.getText("player.speed.decrease"));

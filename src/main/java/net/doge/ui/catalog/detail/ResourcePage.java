@@ -3,7 +3,11 @@ package net.doge.ui.catalog.detail;
 import net.doge.app.GlobalExecutors;
 import net.doge.catalog.model.ArtworkQueue;
 import net.doge.catalog.model.ArtworkUpdates;
+import net.doge.catalog.model.ArtistCredits;
+import net.doge.catalog.model.NetAlbumInfo;
 import net.doge.catalog.model.NetArtistInfo;
+import net.doge.catalog.model.NetPlaylistInfo;
+import net.doge.catalog.model.NetRadioInfo;
 import net.doge.catalog.model.NetUserInfo;
 import net.doge.catalog.model.base.NetResource;
 import net.doge.i18n.I18n;
@@ -34,7 +38,7 @@ import java.awt.event.HierarchyEvent;
 import java.awt.event.KeyEvent;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
-import java.awt.geom.Rectangle2D;
+import net.doge.infra.image.ScaleUtil;
 import java.awt.image.BufferedImage;
 import java.util.concurrent.Future;
 import java.util.concurrent.atomic.AtomicLong;
@@ -172,6 +176,11 @@ public final class ResourcePage extends CustomPanel implements ThemeAware {
 
     public void activate() {
         if (browser != null) browser.activate();
+    }
+
+    // 已有详情时复用它的历史栈，返回时保留分类、筛选和选区。
+    public void openChild(NetResource item) {
+        if (browser != null) browser.deeper(item);
     }
 
     public boolean isOpen() {
@@ -337,7 +346,7 @@ public final class ResourcePage extends CustomPanel implements ThemeAware {
         descriptionExpanded = !descriptionExpanded;
         if (descriptionExpanded && reveal.getProgress() == 0) refreshText();
         else updateMoreButton();
-        if (ThemeManager.reduceMotion || CustomList.isReduceMotion()) reveal.jumpTo(descriptionExpanded);
+        if (CustomList.skipAnimations()) reveal.jumpTo(descriptionExpanded);
         else reveal.transitionTo(descriptionExpanded);
     }
 
@@ -362,13 +371,15 @@ public final class ResourcePage extends CustomPanel implements ThemeAware {
     private void refreshText() {
         ResourceDetails data = details;
         type.setLocalizedText(() -> I18n.getText(data.type));
-        BufferedImage badge = TrackBadges.sourceImage(data.resource, ThemeManager.target().light);
-        source.setIcon(badge == null ? null : new ImageIcon(badge));
+        ThemeIcon badge = TrackBadges.sourceIcon(data.resource, ThemeManager.target().light);
+        source.setIcon(badge);
         source.setVisible(badge != null);
         source.setToolTipText(data.source());
         source.getAccessibleContext().setAccessibleName(data.source());
-        creator.setCursor(Cursor.getPredefinedCursor(data.resource instanceof net.doge.catalog.model.NetAlbumInfo
-                || data.resource instanceof net.doge.catalog.model.NetPlaylistInfo ? Cursor.HAND_CURSOR : Cursor.DEFAULT_CURSOR));
+        boolean clickable = data.resource instanceof NetAlbumInfo
+                || data.resource instanceof NetPlaylistInfo && ((NetPlaylistInfo) data.resource).hasCreatorId()
+                || data.resource instanceof NetRadioInfo && ArtistCredits.validId(((NetRadioInfo) data.resource).getDjId());
+        creator.setCursor(Cursor.getPredefinedCursor(clickable ? Cursor.HAND_CURSOR : Cursor.DEFAULT_CURSOR));
         boolean clipped = bind(title, data.name, 2, 4);
         clipped |= bind(creator, data.byline, 1, 3);
         stats.setVisible(!data.statistics.get().isEmpty());
@@ -496,7 +507,7 @@ public final class ResourcePage extends CustomPanel implements ThemeAware {
     void returnCover(CustomList<?> list) {
         NetResource item = resource();
         if (list == null || !isShowing() || item == null || getRootPane() == null
-                || ThemeManager.reduceMotion || CustomList.isReduceMotion()) return;
+                || CustomList.skipAnimations()) return;
         JLayeredPane layer = getRootPane().getLayeredPane();
         CoverMotion.cancel(layer);
         Rectangle area = coverFrame == null ? coverTarget() : new Rectangle(coverFrame);
@@ -524,7 +535,7 @@ public final class ResourcePage extends CustomPanel implements ThemeAware {
 
     // 布局完成后再读取终点，非卡片入口从摘要下方轻移进入。
     public void animateCover(Rectangle origin) {
-        if (ThemeManager.reduceMotion || CustomList.isReduceMotion()) return;
+        if (CustomList.skipAnimations()) return;
         if (getRootPane() != null) CoverMotion.cancel(getRootPane().getLayeredPane());
         coverStart = origin;
         coverStarted = System.nanoTime();
@@ -543,7 +554,7 @@ public final class ResourcePage extends CustomPanel implements ThemeAware {
         } else coverStart = SwingUtilities.convertRectangle(getRootPane(), coverStart, this);
         coverStarted = System.nanoTime();
         coverFrame = coverStart;
-        repaint(target.union(coverFrame));
+        CoverMotion.repaintPath(this, target, coverFrame);
         return true;
     }
 
@@ -558,7 +569,7 @@ public final class ResourcePage extends CustomPanel implements ThemeAware {
             if (!beginCover() && System.nanoTime() - coverStarted > 500_000_000L) stopCover();
             return;
         }
-        if (!cover.isShowing() || ThemeManager.reduceMotion || CustomList.isReduceMotion()) {
+        if (!cover.isShowing() || CustomList.skipAnimations()) {
             stopCover();
             return;
         }
@@ -574,14 +585,14 @@ public final class ResourcePage extends CustomPanel implements ThemeAware {
                 to.y + (int) Math.round((coverStart.y - to.y) * left),
                 to.width + (int) Math.round((coverStart.width - to.width) * left),
                 to.height + (int) Math.round((coverStart.height - to.height) * left));
-        repaint(coverFrame.union(before));
+        CoverMotion.repaintPath(this, before, coverFrame);
     }
 
     // 导航、隐藏或滚出视口时立即交还给正常布局绘制。
     private void stopCover() {
         if (!coverTimer.isRunning()) return;
         coverTimer.stop();
-        if (coverFrame != null) repaint(coverFrame);
+        if (coverFrame != null) CoverMotion.repaintPath(this, coverFrame, coverTarget());
         coverStart = coverFrame = null;
         cover.repaint();
     }
@@ -597,6 +608,7 @@ public final class ResourcePage extends CustomPanel implements ThemeAware {
         if (coverFrame == null || cover.getWidth() <= 0 || cover.getHeight() <= 0) return;
         Graphics2D g = (Graphics2D) graphics.create();
         try {
+            g.clip(coverFrame);
             g.translate(coverFrame.x, coverFrame.y);
             g.scale(coverFrame.width / (double) cover.getWidth(), coverFrame.height / (double) cover.getHeight());
             cover.paintArtwork(g);
@@ -607,6 +619,7 @@ public final class ResourcePage extends CustomPanel implements ThemeAware {
 
     private final class Artwork extends CustomPanel {
         private BufferedImage image;
+        private final DetailArtwork artwork = new DetailArtwork();
         private boolean round;
         private ThemeIcon placeholder;
         private Runnable open;
@@ -624,6 +637,7 @@ public final class ResourcePage extends CustomPanel implements ThemeAware {
         }
 
         void setImage(BufferedImage image, boolean round) {
+            if (this.image != image) artwork.clear();
             this.image = image;
             this.round = round;
             repaint();
@@ -644,10 +658,8 @@ public final class ResourcePage extends CustomPanel implements ThemeAware {
                 g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
                 if (image == null) g.setColor(ThemeManager.colors().hover);
                 else {
-                    double k = Math.max(w / (double) image.getWidth(), h / (double) image.getHeight());
-                    double iw = image.getWidth() * k, ih = image.getHeight() * k;
-                    g.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BICUBIC);
-                    g.setPaint(new TexturePaint(image, new Rectangle2D.Double(x + (w - iw) / 2, y + (h - ih) / 2, iw, ih)));
+                    artwork.fill(g, image, x, y, w, h, arc, ScaleUtil.deviceScale(this));
+                    return;
                 }
                 g.fillRoundRect(x, y, w, h, arc, arc);
                 if (image == null && placeholder != null)

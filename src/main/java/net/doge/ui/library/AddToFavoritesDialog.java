@@ -81,7 +81,7 @@ public class AddToFavoritesDialog extends AbstractTitledDialog<MainFrame> {
         newButton = new DialogButton(I18n.getText("action.new"), textColor);
         allSelectButton = new DialogButton(I18n.getText("action.all"), textColor);
         nonSelectButton = new DialogButton(I18n.getText("action.invert"), textColor);
-        addButton = new DialogButton(I18n.getText("action.add"), textColor);
+        addButton = new DialogButton(I18n.getText("action.add"), textColor).role(DialogButton.Role.PRIMARY);
     }
 
     public void showDialog() {

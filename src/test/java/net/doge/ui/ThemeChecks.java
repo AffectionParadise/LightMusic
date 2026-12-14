@@ -37,7 +37,8 @@ public final class ThemeChecks {
                 classpath.add(Paths.get(entry).toAbsolutePath().normalize().toString());
             Path work = Files.createTempDirectory("lightmusic-theme-checks");
             String command = Paths.get(System.getProperty("java.home"), "bin", "java").toString();
-            Process child = new ProcessBuilder(command, "-Djava.io.tmpdir=" + work, "-Dfile.encoding=UTF-8", "-cp", classpath.toString(),
+            Process child = new ProcessBuilder(command, "--enable-native-access=ALL-UNNAMED", "-Duser.home=" + work,
+                    "-Djava.io.tmpdir=" + work, "-Dfile.encoding=UTF-8", "-cp", classpath.toString(),
                     ThemeChecks.class.getName(), "isolated").directory(work.toFile()).inheritIO().start();
             require(child.waitFor() == 0, "theme checks failed");
             return;

@@ -1,12 +1,12 @@
 package net.doge.ui.widget.popup;
 
+import net.doge.infra.image.DeviceLayer;
 import net.doge.infra.image.GraphicsUtil;
 import net.doge.infra.image.ScaleUtil;
 import net.doge.ui.theme.ThemeManager;
 
 import javax.swing.*;
 import java.awt.*;
-import java.awt.image.BufferedImage;
 import java.util.function.Consumer;
 
 // 弹层和选项共用按需运行的时钟，反向播放时从当前位移和透明度继续。
@@ -18,7 +18,7 @@ public final class PopupMotion {
     private float progress, from, shift, initialShift;
     private boolean opening, moving;
     private Rectangle current, start, target;
-    private BufferedImage layer;
+    private DeviceLayer layer;
 
     public PopupMotion(Runnable repaint, Consumer<Boolean> finished) {
         this.repaint = repaint;
@@ -84,20 +84,14 @@ public final class PopupMotion {
             return;
         }
         if (progress <= 0 || w <= 0 || h <= 0) return;
-        if (layer == null || layer.getWidth() != w || layer.getHeight() != h)
-            layer = new BufferedImage(w, h, BufferedImage.TYPE_INT_ARGB_PRE);
-        Graphics2D g = layer.createGraphics();
-        try {
-            g.setComposite(AlphaComposite.Clear);
-            g.fillRect(0, 0, w, h);
-            GraphicsUtil.prepareTextLayer(g);
-            paint.accept(GraphicsUtil.srcOver(g));
-        } finally {
-            g.dispose();
-        }
+        if (layer == null) layer = new DeviceLayer();
+        layer.render((Graphics2D) graphics, w, h, paint::accept);
         Graphics2D canvas = GraphicsUtil.srcOver(graphics.create(), progress);
-        canvas.drawImage(layer, dx * offset(), dy * offset(), null);
-        canvas.dispose();
+        try {
+            layer.draw(canvas, dx * offset(), dy * offset());
+        } finally {
+            canvas.dispose();
+        }
     }
 
     private static int interpolate(int a, int b, float t) {

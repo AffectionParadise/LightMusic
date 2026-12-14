@@ -24,7 +24,7 @@ public abstract class CoverListCellRenderer extends ListCellView {
     }
 
     public static final class Card {
-        final BufferedImage image;
+        final BufferedImage thumb, original;
         final String placeholder, title, plays;
         private final String[] fields;
         String titleIcon;
@@ -34,20 +34,42 @@ public abstract class CoverListCellRenderer extends ListCellView {
         }
 
         public Card(BufferedImage image, String placeholder, String title, Long playCount, String... fields) {
-            this.image = image;
+            this(image, null, placeholder, title, playCount, fields);
+        }
+
+        // 同时提供原图和缩略图的资源在绘制阶段决定采样来源。
+        public static Card withArtwork(BufferedImage thumb, BufferedImage original, String placeholder, String title, String... fields) {
+            return new Card(thumb, original, placeholder, title, null, fields);
+        }
+
+        public static Card withArtwork(BufferedImage thumb, BufferedImage original, String placeholder, String title, Long playCount, String... fields) {
+            return new Card(thumb, original, placeholder, title, playCount, fields);
+        }
+
+        private Card(BufferedImage thumb, BufferedImage original, String placeholder, String title, Long playCount, String... fields) {
+            this.thumb = thumb;
+            this.original = original;
             this.placeholder = placeholder;
             this.title = title;
             this.plays = playCount == null ? "" : CatalogText.number(playCount);
             this.fields = fields;
         }
 
-        // 按实际字宽逐项装入当前行，跳过缺失字段，超长单项交由文本渲染器截断。
+        // 推荐和收藏会复用其他渲染器的卡片，因此在最终绘制时按物理像素挑选封面。
+        BufferedImage bestArtwork(int pixels) {
+            if (thumb == null) return original;
+            int size = Math.min(thumb.getWidth(), thumb.getHeight());
+            if (size >= pixels || original == null) return thumb;
+            return Math.min(original.getWidth(), original.getHeight()) > size ? original : thumb;
+        }
+
         // 可选标识跟随标题，保留统计字段的完整行宽。
         public Card withTitleIcon(String key) {
             titleIcon = key;
             return this;
         }
 
+        // 按实际字宽逐项装入当前行，跳过缺失字段，超长单项交由文本渲染器截断。
         String[] rows(FontMetrics metrics, int width, int limit) {
             String[] rows = new String[limit];
             String separator = "  ·  ";
@@ -72,14 +94,6 @@ public abstract class CoverListCellRenderer extends ListCellView {
     }
 
     protected abstract Card describe(Object value);
-
-    // 部分音源只提供很小的缩略图，原图就绪后优先采用足够清晰的版本。
-    protected BufferedImage bestArtwork(BufferedImage thumb, BufferedImage original) {
-        if (thumb == null) return original;
-        int size = Math.min(thumb.getWidth(), thumb.getHeight());
-        if (size >= scale(184) || original == null) return thumb;
-        return Math.min(original.getWidth(), original.getHeight()) > size ? original : thumb;
-    }
 
     @Override
     public ListLayoutMetrics metrics(CustomList<?> list) {
@@ -129,16 +143,18 @@ public abstract class CoverListCellRenderer extends ListCellView {
 
     @Override
     protected void paintContent(Graphics2D g) {
+        ListLayoutMetrics type = metrics(owner);
+        Rectangle art = artBounds(getWidth(), type);
+        int artworkPixels = (int) Math.ceil(Math.min(art.width, art.height) * Math.max(1, g.getTransform().getScaleX()));
         Card data = describe(item);
         if (data == null) return;
-        if (data.image == null) ArtworkQueue.prioritize(item);
-        ListLayoutMetrics type = metrics(owner);
+        BufferedImage image = data.bestArtwork(artworkPixels);
+        if (image == null) ArtworkQueue.prioritize(item);
         boolean horizontal = type == ListLayoutMetrics.RANK || type == ListLayoutMetrics.SHEET;
         boolean round = item instanceof NetArtistInfo || item instanceof NetUserInfo;
-        Rectangle art = artBounds(getWidth(), type);
         boolean moving = CoverMotion.hidden(owner, item);
         if (!moving)
-            artwork(g, art, data.image, data.placeholder, round, CustomList.isReduceMotion() ? 1 : 1 + .035f * hover);
+            artwork(g, art, image, data.placeholder, round, CustomList.skipAnimations() ? 1 : 1 + .035f * hover);
         // 遮罩覆盖整个可见封面，圆形头像与圆角封面使用各自的轮廓。
         if (!moving && hover > 0 && (owner.supports(ListAction.PLAY) || owner.supports(ListAction.FAVORITE))) {
             int arc = round ? art.width : Math.min(scale(20), art.height / 3);

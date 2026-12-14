@@ -78,7 +78,7 @@ public class KwHighQualityPlaylistReq {
                 playlistInfo.setCoverImgThumbUrl(coverImgThumbUrl);
                 playlistInfo.setPlayCount(playCount);
                 playlistInfo.setTrackCount(trackCount);
-                SdkTasks.loadImage(() -> {
+                SdkTasks.loadImage(playlistInfo, () -> {
                     BufferedImage coverImgThumb = SdkUtil.extractCover(coverImgThumbUrl);
                     playlistInfo.setCoverImgThumb(coverImgThumb);
                 });
@@ -126,7 +126,7 @@ public class KwHighQualityPlaylistReq {
                 playlistInfo.setCoverImgThumbUrl(coverImgThumbUrl);
                 playlistInfo.setPlayCount(playCount);
                 playlistInfo.setTrackCount(trackCount);
-                SdkTasks.loadImage(() -> {
+                SdkTasks.loadImage(playlistInfo, () -> {
                     BufferedImage coverImgThumb = SdkUtil.extractCover(coverImgThumbUrl);
                     playlistInfo.setCoverImgThumb(coverImgThumb);
                 });
@@ -175,7 +175,7 @@ public class KwHighQualityPlaylistReq {
                                 playlistInfo.setId(playlistId);
                                 playlistInfo.setName(playlistName);
                                 playlistInfo.setCoverImgThumbUrl(coverImgThumbUrl);
-                                SdkTasks.loadImage(() -> {
+                                SdkTasks.loadImage(playlistInfo, () -> {
                                     BufferedImage coverImgThumb = SdkUtil.extractCover(coverImgThumbUrl);
                                     playlistInfo.setCoverImgThumb(coverImgThumb);
                                 });
@@ -219,7 +219,7 @@ public class KwHighQualityPlaylistReq {
                         playlistInfo.setCoverImgThumbUrl(coverImgThumbUrl);
                         playlistInfo.setPlayCount(playCount);
                         playlistInfo.setTrackCount(trackCount);
-                        SdkTasks.loadImage(() -> {
+                        SdkTasks.loadImage(playlistInfo, () -> {
                             BufferedImage coverImgThumb = SdkUtil.extractCover(coverImgThumbUrl);
                             playlistInfo.setCoverImgThumb(coverImgThumb);
                         });

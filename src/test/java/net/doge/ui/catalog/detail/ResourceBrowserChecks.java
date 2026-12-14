@@ -56,12 +56,36 @@ public final class ResourceBrowserChecks {
         }
     }
 
+    // 验证临时详情不新增中间标签，返回和主动切换主导航都还原原组件。
+    private static void directReturn() {
+        JTabbedPane tabs = new JTabbedPane();
+        DefaultListModel<NetMusicInfo> source = new DefaultListModel<>();
+        source.addElement(new NetMusicInfo());
+        source.addElement(new NetMusicInfo());
+        CustomList<NetMusicInfo> songs = new CustomList<>(source);
+        CustomScrollPane owner = new CustomScrollPane(songs);
+        tabs.addTab("Search", owner);
+        tabs.addTab("Other", new JPanel());
+        DirectResourceView detail = new DirectResourceView();
+        for (int destination = 0; destination <= 1; destination++) {
+            songs.setSelectedIndex(1);
+            detail.attach(tabs, songs, owner);
+            check(tabs.getSelectedComponent() == detail && tabs.getTabCount() == 2, "direct detail");
+            songs.setModel(new DefaultListModel<>());
+            tabs.setSelectedIndex(destination);
+            detail.detach(tabs, songs, owner);
+            check(tabs.getSelectedIndex() == destination && tabs.getComponentAt(0) == owner, "return tab");
+            check(songs.getModel() == source && songs.getSelectedIndex() == 1, "return selection");
+        }
+    }
+
     public static void main(String[] args) throws Exception {
         trackCollection();
         UIPreProcessor.process();
         ResourceBrowserChecks test = new ResourceBrowserChecks();
         try {
             test.descriptionTransition();
+            SwingUtilities.invokeAndWait(ResourceBrowserChecks::directReturn);
             SwingUtilities.invokeAndWait(ResourceBrowserChecks::toolbar);
             SwingUtilities.invokeAndWait(ResourceBrowserChecks::coverReturn);
             SwingUtilities.invokeAndWait(test::start);
@@ -200,7 +224,7 @@ public final class ResourceBrowserChecks {
         JPanel host = new JPanel(new java.awt.BorderLayout());
         host.add(bar, java.awt.BorderLayout.NORTH);
         bar.tabs.setVisible(false);
-        bar.showActions(true, true);
+        bar.showActions(true);
         bar.update("detail.page", 50);
         for (int width : new int[]{900, 300, 420, 960}) {
             host.setSize(width, 230);
@@ -228,14 +252,14 @@ public final class ResourceBrowserChecks {
         for (ResourceHistory.Section section : ResourceHistory.Section.values())
             bar.tabs.add(NavigationButton.create(section.title, section.icon, true));
         bar.tabs.setVisible(true);
-        bar.showActions(true, false);
+        bar.showActions(true);
         for (int width : new int[]{1800, 1130, 850, 730, 596, 420, 310, 1800}) {
             host.setSize(width, 460);
             host.doLayout();
             bar.doLayout();
             bar.tabs.doLayout();
             pagination.doLayout();
-            check(!bar.search.isVisible(), "search must be collapsed");
+            check(bar.search.isVisible() && bar.search.getX() + bar.search.getWidth() == width, "right-aligned search");
             for (Component a : bar.getComponents()) {
                 if (!a.isVisible()) continue;
                 check(bar.contains(a.getX(), a.getY()) && a.getX() + a.getWidth() <= bar.getWidth()
@@ -247,6 +271,8 @@ public final class ResourceBrowserChecks {
             if (width == 1800) check(play.getY() < bar.tabs.getHeight() && pagination.getY() < bar.tabs.getHeight(),
                     "wide layout must share one row");
         }
+        bar.showActions(false);
+        check(!bar.search.isVisible(), "non-song section");
         bar.release();
         check(pagination.getLayout() == previous && pagination.getParent() == null, "restore page controls");
         bar.update("detail.filtered", 0);

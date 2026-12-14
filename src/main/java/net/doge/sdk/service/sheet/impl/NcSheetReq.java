@@ -75,7 +75,7 @@ public class NcSheetReq {
                 sheetInfo.setPageSize(pageSize);
                 sheetInfo.setBpm(bpm);
 
-                SdkTasks.loadImage(() -> {
+                SdkTasks.loadImage(sheetInfo, () -> {
                     BufferedImage coverImg = SdkUtil.extractCover(coverImgUrl);
                     sheetInfo.setCoverImg(coverImg);
                 });

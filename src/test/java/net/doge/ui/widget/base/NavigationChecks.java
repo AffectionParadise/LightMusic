@@ -4,6 +4,8 @@ import net.doge.ui.UIPreProcessor;
 import net.doge.ui.theme.ThemeManager;
 import net.doge.ui.widget.button.NavigationButton;
 import net.doge.ui.widget.panel.SegmentedControl;
+import net.doge.ui.widget.tabbedpane.CustomTabbedPane;
+import net.doge.ui.widget.tabbedpane.ui.CustomTabbedPaneUI;
 import net.doge.ui.widget.toolbar.WrappingToolBar;
 
 import javax.swing.*;
@@ -19,6 +21,8 @@ public final class NavigationChecks {
         UIPreProcessor.process();
         SwingUtilities.invokeAndWait(() -> {
             checkUnderline();
+            checkSidebar();
+            checkSidebarTabs();
             checkPages();
             checkSegments();
         });
@@ -28,17 +32,66 @@ public final class NavigationChecks {
     private static void checkUnderline() {
         Rectangle first = new Rectangle(10, 24, 60, 2);
         Rectangle last = new Rectangle(150, 24, 80, 2);
-        Rectangle middle = SlidingUnderline.frame(first, last, .5f);
+        Rectangle middle = SlidingSelection.underline(first, last, .5f);
         require(middle.equals(new Rectangle(80, 24, 70, 2)), "horizontal midpoint");
-        require(SlidingUnderline.frame(middle, first, 0).equals(middle), "reverse continuity");
+        require(SlidingSelection.underline(middle, first, 0).equals(middle), "reverse continuity");
         last.y = 96;
         for (int i = 0; i <= 100; i++) {
-            Rectangle frame = SlidingUnderline.frame(first, last, i / 100f);
+            Rectangle frame = SlidingSelection.underline(first, last, i / 100f);
             require(frame.y == first.y || frame.y == last.y, "wrong row");
             require(frame.width >= 0 && frame.width <= (i < 50 ? first.width : last.width), "width");
         }
-        require(SlidingUnderline.frame(first, last, .5f).width == 0, "row change");
-        require(SlidingUnderline.frame(first, last, 1).equals(last), "destination");
+        require(SlidingSelection.underline(first, last, .5f).width == 0, "row change");
+        require(SlidingSelection.underline(first, last, 1).equals(last), "destination");
+    }
+
+    // 跨组移动时保持完整的背景，快速反向切换要从屏幕上的当前位置继续。
+    private static void checkSidebar() {
+        Rectangle first = new Rectangle(6, 8, 160, 36);
+        Rectangle last = new Rectangle(8, 272, 164, 40);
+        Rectangle middle = SlidingSelection.slide(first, last, .5f);
+        require(middle.equals(new Rectangle(7, 140, 162, 38)), "sidebar midpoint");
+        require(SlidingSelection.slide(middle, first, 0).equals(middle), "sidebar reversal");
+        require(SlidingSelection.slide(middle, first, 1).equals(first), "sidebar destination");
+    }
+
+    // 使用真实标签布局，确保选中项的背景跟随目标，文字不会额外横跳。
+    private static void checkSidebarTabs() {
+        CustomTabbedPane pane = new CustomTabbedPane(JTabbedPane.LEFT);
+        pane.setUI(new CustomTabbedPaneUI());
+        for (int i = 0; i < 3; i++) {
+            pane.addTab("", new JPanel());
+            NavigationButton button = new NavigationButton("Tab " + i, null, false);
+            button.setPreferredSize(new Dimension(scale(104), scale(40)));
+            button.setBackground(Color.RED);
+            pane.setTabComponentAt(i, button);
+        }
+        pane.setSize(scale(320), scale(240));
+        boolean reduced = ThemeManager.reduceMotion;
+        ThemeManager.reduceMotion = true;
+        pane.addNotify();
+        try {
+            for (int selected : new int[]{0, 2, 1}) {
+                pane.setSelectedIndex(selected);
+                pane.validate();
+                BufferedImage image = new BufferedImage(pane.getWidth(), pane.getHeight(), BufferedImage.TYPE_INT_ARGB);
+                Graphics2D g = image.createGraphics();
+                try {
+                    pane.paint(g);
+                } finally {
+                    g.dispose();
+                }
+                for (int i = 0; i < pane.getTabCount(); i++) {
+                    Component header = pane.getTabComponentAt(i);
+                    require(header.getX() == pane.getTabComponentAt(0).getX(), "sidebar label shifted");
+                    Point p = SwingUtilities.convertPoint(header, header.getWidth() - scale(8), header.getHeight() / 2, pane);
+                    require((image.getRGB(p.x, p.y) == Color.RED.getRGB()) == (selected == i), "sidebar selection");
+                }
+            }
+        } finally {
+            pane.removeNotify();
+            ThemeManager.reduceMotion = reduced;
+        }
     }
 
     // 通过真实按钮模型与 CardLayout 验证每次点击后只选中当前页。
@@ -93,6 +146,14 @@ public final class NavigationChecks {
 
     // 检查窄窗口中分段的宽高、禁用项跳过和刷新后的选中状态。
     private static void checkSegments() {
+        var output = new SegmentedControl("自动", "WASAPI 共享", "WASAPI 独占");
+        var size = output.getPreferredSize();
+        require(output.heightForWidth(size.width / 2) > size.height, "narrow output labels should wrap");
+        output.setSelectedIndex(2);
+        output.refreshOptions();
+        require(output.heightForWidth(size.width - scale(24)) == size.height, "exclusive label wrapped too early");
+        require(output.getPreferredSize().equals(size), "narrow layout changed preferred size");
+
         SegmentedControl tabs = new SegmentedControl("Get started", "Settings", "Audio effects");
         JPanel host = new JPanel(new BorderLayout());
         host.add(tabs, BorderLayout.NORTH);

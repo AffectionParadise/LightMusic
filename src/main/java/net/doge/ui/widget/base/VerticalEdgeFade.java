@@ -1,16 +1,16 @@
 package net.doge.ui.widget.base;
 
+import net.doge.infra.image.DeviceLayer;
 import net.doge.ui.theme.Colors;
 
 import java.awt.*;
-import java.awt.image.BufferedImage;
 import java.util.function.Consumer;
 
 /**
  * 对实际发生裁切的上下边缘进行透明度渐隐，只合成受影响的窄条。
  */
 public final class VerticalEdgeFade {
-    private BufferedImage strip;
+    private final DeviceLayer strip = new DeviceLayer();
 
     public void paint(Graphics graphics, int width, int height, int top, int bottom, Consumer<Graphics> painter) {
         int max = height / 2;
@@ -34,24 +34,24 @@ public final class VerticalEdgeFade {
     private void paintStrip(Graphics graphics, Rectangle clip, int width, int y, int height, boolean top,
                             Consumer<Graphics> painter) {
         if (height <= 0 || clip != null && !clip.intersects(0, y, width, height)) return;
-        if (strip == null || strip.getWidth() != width || strip.getHeight() < height)
-            strip = new BufferedImage(width, height, BufferedImage.TYPE_INT_ARGB);
-        Graphics2D canvas = strip.createGraphics();
-        canvas.setComposite(AlphaComposite.Clear);
-        canvas.fillRect(0, 0, width, height);
-        canvas.setComposite(AlphaComposite.SrcOver);
-        canvas.clipRect(0, 0, width, height);
-        Graphics view = canvas.create();
-        view.translate(0, -y);
-        view.setFont(graphics.getFont());
-        view.setColor(graphics.getColor());
-        painter.accept(view);
-        view.dispose();
-        canvas.setComposite(AlphaComposite.DstIn);
-        canvas.setPaint(new GradientPaint(0, 0, top ? Colors.TRANSPARENT : Colors.WHITE,
-                0, height, top ? Colors.WHITE : Colors.TRANSPARENT));
-        canvas.fillRect(0, 0, width, height);
-        canvas.dispose();
-        graphics.drawImage(strip, 0, y, width, y + height, 0, 0, width, height, null);
+        Graphics2D target = (Graphics2D) graphics.create(0, y, width, height);
+        try {
+            strip.render(target, width, height, canvas -> {
+                Graphics view = canvas.create();
+                try {
+                    view.translate(0, -y);
+                    painter.accept(view);
+                } finally {
+                    view.dispose();
+                }
+                canvas.setComposite(AlphaComposite.DstIn);
+                canvas.setPaint(new GradientPaint(0, 0, top ? Colors.TRANSPARENT : Colors.WHITE,
+                        0, height, top ? Colors.WHITE : Colors.TRANSPARENT));
+                canvas.fillRect(0, 0, width, height);
+            });
+            strip.draw(target, 0, 0);
+        } finally {
+            target.dispose();
+        }
     }
 }

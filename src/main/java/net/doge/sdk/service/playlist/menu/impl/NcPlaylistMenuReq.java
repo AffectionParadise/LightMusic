@@ -77,7 +77,7 @@ public class NcPlaylistMenuReq {
             playlistInfo.setCreator(creator);
             playlistInfo.setCreatorId(creatorId);
             playlistInfo.setCoverImgThumbUrl(coverImgThumbUrl);
-            SdkTasks.loadImage(() -> {
+            SdkTasks.loadImage(playlistInfo, () -> {
                 BufferedImage coverImgThumb = SdkUtil.extractCover(coverImgThumbUrl);
                 playlistInfo.setCoverImgThumb(coverImgThumb);
             });
@@ -127,7 +127,7 @@ public class NcPlaylistMenuReq {
 //                userInfo.setFollow(follow);
 //                userInfo.setFan(fan);
 //                userInfo.setPlaylistCount(playlistCount);
-            SdkTasks.loadImage(() -> {
+            SdkTasks.loadImage(userInfo, () -> {
                 BufferedImage avatarThumb = SdkUtil.extractCover(avatarThumbUrl);
                 userInfo.setAvatarThumb(avatarThumb);
             });

@@ -66,7 +66,7 @@ public class MeRadioMenuReq {
             ri.setName(radioName);
             ri.setPlayCount(playCount);
             ri.setCoverImgThumbUrl(coverImgThumbUrl);
-            SdkTasks.loadImage(() -> {
+            SdkTasks.loadImage(ri, () -> {
                 BufferedImage coverImgThumb = SdkUtil.extractCover(coverImgThumbUrl);
                 ri.setCoverImgThumb(coverImgThumb);
             });
@@ -109,7 +109,7 @@ public class MeRadioMenuReq {
             artistInfo.setName(artistName);
             artistInfo.setCoverImgThumbUrl(avatarThumbUrl);
 
-            SdkTasks.loadImage(() -> {
+            SdkTasks.loadImage(artistInfo, () -> {
                 BufferedImage avatarThumb = SdkUtil.extractCover(avatarThumbUrl);
                 artistInfo.setCoverImgThumb(avatarThumb);
             });

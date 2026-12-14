@@ -80,6 +80,11 @@ public class CustomList<E> extends JList<E> {
         return reduceMotion;
     }
 
+    // 列表偏好独立保存，界面总开关只在判断是否播放动画时覆盖它。
+    public static boolean skipAnimations() {
+        return reduceMotion || ThemeManager.reduceMotion;
+    }
+
     private void init() {
         UiAppearance.track(this);
         UiAppearance.applyListTheme(this, ThemeManager.target());
@@ -211,19 +216,29 @@ public class CustomList<E> extends JList<E> {
         refreshMetrics();
     }
 
+    public boolean isCompact() {
+        return compact;
+    }
+
     public void setCompact(boolean compact) {
+        if (this.compact == compact) return;
         this.compact = compact;
-        refreshMetrics();
+        refreshMetrics(true);
+        firePropertyChange("compact", !compact, compact);
     }
 
     // 缓存固定行高，避免 BasicListUI 为了测量遍历整个曲库
     public void refreshMetrics() {
+        refreshMetrics(false);
+    }
+
+    private void refreshMetrics(boolean densityChanged) {
         if (view == null) return;
         Insets insets = getInsets();
         int width = Math.max(1, getWidth() - insets.left - insets.right - gridGutter());
         Dimension cell = view.metrics(this).measure(width, compact);
         setFixedCellWidth(cell.width);
-        if (getFixedCellHeight() != cell.height) setFixedCellHeight(cell.height);
+        motion.resize(cell.height, densityChanged);
     }
 
     // 卡片高度随列宽变化。预留自动滚动条的宽度，避免它出现后内容刚好变矮又触发隐藏。

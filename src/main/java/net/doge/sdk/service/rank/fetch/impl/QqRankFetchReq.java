@@ -68,7 +68,7 @@ public class QqRankFetchReq {
                 rankInfo.setPlayCount(playCount);
                 rankInfo.setUpdateTime(updateTime);
                 rankInfo.setUpdateFre(updateFre);
-                SdkTasks.loadImage(() -> {
+                SdkTasks.loadImage(rankInfo, () -> {
                     BufferedImage coverImgThumb = SdkUtil.extractCover(coverImgUrl);
                     rankInfo.setCoverImgThumb(coverImgThumb);
                 });
@@ -114,7 +114,7 @@ public class QqRankFetchReq {
             rankInfo.setName(rankName);
             rankInfo.setCoverImgUrl(coverImgUrl);
             rankInfo.setPlayCount(playCount);
-            SdkTasks.loadImage(() -> {
+            SdkTasks.loadImage(rankInfo, () -> {
                 BufferedImage coverImgThumb = SdkUtil.extractCover(coverImgUrl);
                 rankInfo.setCoverImgThumb(coverImgThumb);
             });

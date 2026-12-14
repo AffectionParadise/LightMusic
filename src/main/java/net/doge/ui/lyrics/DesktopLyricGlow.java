@@ -19,9 +19,14 @@ final class DesktopLyricGlow {
 
     // 羽化蒙版随字号生成一次，光晕强度服从主题中光辉色的透明度。
     DesktopLyricGlow(int size, int height, Color active, Color light) {
+        this(size, height, active, light, true);
+    }
+
+    // 列表复用光晕时不叠加位图文字，保留原生矢量正文的清晰度。
+    DesktopLyricGlow(int size, int height, Color active, Color light, boolean includeCore) {
         this.height = height;
         halo = new Color(light.getRGB());
-        core = ColorContrast.luminance(active) < .18 ? ColorContrast.mix(active, Color.BLACK, .54)
+        core = !includeCore ? null : ColorContrast.luminance(active) < .18 ? ColorContrast.mix(active, Color.BLACK, .54)
                 : ColorContrast.mix(active, Color.WHITE, .68);
         radius = Math.max(1, Math.round(size * 1.08f));
         blur = Math.max(2, Math.round(size * .52f / SCALE));
@@ -90,10 +95,12 @@ final class DesktopLyricGlow {
             g.drawImage(blurred, offset, offset, w * SCALE, h * SCALE, null);
             g.setComposite(AlphaComposite.SrcOver);
             g.drawImage(blurred, offset, offset, w * SCALE, h * SCALE, null);
-            GraphicsUtil.prepareTextLayer(g);
-            GraphicsUtil.srcOver(g);
-            g.setColor(core);
-            text.draw(g, padding - left, baseline);
+            if (core != null) {
+                GraphicsUtil.prepareTextLayer(g);
+                GraphicsUtil.srcOver(g);
+                g.setColor(core);
+                text.draw(g, padding - left, baseline);
+            }
             origin = left;
         } finally {
             g.dispose();

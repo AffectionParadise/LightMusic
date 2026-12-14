@@ -1,6 +1,5 @@
 package net.doge.ui.core.animation;
 
-import net.doge.ui.theme.ThemeManager;
 import net.doge.ui.widget.list.CustomList;
 import net.doge.ui.widget.panel.CustomPanel;
 
@@ -71,7 +70,7 @@ public final class CoverMotion extends CustomPanel {
     }
 
     private static boolean reduced() {
-        return ThemeManager.reduceMotion || CustomList.isReduceMotion();
+        return CustomList.skipAnimations();
     }
 
     // 终点跟随窗口尺寸、底栏伸缩和列表滚动变化。
@@ -87,17 +86,26 @@ public final class CoverMotion extends CustomPanel {
             return;
         }
         double k = t * t * (3 - 2 * t);
+        Rectangle previous = getBounds();
         setBounds(start.x + (int) Math.round((end.x - start.x) * k),
                 start.y + (int) Math.round((end.y - start.y) * k),
                 start.width + (int) Math.round((end.width - start.width) * k),
                 start.height + (int) Math.round((end.height - start.height) * k));
+        repaintPath(layer, previous, getBounds());
+    }
+
+    // 扩大脏区以覆盖分数缩放、取整、透明圆角与纹理采样跨出的像素。
+    public static void repaintPath(JComponent owner, Rectangle previous, Rectangle next) {
+        Rectangle area = next == null ? new Rectangle(previous) : previous.union(next);
+        area.grow(3, 3);
+        owner.repaint(area);
     }
 
     private void finish() {
         timer.stop();
         if (layer.getClientProperty(ACTIVE) == this) layer.putClientProperty(ACTIVE, null);
         layer.remove(this);
-        layer.repaint(getBounds());
+        repaintPath(layer, getBounds(), null);
         restore.run();
     }
 

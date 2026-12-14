@@ -29,7 +29,7 @@ public final class MusicMenu extends CustomPopupMenu {
     public final CustomMenuItem author = item("menu.author"), album = item("menu.album");
     public final CustomMenuItem recRadio = item("menu.recommendedStations"), relatedMv = item("menu.relatedMv");
     public final CustomMenuItem copyName = item("menu.copyName"), locateFile = item("menu.locateFile");
-    public final CustomMenuItem editInfo = item("menu.editInfo"), remove;
+    public final CustomMenuItem editInfo = item("metadata.dialogTitle"), remove;
     public final CustomMenuItem append = item("detail.append"), details = item("audio.info.menu");
     private final CustomMenuItem summary = new CustomMenuItem();
     private final CustomSubMenu related = new CustomSubMenu(I18n.getText("menu.related"), "discover.relatedTracks");

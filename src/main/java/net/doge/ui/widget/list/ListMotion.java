@@ -1,5 +1,7 @@
 package net.doge.ui.widget.list;
 
+import net.doge.ui.widget.scrollpane.CustomScrollPane;
+
 import javax.swing.*;
 import java.awt.*;
 import java.util.HashMap;
@@ -14,10 +16,63 @@ final class ListMotion {
     private final Timer timer = new Timer(10, e -> tick());
     private int hot = -1, lead = -1;
     private Point pointer;
+    private int initialHeight, targetHeight;
+    private long resizeStart;
 
     ListMotion(CustomList<?> list) {
         this.list = list;
         timer.setCoalesce(true);
+    }
+
+    // 数据刷新不打断同一目标的过渡，快速反选从屏幕上的实际行高接续。
+    void resize(int height, boolean densityChanged) {
+        if (resizeStart != 0 && height == targetHeight) {
+            if (CustomList.skipAnimations()) resizeFrame();
+            return;
+        }
+        resizeStart = 0;
+        int current = list.getFixedCellHeight();
+        if (current == height) return;
+        if (!densityChanged || current <= 0 || height <= 0 || list.getModel().getSize() == 0) {
+            list.setFixedCellHeight(height);
+            return;
+        }
+        if (SwingUtilities.getAncestorOfClass(JScrollPane.class, list) instanceof CustomScrollPane pane)
+            pane.stopWheelScrolling();
+        if (!list.isShowing() || CustomList.skipAnimations()) {
+            applyHeight(height);
+            return;
+        }
+        initialHeight = current;
+        targetHeight = height;
+        resizeStart = System.nanoTime();
+        timer.start();
+    }
+
+    // 以首个可见行定位，详情页的摘要和列头不参与行高换算。
+    private void applyHeight(int height) {
+        int previous = list.getFixedCellHeight();
+        if (previous == height) return;
+        JViewport port = (JViewport) SwingUtilities.getAncestorOfClass(JViewport.class, list);
+        int offset = port == null ? 0 : SwingUtilities.convertPoint(port, 0, 0, list).y - list.getInsets().top;
+        list.setFixedCellHeight(height);
+        if (offset <= 0 || previous <= 0) return;
+        Point position = port.getViewPosition();
+        int row = offset / previous, within = offset % previous;
+        position.y += row * (height - previous) + Math.min(within, height - 1) - within;
+        port.doLayout();
+        int max = Math.max(0, port.getViewSize().height - port.getExtentSize().height);
+        position.y = Math.clamp(position.y, 0, max);
+        port.setViewPosition(position);
+    }
+
+    // 只在行高跨过整数像素时布局，沿用列表的动画时钟。
+    private void resizeFrame() {
+        if (resizeStart == 0) return;
+        float t = CustomList.skipAnimations() ? 1 : Math.min(1, (System.nanoTime() - resizeStart) / 210_000_000f);
+        int height = initialHeight + Math.round((targetHeight - initialHeight) * t * t * (3 - 2 * t));
+        if (height == targetHeight) resizeStart = 0;
+        applyHeight(height);
     }
 
     void move(int index, Point point) {
@@ -59,7 +114,7 @@ final class ListMotion {
 
     private void fade(Map<Integer, Fade> map, int i, boolean on) {
         if (i < 0 || !list.isShowing()) return;
-        if (CustomList.isReduceMotion()) {
+        if (CustomList.skipAnimations()) {
             map.remove(i);
             repaint(i);
             return;
@@ -78,11 +133,13 @@ final class ListMotion {
             clear();
             return;
         }
+        resizeFrame();
         update(hover);
         update(selection);
         update(focus);
         update(toggles);
-        if (hover.isEmpty() && selection.isEmpty() && focus.isEmpty() && toggles.isEmpty()) timer.stop();
+        if (resizeStart == 0 && hover.isEmpty() && selection.isEmpty() && focus.isEmpty() && toggles.isEmpty())
+            timer.stop();
     }
 
     private void update(Map<Integer, Fade> map) {
@@ -90,7 +147,7 @@ final class ListMotion {
         while (it.hasNext()) {
             Map.Entry<Integer, Fade> entry = it.next();
             repaint(entry.getKey());
-            if (entry.getValue().done()) it.remove();
+            if (CustomList.skipAnimations() || entry.getValue().done()) it.remove();
         }
     }
 
@@ -103,7 +160,7 @@ final class ListMotion {
     // 视口外选区改变后，旧动画的目标可能已失效，重新显示时以实际状态为准。
     private float progress(Fade fade, boolean active) {
         float target = active ? 1f : 0f;
-        return fade == null || fade.target != target || CustomList.isReduceMotion() ? target : fade.value();
+        return fade == null || fade.target != target || CustomList.skipAnimations() ? target : fade.value();
     }
 
     float hover(int index) {
@@ -132,6 +189,10 @@ final class ListMotion {
 
     void clear() {
         timer.stop();
+        if (resizeStart != 0) {
+            resizeStart = 0;
+            applyHeight(targetHeight);
+        }
         hover.clear();
         selection.clear();
         focus.clear();

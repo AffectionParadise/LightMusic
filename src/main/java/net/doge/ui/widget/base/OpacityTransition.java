@@ -4,7 +4,8 @@ import javax.swing.*;
 import java.awt.event.HierarchyEvent;
 
 public final class OpacityTransition {
-    private static final long DURATION_NANOS = 180_000_000L;
+    private final int enterMillis, exitMillis;
+    private long duration;
 
     private final JComponent component;
     private final Runnable repaint;
@@ -20,8 +21,14 @@ public final class OpacityTransition {
 
     // 动画可以重绘负责展示效果的父组件
     public OpacityTransition(JComponent component, Runnable repaint) {
+        this(component, repaint, 180, 180);
+    }
+
+    public OpacityTransition(JComponent component, Runnable repaint, int enterMillis, int exitMillis) {
         this.component = component;
         this.repaint = repaint;
+        this.enterMillis = enterMillis;
+        this.exitMillis = exitMillis;
         component.addHierarchyListener(e -> {
             if ((e.getChangeFlags() & HierarchyEvent.SHOWING_CHANGED) != 0 && !component.isShowing() && timer.isRunning())
                 finish();
@@ -45,18 +52,19 @@ public final class OpacityTransition {
         float target = active ? 1f : 0f;
         if (target == to) return;
         to = target;
-        if (!component.isShowing() || progress == to) {
+        if (!component.isShowing() || progress == to || net.doge.ui.theme.ThemeManager.reduceMotion) {
             finish();
             return;
         }
         from = progress;
+        duration = Math.max(1L, Math.round((active ? enterMillis : exitMillis) * 1_000_000d * Math.abs(to - from)));
         started = System.nanoTime();
         timer.restart();
     }
 
     // 按实际耗时更新透明度，防止动画速度随绘制负载变化
     private void update() {
-        float elapsed = (float) (System.nanoTime() - started) / DURATION_NANOS;
+        float elapsed = (float) (System.nanoTime() - started) / duration;
         if (elapsed >= 1f) {
             finish();
             return;

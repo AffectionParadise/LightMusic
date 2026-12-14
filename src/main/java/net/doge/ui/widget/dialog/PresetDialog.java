@@ -60,7 +60,7 @@ public final class PresetDialog extends AbstractTitledDialog<Window> {
         footer.setBorder(new HDEmptyBorder(0, 8, 0, 8));
         DialogButton cancel = new DialogButton(getText("action.cancel"), ThemeManager.target().text);
         DialogButton confirm = new DialogButton(getText(create ? "action.save" : "preset.delete"),
-                create ? ThemeManager.target().accent : ThemeManager.target().error);
+                null).role(create ? DialogButton.Role.PRIMARY : DialogButton.Role.DANGER);
         cancel.addActionListener(e -> close());
         confirm.addActionListener(e -> {
             if (create) accept(exists);

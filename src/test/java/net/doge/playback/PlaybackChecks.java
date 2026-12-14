@@ -27,7 +27,7 @@ import static net.doge.playback.PlaybackController.State.*;
 // 用可控的媒体时钟复现旧会话回调和异步定位，无需音频设备。
 public final class PlaybackChecks {
     public static final class Clock implements PlaybackClock {
-        public boolean playing, requested, loading, seekable = true;
+        public boolean playing, requested, loading, prepared = true, seekable = true;
         public double duration = 180, sought;
         public int seeks;
 
@@ -37,6 +37,10 @@ public final class PlaybackChecks {
 
         public double getDurationSeconds() {
             return duration;
+        }
+
+        public boolean isPrepared() {
+            return prepared;
         }
 
         public boolean isPlaying() {
@@ -68,7 +72,14 @@ public final class PlaybackChecks {
                 new Class<?>[]{PlaybackEnvironment.class}, (proxy, method, args) ->
                         "defaultArtwork".equals(method.getName()) ? fallback : null);
         ArrayDeque<Runnable> tasks = new ArrayDeque<>();
-        MusicPlayer player = new MusicPlayer(env, null, tasks::add);
+        IllegalStateException unavailable = new IllegalStateException("unavailable source");
+        MusicPlayer player = new MusicPlayer(env, null, tasks::add) {
+            @Override
+            public GstMediaSession createSession(AudioFile file, NetMusicInfo info, AudioOutputSettings output,
+                                                 boolean adaptive, boolean skipCache) {
+                throw unavailable;
+            }
+        };
         class Track extends NetMusicInfo {
             BufferedImage image;
 
@@ -81,6 +92,11 @@ public final class PlaybackChecks {
             }
         }
         Track first = new Track(), next = new Track();
+        first.setName("Previous");
+        first.setArtist("Previous artist");
+        first.setDuration(180);
+        next.setName("Unavailable");
+        next.setArtist("Next artist");
         player.load((AudioFile) null, first);
         tasks.remove().run();
         check(player.getMetaMusicInfo().getAlbumImage() == fallback, "missing network artwork");
@@ -90,6 +106,32 @@ public final class PlaybackChecks {
         check(player.getMetaMusicInfo().getAlbumImage() == first.image, "late network artwork");
         player.load((AudioFile) null, first);
         player.load((AudioFile) null, next);
+        // 下一首请求详情前就可能失败，不能等到有 URL 才交接歌曲卡片。
+        check(player.getMusicInfo() == next && "Unavailable".equals(player.getMetaMusicInfo().getName())
+                && "Next artist".equals(player.getMetaMusicInfo().getArtist())
+                && player.getMetaMusicInfo().getDuration() == 0, "handoff before network response");
+        try {
+            player.initSession();
+            throw new AssertionError("expected playback failure");
+        } catch (IllegalStateException expected) {
+            check(expected == unavailable && player.getSession() == null && player.getMusicInfo() == next
+                    && player.getMetaMusicInfo().getAlbumImage() == null, "failed session restored previous card");
+        }
+        check(!player.refreshNetworkMetadata(first) && "Unavailable".equals(player.getMetaMusicInfo().getName()),
+                "stale network details");
+        var old = new TrackLoad();
+        NetMusicInfo slow = next.copyForPlayback();
+        slow.setPlayUrl("file:/old");
+        old.cancel();
+        NetMusicInfo current = next.copyForPlayback();
+        current.setPlayUrl("file:/new");
+        check(player.applyPlaybackUrl(next, current, () -> true), "active source");
+        check(!player.applyPlaybackUrl(next, slow, old::isActive) && "file:/new".equals(next.getPlayUrl()),
+                "late source overwrote new selection");
+        next.setAlbumName("New album");
+        next.setDuration(123);
+        check(player.refreshNetworkMetadata(next) && "New album".equals(player.getMetaMusicInfo().getAlbumName())
+                && player.getMetaMusicInfo().getDuration() == 123, "late metadata");
         tasks.removeLast().run();
         tasks.remove().run();
         check(player.getMetaMusicInfo().getAlbumImage() == fallback, "stale network artwork");
@@ -153,9 +195,12 @@ public final class PlaybackChecks {
         clock.loading = true;
         check(first.state() == PAUSED, "user pause");
         clock.requested = true;
-        check(first.state() == LOADING, "buffering");
+        check(!first.ready() && first.state() == LOADING, "buffering");
         clock.loading = false;
-        check(first.state() == STARTING, "starting");
+        clock.prepared = false;
+        check(!first.ready() && first.state() == LOADING, "preroll");
+        clock.prepared = true;
+        check(first.ready() && first.state() == STARTING, "clear loading before first audio frame");
         clock.playing = true;
         check(first.state() == PLAYING, "playing");
         check(first.seek(190) == 180 && first.position(12) == 180, "pending seek");
@@ -177,6 +222,36 @@ public final class PlaybackChecks {
         check(controller.ended(PlayMode.SEQUENCE, 2, 3) == UNLOAD, "end");
         check(controller.ended(PlayMode.LIST_CYCLE, 2, 3) == NEXT, "cycle");
         QueueOrder queue = controller.queue;
+        queue.prioritize(2, 8, 2);
+        check(queue.next(PlayMode.SHUFFLE, 2, 8, true) == 3, "priority peek");
+        queue.accept(3);
+        check(queue.next(PlayMode.SHUFFLE, 3, 8, false) == 4, "priority order");
+        for (PlayMode mode : PlayMode.values())
+            check(PlayMode.fromCode(mode.getCode()) == mode, "saved mode");
+        for (int n = 2; n <= 12; n++) {
+            queue.clear();
+            int playing = n / 2;
+            for (int cycle = 0; cycle < 8; cycle++) {
+                boolean[] heard = new boolean[n];
+                for (int i = 0; i < n; i++) {
+                    check(!heard[playing], "shuffle repeated within a round");
+                    heard[playing] = true;
+                    int ahead = queue.next(PlayMode.SHUFFLE, playing, n, true);
+                    check(ahead != playing, "repeated at round boundary");
+                    queue.accept(ahead);
+                    check(queue.previous(PlayMode.SHUFFLE, ahead, n) == playing, "actual previous song");
+                    queue.accept(playing);
+                    check(queue.next(PlayMode.SHUFFLE, playing, n, false) == ahead, "forward history");
+                    queue.accept(ahead);
+                    playing = ahead;
+                }
+            }
+            int planned = queue.next(PlayMode.SHUFFLE, playing, n, true);
+            int end = n - 1;
+            queue.reorder(index -> end - index);
+            check(queue.next(PlayMode.SHUFFLE, end - playing, n, false) == end - planned, "reorder");
+        }
+        queue.clear();
         check(queue.previous(0, 3) == 2 && queue.next(PlayMode.SEQUENCE, 2, 3, false) == 0, "manual");
         int current = 0;
         for (int i = 0; i < 200; i++) {

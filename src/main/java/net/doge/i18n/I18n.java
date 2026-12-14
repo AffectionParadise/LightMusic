@@ -95,7 +95,7 @@ public final class I18n {
         return index >= 0 && index < LANGUAGES.length ? LANGUAGES[index] : DEFAULT_LANGUAGE;
     }
 
-    // Java 8 的 InputStream 版本按 Latin-1 读取，这里用 Reader 保留 UTF-8 文案
+    // Properties.load(InputStream) 按 Latin-1 读取，这里用 Reader 保留 UTF-8 文案
     private static Properties loadMessages(Language language) {
         String resource = "/i18n/messages_" + language.tag.replace('-', '_') + ".properties";
         Properties messages = new Properties() {

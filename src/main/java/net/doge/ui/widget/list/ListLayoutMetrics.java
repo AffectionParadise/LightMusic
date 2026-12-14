@@ -11,7 +11,7 @@ public enum ListLayoutMetrics {
     public Dimension measure(int width, boolean compact) {
         switch (this) {
             case MUSIC:
-                return new Dimension(width, scale(width < scale(620) ? 64 : compact ? 42 : 56));
+                return new Dimension(width, MusicColumnLayout.rowHeight(width < scale(620), compact));
             case DOWNLOAD:
                 return new Dimension(width, scale(width < scale(740) ? 72 : 56));
             case COMMENT:

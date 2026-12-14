@@ -1,15 +1,16 @@
 package net.doge.ui.playback;
 
 import net.doge.i18n.I18n;
+import net.doge.infra.image.ColorUtil;
 import net.doge.infra.image.GraphicsUtil;
 import net.doge.infra.image.ScaleUtil;
 import net.doge.playback.engine.BufferedRange;
 import net.doge.playback.engine.PlaybackClock;
-import net.doge.ui.core.dimension.HDDimension;
+import net.doge.ui.widget.slider.CustomSlider;
+import net.doge.ui.widget.tooltip.CustomToolTip;
+import net.doge.ui.widget.border.HDEmptyBorder;
 import net.doge.ui.theme.ThemeColors;
 import net.doge.ui.theme.ThemeManager;
-import net.doge.ui.typography.SwingText;
-import net.doge.ui.widget.dialog.TipDialog;
 import net.doge.ui.widget.slider.ui.FocuslessSliderUI;
 import net.doge.util.core.math.MathUtil;
 import net.doge.util.media.DurationUtil;
@@ -32,11 +33,11 @@ public class TimeSliderUI extends FocuslessSliderUI {
     private final boolean miniTimeline;
     private final Supplier<? extends PlaybackClock> clock;
     private final DoubleFunction<String> lyricAt;
-    private final TipDialog dialog;
-    private final TipDialog lyricDialog;
+    private final CustomToolTip readout = new CustomToolTip();
     private final Timer bufferAnimation = new Timer(15, e -> repaintBufferFrame());
 
-    private boolean drawThumb;
+    private RadialGradientPaint halo;
+    private Color haloColor;
     private PlaybackClock bufferSession;
     private double bufferStart;
     private double bufferAnimationFrom;
@@ -45,73 +46,94 @@ public class TimeSliderUI extends FocuslessSliderUI {
 
     // 时间条按需读取当前时钟和歌词，音量条无需访问播放器。
     private TimeSliderUI(JSlider slider, Window owner, Supplier<? extends PlaybackClock> clock,
-                         DoubleFunction<String> lyricAt, boolean onTop) {
+                         DoubleFunction<String> lyricAt) {
         super(slider);
         this.clock = clock;
         miniTimeline = owner instanceof MiniDialog && clock != null;
         this.lyricAt = lyricAt;
         isTimeBar = clock != null;
-        dialog = createReadout(owner);
-        if (onTop) dialog.setAlwaysOnTop(true);
-        lyricDialog = lyricAt == null ? null : createReadout(owner);
+        readout.setComponent(slider);
+        readout.setBorder(new HDEmptyBorder(9, 13, 9, 13));
+        if (!isTimeBar && slider instanceof CustomSlider) ((CustomSlider) slider).setPageStep(5);
     }
 
-    // 歌词预览只在音乐时间条启用。
+    // 返回滑道副本供浮层和时间标签对齐。
     public Rectangle trackBounds() {
         return new Rectangle(trackRect);
     }
 
     public static TimeSliderUI music(JSlider slider, Window owner, Supplier<? extends PlaybackClock> clock,
                                      DoubleFunction<String> lyricAt) {
-        return new TimeSliderUI(slider, owner, clock, lyricAt, false);
+        return new TimeSliderUI(slider, owner, clock, lyricAt);
     }
 
     // 视频读数保持在视频窗口上方。
     public static TimeSliderUI video(JSlider slider, Window owner, Supplier<? extends PlaybackClock> clock) {
-        return new TimeSliderUI(slider, owner, clock, null, true);
+        return new TimeSliderUI(slider, owner, clock, null);
     }
 
-    // 两种播放窗口共用音量滑条。
-    public static TimeSliderUI volume(JSlider slider, Window owner, boolean onTop) {
-        return new TimeSliderUI(slider, owner, null, null, onTop);
+    // 音量预览随实际所在窗口定位，迷你模式和托盘也复用同一套交互。
+    public static TimeSliderUI volume(JSlider slider) {
+        return new TimeSliderUI(slider, null, null, null);
     }
 
-    // 滑条读数只提供反馈，显示时不改变主窗口焦点
-    private static TipDialog createReadout(Window frame) {
-        TipDialog tip = new TipDialog(frame, 0);
-        tip.setFocusableWindowState(false);
-        tip.setAutoRequestFocus(false);
-        return tip;
+    // 暂停或拖动时播放位置不动，缓冲范围仍可能变化。
+    public static void updateBuffer(JSlider bar, PlaybackClock current) {
+        if (!(bar.getUI() instanceof TimeSliderUI)) return;
+        TimeSliderUI ui = (TimeSliderUI) bar.getUI();
+        BufferedRange range = current == null ? null : current.getBufferedRange();
+        if (range == null) range = BufferedRange.EMPTY;
+        if (range.getStart() != ui.bufferStart || range.getEnd() != ui.bufferAnimationTarget)
+            bar.repaint(ui.trackRect);
     }
 
+    // 时间条稍大，音量条更紧凑，两者保留相同的拖动命中范围。
     @Override
-    protected Dimension getThumbSize() {
-        return new HDDimension(12, 20);
+    protected int restingDiameter() {
+        return isTimeBar ? 10 : 8;
     }
 
-    /**
-     * 自定义把手
-     *
-     * @param g
-     */
     @Override
     public void paintThumb(Graphics g) {
-        if (drawThumb) paintThumbIcon(g, 12, 0, ThemeManager.colors().slider, null, 1f);
+        if (!slider.isEnabled()) return;
+        ThemeColors colors = ThemeManager.colors();
+        Color accent = isTimeBar ? colors.played : colors.slider;
+        Thumb bounds = thumbBounds((Graphics2D) g);
+        paintHalo(g, accent, bounds);
+        paintThumbIcon(g, colors.text, accent, 1f, bounds);
     }
 
-    /**
-     * 自定义滑道
-     *
-     * @param g
-     */
+    // 从圆心向外衰减，靠近轨道端点时收短光晕，避免越过组件边界。
+    private void paintHalo(Graphics graphics, Color accent, Thumb bounds) {
+        double x = bounds.x(), y = bounds.y();
+        double edge = Math.min(Math.min(x, slider.getWidth() - x), Math.min(y, slider.getHeight() - y));
+        int radius = (int) Math.min(edge, bounds.diameter() / 2 + ScaleUtil.scale(7));
+        if (radius <= 0) return;
+        if (halo == null || halo.getRadius() != radius || !accent.equals(haloColor)) {
+            haloColor = accent;
+            halo = new RadialGradientPaint(0, 0, radius, new float[]{0, .34f, .62f, 1},
+                    new Color[]{accent, ColorUtil.deriveAlpha(accent, .65f),
+                            ColorUtil.deriveAlpha(accent, .24f), ColorUtil.deriveAlpha(accent, 0)});
+        }
+        var canvas = (Graphics2D) graphics.create();
+        try {
+            canvas.translate(x, y);
+            canvas.setPaint(halo);
+            canvas.fillRect(-radius, -radius, 2 * radius, 2 * radius);
+        } finally {
+            canvas.dispose();
+        }
+    }
+
+    // 未播放、已缓冲和已播放部分共用同一段滑道。
     @Override
     public void paintTrack(Graphics g) {
         Graphics2D canvas = GraphicsUtil.setup(g.create());
         try {
             ThemeColors colors = ThemeManager.colors();
             int x = trackRect.x, width = trackRect.width;
-            int height = ScaleUtil.scale((drawThumb || slider.getValueIsAdjusting() ? 6 : 4) - (miniTimeline ? 1 : 0));
-            int y = trackRect.y + (trackRect.height - height) / 2;
+            int height = ScaleUtil.scale(4 - (miniTimeline ? 1 : 0));
+            int y = (int) Math.round(thumbRect.getCenterY() - height / 2d);
             int filled = MathUtil.clamp(thumbRect.x + thumbRect.width / 2 - x, 0, width);
             GraphicsUtil.srcOver(canvas, .66f);
             canvas.setColor(colors.track);
@@ -138,12 +160,18 @@ public class TimeSliderUI extends FocuslessSliderUI {
         double start = range == null ? 0 : range.getStart();
         double end = range == null ? 0 : range.getEnd();
         long now = System.nanoTime();
+        if (!Double.isFinite(start) || !Double.isFinite(end) || start < 0 || end > 1 || end <= start) {
+            bufferAnimation.stop();
+            bufferSession = null;
+            bufferStart = bufferAnimationTarget = 0;
+            return 0;
+        }
         boolean reset = session != bufferSession || start > bufferAnimationTarget || end < bufferStart;
         if (reset || end != bufferAnimationTarget) {
             bufferAnimationFrom = reset ? start : bufferEndAt(now);
             bufferAnimationTarget = end;
             bufferAnimationStarted = now;
-            if (slider.isShowing() && bufferAnimationFrom != end) bufferAnimation.start();
+            if (!ThemeManager.reduceMotion && slider.isShowing() && bufferAnimationFrom != end) bufferAnimation.start();
             else bufferAnimation.stop();
         }
         bufferSession = session;
@@ -169,99 +197,66 @@ public class TimeSliderUI extends FocuslessSliderUI {
     @Override
     public void uninstallUI(JComponent c) {
         bufferAnimation.stop();
-        if (lyricAt != null) slider.setToolTipText(null);
+        hidePreview();
         bufferSession = null;
-        dialog.dispose();
-        if (lyricDialog != null) lyricDialog.dispose();
         super.uninstallUI(c);
     }
 
+    // 预览取实际可定位区间，视频流的起点可以不为零。
     @Override
-    protected TrackListener createTrackListener(JSlider slider) {
-        return new TrackListener() {
-            private double duration() {
-                PlaybackClock session = clock.get();
-                return session == null ? 0 : session.getDurationSeconds();
+    protected void preview(MouseEvent event, int value, boolean adjusting) {
+        if (trackRect.width <= 0 || !slider.isShowing()) return;
+        String text;
+        if (isTimeBar) {
+            PlaybackClock session = clock.get();
+            if (session == null || !session.canSeek()) {
+                hidePreview();
+                return;
             }
+            double start = session.getSeekStartSeconds(), end = session.getSeekEndSeconds();
+            if (!Double.isFinite(end) || !(end > start)) {
+                hidePreview();
+                return;
+            }
+            double seconds = start + (end - start) * value / slider.getMaximum();
+            String lyric = lyricAt == null ? null : lyricAt.apply(seconds);
+            text = DurationUtil.format(seconds) + (lyric == null || lyric.isEmpty() ? "" : "\n" + lyric);
+        } else text = I18n.getText("player.volume") + " " + value + "%";
+        if (!adjusting) {
+            slider.setToolTipText(text);
+            return;
+        }
+        // 拖动读数挂在窗口提示层，跨过滑条边界仍然跟随目标值。
+        JRootPane root = slider.getRootPane();
+        if (root == null) return;
+        JLayeredPane layer = root.getLayeredPane();
+        Rectangle anchor = SwingUtilities.convertRectangle(slider, trackRect, root);
+        anchor.x = SwingUtilities.convertPoint(slider, xPositionForValue(value), 0, root).x;
+        anchor.width = 1;
+        Rectangle area = CustomToolTip.availableBounds(slider, root, anchor);
+        if (area.isEmpty()) return;
+        readout.fitToWidth(area.width);
+        readout.setTipText(text);
+        Dimension size = readout.getPreferredSize();
+        int x = Math.max(area.x, Math.min(anchor.x - size.width / 2, area.x + area.width - size.width));
+        boolean below = anchor.y - size.height < area.y;
+        int y = below ? anchor.y + anchor.height : anchor.y - size.height;
+        y = Math.max(area.y, Math.min(y, area.y + area.height - size.height));
+        Point location = SwingUtilities.convertPoint(root, x, y, layer);
+        if (readout.getParent() != layer) layer.add(readout, JLayeredPane.DRAG_LAYER, 0);
+        readout.setPointer(anchor.x - x, below);
+        readout.setBounds(location.x, location.y, size.width, size.height);
+        readout.repaint();
+    }
 
-            @Override
-            public void mouseMoved(MouseEvent e) {
-                if (lyricAt == null || !slider.isEnabled() || slider.getValueIsAdjusting() || trackRect.width <= 0)
-                    return;
-                double seconds = duration() * MathUtil.clamp((e.getX() - trackRect.x) / (double) trackRect.width, 0, 1);
-                String lyric = lyricAt.apply(seconds);
-                slider.setToolTipText(DurationUtil.format(seconds) + (lyric.isEmpty() ? "" : "\n" + lyric));
-            }
-
-            private void update(MouseEvent e, boolean showDialog) {
-                if (trackRect.width <= 0) return;
-                slider.setValueIsAdjusting(true);
-                slider.setValue((int) ((double) (e.getX() - trackRect.x) / trackRect.width * slider.getMaximum()));
-                if (!showDialog) return;
-                if (isTimeBar) {
-                    double dSec = duration();
-                    String dStr = DurationUtil.format(dSec);
-                    double cSec = (double) slider.getValue() / slider.getMaximum() * dSec;
-                    String lyric = lyricAt != null ? lyricAt.apply(cSec) : "";
-                    dialog.setMessage(String.format("%s / %s", DurationUtil.format(cSec), dStr));
-                    if (lyricDialog != null) {
-                        lyricDialog.setMessage(SwingText.renderFontFallback(lyric));
-                        lyricDialog.updateSize();
-                        // 将把手坐标转为屏幕上的坐标，确定歌词对话框位置
-                        Point p = new Point(thumbRect.x, thumbRect.y);
-                        SwingUtilities.convertPointToScreen(p, slider);
-                        lyricDialog.setLocation(p.x - lyricDialog.getWidth() / 2 + thumbRect.width / 2, p.y - lyricDialog.getHeight() - 5);
-                    }
-                } else dialog.setMessage(I18n.getText("player.volume") + slider.getValue());
-                if (!dialog.isShowing()) dialog.showDialog();
-                if (lyricDialog != null && lyricDialog.notEmpty() && !lyricDialog.isShowing())
-                    lyricDialog.showDialog(false);
-            }
-
-            @Override
-            public void mousePressed(MouseEvent e) {
-                if (!slider.isEnabled() || !SwingUtilities.isLeftMouseButton(e)) return;
-                if (lyricAt != null) {
-                    slider.setToolTipText(null);
-                    slider.requestFocusInWindow();
-                }
-                update(e, false);
-            }
-
-            @Override
-            public void mouseDragged(MouseEvent e) {
-                if (slider.isEnabled() && slider.getValueIsAdjusting()) update(e, true);
-            }
-
-            @Override
-            public void mouseReleased(MouseEvent e) {
-                if (!SwingUtilities.isLeftMouseButton(e)) return;
-                slider.setValueIsAdjusting(false);
-                // 鼠标在滑动条之外且松开时不画把手
-                if (!trackRect.contains(e.getPoint())) {
-                    drawThumb = false;
-                    slider.repaint();
-                }
-                if (dialog.isShowing()) dialog.transitionClose();
-                if (lyricDialog != null && lyricDialog.notEmpty() && lyricDialog.isShowing())
-                    lyricDialog.transitionClose();
-            }
-
-            @Override
-            public void mouseEntered(MouseEvent e) {
-                // 鼠标进入时画出把手
-                drawThumb = true;
-                slider.repaint();
-            }
-
-            @Override
-            public void mouseExited(MouseEvent e) {
-                if (lyricAt != null) slider.setToolTipText(null);
-                // 鼠标退出时且不在拖拽状态不画把手
-                if (slider.getValueIsAdjusting()) return;
-                drawThumb = false;
-                slider.repaint();
-            }
-        };
+    @Override
+    protected void hidePreview() {
+        slider.setToolTipText(null);
+        Container layer = readout.getParent();
+        if (layer != null) {
+            Rectangle area = readout.getBounds();
+            layer.remove(readout);
+            layer.repaint(area.x, area.y, area.width, area.height);
+        }
     }
 }

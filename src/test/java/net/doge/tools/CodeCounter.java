@@ -25,16 +25,9 @@ public class CodeCounter {
     }
 
     private static void readLine(File file) throws IOException {
-        BufferedReader bufferedReader = new BufferedReader(new FileReader(file));
-        String str;
-        do {
-            str = bufferedReader.readLine();
-            if (str != null && !str.isEmpty()) {
-                countLine++;
-            }
-        } while (str != null);
-
-//        System.out.println(countLine);
+        try (var lines = java.nio.file.Files.lines(file.toPath(), java.nio.charset.StandardCharsets.UTF_8)) {
+            countLine += (int) lines.filter(line -> !line.isEmpty()).count();
+        }
     }
 
     private static void getFile(File targetFile) {

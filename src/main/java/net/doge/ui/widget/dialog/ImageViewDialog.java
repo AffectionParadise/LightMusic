@@ -5,6 +5,7 @@ import net.doge.catalog.query.CommonResult;
 import net.doge.i18n.I18n;
 import net.doge.infra.image.ImageFiles;
 import net.doge.infra.image.ImageUtil;
+import net.doge.ui.widget.label.PreviewIcon;
 import net.doge.infra.image.ScaleUtil;
 import net.doge.platform.Format;
 import net.doge.platform.chooser.PathChooser;
@@ -281,26 +282,26 @@ public abstract class ImageViewDialog extends AbstractTitledDialog<Window> {
 
     // 显示放大/缩小的图片
     private boolean showScaledImg(float scale) {
-        return showImg(ImageUtil.scale(img, scale));
+        return display(img, scale);
     }
 
     // 显示图片
     private boolean showImg(BufferedImage img) {
+        return display(img, 1);
+    }
+
+    // 先根据窗口计算布局，再从原图一次生成预览，避免放大整张照片后再次压缩。
+    private boolean display(BufferedImage img, double requested) {
         if (img == null) {
             imgLabel.setIcon(null);
             imgLabel.setText(I18n.getText("image.unavailable"));
             scaleLabel.setText("");
             return false;
         }
-        // 调整图像大小适应窗口
-        int w = img.getWidth();
-        if (w > IMG_MAX_WIDTH) img = ImageUtil.width(img, IMG_MAX_WIDTH);
-        int h = img.getHeight();
-        if (h > IMG_MAX_HEIGHT) img = ImageUtil.height(img, IMG_MAX_HEIGHT);
-        // 调整后重新计算比例
-        scale = (float) img.getWidth() / this.img.getWidth();
+        double fit = Math.min((double) IMG_MAX_WIDTH / img.getWidth(), (double) IMG_MAX_HEIGHT / img.getHeight());
+        scale = (float) Math.min(requested, fit);
         scaleLabel.setText(String.format("%d%%", Math.round(scale * 100)));
-        imgLabel.setIcon(new ImageIcon(img));
+        imgLabel.setIcon(PreviewIcon.fit(img, scale));
         imgLabel.setText("");
         return true;
     }

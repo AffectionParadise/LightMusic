@@ -13,7 +13,7 @@ public class NetAlbumListRenderer extends CoverListCellRenderer {
     protected Card describe(Object value) {
         NetAlbumInfo albumInfo = (NetAlbumInfo) value;
         String name = albumInfo.hasName() ? albumInfo.getName() : "";
-        return new Card(bestArtwork(albumInfo.getCoverImgThumb(), albumInfo.getCoverImg()), "media.album", name,
+        return Card.withArtwork(albumInfo.getCoverImgThumb(), albumInfo.getCoverImg(), "media.album", name,
                 albumInfo.getArtist(), count(albumInfo.getSongNum(), albumInfo.isPhoto() ? "list.unit.images" : "list.unit.tracks"),
                 albumInfo.hasPublishTime() ? String.format(I18n.getText("list.released"), albumInfo.getPublishTime()) : "");
     }

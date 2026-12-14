@@ -74,7 +74,7 @@ public class MeHotRadioReq {
             radioInfo.setDj(dj);
             radioInfo.setCoverImgThumbUrl(coverImgThumbUrl);
             radioInfo.setDescription(description);
-            SdkTasks.loadImage(() -> {
+            SdkTasks.loadImage(radioInfo, () -> {
                 BufferedImage coverImgThumb = SdkUtil.extractCover(coverImgThumbUrl);
                 radioInfo.setCoverImgThumb(coverImgThumb);
             });
@@ -118,7 +118,7 @@ public class MeHotRadioReq {
             radioInfo.setDj(dj);
             radioInfo.setCoverImgThumbUrl(coverImgThumbUrl);
             radioInfo.setDescription(description);
-            SdkTasks.loadImage(() -> {
+            SdkTasks.loadImage(radioInfo, () -> {
                 BufferedImage coverImgThumb = SdkUtil.extractCover(coverImgThumbUrl);
                 radioInfo.setCoverImgThumb(coverImgThumb);
             });
@@ -162,7 +162,7 @@ public class MeHotRadioReq {
             radioInfo.setDj(dj);
             radioInfo.setCoverImgThumbUrl(coverImgThumbUrl);
             radioInfo.setDescription(description);
-            SdkTasks.loadImage(() -> {
+            SdkTasks.loadImage(radioInfo, () -> {
                 BufferedImage coverImgThumb = SdkUtil.extractCover(coverImgThumbUrl);
                 radioInfo.setCoverImgThumb(coverImgThumb);
             });
@@ -209,7 +209,7 @@ public class MeHotRadioReq {
                 radioInfo.setName(radioName);
                 radioInfo.setCategory(category);
                 radioInfo.setCoverImgThumbUrl(coverImgThumbUrl);
-                SdkTasks.loadImage(() -> {
+                SdkTasks.loadImage(radioInfo, () -> {
                     BufferedImage coverImgThumb = SdkUtil.extractCover(coverImgThumbUrl);
                     radioInfo.setCoverImgThumb(coverImgThumb);
                 });

@@ -89,8 +89,9 @@ public class VideoDialog extends AbstractTitledDialog<MainFrame> implements Vide
     // 进度条面板
     private final CustomPanel progressPanel = new CustomPanel();
     private final CustomSlider timeBar = new CustomSlider();
+    private GstMediaSession seeking;
     private final CustomLabel currTimeLabel = new CustomLabel(DEFAULT_TIME);
-    private final CustomLabel durationLabel = new CustomLabel("--:--");
+    private final PlaybackProgress.TimeLabel durationLabel = new PlaybackProgress.TimeLabel("--:--");
 
     // 控制面板
     private final CustomPanel controlPanel = new CustomPanel();
@@ -159,7 +160,9 @@ public class VideoDialog extends AbstractTitledDialog<MainFrame> implements Vide
     };
 
     public VideoDialog(VideoSource source, MainFrame frame, ResourceDetails details, VideoQueue queue) {
-        super(frame, source.item.toSimpleString());
+        // 仅显示视频时移除隐藏主窗的所有权，让系统为视频建立独立的任务栏入口。
+        super(frame.videoOnly ? null : frame, frame, source.item.toSimpleString());
+        setIconImages(frame.getIconImages());
         isLocal = source.file != null;
         mvInfo = source.item;
         this.details = details;
@@ -241,6 +244,7 @@ public class VideoDialog extends AbstractTitledDialog<MainFrame> implements Vide
         double end = session == null ? 0 : session.getSeekEndSeconds();
         double start = session == null ? 0 : session.getSeekStartSeconds();
         boolean usable = seekable && end > start;
+        TimeSliderUI.updateBuffer(timeBar, session);
         if (timeBar.isEnabled() != usable) timeBar.setEnabled(usable);
         if (!timeBar.getValueIsAdjusting()) {
             if (usable)
@@ -264,6 +268,11 @@ public class VideoDialog extends AbstractTitledDialog<MainFrame> implements Vide
 
     public GstMediaSession getSession() {
         return controller.session();
+    }
+
+    public void cancelDrag() {
+        timeBar.cancelDrag();
+        volumeSlider.cancelDrag();
     }
 
     public void audioDevicesChanged() {
@@ -305,7 +314,7 @@ public class VideoDialog extends AbstractTitledDialog<MainFrame> implements Vide
             if (left.length() != currTimeLabel.getText().length()) updateTimeLabel();
             currTimeLabel.setText(left);
         }
-        if (!right.equals(durationLabel.getText())) durationLabel.setText(right);
+        durationLabel.display(right, f.videoTimeElapsedMode);
     }
 
     private void initTimeBar() {
@@ -341,17 +350,19 @@ public class VideoDialog extends AbstractTitledDialog<MainFrame> implements Vide
         timeBar.setMaximum(TIME_BAR_MAX);
         timeBar.setValue(TIME_BAR_MIN);
         timeBar.setUI(TimeSliderUI.video(timeBar, this, this::getSession));      // 自定义进度条 UI
-        // 拖动播放时间条
-        timeBar.addMouseListener(new MouseAdapter() {
-            @Override
-            public void mouseReleased(MouseEvent e) {
-                if (timeBar.isEnabled() && SwingUtilities.isLeftMouseButton(e)) controller.seek(previewSeconds());
-            }
-        });
-        // 改变时间条的值，当前时间标签的值随之改变
+        timeBar.setTimelineStep(direction -> controller.skip(direction * f.videoForwardOrBackwardTime));
+        // 仅向开始拖动时的会话提交一次定位，取消或换源时丢弃预览。
         timeBar.addChangeListener(e -> {
-            if (!timeBar.getValueIsAdjusting()) return;
-            updateTimes(previewSeconds());
+            if (timeBar.getValueIsAdjusting()) {
+                if (seeking == null) seeking = getSession();
+                updateTimes(previewSeconds());
+            } else if (seeking != null) {
+                GstMediaSession started = seeking;
+                seeking = null;
+                if (timeBar.isEnabled() && !timeBar.isCancelling() && started == getSession())
+                    controller.seek(previewSeconds());
+                else updateTimes(mediaTime);
+            }
         });
         // 设置进度条最佳大小
         progressPanel.setBorder(new HDEmptyBorder(0, 10, 0, 10));
@@ -413,11 +424,12 @@ public class VideoDialog extends AbstractTitledDialog<MainFrame> implements Vide
             if (getSession() != null) getSession().setMute(isMute);
         });
         // 音量调节滑动条
-        volumeSlider.setUI(TimeSliderUI.volume(volumeSlider, this, true));
-        volumeSlider.setPreferredSize(new HDDimension(100, 20));
+        volumeSlider.setUI(TimeSliderUI.volume(volumeSlider));
+        volumeSlider.setPreferredSize(new HDDimension(100, 32));
         volumeSlider.setMaximum(MAX_VOLUME);
         volumeSlider.addChangeListener(e -> {
-            if (f.behavior().separateVideoVolume) f.behavior().videoVolume = volumeSlider.getValue();
+            if (!volumeSlider.getValueIsAdjusting() && f.behavior().separateVideoVolume)
+                f.behavior().videoVolume = volumeSlider.getValue();
             if (getSession() != null) getSession().setVolume((float) volumeSlider.getValue() / MAX_VOLUME);
             if (!isMute) return;
             muteButton.setToolTipText(I18n.getText("player.sound"));
@@ -426,8 +438,9 @@ public class VideoDialog extends AbstractTitledDialog<MainFrame> implements Vide
             if (getSession() != null) getSession().setMute(false);
         });
         // 收藏
-        collectButton.setToolTipText(I18n.getText("player.addFavorite"));
-        collectButton.setIcon(ThemeIcon.dye(f.hasBeenCollected(mvInfo) ? hasCollectedIcon : collectIcon, iconColor));
+        boolean collected = f.hasBeenCollected(mvInfo);
+        collectButton.setToolTipText(I18n.getText(collected ? "player.favorited" : "player.addFavorite"));
+        collectButton.setIcon(ThemeIcon.dye(collected ? hasCollectedIcon : collectIcon, iconColor));
         collectButton.addActionListener(e -> {
             if (!f.hasBeenCollected(mvInfo)) {
                 // 加载 MV 基本信息
@@ -498,6 +511,7 @@ public class VideoDialog extends AbstractTitledDialog<MainFrame> implements Vide
         fl = new HDFlowLayout();
         fl.setHgap(ScaleUtil.scale(0));
         volumePanel.setLayout(fl);
+        muteButton.setPreferredSize(new HDDimension(30, 30));
         volumePanel.add(muteButton);
         volumePanel.add(volumeSlider);
         controlPanel.add(volumePanel);
@@ -507,8 +521,31 @@ public class VideoDialog extends AbstractTitledDialog<MainFrame> implements Vide
         controlPanel.add(options);
         controlPanel.add(fullScreenButton);
         controlPanel.add(CustomBox.createHorizontalGlue());
+        controlPanel.addComponentListener(new java.awt.event.ComponentAdapter() {
+            public void componentResized(java.awt.event.ComponentEvent e) {
+                updateControlWidth();
+            }
+        });
         bottomBox.add(controlPanel);
         globalPanel.add(bottomBox, BorderLayout.SOUTH);
+    }
+
+    // 根据实际控件宽度折叠低频操作，避免小窗底部换行后被裁掉。
+    private void updateControlWidth() {
+        int available = controlPanel.getWidth();
+        if (available <= 0) return;
+        int needed = ScaleUtil.scale(44);
+        for (Component child : controlPanel.getComponents()) {
+            if (child == volumePanel)
+                needed += muteButton.getPreferredSize().width + volumeSlider.getPreferredSize().width;
+            else if (child != downloadButton || !isLocal) needed += child.getPreferredSize().width;
+        }
+        boolean wide = available >= needed;
+        collectButton.setVisible(wide);
+        downloadButton.setVisible(wide && !isLocal);
+        int compact = needed - collectButton.getPreferredSize().width - (isLocal ? 0 : downloadButton.getPreferredSize().width);
+        fobTimeButton.setVisible(available >= compact);
+        volumeSlider.setVisible(available >= compact - fobTimeButton.getPreferredSize().width);
     }
 
     private void initMenu() {
@@ -528,6 +565,18 @@ public class VideoDialog extends AbstractTitledDialog<MainFrame> implements Vide
                 reveal();
             }
         });
+    }
+
+    // 窄窗中的折叠项始终复用原按钮的状态与动作。
+    private void item(CustomButton button) {
+        CustomMenuItem option = new CustomMenuItem(button.getToolTipText());
+        option.setIcon(button.getIcon());
+        option.setForeground(ThemeManager.target().text);
+        option.setEnabled(button.isEnabled());
+        option.addActionListener(e -> {
+            if (button.isEnabled()) button.doClick(0);
+        });
+        menu.add(option);
     }
 
     private void item(JPopupMenu target, String icon, String text, Runnable action) {
@@ -556,6 +605,15 @@ public class VideoDialog extends AbstractTitledDialog<MainFrame> implements Vide
     // 请求档位和实际分辨率分开显示，流未协商时保持未知。
     private void rebuildMenu() {
         menu.removeAll();
+        if (!collectButton.isVisible()) {
+            item(collectButton);
+            if (!isLocal) item(downloadButton);
+            menu.addSeparator();
+        }
+        if (!fobTimeButton.isVisible()) group("player.seekInterval", fobTimeButton.getToolTipText(), popup -> {
+            for (var option : fobButtonGroup)
+                choose(popup, option.getText(), option.isSelected(), () -> option.doClick(0));
+        });
         if (!isLocal) group("video.quality", I18n.getText("video.qualityMenu") + "  " + resolution(), popup -> {
             for (int i = 0; i < VideoQuality.NAMES.length; i++) {
                 int quality = i;
@@ -608,6 +666,7 @@ public class VideoDialog extends AbstractTitledDialog<MainFrame> implements Vide
             collectButton.setIcon(ThemeIcon.dye(collected ? hasCollectedIcon : collectIcon, ThemeManager.target().icon));
             collectButton.setToolTipText(I18n.getText(collected ? "player.favorited" : "player.addFavorite"));
             downloadButton.setEnabled(!isLocal);
+            updateControlWidth();
             subtitleTicket++;
             subtitles = null;
             streams = null;
@@ -617,7 +676,7 @@ public class VideoDialog extends AbstractTitledDialog<MainFrame> implements Vide
             timeBar.setEnabled(false);
             timeBar.setValue(0);
             currTimeLabel.setText(DEFAULT_TIME);
-            durationLabel.setText("--:--");
+            durationLabel.display("--:--", f.videoTimeElapsedMode);
             canvas.reset(mvInfo.getCoverImgThumb());
             controller.rebuild();
         }, error -> {
@@ -770,6 +829,10 @@ public class VideoDialog extends AbstractTitledDialog<MainFrame> implements Vide
                 || getFocusOwner() instanceof javax.swing.text.JTextComponent
                 || MenuSelectionManager.defaultManager().getSelectedPath().length != 0) return false;
         reveal();
+        if (getFocusOwner() instanceof JSlider && (event.getKeyCode() == KeyEvent.VK_LEFT
+                || event.getKeyCode() == KeyEvent.VK_RIGHT
+                || event.getKeyCode() == KeyEvent.VK_ESCAPE && ((JSlider) getFocusOwner()).getValueIsAdjusting()))
+            return false;
         if (event.isControlDown() || event.isAltDown() || event.isMetaDown()) return false;
         switch (event.getKeyCode()) {
             case KeyEvent.VK_ESCAPE:

@@ -157,8 +157,8 @@ public class NetMusicInfo implements MusicResource, NetResource, Downloadable {
         return copy;
     }
 
-    // 下载元数据单独补齐，不共享地址、质量缓存和界面回调。
-    public NetMusicInfo copyForDownload() {
+    // 复制歌曲与歌词字段，不共享异步封面回调。
+    private NetMusicInfo copyMetadata() {
         NetMusicInfo copy = copyForPlaybackUrl();
         copy.albumId = albumId;
         copy.mvId = mvId;
@@ -166,8 +166,29 @@ public class NetMusicInfo implements MusicResource, NetResource, Downloadable {
         copy.lyricMatch = lyricMatch;
         copy.trans = trans;
         copy.roma = roma;
+        return copy;
+    }
+
+    // 下载元数据单独补齐，不共享地址、质量缓存和界面回调。
+    public NetMusicInfo copyForDownload() {
+        NetMusicInfo copy = copyMetadata();
         copy.downFormat = downFormat;
         return copy;
+    }
+
+    // 切歌时隔离仍在解析的链接和歌词，保留已缓存的音质与播放地址。
+    public NetMusicInfo copyForPlayback() {
+        NetMusicInfo copy = copyMetadata();
+        copy.applyPlaybackUrl(this);
+        return copy;
+    }
+
+    // 取链完成后仅同步播放相关字段，保留同时更新的封面、歌词和下载信息。
+    public void applyPlaybackUrl(NetMusicInfo resolved) {
+        playUrl = resolved.playUrl;
+        playFormat = resolved.playFormat;
+        playQuality = resolved.playQuality;
+        if (!hasDuration() && resolved.hasDuration()) duration = resolved.duration;
     }
 
     // 判断当前下载音质是否与设置的匹配

@@ -76,9 +76,10 @@ public final class ListLoading implements Consumer<Boolean> {
 
         private void tick() {
             visible = true;
+            if (CustomList.skipAnimations()) timer.stop();
             if (!owner.isShowing()) return;
             if (bounds == null) owner.repaint();
-            else if (!ThemeManager.reduceMotion) owner.repaint(bounds);
+            else owner.repaint(bounds);
         }
 
         private void close() {
@@ -109,7 +110,7 @@ public final class ListLoading implements Consumer<Boolean> {
                 g.drawRoundRect(x, y, width - 1, height - 1, height, height);
                 g.setColor(colors.text);
                 g.drawString(text, x + pad + icon.getIconWidth() + gap, y + (height - metrics.getHeight()) / 2 + metrics.getAscent());
-                if (!ThemeManager.reduceMotion)
+                if (!CustomList.skipAnimations())
                     g.rotate((System.nanoTime() % 900_000_000L) * (2 * Math.PI / 900_000_000L),
                             x + pad + icon.getIconWidth() / 2d, y + height / 2d);
                 icon.paintIcon(owner, g, x + pad, y + (height - icon.getIconHeight()) / 2);

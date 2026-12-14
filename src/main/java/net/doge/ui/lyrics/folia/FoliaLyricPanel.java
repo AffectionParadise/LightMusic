@@ -84,8 +84,15 @@ public class FoliaLyricPanel extends CustomPanel {
     private double clockAnchor;
 
     // 初始化透明占位并根据面板可见性启停渲染器
+    private final Runnable fallback;
+
     public FoliaLyricPanel() {
+        this(null);
+    }
+
+    public FoliaLyricPanel(Runnable fallback) {
         super(new CardLayout());
+        this.fallback = fallback;
         cards = (CardLayout) getLayout();
         status.setFocusable(false);
         status.setHorizontalAlignment(CustomLabel.LEADING);
@@ -338,6 +345,7 @@ public class FoliaLyricPanel extends CustomPanel {
     // 区分资源缺失和渲染失败，显示对应的本地化提示
     private void reportFailure(Throwable error) {
         if (!(error instanceof FileNotFoundException)) LogUtil.error("启动 Folia 歌词渲染器", error);
+        if (fallback != null && isShowing()) fallback.run();
         status.setLocalizedHtml("", I18n.getText(error instanceof FileNotFoundException ? "lyrics.foliaMissing" : "lyrics.foliaError"));
     }
 

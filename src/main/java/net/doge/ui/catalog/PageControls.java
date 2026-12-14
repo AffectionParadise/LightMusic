@@ -1,7 +1,10 @@
 package net.doge.ui.catalog;
 
 import net.doge.i18n.I18n;
+import net.doge.ui.widget.base.PopupHost;
 import net.doge.ui.widget.button.CustomButton;
+import net.doge.ui.widget.menu.CustomMenuItem;
+import net.doge.ui.widget.menu.CustomPopupMenu;
 import net.doge.ui.widget.dialog.TipDialog;
 import net.doge.ui.widget.textfield.CustomTextField;
 import net.doge.ui.widget.textfield.filter.LimitedDocumentFilter;
@@ -16,6 +19,7 @@ public final class PageControls {
     private final CustomButton previous = button("page.previous", "toolbar.previousPage");
     private final CustomButton next = button("page.next", "toolbar.nextPage");
     private final CustomButton last = button("page.last", "toolbar.lastPage");
+    private final CustomButton more = button("player.more", "menu.more");
     private final CustomButton jump = button("page.jump", "toolbar.goToPage");
     private final CustomTextField number = new CustomTextField(3);
 
@@ -37,9 +41,54 @@ public final class PageControls {
         row.add(count);
         row.add(next);
         row.add(last);
+        row.add(more);
+        CustomPopupMenu menu = new CustomPopupMenu(owner instanceof PopupHost host ? host : null);
+        for (CustomButton target : new CustomButton[]{first, last}) {
+            CustomMenuItem item = new CustomMenuItem(target.getToolTipText());
+            item.setIcon(target.getIcon());
+            item.setEnabled(target.isEnabled());
+            target.addPropertyChangeListener("enabled", e -> item.setEnabled(target.isEnabled()));
+            target.addPropertyChangeListener("icon", e -> item.setIcon(target.getIcon()));
+            target.addPropertyChangeListener("ToolTipText", e -> item.setText(target.getToolTipText()));
+            item.addActionListener(e -> {
+                if (target.isEnabled()) target.doClick(0);
+            });
+            menu.add(item);
+        }
+        menu.bindToButton(more);
         row.add(refresh);
         row.add(number);
         row.add(jump);
+        number.getAccessibleContext().setAccessibleName(I18n.getText("toolbar.goToPage"));
+        Runnable sync = () -> update(row, count, active.get());
+        count.addPropertyChangeListener("text", e -> javax.swing.SwingUtilities.invokeLater(sync));
+        row.addComponentListener(new java.awt.event.ComponentAdapter() {
+            public void componentShown(java.awt.event.ComponentEvent e) { sync.run(); }
+            public void componentResized(java.awt.event.ComponentEvent e) { sync.run(); }
+        });
+        javax.swing.SwingUtilities.invokeLater(sync);
+    }
+
+    // 保留刷新和来源选择器，单页收起翻页区域，未知总量只开放可判定的方向。
+    private void update(Container row, Component count, Page page) {
+        if (page == null) return;
+        boolean many = page.maximum != 1;
+        int width = row.getParent() == null ? 0 : row.getParent().getWidth();
+        boolean compact = width > 0 && width < net.doge.infra.image.ScaleUtil.scale(680);
+        boolean jumpable = many && (page.maximum > 5 || page.maximum <= 0);
+        previous.setVisible(many);
+        next.setVisible(many);
+        count.setVisible(many);
+        first.setVisible(many && !compact);
+        last.setVisible(many && !compact);
+        more.setVisible(compact && (page.maximum > 2 || page.maximum <= 0 && page.current > 1));
+        previous.setEnabled(page.current > 1);
+        first.setEnabled(page.current > 1);
+        next.setEnabled(page.maximum <= 0 || page.current < page.maximum);
+        last.setEnabled(page.maximum > 0 && page.current < page.maximum);
+        number.setVisible(jumpable);
+        jump.setVisible(jumpable);
+        if (!jumpable && !number.getText().isEmpty()) number.setText("");
     }
 
     public boolean editing() {
@@ -99,7 +148,7 @@ public final class PageControls {
                     throw new AssertionError(move);
             }
             if (target < 1 || maximum > 0 && target > maximum) return "page.invalid";
-            load.accept(target);
+            if (target != current) load.accept(target);
             return null;
         }
     }

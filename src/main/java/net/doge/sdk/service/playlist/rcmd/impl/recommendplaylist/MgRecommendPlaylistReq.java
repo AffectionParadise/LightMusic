@@ -88,7 +88,7 @@ public class MgRecommendPlaylistReq {
                 playlistInfo.setName(playlistName);
                 playlistInfo.setCoverImgThumbUrl(coverImgThumbUrl);
                 String finalCoverImgThumbUrl = coverImgThumbUrl;
-                SdkTasks.loadImage(() -> {
+                SdkTasks.loadImage(playlistInfo, () -> {
                     BufferedImage coverImgThumb = SdkUtil.extractCover(finalCoverImgThumbUrl);
                     playlistInfo.setCoverImgThumb(coverImgThumb);
                 });
@@ -137,7 +137,7 @@ public class MgRecommendPlaylistReq {
             playlistInfo.setCoverImgThumbUrl(coverImgThumbUrl);
             playlistInfo.setPlayCount(playCount);
             playlistInfo.setTrackCount(trackCount);
-            SdkTasks.loadImage(() -> {
+            SdkTasks.loadImage(playlistInfo, () -> {
                 BufferedImage coverImgThumb = SdkUtil.extractCover(coverImgThumbUrl);
                 playlistInfo.setCoverImgThumb(coverImgThumb);
             });
@@ -183,7 +183,7 @@ public class MgRecommendPlaylistReq {
             playlistInfo.setCreator(creator);
             playlistInfo.setCoverImgThumbUrl(coverImgThumbUrl);
             playlistInfo.setPlayCount(playCount);
-            SdkTasks.loadImage(() -> {
+            SdkTasks.loadImage(playlistInfo, () -> {
                 BufferedImage coverImgThumb = SdkUtil.extractCover(coverImgThumbUrl);
                 playlistInfo.setCoverImgThumb(coverImgThumb);
             });

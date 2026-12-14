@@ -17,7 +17,7 @@ public final class SdkTasks {
     }
 
     public static void request(Runnable request) {
-        requests.execute(request);
+        requests.execute(ArtworkQueue.inherit(request));
     }
 
     // 列表缩略图允许按当前可见性调整尚未开始的任务顺序。
@@ -26,6 +26,6 @@ public final class SdkTasks {
     }
 
     public static void loadImage(Runnable image) {
-        images.execute(image);
+        if (!Thread.currentThread().isInterrupted()) ArtworkQueue.submit(images, image);
     }
 }

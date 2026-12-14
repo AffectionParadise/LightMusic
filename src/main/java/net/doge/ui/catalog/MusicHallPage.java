@@ -6,6 +6,7 @@ import net.doge.catalog.query.CommonResult;
 import net.doge.catalog.search.SearchQueries;
 import net.doge.catalog.search.SearchQuery;
 import net.doge.catalog.tag.TagTable;
+import net.doge.catalog.search.MusicSearchType;
 import net.doge.catalog.tag.Tags;
 import net.doge.ui.catalog.detail.ResourcePage;
 import net.doge.ui.widget.box.CustomBox;
@@ -45,7 +46,7 @@ public final class MusicHallPage {
     // 部分平台返回的总页数偏大，翻到空页时保留当前内容、页码、选中和视口。
     public <T> void search(DefaultListModel<T> model, SearchQuery query, Callable<CommonResult<T>> request,
                            Consumer<CommonResult<T>> apply) {
-        controller.submit(query, request, result -> {
+        controller.submitPage(query, request, result -> {
             if (query.page > 1 && result.data.isEmpty()) onEmptyPage.run();
             else {
                 apply.accept(result);
@@ -70,7 +71,7 @@ public final class MusicHallPage {
         search(model, query, () -> {
             String tag = query.tag;
             if (query.program()) {
-                if (Tags.PROGRAM_SEARCH.needsRefresh()) service.initProgramSearchTag();
+                if (MusicSearchType.supportsTag(query.source) && Tags.PROGRAM_SEARCH.needsRefresh()) service.initProgramSearchTag();
                 if (tag == null) tag = TagTable.defaultName();
             }
             return service.searchMusic(query.source, query.type, tag, query.keyword, query.page, query.limit);
@@ -79,7 +80,7 @@ public final class MusicHallPage {
 
     // 在提交时捕获关联资源，不在后台读取窗口中随时可能变化的当前条目。
     public <S, T> void related(S item, Function<S, CommonResult<T>> fetch, Consumer<CommonResult<T>> apply) {
-        controller.submitRelated(() -> fetch.apply(item), apply);
+        controller.submitPage(null, () -> fetch.apply(item), apply);
     }
 
     public void back(CustomBox page, CustomScrollPane keywords, CustomScrollPane results,

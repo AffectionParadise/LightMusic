@@ -90,7 +90,7 @@ public class XmHotRadioReq {
                 radioInfo.setCategory(category);
 
                 final String finalCoverImgThumbUrl = coverImgThumbUrl;
-                SdkTasks.loadImage(() -> {
+                SdkTasks.loadImage(radioInfo, () -> {
                     BufferedImage coverImgThumb = SdkUtil.extractCover(finalCoverImgThumbUrl);
                     radioInfo.setCoverImgThumb(coverImgThumb);
                 });
@@ -144,7 +144,7 @@ public class XmHotRadioReq {
                 radioInfo.setPlayCount(playCount);
                 radioInfo.setTrackCount(trackCount);
                 radioInfo.setCategory(category);
-                SdkTasks.loadImage(() -> {
+                SdkTasks.loadImage(radioInfo, () -> {
                     BufferedImage coverImgThumb = SdkUtil.extractCover(coverImgThumbUrl);
                     radioInfo.setCoverImgThumb(coverImgThumb);
                 });
@@ -197,7 +197,7 @@ public class XmHotRadioReq {
                 radioInfo.setPlayCount(playCount);
                 radioInfo.setTrackCount(trackCount);
                 radioInfo.setCategory(category);
-                SdkTasks.loadImage(() -> {
+                SdkTasks.loadImage(radioInfo, () -> {
                     BufferedImage coverImgThumb = SdkUtil.extractCover(coverImgThumbUrl);
                     radioInfo.setCoverImgThumb(coverImgThumb);
                 });

@@ -26,7 +26,5 @@ public class SoftInfo {
     public static final String MAIL = "239937115@qq.com";
 
     // 软件包名称
-    public static final String PACKAGE_FILE_NAME = "LightMusic.zip";
-    // 更新程序名称
-    public static final String UPDATER_FILE_NAME = "Updater";
+    public static final String PACKAGE_FILE_NAME = "LightMusic-windows-x64-jdk25.zip";
 }

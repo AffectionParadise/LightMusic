@@ -291,7 +291,7 @@ public class AlbumCoverLabel extends CustomLabel {
             return;
         }
         GraphicsUtil.srcOver(g2d, getOpacity() * getExtendedOpacity());
-        g2d.drawImage(tiltedCover, (getWidth() - width) / 2, (getHeight() - height) / 2, this);
+        g2d.drawImage(tiltedCover, (getWidth() - width) / 2, (getHeight() - height) / 2, width, height, this);
     }
 
     // 大图每次只提交一帧，完成后再按最新倾角绘制

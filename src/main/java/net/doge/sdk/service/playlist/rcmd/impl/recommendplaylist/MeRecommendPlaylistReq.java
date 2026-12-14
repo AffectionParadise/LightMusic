@@ -69,7 +69,7 @@ public class MeRecommendPlaylistReq {
             playlistInfo.setCoverImgThumbUrl(coverImgThumbUrl);
             playlistInfo.setTrackCount(trackCount);
             playlistInfo.setPlayCount(playCount);
-            SdkTasks.loadImage(() -> {
+            SdkTasks.loadImage(playlistInfo, () -> {
                 BufferedImage coverImgThumb = SdkUtil.extractCover(coverImgThumbUrl);
                 playlistInfo.setCoverImgThumb(coverImgThumb);
             });
@@ -118,7 +118,7 @@ public class MeRecommendPlaylistReq {
                 playlistInfo.setCreatorId(creatorId);
                 playlistInfo.setCoverImgThumbUrl(coverImgThumbUrl);
                 playlistInfo.setTrackCount(trackCount);
-                SdkTasks.loadImage(() -> {
+                SdkTasks.loadImage(playlistInfo, () -> {
                     BufferedImage coverImgThumb = SdkUtil.extractCover(coverImgThumbUrl);
                     playlistInfo.setCoverImgThumb(coverImgThumb);
                 });

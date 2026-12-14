@@ -14,8 +14,7 @@ public final class UIPreProcessor {
         System.setProperty("awt.useSystemAAFontSettings", "on");
         System.setProperty("swing.aatext", "true");
 
-        // jdk 9 以上默认适配 dpi，会有图像绘制模糊问题，设置为关闭
-//        System.setProperty("sun.java2d.uiScale", "1.0");
+        // 屏幕 DPI 由 JDK 按窗口所在显示器处理，ScaleUtil 只负责应用内的逻辑尺寸。
 //        // 启用 OpenGL 硬件加速
 //        System.setProperty("sun.java2d.opengl", "true");
 //        // 对于 Windows，启用 Direct3D

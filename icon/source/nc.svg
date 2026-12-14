@@ -1,9 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 20 20">
     <title>意</title>
-    <rect width="20" height="20" rx="5" fill="#303C50"/>
-    <g transform="translate(.4 .1) scale(.8)">
+    <rect width="20" height="20" rx="5" fill="#ff5566"/>
+    <g transform="translate(-.32 .54) scale(.86)">
         <path d="M11 2.8l1 1M5 4.5h14M8 4.8l1 2M16 4.8l-1 2M4 7h16M6.5 9h11v5h-11zM7 11.5h10M5.8 16l-2 2.4M9 16v1.6q0 1.2 1.5 1.2h4q1 0 1.5-1.3M12 15.6l1.3 1M18 16l2 2"
-              fill="none" stroke="#F3F7FF" stroke-width="1.68" stroke-linecap="round" stroke-linejoin="round"/>
+              fill="none" stroke="#101827" stroke-width="1.68" stroke-linecap="round" stroke-linejoin="round"/>
     </g>
-    <rect x="3" y="17" width="14" height="2" rx="1" fill="#ff5566"/>
 </svg>

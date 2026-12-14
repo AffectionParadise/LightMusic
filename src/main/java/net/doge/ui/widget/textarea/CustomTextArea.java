@@ -1,7 +1,7 @@
 package net.doge.ui.widget.textarea;
 
 import net.doge.ui.UiAppearance;
-import lombok.Data;
+import lombok.Setter;
 import lombok.Getter;
 import net.doge.infra.image.GraphicsUtil;
 import net.doge.infra.image.ScaleUtil;
@@ -25,7 +25,8 @@ import java.awt.event.FocusEvent;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 
-@Data
+@Getter
+@Setter
 public class CustomTextArea extends JTextArea implements ExtendedOpacitySupported {
     private static final HDEmptyBorder BORDER = new HDEmptyBorder(5, 10, 5, 10);
     private final ClearTextButton clearButton;

@@ -46,7 +46,7 @@ public class ManageCustomThemeDialog extends AbstractTitledDialog<MainFrame> imp
     private final DialogButton archive = button("theme.archive", "action.archive", this::archive);
     private final DialogButton favorite = button("theme.star", "action.favorite", this::toggleFavorite);
     private final DialogButton export = button("theme.export", "action.export", this::exportTheme);
-    private final DialogButton apply = button("theme.apply", "action.apply", this::apply);
+    private final DialogButton apply = button("theme.apply", "action.apply", this::apply).role(DialogButton.Role.PRIMARY);
     private final DialogButton load = button("theme.import", "action.import", this::importTheme);
     private boolean busy;
     private boolean rebuilding;
@@ -57,7 +57,7 @@ public class ManageCustomThemeDialog extends AbstractTitledDialog<MainFrame> imp
 
     private DialogButton button(String key, String icon, Runnable action) {
         DialogButton result = new DialogButton(getText(key), ThemeManager.colors().text);
-        result.setThemedIcon(ThemeIcon.load(icon, 15));
+        result.setThemedIcon(ThemeIcon.load(icon, 16));
         result.addActionListener(e -> action.run());
         return result;
     }
@@ -209,7 +209,7 @@ public class ManageCustomThemeDialog extends AbstractTitledDialog<MainFrame> imp
     private void archive() {
         Theme theme = list.getSelectedValue();
         if (theme == null || !theme.isCustom()) return;
-        ConfirmDialog confirm = new ConfirmDialog(f, getText("theme.archiveAsk"), getText("action.yes"), getText("action.no"));
+        ConfirmDialog confirm = new ConfirmDialog(this, new ConfirmDialog.Options(getText("theme.archiveAsk"), getText("theme.archive")).preferCancel());
         confirm.showDialog();
         if (confirm.getResponse() != ConfirmDialogOptions.YES) return;
         execute(() -> {

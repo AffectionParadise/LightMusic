@@ -8,7 +8,6 @@ import net.doge.infra.image.ScaleUtil;
 import net.doge.lyrics.Statement;
 import net.doge.ui.theme.Colors;
 import net.doge.ui.theme.ThemeManager;
-import net.doge.util.core.math.MathUtil;
 
 import javax.swing.*;
 import java.awt.*;
@@ -16,7 +15,6 @@ import java.awt.font.TextLayout;
 import java.awt.image.BufferedImage;
 import java.text.Bidi;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
 import java.util.concurrent.ArrayBlockingQueue;
 import java.util.concurrent.ThreadPoolExecutor;
@@ -83,25 +81,11 @@ public class HighlightLyric {
     private boolean rightToLeft;
     private boolean mixedDirections;
 
-    // 最小上浮动画时间
-    private final long minDropDuration = 100;
-    // 最大简单上浮动画时间
-    private final long maxSimpleDropDuration = 1000;
-    // 起始/经过/结束位移
-    private final int startDrop = ScaleUtil.scale(3);
-    private final double interpolarX = 0.5;
-    private final int topDrop = ScaleUtil.scale(-2);
-    private final int destDrop = ScaleUtil.scale(0);
-    // 每个字(也有可能是一段)的下坠高度
-    public int[] wordDrops = EMPTY_INTS;
-    public int[] wordDropOrigins = EMPTY_INTS;
-    public int[] wordDropGaps = EMPTY_INTS;
+    // 逐字运动保留亚像素精度，位置只由音频时间决定。
+    public float[] wordDrops = EMPTY_FLOATS;
+    private int[] wordClusters = EMPTY_INTS;
+    private long simulatedDuration = -1;
 
-    // 光辉效果出现要求的字(段)最小持续时间
-    private final long glowOccurrenceDemand = 1000;
-    // 光辉效果透明度变化函数参数(在 x 点达到最大，然后在 y 点开始减小)
-    private final double glowX = 0.3;
-    private final double glowY = 0.8;
     // 每个字(也有可能是一段)的光辉透明度
     private float[] wordGlowOpacities = EMPTY_FLOATS;
 
@@ -142,7 +126,7 @@ public class HighlightLyric {
         height = getImageHeight(labelMetrics);
         int dy = Math.max((int) Math.ceil(shaped.getAscent()),
                 height - labelFont.getSize() + (isDesktopLyric ? 0 : ScaleUtil.scale(5)));
-        height = Math.max(height, dy + (int) Math.ceil(shaped.getDescent()) + startDrop);
+        height = Math.max(height, dy + (int) Math.ceil(shaped.getDescent()) + ScaleUtil.scale(3));
         iconHeight = height;
         // 渐隐宽度根据字体大小决定
         fadeWidth = height / 2;
@@ -165,6 +149,11 @@ public class HighlightLyric {
         if (ratio <= 1 && ratio >= 0) setRatio(ratio);
     }
 
+    // 列表正文由 TextLayout 在目标画布上绘制，此处只建立字素与音频时间的映射。
+    static HighlightLyric forList(Statement stmt, Font font) {
+        return new HighlightLyric(stmt, font, null, false);
+    }
+
     // 隐藏的桌面歌词只提供逐字时间轴，普通歌词连字形测量也可以跳过。
     HighlightLyric(Statement stmt, Font font) {
         this(stmt, font, null);
@@ -172,16 +161,20 @@ public class HighlightLyric {
 
     // 独立视图复用已排版的文本，只提取时间和字宽，不生成整行图片。
     HighlightLyric(Statement stmt, Font font, LyricTextLayout layout) {
-        initTiming(stmt, font, layout, true);
+        this(stmt, font, layout, true);
+    }
+
+    private HighlightLyric(Statement stmt, Font font, LyricTextLayout layout, boolean skipPlain) {
+        initTiming(stmt, font, layout, skipPlain);
     }
 
     // 计时和绘制使用同一份字素边界与实际字宽。
-    private TextLayout initTiming(Statement stmt, Font font, LyricTextLayout layout, boolean timingOnly) {
+    private TextLayout initTiming(Statement stmt, Font font, LyricTextLayout layout, boolean skipPlain) {
         this.time = stmt.getTime();
         this.lyric = stmt.getLyric();
         this.plainLyric = stmt.getPlainLyric();
         labelFont = font;
-        if (stmt.isEmpty() || timingOnly && lyric.equals(plainLyric)) return null;
+        if (stmt.isEmpty() || skipPlain && lyric.equals(plainLyric)) return null;
 
         // 整行只排版一次，组合音标、代理对和 Emoji 序列共用字形边界
         String singleLine = plainLyric.replace('\r', ' ').replace('\n', ' ');
@@ -258,13 +251,9 @@ public class HighlightLyric {
         }
         wordWidths = new int[partCount];
         wordWidthPrefixSums = new int[partCount];
-        wordDrops = new int[partCount];
-        wordDropOrigins = new int[partCount];
-        wordDropGaps = new int[partCount];
+        wordDrops = new float[partCount];
+        wordClusters = new int[partCount];
         wordGlowOpacities = new float[partCount];
-
-        Arrays.fill(wordDrops, startDrop);
-        Arrays.fill(wordDropOrigins, startDrop);
 
         for (int part = 0; part < partCount; part++) {
             int from = part, to = part + 1;
@@ -275,6 +264,7 @@ public class HighlightLyric {
                 wordStarts[part] = span.start;
                 wordDurations[part] = span.duration;
             }
+            wordClusters[part] = from;
             wordWidthPrefixSums[part] = caret[from];
             wordWidths[part] = caret[to] - caret[from];
         }
@@ -327,83 +317,40 @@ public class HighlightLyric {
         return left - 1;
     }
 
-    // 更新普通歌词特效参数
+    // 无时间标记时按实际字宽分配时间，获得真实歌曲时长后允许重新计算。
     public void updateNormalWordEffects(double currTime, double lineStartTime, double lineEndTime) {
-        int wordWidthsLen = wordWidths.length;
-        // 针对非逐字歌词，必须初始化每段起始/持续时间以后续计算特效参数
-        if (wordStarts.length == 0 && wordWidthsLen > 0) {
-            long lineStartTimeMs = (long) (lineStartTime * 1000), lineEndTimeMs = (long) (lineEndTime * 1000);
-            long lineDurationMs = lineEndTimeMs - lineStartTimeMs;
-
-            int totalWidth = width - 2 * shadowHOffset;
-            long[] starts = new long[wordWidthsLen], durations = new long[wordWidthsLen];
-            for (int i = 0; i < wordWidthsLen; i++) {
-                starts[i] = lineDurationMs * wordWidthPrefixSums[i] / totalWidth;
-                durations[i] = lineDurationMs * wordWidths[i] / totalWidth;
+        long duration = Math.round(1000 * (lineEndTime - lineStartTime));
+        if (!isByWord && duration > 0 && duration != simulatedDuration && wordWidths.length > 0) {
+            simulatedDuration = duration;
+            int total = width - 2 * shadowHOffset;
+            wordStarts = new long[wordWidths.length];
+            wordDurations = new long[wordWidths.length];
+            for (int i = 0; i < wordWidths.length; i++) {
+                wordStarts[i] = Math.round((double) duration * wordWidthPrefixSums[i] / total);
+                wordDurations[i] = Math.round((double) duration * wordWidths[i] / total);
             }
-            wordDurations = durations;
-            wordStarts = starts;
         }
         updateWordEffects(currTime, lineStartTime);
     }
 
-    // 更新逐字歌词特效参数
+    // 暂停、倍速、回退及跳转均直接采样同一条曲线，避免依赖上一帧位置。
     public void updateWordEffects(double currTime, double lineStartTime) {
-        long currTimeMs = (long) (currTime * 1000), lineStartTimeMs = (long) (lineStartTime * 1000);
-        long lineCurrTimeMs = currTimeMs - lineStartTimeMs;
-        for (int i = 0, len = wordStarts.length; i < len; i++) {
-            long wordStart = wordStarts[i];
-            long wordDuration = wordDurations[i];
-            // Drop 动画进度，控制在 0-1 之间
-            double wordElapsed = (double) lineCurrTimeMs - wordStart;
-            double progress = MathUtil.clamp(wordElapsed / Math.max(minDropDuration, wordDuration), 0, 1);
-            // 超出最大简单动画时间，使用曲线动画
-            int wordDropOrigin = computeWordDrop(progress, wordDuration >= maxSimpleDropDuration);
-            wordDropOrigins[i] = wordDropOrigin;
-            wordDropGaps[i] = Math.abs(wordDropOrigin - wordDrops[i]);
-            // 更新光辉透明度
-            float glowOpacity = wordDuration < glowOccurrenceDemand ? 0f : computeGlowOpacity(progress);
-            wordGlowOpacities[i] = glowOpacity;
+        double now = (currTime - lineStartTime) * 1000;
+        // 首字没有上一字可衔接，整句从静止姿态进入。
+        float entrance = (float) LyricWordMotion.ease(now / 70);
+        float size = labelFont.getSize2D();
+        for (int i = 0; i < wordStarts.length; i++) {
+            double elapsed = now - wordStarts[i];
+            long duration = wordDurations[i];
+            wordDrops[i] = entrance * LyricWordMotion.offset(elapsed, duration, size, isByWord);
+            wordGlowOpacities[i] = LyricWordMotion.glow(elapsed, duration);
         }
-    }
-
-    // 根据进度计算 Drop
-    private int computeWordDrop(double progress, boolean useCurve) {
-        if (useCurve)
-            return (int) curveWordDrop(progress, startDrop, interpolarX, topDrop, destDrop);
-        // 线性匀速
-        return (int) (startDrop + (destDrop - startDrop) * progress);
-    }
-
-    // 下坠高度计算曲线：过 (0, a) 和 (1, b)，在中间插入 (t1, c) 的曲线，计算 t 处的值
-    private double curveWordDrop(double t, double a, double t1, double c, double b) {
-        // 使用正弦函数实现平滑的缓入缓出
-        if (t <= t1) {
-            // 第一段：正弦缓入
-            double u = t / t1;
-            double sinFactor = Math.sin(u * Math.PI / 2);
-            return a + (c - a) * sinFactor;
-        } else {
-            // 第二段：正弦缓出
-            double v = (t - t1) / (1 - t1);
-            double sinFactor = Math.sin((1 - v) * Math.PI / 2);
-            return b + (c - b) * sinFactor;
+        // 零时长标点跟随相邻的演唱片段，避免括号在一个时间点独自弹起。
+        for (int i = wordStarts.length - 1; i >= 0; i--) {
+            if (wordDurations[i] != 0) continue;
+            if (i + 1 < wordStarts.length && wordStarts[i] == wordStarts[i + 1]) wordDrops[i] = wordDrops[i + 1];
+            else if (i > 0) wordDrops[i] = wordDrops[i - 1];
         }
-    }
-
-    // 根据进度计算光辉透明度
-    private float computeGlowOpacity(double progress) {
-        return (float) curveGlowOpacity(progress, glowX, glowY);
-    }
-
-    // 光辉透明度计算函数：过 (0, 0) 和 (1, 0)，在中间插入 (x, 1) 和 (y, 1) 的曲线，计算 t 处的值
-    private double curveGlowOpacity(double t, double x, double y) {
-        // 上升段：从 (0,0) 到 (x,1)，斜率为 1/x
-        if (t <= x) return t / x;
-            // 水平段：恒为 1
-        else if (t <= y) return 1;
-            // 下降段：从 (y,1) 到 (1,0)，斜率为 -1/(1-y)
-        else return (1 - t) / (1 - y);
     }
 
     // 二分定位与可视范围相交的第一个字，保留在左边缘只露出一部分的字。
@@ -428,11 +375,11 @@ public class HighlightLyric {
         while (i < wordWidths.length) {
             int start = Math.max(left, shadowHOffset + wordWidthPrefixSums[i]);
             if (start >= right) break;
-            int drop = wordDrops[i], end;
+            int drop = Math.round(wordDrops[i]), end;
             do {
                 end = shadowHOffset + wordWidthPrefixSums[i] + wordWidths[i];
                 i++;
-            } while (i < wordWidths.length && end < right && wordDrops[i] == drop);
+            } while (i < wordWidths.length && end < right && Math.round(wordDrops[i]) == drop);
             end = Math.min(end, right);
             if (start < end) g.drawImage(layer, start, drop, end, height + drop, start, 0, end, height, null);
         }
@@ -467,7 +414,7 @@ public class HighlightLyric {
             }
 
             int drawWidth = Math.min(glow.getWidth(), paintEnd - glowLeft);
-            int wordDrop = wordDrops[i];
+            int wordDrop = Math.round(wordDrops[i]);
             GraphicsUtil.srcOver(g2d, glowOpacity);
             g2d.drawImage(glow, glowLeft, wordDrop, glowLeft + drawWidth, wordDrop + height,
                     0, 0, drawWidth, height, null);

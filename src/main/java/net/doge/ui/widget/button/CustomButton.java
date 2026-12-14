@@ -32,7 +32,12 @@ public class CustomButton extends BaseButton implements ExtendedOpacitySupported
 
     // 创建带本地化说明和无障碍名称的方形图标按钮。
     public static CustomButton icon(String icon, String label, int size) {
-        CustomButton button = new CustomButton(ThemeIcon.load(icon));
+        return icon(icon, label, size, 0);
+    }
+
+    // 点击区域和图标尺寸独立，工具栏可以复用播放控件的大号矢量素材。
+    public static CustomButton icon(String icon, String label, int size, int iconSize) {
+        CustomButton button = new CustomButton(ThemeIcon.load(icon, iconSize));
         button.setPreferredSize(new HDDimension(size, size));
         String name = I18n.getText(label);
         button.setToolTipText(name);

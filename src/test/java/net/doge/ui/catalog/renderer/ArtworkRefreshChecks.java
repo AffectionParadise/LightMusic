@@ -61,6 +61,7 @@ public final class ArtworkRefreshChecks {
     public static void main(String[] args) throws Exception {
         UIPreProcessor.process();
         localTrack();
+        alternatingScales();
         String before = SimplePath.cachePath;
         File temp = Files.createTempDirectory("list-artwork").toFile();
         SimplePath.cachePath = temp.getPath();
@@ -155,6 +156,43 @@ public final class ArtworkRefreshChecks {
         }
     }
 
+    // 交替模拟屏幕、底栏背景采样和跨屏绘制，已显示的所有行都不能退回占位图。
+    private static void alternatingScales() throws Exception {
+        var cache = new TrackArtwork();
+        var rows = new Rows();
+        var image = new BufferedImage(150, 150, BufferedImage.TYPE_INT_RGB);
+        var tracks = new NetMusicInfo[12];
+        for (int i = 0; i < tracks.length; i++) {
+            tracks[i] = new NetMusicInfo();
+            tracks[i].setId("dpi-" + i);
+            tracks[i].setName("DPI " + i);
+        }
+        for (int edge : new int[]{40, 60, 80}) {
+            boolean[] loaded = {false};
+            long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(5);
+            while (!loaded[0] && System.nanoTime() < deadline) {
+                SwingUtilities.invokeAndWait(() -> {
+                    loaded[0] = true;
+                    for (var item : tracks) {
+                        BufferedImage result = cache.get(rows, item, image, edge);
+                        if (edge > 40) check(result != null, "DPI upgrade cleared a visible cover");
+                        if (result == null || result.getWidth() != edge) loaded[0] = false;
+                    }
+                });
+                if (!loaded[0]) Thread.sleep(10);
+            }
+            check(loaded[0], "DPI upgrade incomplete");
+            SwingUtilities.invokeAndWait(() -> {
+                for (int frame = 0; frame < 40; frame++)
+                    for (var item : tracks) {
+                        var before = cache.get(rows, item, image, edge);
+                        check(cache.get(rows, item, null, 40) == before, "snapshot changed the cache");
+                        check(cache.get(rows, item, image, edge) == before, "blinking thumbnail");
+                    }
+            });
+        }
+    }
+
     // 同一首无图歌曲，普通列表和播放队列使用类型图标，播放器单独显示蓝色封面。
     private static void missingCover() throws Exception {
         NetMusicInfo track = new NetMusicInfo();
@@ -227,6 +265,20 @@ public final class ArtworkRefreshChecks {
             check(track.getName().equals(file.getSongName()), "pending request lost text tags");
             BufferedImage original = MediaUtil.getAlbumImage(file);
             check(original != null && original.getWidth() == IMAGE.getWidth(), "embedded artwork lost");
+            MediaInfo before = MediaUtil.readTags(file, true);
+            check(before != null && before.getAlbumImage() != null, "metadata snapshot");
+            MediaInfo edited = MediaUtil.readTags(file, false);
+            edited.setAlbumImage(before.getAlbumImage());
+            edited.setTitle("Changed");
+            edited.setLyrics("First line\nSecond line");
+            check(MediaUtil.updateTags(file, before, edited), "save edited tags");
+            MediaInfo saved = MediaUtil.readTags(file, true);
+            check(saved.getAlbumImage() != null && "Changed".equals(saved.getTitle())
+                    && saved.getLyrics().contains("Second line") && track.getArtist().equals(saved.getArtist()), "selective save");
+            edited.setBpm("not a number");
+            edited.setTitle("Rejected");
+            check(!MediaUtil.updateTags(file, saved, edited)
+                    && "Changed".equals(MediaUtil.readTags(file, false).getTitle()), "invalid tag committed");
             tags.setAlbumImage(null);
             MediaUtil.writeAudioFileInfo(file, tags);
             check(MediaUtil.getAlbumImage(file) == null, "explicit removal failed");

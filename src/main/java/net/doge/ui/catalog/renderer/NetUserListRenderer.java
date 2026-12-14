@@ -12,7 +12,7 @@ public class NetUserListRenderer extends CoverListCellRenderer {
     protected Card describe(Object value) {
         NetUserInfo userInfo = (NetUserInfo) value;
         String name = userInfo.hasName() ? userInfo.getName() : "";
-        return new Card(bestArtwork(userInfo.getAvatarThumb(), userInfo.getAvatar()), "media.user", name,
+        return Card.withArtwork(userInfo.getAvatarThumb(), userInfo.getAvatar(), "media.user", name,
                 count(userInfo.getPlaylistCount(), "list.unit.playlists"), count(userInfo.getRadioCount(), "list.unit.stations"),
                 count(userInfo.getProgramCount(), userInfo.fromDt() ? "list.unit.albums" : userInfo.fromBI() ? "list.unit.videos" : "list.unit.episodes"),
                 count(userInfo.getFollow(), "list.unit.following"), count(userInfo.getFan(), "list.unit.followers"))

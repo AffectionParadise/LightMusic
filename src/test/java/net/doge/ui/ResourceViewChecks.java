@@ -224,7 +224,7 @@ public final class ResourceViewChecks {
 
     // 在有旧像素的缓冲区模拟透明弹窗首帧和只重绘左侧阴影的脏区。
     private static void checkDialog() {
-        AbstractShadowDialog dialog = new AbstractShadowDialog(null) {
+        AbstractShadowDialog<Window> dialog = new AbstractShadowDialog<>(null) {
         };
         try {
             JRootPane root = dialog.getRootPane();

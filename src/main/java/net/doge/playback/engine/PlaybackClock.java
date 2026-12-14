@@ -6,10 +6,21 @@ public interface PlaybackClock {
 
     double getDurationSeconds();
 
+    default double getSeekStartSeconds() {
+        return 0;
+    }
+
+    default double getSeekEndSeconds() {
+        return getDurationSeconds();
+    }
+
     // 不提供缓冲数据的时钟不显示缓存区间。
     default BufferedRange getBufferedRange() {
         return BufferedRange.EMPTY;
     }
+
+    // 管线完成预滚后即就绪，不必等首个播放进度回调。
+    boolean isPrepared();
 
     boolean isPlaying();
 

@@ -56,7 +56,7 @@ public class MeRankFetchReq {
             rankInfo.setCoverImgUrl(coverImgUrl);
             rankInfo.setUpdateTime(updateTime);
             rankInfo.setPlayCount(playCount);
-            SdkTasks.loadImage(() -> {
+            SdkTasks.loadImage(rankInfo, () -> {
                 BufferedImage coverImgThumb = SdkUtil.extractCover(coverImgUrl);
                 rankInfo.setCoverImgThumb(coverImgThumb);
             });

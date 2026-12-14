@@ -114,8 +114,15 @@ public final class DesktopLyricChecks {
 
     // 渲染完整透明图层，保留文字边缘与光辉的透明度。
     private static BufferedImage render(JComponent view) {
-        BufferedImage image = new BufferedImage(view.getWidth(), view.getHeight(), BufferedImage.TYPE_INT_ARGB);
+        return render(view, 1);
+    }
+
+    // 离屏模拟跨显示器重绘，并保留原有的逻辑窗口大小。
+    private static BufferedImage render(JComponent view, double dpi) {
+        BufferedImage image = new BufferedImage((int) Math.round(view.getWidth() * dpi),
+                (int) Math.round(view.getHeight() * dpi), BufferedImage.TYPE_INT_ARGB);
         Graphics2D graphics = image.createGraphics();
+        graphics.scale(dpi, dpi);
         view.paint(graphics);
         graphics.dispose();
         return image;
@@ -146,6 +153,19 @@ public final class DesktopLyricChecks {
             view.update(middle);
             BufferedImage bright = render(view);
             check(changes(bright, render(view), 0, 1200) == 0, "pause shimmer");
+            for (double dpi : new double[]{1.25, 1.5, 1.75, 2}) {
+                var scaled = render(view, dpi);
+                check(changes(scaled, render(view, dpi), 0, scaled.getWidth()) == 0, "DPI shimmer " + dpi);
+                boolean detail = false;
+                for (int x = 0; x + 1 < scaled.getWidth() && !detail; x += 2)
+                    for (int y = 0; y < scaled.getHeight(); y++)
+                        if (scaled.getRGB(x, y) != scaled.getRGB(x + 1, y)) {
+                            detail = true;
+                            break;
+                        }
+                check(detail, "upscaled logical pixels at " + dpi);
+            }
+            check(changes(bright, render(view), 0, 1200) == 0, "DPI changed lyric position");
             view.update(new LyricProgress(line, null, .8, 6, true));
             render(view);
             view.update(middle);

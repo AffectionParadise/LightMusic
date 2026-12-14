@@ -58,7 +58,7 @@ public class DonateDialog extends AbstractTitledDialog<MainFrame> {
         super(f, I18n.getText("support.title"));
 
         Color textColor = ThemeManager.target().text;
-        yes = new DialogButton(I18n.getText("action.ok"), textColor);
+        yes = new DialogButton(I18n.getText("action.ok"), textColor).role(DialogButton.Role.PRIMARY);
     }
 
     public void showDialog() {

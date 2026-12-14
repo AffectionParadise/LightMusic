@@ -3,20 +3,18 @@ package net.doge.playback.engine.gstreamer;
 import com.sun.jna.*;
 import com.sun.jna.win32.StdCallLibrary;
 import net.doge.platform.BundledRuntime;
-import net.doge.util.core.text.StringUtil;
 import org.freedesktop.gstreamer.ElementFactory;
 import org.freedesktop.gstreamer.PluginFeature;
 import org.freedesktop.gstreamer.lowlevel.GNative;
 
 import java.io.File;
-import java.net.URISyntaxException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
-import java.security.CodeSource;
-import java.util.LinkedHashSet;
-import java.util.Locale;
-import java.util.Set;
+import java.util.Arrays;
+import java.util.LinkedHashMap;
+import java.util.Map;
+import java.util.stream.Collectors;
 
 /**
  * 在 Java 绑定加载前定位 Windows 的 GStreamer 原生库及其依赖。
@@ -27,15 +25,17 @@ final class GstNativeRuntime {
             "gstreamer-1.0-0.dll", "libgstreamer-1.0-0.dll", "gstreamer-1.0.dll", "libgstreamer-1.0.dll"
     };
     private static Pointer dllDirectory;
+    private static final Map<String, String> originalEnvironment = new LinkedHashMap<>();
 
     private GstNativeRuntime() {
     }
 
     // 先检查核心库，避免加载失败后 Java 绑定类留在无法重新初始化的状态
-    static void prepare() {
+    static synchronized void prepare() {
         if (Platform.isWindows()) {
             Path library = findWindowsLibrary();
-            if (library != null) prepareWindows(library);
+            if (library == null) throw new UnsatisfiedLinkError("No GStreamer installation for " + Platform.ARCH);
+            if (originalEnvironment.isEmpty()) prepareWindows(library);
         }
         GNative.getNativeLibrary(CORE_LIBRARY);
     }
@@ -56,60 +56,50 @@ final class GstNativeRuntime {
     }
 
     private static Path findWindowsLibrary() {
-        Set<Path> roots = new LinkedHashSet<>();
         String override = System.getProperty("lightmusic.gstreamer.home");
         if (override != null && !override.trim().isEmpty()) {
             Path root = Paths.get(override.trim());
+            requireAbsolute(root);
             Path library = findCore(root);
             if (library != null) return library;
             throw new UnsatisfiedLinkError("No GStreamer core DLL in " + root.resolve("bin").toAbsolutePath());
         }
 
-        CodeSource source = GstNativeRuntime.class.getProtectionDomain().getCodeSource();
-        if (source != null && "file".equals(source.getLocation().getProtocol())) {
-            try {
-                Path location = Paths.get(source.getLocation().toURI());
-                Path directory = Files.isDirectory(location) ? null : location.getParent();
-                if (directory != null) roots.add(directory.resolve("gstreamer"));
-            } catch (URISyntaxException failure) {
-                throw new IllegalStateException("Could not resolve the application's GStreamer directory", failure);
-            }
-        }
-        roots.add(Paths.get("gstreamer"));
-
-        // 便携版的显式覆盖目录优先，JAR 和 IDE 资源共用同一套插件。
+        // 优先使用带校验清单的资源，不搜索进程工作目录或下载目录。
         if (Platform.isIntel() && Platform.is64Bit()) {
-            for (Path root : roots) {
-                Path library = findCore(root);
-                if (library != null) return library;
-            }
             Path bundled = BundledRuntime.locate("gstreamer");
-            if (bundled != null) roots.add(bundled);
+            if (bundled != null) {
+                Path dll = findCore(bundled);
+                if (dll == null) throw new UnsatisfiedLinkError("Missing GStreamer core in " + bundled);
+                return dll;
+            }
         }
-
-        String arch = Platform.isARM() ? "arm64" : Platform.is64Bit() ? "x86_64" : "x86";
-        String msvc = "msvc_" + arch, mingw = "mingw_" + arch;
-        addRoot(roots, "GSTREAMER_1_0_ROOT_MSVC_" + arch.toUpperCase(Locale.ROOT));
-        addRoot(roots, "GSTREAMER_1_0_ROOT_MINGW_" + arch.toUpperCase(Locale.ROOT));
-        for (String base : new String[]{"LOCALAPPDATA", "ProgramFiles", "ProgramW6432", "ProgramFiles(x86)", "SystemDrive"}) {
-            String value = System.getenv(base);
-            if (value == null || value.isEmpty()) continue;
-            Path directory = "SystemDrive".equals(base) ? Paths.get(value + File.separator) : Paths.get(value);
-            if ("LOCALAPPDATA".equals(base)) directory = directory.resolve("Programs");
-            Path prefix = directory.resolve("gstreamer").resolve("1.0");
-            roots.add(prefix.resolve(msvc));
-            roots.add(prefix.resolve(mingw));
-        }
-        for (Path root : roots) {
-            Path library = findCore(root);
-            if (library != null) return library;
+        String arch = Platform.isARM() ? "ARM64" : Platform.is64Bit() ? "X86_64" : "X86";
+        for (String toolchain : new String[]{"MSVC", "MINGW"}) {
+            String value = System.getenv("GSTREAMER_1_0_ROOT_" + toolchain + "_" + arch);
+            if (value == null || value.isBlank()) continue;
+            Path root = Path.of(value);
+            requireAbsolute(root);
+            Path dll = findCore(root);
+            if (dll != null) return dll;
         }
         return null;
     }
 
-    private static void addRoot(Set<Path> roots, String variable) {
-        String value = System.getenv(variable);
-        if (StringUtil.notEmpty(value)) roots.add(Paths.get(value));
+    // 相对路径会让 DLL 来源随启动方式变化。
+    static void requireAbsolute(Path root) {
+        if (!root.isAbsolute() || root.normalize().equals(Path.of("").toAbsolutePath()))
+            throw new IllegalArgumentException("Use an absolute GStreamer installation directory: " + root);
+    }
+
+    // 保留绝对系统路径。PATH 中的空段、相对路径和当前工作目录都不能参与插件依赖搜索。
+    private static boolean validSearchPath(String entry) {
+        try {
+            Path path = Path.of(entry);
+            return path.isAbsolute() && !path.normalize().equals(Path.of("").toAbsolutePath());
+        } catch (java.nio.file.InvalidPathException ignored) {
+            return false;
+        }
     }
 
     private static Path findCore(Path root) {
@@ -124,18 +114,39 @@ final class GstNativeRuntime {
     // 扫描器继承 PATH，当前进程延迟加载插件及 TLS 模块时还需要显式的 DLL 搜索目录。
     private static void prepareWindows(Path library) {
         String bin = library.getParent().toString();
-        String path = System.getenv("PATH");
-        String libraryPath = (path == null || path.isEmpty()) ? bin : bin + File.pathSeparator + path;
-        if (!Kernel32.INSTANCE.SetEnvironmentVariableW(new WString("PATH"), new WString(libraryPath)))
-            throw new LastErrorException(Native.getLastError());
+        Path home = library.getParent().getParent();
+        Path scanner = home.resolve("libexec/gstreamer-1.0/gst-plugin-scanner.exe");
+        Path plugins = home.resolve("lib/gstreamer-1.0");
+        if (!Files.isRegularFile(scanner) || !Files.isDirectory(plugins))
+            throw new UnsatisfiedLinkError("Incomplete GStreamer installation: " + home);
+        String path = Arrays.stream(System.getenv().getOrDefault("PATH", "").split(File.pathSeparator))
+                .filter(entry -> validSearchPath(entry) && !entry.equalsIgnoreCase(bin))
+                .collect(Collectors.joining(File.pathSeparator));
         try {
-            if (dllDirectory == null) dllDirectory = registerDllDirectory(bin);
+            setEnvironment("PATH", path.isEmpty() ? bin : bin + File.pathSeparator + path);
+            setEnvironment("GST_PLUGIN_SCANNER_1_0", scanner.toString());
+            setEnvironment("GST_PLUGIN_SYSTEM_PATH_1_0", plugins.toString());
+            setEnvironment("GST_PLUGIN_PATH_1_0", "");
+            Path registry = Path.of(System.getProperty("user.home"), ".lightmusic", "runtime", "gstreamer",
+                    "registry-25-" + home.getFileName() + "-" + Integer.toHexString(home.hashCode()) + ".bin");
+            Files.createDirectories(registry.getParent());
+            setEnvironment("GST_REGISTRY_1_0", registry.toString());
+            dllDirectory = registerDllDirectory(bin);
             NativeLibrary.getInstance(library.toString());
+        } catch (java.io.IOException failure) {
+            releaseDllDirectory();
+            throw new java.io.UncheckedIOException(failure);
         } catch (RuntimeException | LinkageError failure) {
             releaseDllDirectory();
-            Kernel32.INSTANCE.SetEnvironmentVariableW(new WString("PATH"), path == null ? null : new WString(path));
             throw failure;
         }
+    }
+
+    // 只变更当前进程的原生环境，关闭时恢复，避免重复注册。
+    private static void setEnvironment(String name, String value) {
+        originalEnvironment.put(name, System.getenv(name));
+        if (!Kernel32.INSTANCE.SetEnvironmentVariableW(new WString(name), new WString(value)))
+            throw new LastErrorException(Native.getLastError());
     }
 
     // 未提供 AddDllDirectory 的旧版 Windows 继续使用 PATH。
@@ -150,10 +161,13 @@ final class GstNativeRuntime {
     }
 
     // 所有会话共享同一个原生运行库，待管线全部退出后再撤销目录。
-    static void releaseDllDirectory() {
-        if (dllDirectory == null) return;
-        Kernel32.INSTANCE.RemoveDllDirectory(dllDirectory);
+    static synchronized void releaseDllDirectory() {
+        if (dllDirectory != null && !Kernel32.INSTANCE.RemoveDllDirectory(dllDirectory))
+            net.doge.infra.log.LogUtil.error("撤销 GStreamer DLL 目录失败", new LastErrorException(Native.getLastError()));
         dllDirectory = null;
+        originalEnvironment.forEach((name, value) -> Kernel32.INSTANCE.SetEnvironmentVariableW(
+                new WString(name), value == null ? null : new WString(value)));
+        originalEnvironment.clear();
     }
 
     private interface Kernel32 extends StdCallLibrary {

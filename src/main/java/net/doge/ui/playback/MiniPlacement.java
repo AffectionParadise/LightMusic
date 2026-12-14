@@ -28,6 +28,22 @@ final class MiniPlacement {
         return area;
     }
 
+    // 两侧保留同宽的缩放热区，收起时露出的把手只用于展开和移动。
+    static int resizeEdge(int x, int width) {
+        if (x < 0 || x >= width) return FREE;
+        if (x < scale(8)) return LEFT;
+        return x >= width - scale(8) ? RIGHT : FREE;
+    }
+
+    // 左侧拖动固定右边界，右侧拖动固定左边界，宽度以应用逻辑尺寸保存。
+    static int resizeWidth(Rectangle work, int x, int width, int dx, int edge) {
+        boolean left = edge == LEFT;
+        int space = left ? x + width - work.x : work.x + work.width - x;
+        int pixels = Math.min(space, width + (left ? -dx : dx));
+        int next = MathUtil.clamp(Math.round(pixels / net.doge.infra.image.ScaleUtil.SCALE), 340, 640);
+        return next > 340 && scale(next) > space ? next - 1 : next;
+    }
+
     static int nearest(Rectangle area, Rectangle window) {
         int[] distances = {scale(12), Math.abs(window.y - area.y),
                 Math.abs(area.y + area.height - window.y - window.height), Math.abs(window.x - area.x),

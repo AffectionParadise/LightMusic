@@ -67,7 +67,7 @@ public class KwRankFetchReq {
                     rankInfo.setCoverImgUrl(coverImgUrl);
                     rankInfo.setUpdateFre(updateFre);
                     rankInfo.setDescription(description);
-                    SdkTasks.loadImage(() -> {
+                    SdkTasks.loadImage(rankInfo, () -> {
                         BufferedImage coverImgThumb = SdkUtil.extractCover(coverImgUrl);
                         rankInfo.setCoverImgThumb(coverImgThumb);
                     });
@@ -115,7 +115,7 @@ public class KwRankFetchReq {
                 rankInfo.setCoverImgUrl(coverImgUrl);
                 rankInfo.setUpdateTime(updateTime);
                 rankInfo.setDescription("");
-                SdkTasks.loadImage(() -> {
+                SdkTasks.loadImage(rankInfo, () -> {
                     BufferedImage coverImgThumb = SdkUtil.extractCover(coverImgUrl);
                     rankInfo.setCoverImgThumb(coverImgThumb);
                 });

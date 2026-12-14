@@ -246,6 +246,8 @@ public class ImageUtil {
         if (img == null || canvasWidth <= 0 || canvasHeight <= 0) return null;
         int imageWidth = img.getWidth(), imageHeight = img.getHeight();
         if (imageWidth == canvasWidth && imageHeight == canvasHeight) return img;
+        if (imageWidth > canvasWidth * 2L && imageHeight > canvasHeight * 2L)
+            return ImageSampling.cover(img, canvasWidth, canvasHeight);
 
         double scale = Math.max((double) canvasWidth / imageWidth, (double) canvasHeight / imageHeight);
         double x = (canvasWidth - imageWidth * scale) / 2;
@@ -366,10 +368,19 @@ public class ImageUtil {
         int w = img.getWidth(), h = img.getHeight();
         radius = Math.min(radius, (Math.min(w, h) - 1) / 2);
         if (radius <= 0) return img;
-        BufferedImage result = createTransparentImage(w, h);
-        Graphics2D g2d = GraphicsUtil.setup(result.createGraphics());
-        g2d.drawImage(img, radius, radius, w - 2 * radius, h - 2 * radius, null);
-        g2d.dispose();
+        return outerShadow(ImageSampling.resize(img, w - 2 * radius, h - 2 * radius), radius);
+    }
+
+    // 给已按实体尺寸取样的图片向外扩展阴影，保持内容像素一一对应。
+    public static BufferedImage outerShadow(BufferedImage img, int radius) {
+        if (img == null || radius <= 0) return img;
+        BufferedImage result = createTransparentImage(img.getWidth() + 2 * radius, img.getHeight() + 2 * radius);
+        Graphics2D g2d = result.createGraphics();
+        try {
+            g2d.drawImage(img, radius, radius, null);
+        } finally {
+            g2d.dispose();
+        }
         ShadowFilter borderShadowFilter = shadowFilter(radius, 5, 0.65f);
         return borderShadowFilter.filter(result, null);
     }

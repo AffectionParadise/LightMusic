@@ -1,5 +1,6 @@
 package net.doge.ui.catalog.detail;
 
+import net.doge.catalog.model.ArtworkQueue;
 import net.doge.catalog.model.NetMusicInfo;
 import net.doge.catalog.model.base.NetResource;
 import net.doge.util.core.text.StringUtil;
@@ -31,6 +32,7 @@ final class ResourceHistory {
         String filter = "";
         final Map<Integer, String> cursors = new HashMap<>();
         List<? extends NetResource> data;
+        ArtworkQueue.Batch artwork;
         boolean complete;
 
         void save(JList<?> list) {

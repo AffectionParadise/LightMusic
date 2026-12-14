@@ -4,6 +4,9 @@ import net.doge.catalog.model.ArtworkQueue;
 import net.doge.catalog.query.CommonResult;
 import net.doge.catalog.search.MusicSearchType;
 import net.doge.catalog.search.SearchQuery;
+import net.doge.catalog.search.SearchQueries;
+import net.doge.catalog.source.NetResourceSource;
+import net.doge.catalog.source.SourceSupported;
 import net.doge.infra.http.TimeoutRuntimeException;
 import net.doge.sdk.util.SdkUtil;
 
@@ -12,6 +15,8 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
+import java.util.Set;
+import java.util.concurrent.Executors;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.Future;
 import java.util.concurrent.RejectedExecutionException;
@@ -21,9 +26,64 @@ import java.util.concurrent.atomic.AtomicInteger;
 // 使用可控执行顺序验证图片优先级、搜索终态和跨页回调。
 public final class SearchLifecycleChecks {
     public static void main(String[] args) throws Exception {
+        for (int source : SourceSupported.NET_MUSIC_SEARCH) {
+            boolean all = source == NetResourceSource.ALL;
+            boolean programOnly = source == NetResourceSource.XM || source == NetResourceSource.ME;
+            check(MusicSearchType.supports(source, MusicSearchType.NORMAL) == !programOnly, "normal " + source);
+            check(MusicSearchType.supports(source, MusicSearchType.PROGRAM)
+                    == (all || programOnly || source == NetResourceSource.NC), "program " + source);
+            check(MusicSearchType.supportsTag(source) == (all || source == NetResourceSource.ME), "tag " + source);
+            check(MusicSearchType.supports(source, MusicSearchType.LYRIC) == (all || source == NetResourceSource.NC
+                    || source == NetResourceSource.KG || source == NetResourceSource.QQ || source == NetResourceSource.MG),
+                    "lyric " + source);
+        }
         artwork();
         search();
+        keywords();
         restore();
+    }
+
+    // 同词手动刷新也要拒绝先发后到的旧响应，热搜连按只请求一次。
+    private static void keywords() throws Exception {
+        CountDownLatch first = new CountDownLatch(1), release = new CountDownLatch(1);
+        CountDownLatch rendered = new CountDownLatch(2);
+        AtomicInteger suggestions = new AtomicInteger(), hot = new AtomicInteger();
+        List<String> results = new ArrayList<>();
+        SearchQueries service = (SearchQueries) java.lang.reflect.Proxy.newProxyInstance(
+                SearchQueries.class.getClassLoader(), new Class<?>[]{SearchQueries.class}, (proxy, method, args) -> {
+                    if (method.getName().equals("getHotSearch")) {
+                        hot.incrementAndGet();
+                        return Set.of("hot");
+                    }
+                    if (suggestions.incrementAndGet() == 1) {
+                        first.countDown();
+                        release.await(4, TimeUnit.SECONDS);
+                        return Set.of("old");
+                    }
+                    return Set.of("new");
+                });
+        try (var executor = Executors.newFixedThreadPool(2)) {
+            java.util.function.Consumer<Set<String>> accept = items -> {
+                check(SwingUtilities.isEventDispatchThread(), "keyword result outside EDT");
+                results.addAll(items);
+                rendered.countDown();
+            };
+            KeywordRequests requests = new KeywordRequests(service, executor, () -> "same", accept, accept,
+                    failure -> { throw failure; });
+            SwingUtilities.invokeAndWait(requests::refreshSuggestions);
+            check(first.await(3, TimeUnit.SECONDS), "first request did not start");
+            SwingUtilities.invokeAndWait(() -> {
+                requests.refreshSuggestions();
+                requests.refreshPopular();
+                requests.refreshPopular();
+            });
+            check(rendered.await(3, TimeUnit.SECONDS), "missing keyword results");
+            release.countDown();
+        } finally {
+            release.countDown();
+        }
+        SwingUtilities.invokeAndWait(() -> check(results.size() == 2 && results.contains("new")
+                && results.contains("hot") && hot.get() == 1, "stale keyword callback " + results));
     }
 
     // 可见项应越过旧页的预取任务，同 ID 不同实例仍分别只解码一次。

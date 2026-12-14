@@ -41,6 +41,13 @@ public class CustomTabbedPaneUI extends BasicTabbedPaneUI {
         return super.calculateTabWidth(tabPlacement, tabIndex, metrics);
     }
 
+    // 纵向选中背景只沿侧栏移动，取消 Swing 对选中标签额外施加的横向偏移。
+    @Override
+    protected int getTabLabelShiftX(int tabPlacement, int tabIndex, boolean isSelected) {
+        if (tabPlacement == LEFT || tabPlacement == RIGHT) return 0;
+        return super.getTabLabelShiftX(tabPlacement, tabIndex, isSelected);
+    }
+
     @Override
     protected Insets getSelectedTabPadInsets(int tabPlacement) {
         if (isHiddenTab(tabPane.getSelectedIndex())) return new Insets(0, 0, 0, 0);

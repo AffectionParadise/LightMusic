@@ -50,6 +50,7 @@ public class NcUserInfoReq {
                 .executeAsStr();
         JSONObject userInfoJson = JSONObject.parseObject(userInfoBody);
         JSONObject profileJson = userInfoJson.getJSONObject("profile");
+        if(JsonUtil.isEmpty(profileJson)) return;
         if (!userInfo.hasLevel()) userInfo.setLevel(userInfoJson.getIntValue("level"));
         if (!userInfo.hasAccAge()) userInfo.setAccAge(TimeUtil.getAccAge(profileJson.getLong("createTime")));
         if (!userInfo.hasBirthday()) userInfo.setBirthday(TimeUtil.msToDate(profileJson.getLong("birthday")));

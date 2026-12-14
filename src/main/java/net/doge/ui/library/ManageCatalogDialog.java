@@ -66,7 +66,7 @@ public class ManageCatalogDialog extends AbstractTitledDialog<MainFrame> {
         allSelectButton = new DialogButton(I18n.getText("action.all"), textColor);
         nonSelectButton = new DialogButton(I18n.getText("action.invert"), textColor);
         locateButton = new DialogButton(I18n.getText("action.open"), textColor);
-        addButton = new DialogButton(I18n.getText("action.add"), textColor);
+        addButton = new DialogButton(I18n.getText("action.add"), textColor).role(DialogButton.Role.PRIMARY);
         removeButton = new DialogButton(I18n.getText("action.remove"), textColor);
     }
 
@@ -133,11 +133,12 @@ public class ManageCatalogDialog extends AbstractTitledDialog<MainFrame> {
         });
         // 删除事件
         removeButton.addActionListener(e -> {
-            if (catalogList.getSelectedValue() == null) return;
-            ConfirmDialog d = new ConfirmDialog(f, ASK_REMOVE_MSG, I18n.getText("action.yes"), I18n.getText("action.no"));
+            List<File> cs = catalogList.getSelectedValuesList();
+            if (cs.isEmpty()) return;
+            ConfirmDialog d = new ConfirmDialog(this, new ConfirmDialog.Options(ASK_REMOVE_MSG, I18n.getText("confirm.remove"))
+                    .message(I18n.getText("confirm.keepFiles")).items(cs).preferCancel());
             d.showDialog();
             if (d.getResponse() != ConfirmDialogOptions.YES) return;
-            List<File> cs = catalogList.getSelectedValuesList();
             for (File dir : cs) {
                 catalogListModel.removeElement(dir);
                 catalogs.remove(dir);

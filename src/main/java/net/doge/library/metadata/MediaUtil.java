@@ -98,53 +98,30 @@ public class MediaUtil {
      * @param mediaInfo
      */
     public static void writeAudioFileInfo(AudioFile audioFile, MediaInfo mediaInfo) {
-        String title = mediaInfo.getTitle();
-        String artist = mediaInfo.getArtist();
-        String albumName = mediaInfo.getAlbum();
-        BufferedImage albumImg = mediaInfo.getAlbumImage();
-        String genre = mediaInfo.getGenre();
-        String lyrics = mediaInfo.getLyrics();
-        String lyricist = mediaInfo.getLyricist();
-        String year = mediaInfo.getYear();
-        String rating = mediaInfo.getRating();
-        String bpm = mediaInfo.getBpm();
-        String key = mediaInfo.getKey();
-        String comment = mediaInfo.getComment();
-        String recordLabel = mediaInfo.getRecordLabel();
-        String mood = mediaInfo.getMood();
-        String occasion = mediaInfo.getOccasion();
-        String language = mediaInfo.getLanguage();
-        String country = mediaInfo.getCountry();
-        String version = mediaInfo.getVersion();
-        String copyright = mediaInfo.getCopyright();
+        updateTags(audioFile, null, mediaInfo);
+    }
 
+    // 编辑时只写有变化的字段，避免重新编码未替换的封面或合并原文件中的多值标签。
+    public static boolean updateTags(AudioFile audioFile, MediaInfo original, MediaInfo edited) {
         try {
             org.jaudiotagger.audio.AudioFile af = AudioFileIO.read(audioFile);
             Tag tag = af.getTagAndConvertOrCreateAndSetDefault();
-
-            setAlbumImageToTag(albumImg, tag);
-            setFieldToTag(tag, FieldKey.TITLE, title);
-            setFieldToTag(tag, FieldKey.ARTIST, artist);
-            setFieldToTag(tag, FieldKey.ALBUM, albumName);
-            setFieldToTag(tag, FieldKey.GENRE, genre);
-            setFieldToTag(tag, FieldKey.LYRICS, lyrics);
-            setFieldToTag(tag, FieldKey.LYRICIST, lyricist);
-            setFieldToTag(tag, FieldKey.YEAR, year);
-            setFieldToTag(tag, FieldKey.RATING, rating);
-            setFieldToTag(tag, FieldKey.BPM, bpm, true);
-            setFieldToTag(tag, FieldKey.KEY, key);
-            setFieldToTag(tag, FieldKey.COMMENT, comment);
-            setFieldToTag(tag, FieldKey.RECORD_LABEL, recordLabel);
-            setFieldToTag(tag, FieldKey.MOOD, mood);
-            setFieldToTag(tag, FieldKey.OCCASION, occasion);
-            setFieldToTag(tag, FieldKey.LANGUAGE, language);
-            setFieldToTag(tag, FieldKey.COUNTRY, country);
-            setFieldToTag(tag, FieldKey.VERSION, version);
-            setFieldToTag(tag, FieldKey.COPYRIGHT, copyright);
-
+            if (original == null || edited.getAlbumImage() != original.getAlbumImage())
+                setAlbumImageToTag(edited.getAlbumImage(), tag);
+            for (MetadataField field : MetadataField.values()) {
+                String value = field.read(edited);
+                if (original != null && field.read(original).equals(value)) continue;
+                if (field == MetadataField.BPM && !StringUtil.isEmpty(value) && !StringUtil.isNumber(value)) {
+                    if (original == null) continue;
+                    return false;
+                }
+                setFieldToTag(tag, field.key, value);
+            }
             af.commit();
+            return true;
         } catch (Exception e) {
             LogUtil.error(e);
+            return false;
         }
     }
 
@@ -162,18 +139,8 @@ public class MediaUtil {
 
     // 为 Tag 设置 Field
     private static void setFieldToTag(Tag tag, FieldKey key, String str) throws FieldDataInvalidException {
-        setFieldToTag(tag, key, str, false);
-    }
-
-    // 为 Tag 设置 Field
-    private static void setFieldToTag(Tag tag, FieldKey key, String str, boolean numRequired) throws FieldDataInvalidException {
-        // 字段为空时直接删除字段，防止出现 Type 识别异常
         if (StringUtil.isEmpty(str)) tag.deleteField(key);
-        else {
-            // 要求为数字的字段，不满足条件直接跳出
-            if (numRequired && !StringUtil.isNumber(str)) return;
-            tag.setField(key, str);
-        }
+        else tag.setField(key, str);
     }
 
     /**
@@ -231,46 +198,27 @@ public class MediaUtil {
      * @return
      */
     public static MediaInfo getExtraMediaInfo(AudioFile source) {
-        MediaInfo mediaInfo = new MediaInfo();
+        MediaInfo result = readTags(source, false);
+        return result == null ? new MediaInfo() : result;
+    }
+
+    // 编辑器读取同一次文件快照；读取失败不能用空表单覆盖源文件。
+    public static MediaInfo readTags(AudioFile source, boolean withArtwork) {
         try {
             org.jaudiotagger.audio.AudioFile af = AudioFileIO.read(source);
             Tag tag = af.getTagAndConvertOrCreateAndSetDefault();
-
-            String genre = StringUtil.fixEncoding(tag.getFirst(FieldKey.GENRE));
-            String lyrics = StringUtil.fixEncoding(tag.getFirst(FieldKey.LYRICS));
-            String lyricist = StringUtil.fixEncoding(tag.getFirst(FieldKey.LYRICIST));
-            String year = StringUtil.fixEncoding(tag.getFirst(FieldKey.YEAR));
-            String rating = StringUtil.fixEncoding(tag.getFirst(FieldKey.RATING));
-            String bpm = StringUtil.fixEncoding(tag.getFirst(FieldKey.BPM));
-            String key = StringUtil.fixEncoding(tag.getFirst(FieldKey.KEY));
-            String comment = StringUtil.fixEncoding(tag.getFirst(FieldKey.COMMENT));
-            String recordLabel = StringUtil.fixEncoding(tag.getFirst(FieldKey.RECORD_LABEL));
-            String mood = StringUtil.fixEncoding(tag.getFirst(FieldKey.MOOD));
-            String occasion = StringUtil.fixEncoding(tag.getFirst(FieldKey.OCCASION));
-            String language = StringUtil.fixEncoding(tag.getFirst(FieldKey.LANGUAGE));
-            String country = StringUtil.fixEncoding(tag.getFirst(FieldKey.COUNTRY));
-            String version = StringUtil.fixEncoding(tag.getFirst(FieldKey.VERSION));
-            String copyright = StringUtil.fixEncoding(tag.getFirst(FieldKey.COPYRIGHT));
-
-            mediaInfo.setGenre(genre);
-            mediaInfo.setLyrics(lyrics);
-            mediaInfo.setLyricist(lyricist);
-            mediaInfo.setYear(year);
-            mediaInfo.setRating(rating);
-            mediaInfo.setBpm(bpm);
-            mediaInfo.setKey(key);
-            mediaInfo.setComment(comment);
-            mediaInfo.setRecordLabel(recordLabel);
-            mediaInfo.setMood(mood);
-            mediaInfo.setOccasion(occasion);
-            mediaInfo.setLanguage(language);
-            mediaInfo.setCountry(country);
-            mediaInfo.setVersion(version);
-            mediaInfo.setCopyright(copyright);
+            MediaInfo info = new MediaInfo();
+            for (MetadataField field : MetadataField.values())
+                field.write(info, StringUtil.fixEncoding(tag.getFirst(field.key)));
+            if (withArtwork) {
+                Artwork artwork = tag.getFirstArtwork();
+                if (artwork != null) info.setAlbumImage((BufferedImage) artwork.getImage());
+            }
+            return info;
         } catch (Exception e) {
             LogUtil.error(e);
+            return null;
         }
-        return mediaInfo;
     }
 
     /**

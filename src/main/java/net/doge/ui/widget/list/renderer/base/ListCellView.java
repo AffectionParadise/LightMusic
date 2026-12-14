@@ -2,8 +2,8 @@ package net.doge.ui.widget.list.renderer.base;
 
 import lombok.Setter;
 import net.doge.infra.image.GraphicsUtil;
-import net.doge.infra.image.ImageUtil;
-import net.doge.infra.resources.manager.LMIconManager;
+import net.doge.infra.image.ImageSampling;
+import net.doge.ui.theme.ThemeIcon;
 import net.doge.ui.theme.ThemeManager;
 import net.doge.ui.theme.color.ColorContrast;
 import net.doge.ui.widget.base.ExtendedOpacitySupported;
@@ -43,7 +43,7 @@ public abstract class ListCellView extends CustomListCellRenderer implements Ext
     private static final ListArtworkCache ARTWORK = new ListArtworkCache();
     private BufferedImage artworkBuffer;
     private final ListText typography = new ListText();
-    private final Map<String, BufferedImage> icons = MapUtil.lruCache(192);
+    private final Map<String, ThemeIcon> icons = MapUtil.lruCache(192);
 
     public abstract ListLayoutMetrics metrics(CustomList<?> list);
 
@@ -143,7 +143,12 @@ public abstract class ListCellView extends CustomListCellRenderer implements Ext
         if (suffixIcon != null) width -= scale(size) + gap;
         TextLayout layout = typography.fit(g, s, font, width);
         if (layout == null) return;
-        ink(g, color == textColor ? rowText : color, alpha);
+        // 文字透明度合并到颜色，使 Java2D 可直接批量提交抗锯齿字形。
+        Color foreground = color == textColor ? rowText : color;
+        int opacity = Math.clamp(Math.round(foreground.getAlpha() * alpha * extendedOpacity), 0, 255);
+        g.setComposite(AlphaComposite.SrcOver);
+        g.setColor(opacity == foreground.getAlpha() ? foreground : new Color(
+                foreground.getRGB() & 0xffffff | opacity << 24, true));
         float space = width - layout.getAdvance();
         float left = x + (alignment == RIGHT ? space : alignment == CENTER ? space / 2 : 0);
         layout.draw(g, Math.round(left), Math.round(center + (layout.getAscent() - layout.getDescent()) / 2));
@@ -179,10 +184,10 @@ public abstract class ListCellView extends CustomListCellRenderer implements Ext
 
     // 深色封面徽标使用固定对比色，仍复用 SVG 和着色缓存。
     protected void icon(Graphics2D g, String key, int size, int cx, int cy, float alpha, Color tint) {
-        BufferedImage img = icons.computeIfAbsent(key + size + tint.getRGB(),
-                k -> ImageUtil.dye(LMIconManager.getImage(key, size), tint));
+        ThemeIcon icon = icons.computeIfAbsent(key + ":" + size + ":" + tint.getRGB(),
+                ignored -> ThemeIcon.load(key, size).tint(tint));
         ink(g, tint, alpha);
-        g.drawImage(img, cx - img.getWidth() / 2, cy - img.getHeight() / 2, null);
+        icon.paintIcon(this, g, cx - icon.getIconWidth() / 2, cy - icon.getIconHeight() / 2);
     }
 
     protected void button(Graphics2D g, Rectangle bounds, String key, float opacity) {
@@ -196,9 +201,16 @@ public abstract class ListCellView extends CustomListCellRenderer implements Ext
         icon(g, key, 17, x + Math.round(scale(4) * (1 - opacity)), y, (hot ? 1f : .8f) * opacity);
     }
 
+    // 收放方形封面时可以固定缓存尺寸，默认跟随绘制区域。
+    protected int artworkCacheEdge() {
+        return 0;
+    }
+
     protected void artwork(Graphics2D g, Rectangle box, BufferedImage image, String placeholder, boolean round, float zoom) {
         if (box.width <= 0 || box.height <= 0 || !g.hitClip(box.x, box.y, box.width, box.height)) return;
-        int arc = round ? box.width : Math.min(scale(20), box.height / 3);
+        int edge = image == null ? 0 : artworkCacheEdge();
+        int w = edge > 0 ? edge : box.width, h = edge > 0 ? edge : box.height;
+        int arc = round ? w : Math.min(scale(20), h / 3);
         if (image == null) {
             ink(g, textColor, .09f);
             g.fill(new RoundRectangle2D.Float(box.x, box.y, box.width, box.height, arc, arc));
@@ -209,11 +221,11 @@ public abstract class ListCellView extends CustomListCellRenderer implements Ext
         // Swing 可能附带额外的设备缩放，按物理像素生成蒙版，避免再次拉伸整块缓冲。
         double sx = Math.max(1, Math.abs(g.getTransform().getScaleX()));
         double sy = Math.max(1, Math.abs(g.getTransform().getScaleY()));
-        int bw = (int) Math.ceil(box.width * sx), bh = (int) Math.ceil(box.height * sy);
+        int bw = ImageSampling.pixels(w, sx), bh = ImageSampling.pixels(h, sy);
         BufferedImage cached = zoom == 1 ? ARTWORK.get(image, bw, bh, arc) : null;
         if (cached != null) {
             g.setComposite(AlphaComposite.SrcOver.derive(extendedOpacity));
-            g.drawImage(cached, box.x, box.y, box.width, box.height, null);
+            ImageSampling.draw(g, cached, box.x, box.y, box.width, box.height);
             return;
         }
         double ratio = zoom * Math.max((double) bw / image.getWidth(), (double) bh / image.getHeight());
@@ -229,14 +241,15 @@ public abstract class ListCellView extends CustomListCellRenderer implements Ext
             layer.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
             layer.fill(new RoundRectangle2D.Double(0, 0, bw, bh, arc * sx, arc * sy));
             layer.setComposite(AlphaComposite.SrcIn);
-            layer.setRenderingHint(RenderingHints.KEY_INTERPOLATION, zoom == 1
-                    ? RenderingHints.VALUE_INTERPOLATION_BICUBIC : RenderingHints.VALUE_INTERPOLATION_BILINEAR);
-            layer.drawImage(image, (bw - width) / 2, (bh - height) / 2, width, height, null);
+            layer.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BILINEAR);
+            if (zoom == 1 && ratio < .5)
+                layer.drawImage(ImageSampling.cover(image, bw, bh), 0, 0, null);
+            else layer.drawImage(image, (bw - width) / 2, (bh - height) / 2, width, height, null);
         } finally {
             layer.dispose();
         }
         g.setComposite(AlphaComposite.SrcOver.derive(extendedOpacity));
-        g.drawImage(artworkBuffer, box.x, box.y, box.width, box.height, null);
+        ImageSampling.draw(g, artworkBuffer, box.x, box.y, box.width, box.height);
         if (zoom == 1 && ARTWORK.put(image, artworkBuffer, arc)) artworkBuffer = null;
     }
 

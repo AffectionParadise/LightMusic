@@ -44,20 +44,22 @@ public class MuteSliderUI extends FocuslessSliderUI {
      */
     @Override
     public void paintTrack(Graphics g) {
-        Graphics2D g2d = GraphicsUtil.setup(g);
+        Graphics2D g2d = GraphicsUtil.setup(g.create());
         CustomSlider sli = (CustomSlider) slider;
         float extendedOpacity = sli.getExtendedOpacity();
         g2d.setColor(ThemeManager.colors().secondary);
-        int thx = Math.max(thumbRect.x, trackRect.x), thy = trackRect.y + ScaleUtil.scale(5), height = trackRect.height - ScaleUtil.scale(10), arc = ScaleUtil.scale(6);
+        int filled = Math.clamp(thumbRect.x + thumbRect.width / 2 - trackRect.x, 0, trackRect.width);
+        int thy = trackRect.y + ScaleUtil.scale(5), height = trackRect.height - ScaleUtil.scale(10), arc = ScaleUtil.scale(6);
         // 画未填充部分
         if (!rest) {
             GraphicsUtil.srcOver(g2d, extendedOpacity * 0.2f);
-            g2d.fillRoundRect(thx, thy, trackRect.width - thx + trackRect.x, height, arc, arc);
+            g2d.fillRoundRect(trackRect.x, thy, trackRect.width, height, arc, arc);
         }
         // 画已填充部分
         g2d.setColor(ThemeManager.colors().slider);
         GraphicsUtil.srcOver(g2d, extendedOpacity * (rest ? 0.5f : 1f));
-        g2d.fillRoundRect(trackRect.x, thy, thumbRect.x - trackRect.x + thumbRect.width / 2, height, arc, arc);
+        g2d.fillRoundRect(trackRect.x, thy, filled, height, arc, arc);
+        g2d.dispose();
     }
 
     @Override

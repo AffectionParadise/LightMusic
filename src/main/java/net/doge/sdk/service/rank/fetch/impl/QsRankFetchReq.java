@@ -55,7 +55,7 @@ public class QsRankFetchReq {
             rankInfo.setName(rankName);
             rankInfo.setCoverImgUrl(coverImgUrl);
             rankInfo.setDescription(description);
-            SdkTasks.loadImage(() -> {
+            SdkTasks.loadImage(rankInfo, () -> {
                 BufferedImage coverImgThumb = SdkUtil.extractCover(coverImgUrl);
                 rankInfo.setCoverImgThumb(coverImgThumb);
             });

@@ -193,16 +193,7 @@ public class MusicPlayer {
         String unknown = I18n.getText("common.unknown");
         // 在线音乐的信息
         if (musicInfo != null) {
-            String name = musicInfo.getName();
-            String artist = musicInfo.getArtist();
-            String albumName = musicInfo.getAlbumName();
-
-            // 歌曲名称
-            metaMusicInfo.setName(StringUtil.isEmpty(name) ? unknown : name);
-            // 艺术家
-            metaMusicInfo.setArtist(StringUtil.isEmpty(artist) ? unknown : artist);
-            // 专辑名称
-            metaMusicInfo.setAlbumName(StringUtil.isEmpty(albumName) ? unknown : albumName);
+            refreshNetworkMetadata(musicInfo);
             // 同时覆盖没有图片请求、请求已完成及稍后才写入缓存的情况。
             pendingArtwork = item -> {
                 if (item == musicInfo) requests.execute(() -> readNetworkArtwork(musicInfo));
@@ -223,7 +214,7 @@ public class MusicPlayer {
 
             // 获取 MP3 专辑图片
             requests.execute(() -> {
-                BufferedImage albumImage = MediaUtil.getAlbumImage(source);
+                BufferedImage albumImage = source.exists() ? MediaUtil.getAlbumImage(source) : null;
                 synchronized (this) {
                     if (source != audioFile || this.musicInfo != null) return;
                     metaMusicInfo.setAlbumImage(albumImage != null ? albumImage : environment.defaultArtwork());
@@ -231,6 +222,25 @@ public class MusicPlayer {
                 environment.showAlbumImage();
             });
         }
+    }
+
+    // 在线详情返回后只补全同一首歌的文本和时长，不重复创建会话或注册封面监听。
+    public synchronized boolean refreshNetworkMetadata(NetMusicInfo track) {
+        if (track == null || musicInfo != track) return false;
+        if (audioFile == null) metaMusicInfo.setFormat(track.getPlayFormat());
+        String unknown = I18n.getText("common.unknown");
+        metaMusicInfo.setName(StringUtil.isEmpty(track.getName()) ? unknown : track.getName());
+        metaMusicInfo.setArtist(StringUtil.isEmpty(track.getArtist()) ? unknown : track.getArtist());
+        metaMusicInfo.setAlbumName(StringUtil.isEmpty(track.getAlbumName()) ? unknown : track.getAlbumName());
+        if (track.hasDuration()) metaMusicInfo.setDuration(track.getDuration());
+        return true;
+    }
+
+    // 只有仍在加载该资源的请求才能发布解析结果，切回同一资源时也检查请求身份。
+    public synchronized boolean applyPlaybackUrl(NetMusicInfo track, NetMusicInfo resolved, BooleanSupplier current) {
+        if (track != musicInfo || !current.getAsBoolean()) return false;
+        track.applyPlaybackUrl(resolved);
+        return refreshNetworkMetadata(track);
     }
 
     // 缺图立即使用默认封面，后台写入的真图仍可替换它，不占用下载器的一次性回调。
@@ -387,9 +397,7 @@ public class MusicPlayer {
             }
             if (skipCache) expected.invalidateCachedMedia();
             if (refreshed != null) {
-                musicInfo.setPlayUrl(refreshed.getPlayUrl());
-                musicInfo.setPlayFormat(refreshed.getPlayFormat());
-                musicInfo.setPlayQuality(refreshed.getPlayQuality());
+                musicInfo.applyPlaybackUrl(refreshed);
                 metaMusicInfo.setFormat(refreshed.getPlayFormat());
             }
             session = replacement;

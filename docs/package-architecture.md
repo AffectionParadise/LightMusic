@@ -1,6 +1,6 @@
 # LightMusic 的包结构与类职责
 
-项目使用单个播放器 Maven 工程，保留 Java 8、Swing、GStreamer 和 `net.doge.App` 入口。更新器仍独立构建。下文区分已实现的代码路径与后续拆分方向。
+项目使用单个播放器 Maven 工程，采用 Java 25、Swing、GStreamer 和 `net.doge.App` 入口。更新器仍独立构建。下文区分已实现的代码路径与后续拆分方向。
 
 历次改动见[第二轮架构审查](architecture-review.md)。后续的拆分优先级和验证方式见[最新结构审查](structure-roadmap.md)
 与[视频专项建议](video-review.md)。
@@ -154,8 +154,8 @@ net.doge
 
 ## 回归检查与剩余工作
 
-使用 JDK 8 执行 `mvn package`。Maven 读取 `src/main/resources/META-INF/MANIFEST.MF` 的入口，生成的 JAR
-仍需要运行时依赖。制作完整的桌面发行包请按 [README](../README.md) 中的 IDEA Artifact 步骤操作。检查类提供独立的 `main`
+使用 JDK 25 执行 `mvn package`。Maven 在清单中声明 `net.doge.App` 和运行时依赖路径，生成的 JAR
+仍需要运行时依赖。制作完整的桌面发行包请使用 [release.cmd](../release.cmd) 和完整的 Temurin 25 JRE。检查类提供独立的 `main`
 入口，需在测试类路径上直接运行。仅完成 Maven 打包不会执行这些入口。
 
 | 检查类                                                                                   | 检查内容                                                                                                              |

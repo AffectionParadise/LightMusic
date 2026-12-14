@@ -52,7 +52,7 @@ public class QiRankFetchReq {
             rankInfo.setName(rankName);
             rankInfo.setCoverImgUrl(coverImgUrl);
             rankInfo.setDescription("");
-            SdkTasks.loadImage(() -> {
+            SdkTasks.loadImage(rankInfo, () -> {
                 BufferedImage coverImgThumb = SdkUtil.extractCover(coverImgUrl);
                 rankInfo.setCoverImgThumb(coverImgThumb);
             });

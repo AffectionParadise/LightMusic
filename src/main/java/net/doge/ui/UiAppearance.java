@@ -3,6 +3,7 @@ package net.doge.ui;
 import net.doge.ui.typography.SwingText;
 import net.doge.ui.theme.*;
 import net.doge.ui.widget.base.TextSelectionTheme;
+import net.doge.ui.widget.button.DialogButton;
 import net.doge.ui.widget.button.NavigationButton;
 import net.doge.ui.widget.checkbox.CustomCheckBox;
 import net.doge.ui.widget.list.renderer.base.ListCellView;
@@ -111,7 +112,7 @@ public final class UiAppearance {
                 ((NavigationButton) button).updateTheme(ThemeManager.displayed());
             else if (button.getIcon() instanceof ThemeIcon) {
                 ThemeIcon source = (ThemeIcon) button.getIcon();
-                button.setIcon(source.tint(colors.icon));
+                button.setIcon(source.tint(button instanceof DialogButton ? ((DialogButton) button).iconColor(colors) : colors.icon));
                 button.setDisabledIcon(source.tint(colors.disabled));
             }
         } else if (c instanceof javax.swing.text.JTextComponent) {

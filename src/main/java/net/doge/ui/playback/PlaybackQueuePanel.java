@@ -33,6 +33,7 @@ public final class PlaybackQueuePanel extends CustomPanel {
     private final CustomLabel count = new CustomLabel();
     private final CustomButton locate = button("action.findTrack", "list.current");
     private boolean open;
+    private int pivot;
     private final PopupMotion motion = new PopupMotion(this::repaint, expanded -> {
         if (!expanded) {
             setVisible(false);
@@ -95,6 +96,8 @@ public final class PlaybackQueuePanel extends CustomPanel {
         renderer.setCurrentIndex(current);
         rows.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
         rows.setCellRenderer(renderer);
+        rows.setCompact(queue.isCompact());
+        queue.addPropertyChangeListener("compact", e -> rows.setCompact(queue.isCompact()));
         for (ListAction action : new ListAction[]{ListAction.PLAY, ListAction.REMOVE, ListAction.FAVORITE}) {
             rows.on(action, () -> {
                 int index = rows.getSelectedIndex();
@@ -181,6 +184,7 @@ public final class PlaybackQueuePanel extends CustomPanel {
         int height = Math.min(scale(448), Math.min(layer.getHeight() - 2 * pad, anchor.y - 2 * pad));
         if (width <= 0 || height <= 0) return;
         int x = Math.max(pad, Math.min(anchor.x - width, layer.getWidth() - width - pad));
+        pivot = Math.max(0, Math.min(width, anchor.x - trigger.getWidth() / 2 - x));
         setBounds(x, anchor.y - height - pad, width, height);
         revalidate();
         repaint();
@@ -237,7 +241,22 @@ public final class PlaybackQueuePanel extends CustomPanel {
 
     @Override
     public void paint(Graphics g) {
-        motion.paint(g, getWidth(), getHeight(), 0, 1, super::paint);
+        if (motion.progress() >= 1) {
+            super.paint(g);
+            return;
+        }
+        // 围绕触发按钮展开整层，动画中不改变视口和单元格的布局。
+        Graphics2D canvas = (Graphics2D) g.create();
+        try {
+            double remaining = 1 - motion.progress();
+            canvas.translate(pivot, getHeight());
+            canvas.scale(1 - .12 * remaining, 1 - .32 * remaining);
+            canvas.translate(-pivot, -getHeight());
+            canvas.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BILINEAR);
+            motion.paint(canvas, getWidth(), getHeight(), 0, 0, super::paint);
+        } finally {
+            canvas.dispose();
+        }
     }
 
     @Override

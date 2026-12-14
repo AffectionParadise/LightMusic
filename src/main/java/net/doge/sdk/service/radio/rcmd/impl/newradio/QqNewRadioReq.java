@@ -61,7 +61,7 @@ public class QqNewRadioReq {
                     // QQ 需要提前写入电台图片 url，电台信息接口不提供！
                     radioInfo.setCoverImgUrl(coverImgUrl);
                     radioInfo.setCoverImgThumbUrl(coverImgThumbUrl);
-                    SdkTasks.loadImage(() -> {
+                    SdkTasks.loadImage(radioInfo, () -> {
                         BufferedImage coverImgThumb = SdkUtil.extractCover(coverImgThumbUrl);
                         radioInfo.setCoverImgThumb(coverImgThumb);
                     });

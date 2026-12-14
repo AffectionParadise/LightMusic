@@ -71,7 +71,7 @@ public class NcRadioMenuReq {
 //                userInfo.setFollow(follow);
 //                userInfo.setFan(fan);
 //                userInfo.setPlaylistCount(playlistCount);
-            SdkTasks.loadImage(() -> {
+            SdkTasks.loadImage(userInfo, () -> {
                 BufferedImage avatarThumb = SdkUtil.extractCover(avatarThumbUrl);
                 userInfo.setAvatarThumb(avatarThumb);
             });

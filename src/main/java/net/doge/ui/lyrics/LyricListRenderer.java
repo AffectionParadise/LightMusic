@@ -2,7 +2,8 @@ package net.doge.ui.lyrics;
 
 import net.doge.ui.theme.ThemeManager;
 
-import lombok.Data;
+import lombok.Getter;
+import lombok.Setter;
 import net.doge.ui.typography.Fonts;
 import net.doge.lyrics.Statement;
 import net.doge.ui.widget.label.CustomLabel;
@@ -25,7 +26,8 @@ import java.util.Objects;
  * @description
  * @date 2020/12/7
  */
-@Data
+@Getter
+@Setter
 public class LyricListRenderer extends CustomListCellRenderer implements StableCellHeightProvider {
     private final Font highlightLyricTargetFont = Fonts.NORMAL_BIG;
     private final double normalScale = Fonts.NORMAL_SUPER.getSize2D() / highlightLyricTargetFont.getSize2D();
@@ -36,22 +38,23 @@ public class LyricListRenderer extends CustomListCellRenderer implements StableC
     private Color highlightColor;
     // 未走的歌词颜色
     private Color bgColor;
-    // 高亮文字
-    private HighlightLyric hl;
-    // 比例
     private double ratio;
     private Statement timedLine;
-    private HighlightLyric timing;
+    private HighlightLyric hl;
+    private LyricWordPainter words;
+    private LyricWordPainter outgoing;
+    private Statement outgoingLine;
 
-    // 换行时即使尚未绘制新单元格，也能按列表字号计算当前词的位置。
+    // 单行与换行共用一个时间轴。首帧和定位帧立即计算每个字的位置。
     public void updateProgress(LyricProgress frame) {
-        if (timedLine != frame.line) {
+        if (frame.seek || ThemeManager.reduceMotion) clearOutgoing();
+        if (timedLine != frame.line || hl == null) {
             timedLine = frame.line;
-            timing = new HighlightLyric(frame.line, highlightLyricTargetFont);
+            hl = HighlightLyric.forList(frame.line, highlightLyricTargetFont);
+            words = new LyricWordPainter(hl);
         }
-        ratio = frame.ratio(timing, true, 0);
-        if (ThemeManager.reduceMotion || hl == null || frame.elapsed < 0
-                || !hl.getLyric().equals(frame.line.getLyric())) return;
+        ratio = frame.ratio(hl, true, 0);
+        if (ThemeManager.reduceMotion) return;
         if (hl.isByWord()) hl.updateWordEffects(frame.elapsed, 0);
         else if (frame.duration > 0) hl.updateNormalWordEffects(frame.elapsed, 0, frame.duration);
     }
@@ -74,6 +77,7 @@ public class LyricListRenderer extends CustomListCellRenderer implements StableC
         if (paintingList != null && paintingList.isShowing()) paintingList.repaint();
         if (scaleProgress() == 1) {
             scaleOrigins.clear();
+            clearOutgoing();
             ((Timer) e.getSource()).stop();
         }
     });
@@ -94,11 +98,23 @@ public class LyricListRenderer extends CustomListCellRenderer implements StableC
         else SwingUtilities.invokeLater(() -> changeHighlightedRow(row));
     }
 
+    // 定位或换句完成后释放上一句的轮廓和时间轴。
+    private void clearOutgoing() {
+        outgoing = null;
+        outgoingLine = null;
+    }
+
     // 从各行当前的大小继续过渡，保留尚未结束的缩小动画
     private void changeHighlightedRow(int row) {
         if (row == this.row) return;
+        // 连续播放换句时让尾字随整行缩小而回落。
+        if (!ThemeManager.reduceMotion && this.row >= 0 && row == this.row + 1 && words != null) {
+            outgoing = words;
+            outgoingLine = timedLine;
+        } else clearOutgoing();
         this.ratio = 0;
         hl = null;
+        words = null;
         if (ThemeManager.reduceMotion || Math.abs(row - this.row) > 4) {
             this.row = row;
             scaleStartedAt = 0;
@@ -157,40 +173,28 @@ public class LyricListRenderer extends CustomListCellRenderer implements StableC
         int maxWidth = Math.max(1, list.getWidth() - listInsets.left - listInsets.right - HORIZONTAL_INSET);
 
         Statement statement = (Statement) value;
-        double time = statement.getTime();
         RowLayout layout = getRowLayout(list, statement, index);
 
         // 歌词标签
         int alignment = LyricAlignment.VALUES[LyricAlignment.lyricAlignmentIndex];
         lyricLabel.setHorizontalAlignment(alignment);
         lyricLabel.setForeground(index == row ? ThemeManager.colors().active : bgColor);
-        double focus = emphasis(index, scaleProgress());
+        double progress = scaleProgress();
+        double focus = emphasis(index, progress);
         float dim = index < row ? normalMinOpacity : normalMaxOpacity;
         float opacity = (float) (dim + (1 - dim) * focus);
         lyricLabel.setOpacity(opacity);
         double scale = normalScale + (1 - normalScale) * focus;
-        boolean wraps = layout.highlight.wrapsAt(maxWidth);
         Icon line;
         if (index == row) {
-            if (wraps) {
-                hl = null;
-                line = layout.highlight.getHighlightedIcon(maxWidth, alignment, highlightColor,
-                        ColorUtil.deriveAlpha(bgColor, 0.45f), ratio);
-            } else {
-                lyricLabel.setFont(highlightLyricTargetFont);
-                if (hl == null || hl.getTime() != time
-                        || !statement.getLyric().equals(hl.getLyric())
-                        || !hl.getC1().equals(highlightColor)
-                        || !hl.getC2().equals(bgColor))
-                    hl = new HighlightLyric(lyricLabel, statement, highlightColor, bgColor, ratio, false, maxWidth, true, layout.highlight);
-                else {
-                    hl.setWidthThreshold(maxWidth);
-                    hl.setRatio(ratio);
-                }
-                line = hl.getImgIcon();
-            }
+            LyricWordPainter motion = !ThemeManager.reduceMotion && timedLine == statement ? words : null;
+            line = layout.highlight.getHighlightedIcon(maxWidth, alignment, highlightColor,
+                    ColorUtil.deriveAlpha(bgColor, 0.45f), ratio, motion);
+        } else if (statement == outgoingLine && outgoing != null && progress < 1) {
+            outgoing.setRemainingLift((float) (1 - progress));
+            line = layout.highlight.getHighlightedIcon(maxWidth, alignment, bgColor, bgColor, 1, outgoing);
         } else line = layout.highlight.getIcon(maxWidth, alignment);
-        // 单行文字和带光辉的位图使用同一占位尺寸，切换时译文和基线不跳动。
+        // 主歌词始终预留一致的动画高度，切换时译文和基线不跳动。
         lyricLabel.setIcon(scaleIcon(line, scale, layout.height(maxWidth), alignment));
 
         // 子歌词标签
@@ -286,7 +290,7 @@ public class LyricListRenderer extends CustomListCellRenderer implements StableC
 
         // 统一测量和绘制高度，按最大字号确定换行点。
         private int height(int width) {
-            return Math.max(highlight.getWrappedHeight(width), imageHeight);
+            return Math.max(highlight.getWrappedHeight(width) + ScaleUtil.scale(12), imageHeight);
         }
 
         private RowLayout(Statement statement) {

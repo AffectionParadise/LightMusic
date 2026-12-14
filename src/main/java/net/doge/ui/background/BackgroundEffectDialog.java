@@ -554,6 +554,8 @@ public class BackgroundEffectDialog extends AbstractTitledDialog<MainFrame> {
 
     private DialogButton button(String key, Runnable action) {
         DialogButton button = new DialogButton(getText(key), text);
+        if ("action.save".equals(key)) button.role(DialogButton.Role.PRIMARY);
+        if ("action.reset".equals(key) || "background.reset".equals(key)) button.role(DialogButton.Role.LIGHT);
         button.addActionListener(e -> action.run());
         return button;
     }

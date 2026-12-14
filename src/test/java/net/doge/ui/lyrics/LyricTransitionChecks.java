@@ -22,6 +22,8 @@ public final class LyricTransitionChecks {
             boolean saved = ThemeManager.reduceMotion;
             try {
                 timing();
+                wordMotion();
+                sharpLyrics();
                 frameClock();
                 longLine();
                 seekAnchor();
@@ -204,6 +206,101 @@ public final class LyricTransitionChecks {
                         check(source.getRGB(left + x, y) == part.getRGB(x, y), "scroll crop");
             }
         }
+    }
+
+    // 快字接力、长音悬停、零时长标点、暂停和跳转都由播放时间决定。
+    private static void wordMotion() {
+        var line = new Statement(0, "<0,110>快<110,0>（<110,150>节<260,1600>奏");
+        var timing = HighlightLyric.forList(line, Fonts.NORMAL.deriveFont(32f));
+        check(timing.getImg() == null && timing.getImgL() == null, "list allocated low resolution textures");
+        timing.updateWordEffects(.18, 0);
+        check(timing.wordDrops[0] < 0 && timing.wordDrops[2] < 0, "syllables should overlap");
+        check(timing.wordDrops[1] == timing.wordDrops[2], "punctuation separated");
+        var positions = timing.wordDrops.clone();
+        timing.updateWordEffects(.18, 0);
+        check(java.util.Arrays.equals(positions, timing.wordDrops), "pause changed positions");
+        timing.updateWordEffects(.65, 0);
+        check(timing.wordDrops[3] < -3 && timing.getWordGlowOpacities()[3] > .9f, "sustained note");
+        timing.updateWordEffects(3, 0);
+        check(java.util.Arrays.equals(new float[4], timing.wordDrops), "unsettled lyric");
+        timing.updateWordEffects(.18, 0);
+        check(java.util.Arrays.equals(positions, timing.wordDrops), "backward seek left stale positions");
+        var simple = HighlightLyric.forList(new Statement("A👩‍🚀e\u0301"), Fonts.NORMAL);
+        simple.updateNormalWordEffects(.15, 0, 2);
+        check(simple.wordDrops.length == 3 && simple.wordDrops[0] < 0, "split a grapheme cluster");
+        check(LyricWordMotion.offset(-30, 200, 32, true) < 0, "missing lead into next syllable");
+        check(LyricWordMotion.offset(850, 1500, 32, true) < LyricWordMotion.offset(340, 1500, 32, true),
+                "long notes should keep rising");
+        for (long duration : new long[]{1, 85, 250, 1000, 4700}) {
+            float last = 0;
+            int samples = 0;
+            for (double ms = -120; ms <= duration + 360; ms += 4) {
+                float y = LyricWordMotion.offset(ms, duration, 32, true);
+                check(Float.isFinite(y) && y <= 0 && Math.abs(y - last) < .35, "discontinuous word motion");
+                if (y != last) samples++;
+                last = y;
+            }
+            check(last == 0 && samples > 50, "integer-stepped motion");
+        }
+    }
+
+    // 对比高亮行与普通行的字形透明度，并实际绘制混排、换行和持续音。
+    private static void sharpLyrics() {
+        Font font = Fonts.NORMAL.deriveFont(32f);
+        for (String text : new String[]{"清晰 Clear", "一段歌词需要多次换行 👩‍🚀 和声", "明天\n再见", "שלום עולם", "Hello مرحبا"}) {
+            var line = new Statement(0, text);
+            var timing = HighlightLyric.forList(line, font);
+            var layout = new LyricTextLayout(text, font);
+            var painter = new LyricWordPainter(timing);
+            var plain = layout.getIcon(164, SwingConstants.CENTER);
+            var active = layout.getHighlightedIcon(164, SwingConstants.CENTER, Color.WHITE, Color.GRAY, 1, painter);
+            for (double dpi : new double[]{1, 1.25, 1.5, 1.75, 2}) {
+                var a = render(plain, dpi);
+                var b = render(active, dpi);
+                check(java.util.Arrays.equals(pixels(a), pixels(b)), "resampled lyric at " + dpi);
+            }
+            timing.updateNormalWordEffects(.19, 0, 3);
+            var moving = layout.getHighlightedIcon(164, SwingConstants.CENTER, Color.WHITE, Color.GRAY, .06, painter);
+            int[] first = pixels(render(moving, 1.5));
+            check(java.util.Arrays.equals(first, pixels(render(moving, 1.5))), "motion not stable at same time");
+        }
+        var sustained = new Statement(0, "<0,1600>星<1600,300>光");
+        var timing = HighlightLyric.forList(sustained, font);
+        var layout = new LyricTextLayout(sustained.getPlainLyric(), font);
+        timing.updateWordEffects(.52, 0);
+        var painter = new LyricWordPainter(timing);
+        var a = layout.getHighlightedIcon(160, SwingConstants.LEFT, Color.WHITE, Color.GRAY, .22, painter);
+        int[] lit = pixels(render(a, 1.5));
+        painter.setRemainingLift(.5f);
+        int[] halfway = pixels(render(a, 1.5));
+        check(!java.util.Arrays.equals(lit, halfway), "outgoing word stuck");
+        check(java.util.Arrays.equals(halfway, pixels(render(a, 1.5))), "outgoing motion depends on repaint count");
+        painter.setRemainingLift(0);
+        int[] landed = pixels(render(a, 1.5));
+        painter.setRemainingLift(1);
+        timing.updateWordEffects(0, 0);
+        check(java.util.Arrays.equals(landed, pixels(render(a, 1.5))), "jump at end of transition");
+        check(!java.util.Arrays.equals(lit, pixels(render(a, 1.5))), "missing word motion");
+    }
+
+    private static int[] pixels(BufferedImage image) {
+        return ((java.awt.image.DataBufferInt) image.getRaster().getDataBuffer()).getData();
+    }
+
+    // 模拟画笔处于分数缩放和非整数起点的真实列表。
+    private static BufferedImage render(Icon icon, double dpi) {
+        var image = new BufferedImage(420, 620, BufferedImage.TYPE_INT_ARGB);
+        var g = image.createGraphics();
+        var label = new JLabel();
+        label.setForeground(Color.WHITE);
+        try {
+            g.translate(.35, .62);
+            g.scale(dpi, dpi);
+            icon.paintIcon(label, g, 8, 12);
+        } finally {
+            g.dispose();
+        }
+        return image;
     }
 
     private static void timing() {

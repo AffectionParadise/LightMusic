@@ -1,7 +1,10 @@
 package net.doge.ui;
 
 import net.doge.ui.core.animation.ComponentChangeFadingAnimation;
+import net.doge.infra.image.DeviceLayer;
+import net.doge.infra.image.GraphicsUtil;
 import net.doge.ui.theme.ThemeManager;
+import net.doge.ui.typography.Fonts;
 import net.doge.ui.widget.box.CustomBox;
 import net.doge.ui.widget.button.DialogButton;
 import net.doge.ui.widget.textfield.CustomTextField;
@@ -49,12 +52,11 @@ public final class PageTransitionChecks {
         try {
             ThemeManager.reduceMotion = false;
             SwingUtilities.invokeAndWait(() -> {
+                checkGlyphs();
                 checkHover();
-                checkTextFrame(1);
-                checkTextFrame(1.25);
-                checkTextFrame(1.5);
-                checkTextFrame(2);
-                for (double scale : new double[]{1, 1.25, 1.5, 2}) {
+                for (double scale : new double[]{1, 1.25, 1.5, 1.75, 2}) {
+                    checkPopupText(scale);
+                    checkTextFrame(scale);
                     checkSearchText(scale, true);
                     checkSearchText(scale, false);
                 }
@@ -104,6 +106,61 @@ public final class PageTransitionChecks {
                 throw new AssertionError("Frame replaced during backdrop sampling");
         } finally {
             transition.force();
+        }
+    }
+
+    // 动画末帧与直接绘制必须使用相同的字形覆盖率，包含非整数屏幕原点。
+    private static void checkPopupText(double scale) {
+        int[][] pixels = new int[2][];
+        DeviceLayer layer = new DeviceLayer();
+        for (int pass = 0; pass < 2; pass++) {
+            BufferedImage image = new BufferedImage(420, 100, BufferedImage.TYPE_INT_ARGB_PRE);
+            Graphics2D g = image.createGraphics();
+            try {
+                g.scale(scale, scale);
+                g.translate(3, 5);
+                g.setFont(new Font(Font.DIALOG, Font.PLAIN, 15));
+                g.setColor(new Color(200, 192, 180));
+                java.util.function.Consumer<Graphics2D> paint = canvas ->
+                        GraphicsUtil.text(canvas).drawString("歌词样式 / Music 123", 5, 24);
+                if (pass == 0) paint.accept(g);
+                else {
+                    layer.render(g, 192, 38, paint);
+                    layer.draw(g, 0, 0);
+                }
+            } finally {
+                g.dispose();
+            }
+            pixels[pass] = image.getRGB(0, 0, 420, 100, null, 0, 420);
+        }
+        if (!java.util.Arrays.equals(pixels[0], pixels[1])) throw new AssertionError("Popup text changed at " + scale);
+    }
+
+    // 小字号与重字重采用相同的轮廓度量，切换透明图层时不能重新对齐到整数栅格。
+    private static void checkGlyphs() {
+        int previous = Fonts.currFont;
+        try {
+            Fonts.setCurrentFont(2);
+            for (int size : new int[]{16, 20, 30}) {
+                Font font = Fonts.NORMAL.deriveFont((float) size);
+                BufferedImage image = new BufferedImage(280, 48, BufferedImage.TYPE_INT_ARGB_PRE);
+                Graphics2D g = image.createGraphics();
+                try {
+                    GraphicsUtil.text(g);
+                    if (!g.getFontRenderContext().usesFractionalMetrics())
+                        throw new AssertionError("Glyphs snapped to whole pixels");
+                    g.setFont(font);
+                    g.drawString("落带藏(live)", 0, 35);
+                    var first = g.getFontRenderContext();
+                    g.setRenderingHint(RenderingHints.KEY_FRACTIONALMETRICS, RenderingHints.VALUE_FRACTIONALMETRICS_OFF);
+                    GraphicsUtil.prepareTextLayer(g);
+                    if (!first.equals(g.getFontRenderContext())) throw new AssertionError("Text layer metrics");
+                } finally {
+                    g.dispose();
+                }
+            }
+        } finally {
+            Fonts.setCurrentFont(previous);
         }
     }
 

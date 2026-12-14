@@ -1,8 +1,8 @@
 package net.doge.ui.shell.navigation;
 
 import net.doge.infra.image.GraphicsUtil;
-import net.doge.infra.image.ImageUtil;
-import net.doge.infra.resources.manager.LMIconManager;
+import net.doge.infra.image.ScaleUtil;
+import net.doge.ui.theme.ThemeIcon;
 import net.doge.ui.theme.ThemeManager;
 import net.doge.ui.core.animation.CoverMotion;
 
@@ -10,7 +10,6 @@ import javax.swing.*;
 import javax.swing.plaf.basic.BasicButtonUI;
 import java.awt.*;
 import java.awt.geom.RoundRectangle2D;
-import java.awt.image.BufferedImage;
 
 /**
  * @author Doge
@@ -23,7 +22,8 @@ public class ChangePaneButtonUI extends BasicButtonUI {
     private final Timer drawMaskTimer;
     private float maskAlpha;
     private final float destMaskAlpha = 0.3f;
-    private BufferedImage frameImg;
+    private ThemeIcon frameImg;
+    private int frameSize;
     private Color frameTint;
 
     public ChangePaneButtonUI(ChangePaneButton button) {
@@ -58,21 +58,20 @@ public class ChangePaneButtonUI extends BasicButtonUI {
             int w = iconRect.width, h = iconRect.height;
             int arc = Math.round(Math.min(w, h) * .2f);
             Color tint = ThemeManager.target().icon;
-            if (!tint.equals(frameTint)) {
+            int edge = Math.min(w, h);
+            if (!tint.equals(frameTint) || edge != frameSize) {
                 frameTint = tint;
-                frameImg = ImageUtil.dye(LMIconManager.getImage("player.expandCover"), tint);
+                frameSize = edge;
+                frameImg = ThemeIcon.load("player.expandCover", Math.max(1, Math.round(edge / ScaleUtil.SCALE))).tint(tint);
             }
             Shape cover = new RoundRectangle2D.Float(iconRect.x, iconRect.y, w, h, arc, arc);
             GraphicsUtil.srcOver(g2d, maskAlpha);
             g2d.setColor(ThemeManager.colors().overlay);
             g2d.fill(cover);
             g2d.clip(cover);
-            double scale = Math.min(w / (double) frameImg.getWidth(), h / (double) frameImg.getHeight());
-            int frameWidth = (int) Math.round(frameImg.getWidth() * scale);
-            int frameHeight = (int) Math.round(frameImg.getHeight() * scale);
             GraphicsUtil.srcOver(g2d, Math.min(1f, maskAlpha * 3));
-            g2d.drawImage(frameImg, iconRect.x + (w - frameWidth) / 2, iconRect.y + (h - frameHeight) / 2,
-                    frameWidth, frameHeight, null);
+            frameImg.paintIcon(c, g2d, iconRect.x + (w - frameImg.getIconWidth()) / 2,
+                    iconRect.y + (h - frameImg.getIconHeight()) / 2);
             g2d.dispose();
         }
     }

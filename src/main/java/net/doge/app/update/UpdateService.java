@@ -27,6 +27,7 @@ public final class UpdateService {
     private final Path target;
     private volatile boolean canceled;
     private volatile Call active;
+    private volatile UpdateLauncher pending;
 
     public UpdateService() {
         this(CLIENT, Paths.get(SimplePath.TEMP_PATH, SoftInfo.PACKAGE_FILE_NAME));
@@ -42,6 +43,22 @@ public final class UpdateService {
         canceled = true;
         Call call = active;
         if (call != null) call.cancel();
+        UpdateLauncher launcher = pending;
+        if (launcher != null) java.util.concurrent.CompletableFuture.runAsync(launcher::close);
+    }
+
+    // 准备独立进程时用户仍可取消，只有 EDT 接受结果后才会启动更新器。
+    public UpdateLauncher prepare(ReleaseInfo info, String expected) throws IOException {
+        if (!expected.equals(cached(info))) throw new InvalidPackageFileException();
+        checkCanceled();
+        pending = UpdateLauncher.prepare(target, expected);
+        try {
+            checkCanceled();
+            return pending;
+        } catch (InterruptedIOException failure) {
+            pending.close();
+            throw failure;
+        }
     }
 
     private void checkCanceled() throws InterruptedIOException {
@@ -68,7 +85,7 @@ public final class UpdateService {
         }
     }
 
-    // 复用校验通过的旧包，返回独立更新器需要的 MD5。
+    // 复用校验通过的旧包，与独立更新器共用 SHA-256。
     public String cached(ReleaseInfo info) throws IOException {
         if (!info.canDownload() || !Files.isRegularFile(target, LinkOption.NOFOLLOW_LINKS)) return null;
         return verify(target, info);
@@ -78,7 +95,8 @@ public final class UpdateService {
     public String download(ReleaseInfo info, BiConsumer<Long, Long> progress, Runnable validating) throws IOException {
         if (!info.canDownload()) throw new InvalidPackageFileException();
         checkCanceled();
-        Path part = Files.createTempFile(target.getParent(), "lightmusic-update-", ".part");
+        Path directory = Files.createDirectories(target.toAbsolutePath().getParent());
+        Path part = Files.createTempFile(directory, "lightmusic-update-", ".part");
         try {
             try (Response response = execute(DOWNLOAD);
                  OutputStream out = Files.newOutputStream(part)) {
@@ -86,11 +104,11 @@ public final class UpdateService {
             }
             checkCanceled();
             validating.run();
-            String md5 = verify(part, info);
-            if (md5 == null) throw new InvalidPackageFileException();
+            String checksum = verify(part, info);
+            if (checksum == null) throw new InvalidPackageFileException();
             checkCanceled();
             FileUtil.replaceFile(part, target);
-            return md5;
+            return checksum;
         } finally {
             active = null;
             Files.deleteIfExists(part);
@@ -106,7 +124,7 @@ public final class UpdateService {
         for (int n; (n = in.read(buffer)) != -1; ) {
             checkCanceled();
             bytes += n;
-            if (total > 0 && bytes > total) throw new InvalidPackageFileException();
+            if (bytes > ReleaseInfo.MAX_ARCHIVE_BYTES || total > 0 && bytes > total) throw new InvalidPackageFileException();
             out.write(buffer, 0, n);
             long now = System.nanoTime();
             if (now - last >= 80_000_000L || bytes == total) {
@@ -117,22 +135,19 @@ public final class UpdateService {
         if (bytes == 0 || total > 0 && bytes != total) throw new InvalidPackageFileException();
     }
 
-    // 优先按发布资源的 SHA-256 校验，同时生成旧更新器所需的兼容参数。
+    // 下载、复用缓存和启动前均校验完整安装包。
     private String verify(Path path, ReleaseInfo info) throws IOException {
         long size = Files.size(path);
         if (size == 0 || info.size > 0 && info.size != size) return null;
         try (InputStream in = Files.newInputStream(path)) {
-            MessageDigest md5 = MessageDigest.getInstance("MD5");
-            MessageDigest sha = info.checksum.length() == 64 ? MessageDigest.getInstance("SHA-256") : null;
+            MessageDigest sha = MessageDigest.getInstance("SHA-256");
             byte[] buffer = new byte[65536];
             for (int n; (n = in.read(buffer)) != -1; ) {
                 checkCanceled();
-                md5.update(buffer, 0, n);
-                if (sha != null) sha.update(buffer, 0, n);
+                sha.update(buffer, 0, n);
             }
-            String key = HexUtil.encodeHexStr(md5.digest());
-            String actual = sha == null ? key : HexUtil.encodeHexStr(sha.digest());
-            return info.checksum.equalsIgnoreCase(actual) ? key : null;
+            String actual = HexUtil.encodeHexStr(sha.digest());
+            return info.checksum.equalsIgnoreCase(actual) ? actual : null;
         } catch (NoSuchAlgorithmException e) {
             throw new IllegalStateException(e);
         }

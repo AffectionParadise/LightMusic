@@ -201,15 +201,20 @@ public class HttpRequest {
 
     // 执行
     public HttpResponse execute() {
+        // 中断后不再发起降级音质或备用音源的后续请求。
+        if (Thread.currentThread().isInterrupted()) throw new CancellationException();
         // 自动构建未处理的 Builder
         buildUrl();
         buildForm();
 
         Request request = requestBuilder.build();
         try {
-            Response response = client.newCall(request).execute();
+            Call call = client.newCall(request);
+            RequestCancellation.track(call);
+            Response response = call.execute();
             return HttpResponse.of(response);
         } catch (IOException e) {
+            RequestCancellation.check();
             if (Thread.currentThread().isInterrupted()) throw new CancellationException();
             if (e instanceof SocketTimeoutException) throw new TimeoutRuntimeException("HTTP timeout", e);
             throw new ConnectRuntimeException("HTTP request failed", e);

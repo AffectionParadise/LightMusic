@@ -10,6 +10,7 @@ import java.io.File;
 
 @Data
 public class AudioFile extends File implements MusicResource {
+    private static final long serialVersionUID = 7721481929016041164L;
     // 格式
     private String format;
     // 曲名
@@ -50,6 +51,11 @@ public class AudioFile extends File implements MusicResource {
     @Override
     public boolean equals(Object obj) {
         return obj instanceof AudioFile && getAbsolutePath().equals(((AudioFile) obj).getAbsolutePath());
+    }
+
+    @Override
+    public int hashCode() {
+        return getAbsolutePath().hashCode();
     }
 
     public boolean hasSongName() {

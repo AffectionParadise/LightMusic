@@ -63,7 +63,7 @@ public class KgRankFetchReq {
             rankInfo.setDescription(description);
             rankInfo.setUpdateFre(updateFre);
             rankInfo.setPlayCount(playCount);
-            SdkTasks.loadImage(() -> {
+            SdkTasks.loadImage(rankInfo, () -> {
                 BufferedImage coverImgThumb = SdkUtil.extractCover(coverImgUrl);
                 rankInfo.setCoverImgThumb(coverImgThumb);
             });

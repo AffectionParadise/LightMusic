@@ -6,16 +6,14 @@ import net.doge.catalog.query.CommonResult;
 import net.doge.catalog.source.NetResourceSource;
 import net.doge.infra.http.HttpRequest;
 import net.doge.sdk.common.concurrent.SdkTasks;
+import net.doge.sdk.service.music.GgPage;
 import net.doge.sdk.util.SdkUtil;
 import net.doge.util.core.text.RegexUtil;
-import net.doge.util.core.text.StringUtil;
 import net.doge.util.core.time.TimeUtil;
 import org.jsoup.Jsoup;
 import org.jsoup.nodes.Document;
 import org.jsoup.nodes.Element;
-import org.jsoup.select.Elements;
 
-import java.awt.image.BufferedImage;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -33,85 +31,56 @@ public class GgCommentReq {
         return Holder.INSTANCE;
     }
 
-    // 评论 API (咕咕咕音乐)
-    private final String COMMENTS_GG_API = "http://www.gggmusic.com/thread-%s-%s.htm";
+    private final String COMMENTS_GG_API = GgPage.ROOT + "thread-%s-%s.htm";
 
-    /**
-     * 获取评论
-     */
+    // 引用单独显示，分页统计只计算顶层评论。
     public CommonResult<NetCommentInfo> getComments(NetResource resource, int page, int limit) {
-        List<NetCommentInfo> res = new ArrayList<>();
-        int total;
-
-        String id = resource.getId();
-
+        String url = String.format(COMMENTS_GG_API, resource.getId(), page);
         Map<String, Object> params = new HashMap<>();
         params.put("sort", "desc");
-        String commentInfoBody = HttpRequest.get(String.format(COMMENTS_GG_API, id, page))
+        String body = HttpRequest.get(url)
                 .queryParams(params)
                 .executeAsStr();
-        Document doc = Jsoup.parse(commentInfoBody);
-        Elements comments = doc.select("li.media.post");
-        Elements ap = doc.select("a.page-link");
-        String ts = RegexUtil.getGroup1("(\\d+)", ap.isEmpty() ? "" : ap.get(ap.size() - 1).text());
-        if (StringUtil.isEmpty(ts))
-            ts = RegexUtil.getGroup1("(\\d+)", ap.isEmpty() ? "" : ap.get(ap.size() - 2).text());
-        boolean hasTs = StringUtil.notEmpty(ts);
-        if (hasTs) total = Integer.parseInt(ts) * limit;
-        else total = limit;
-        for (int i = 0, len = comments.size(); i < len; i++) {
-            Element comment = comments.get(i);
-
-            Element msg = comment.select(".message.mt-1.break-all").first();
-            if (msg == null) continue;
-
-            String username = comment.select(".username").text();
-            String userId = RegexUtil.getGroup1("user-(\\d+)\\.htm", comment.select(".username a").attr("href"));
-            String profileUrl = "http://www.gggmusic.com/" + comment.select("img").attr("src");
-            String content = msg.text();
-            String time = TimeUtil.strToPhrase(comment.select(".date.text-grey.ml-2").text());
-
-            NetCommentInfo commentInfo = new NetCommentInfo();
-            commentInfo.setSource(NetResourceSource.GG);
-            commentInfo.setUsername(username);
-            commentInfo.setUserId(userId);
-            commentInfo.setProfileUrl(profileUrl);
-            commentInfo.setContent(content);
-            commentInfo.setTime(time);
-            String finalProfileUrl1 = profileUrl;
-            SdkTasks.loadImage(() -> {
-                BufferedImage profile = SdkUtil.extractProfile(finalProfileUrl1);
-                commentInfo.setProfile(profile);
-            });
-
-            res.add(commentInfo);
-
-            // 被回复的评论
-            Elements bq = msg.select("blockquote");
-            if (bq.isEmpty()) continue;
-
-            username = bq.select("a").text().trim();
-            userId = RegexUtil.getGroup1("user-(\\d+)\\.htm", comment.select("a").attr("href"));
-            profileUrl = "http://www.gggmusic.com/" + bq.select("img").attr("src");
-            content = bq.first().ownText();
-
-            NetCommentInfo ci = new NetCommentInfo();
-            ci.setSource(NetResourceSource.GG);
-            ci.setSub(true);
-            ci.setUsername(username);
-            ci.setUserId(userId);
-            ci.setProfileUrl(profileUrl);
-            ci.setContent(content);
-            String finalProfileUrl = profileUrl;
-
-            SdkTasks.loadImage(() -> {
-                BufferedImage profile = SdkUtil.extractProfile(finalProfileUrl);
-                ci.setProfile(profile);
-            });
-
-            res.add(ci);
+        Document doc = Jsoup.parse(body, url);
+        List<NetCommentInfo> res = new ArrayList<>();
+        int count = 0;
+        for (Element comment : doc.select("li.post")) {
+            Element message = comment.selectFirst(".message:not([isfirst=1])");
+            if (message == null) continue;
+            Element quote = message.selectFirst("blockquote");
+            if (quote != null) quote.remove();
+            String content = message.text().trim();
+            String time = TimeUtil.strToPhrase(comment.select(".date").text());
+            res.add(entry(comment, content, time, false));
+            count++;
+            if (quote != null) {
+                String quoted = quote.ownText().trim();
+                if (quoted.isEmpty()) quoted = quote.select("p, .message").text();
+                res.add(entry(quote, quoted, "", true));
+            }
         }
-
+        int pages = GgPage.pages(doc);
+        int total = pages > 1 ? (int) Math.min(Integer.MAX_VALUE, (long) pages * limit) : count;
         return new CommonResult<>(res, total);
+    }
+
+    // 引用与正文分别从自身的用户链接解析昵称和头像。
+    private NetCommentInfo entry(Element row, String content, String time, boolean sub) {
+        var author = row.select(sub ? "a[href*=user-]" : ".username a");
+        String username = author.text().trim();
+        String userId = RegexUtil.getGroup1("user-(\\d+)\\.htm", author.attr("href"));
+        String profileUrl = row.select("a[href*=user-] img[src]").attr("abs:src");
+        if (profileUrl.isEmpty() && sub) profileUrl = row.select("img[src]").attr("abs:src");
+
+        NetCommentInfo info = new NetCommentInfo();
+        info.setSource(NetResourceSource.GG);
+        info.setSub(sub);
+        info.setUsername(username);
+        info.setUserId(userId);
+        info.setProfileUrl(profileUrl);
+        info.setContent(content);
+        info.setTime(time);
+        if (!profileUrl.isEmpty()) SdkTasks.loadImage(() -> info.setProfile(SdkUtil.extractProfile(info.getProfileUrl())));
+        return info;
     }
 }

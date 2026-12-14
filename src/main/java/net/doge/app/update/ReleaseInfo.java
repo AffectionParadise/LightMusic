@@ -13,6 +13,8 @@ import java.util.regex.Pattern;
 public final class ReleaseInfo {
     private static final Pattern VERSION = Pattern.compile("(?i)(?<![\\d.])v?(\\d{1,8}(?:\\.\\d{1,8}){1,3})(?![\\d.])");
     private static final Pattern HASH = Pattern.compile("(?i)\\b([a-f0-9]{64}|[a-f0-9]{32})\\b");
+    private static final Pattern ARCHIVE = Pattern.compile("(?<![\\w.-])" + Pattern.quote(SoftInfo.PACKAGE_FILE_NAME) + "(?![\\w.-])");
+    static final long MAX_ARCHIVE_BYTES = 2L << 30;
     public final String version;
     public final String notes;
     public final long size;
@@ -35,7 +37,7 @@ public final class ReleaseInfo {
     }
 
     public boolean canDownload() {
-        return isNewer() && checksum != null;
+        return isNewer() && checksum != null && checksum.length() == 64 && size >= 0 && size <= MAX_ARCHIVE_BYTES;
     }
 
     // 忽略源码包和其它构件，缺少安装包或校验值时仍可阅读发布说明。
@@ -52,27 +54,30 @@ public final class ReleaseInfo {
         if (assets != null) for (int i = 0; i < assets.size(); i++) {
             JSONObject asset = assets.getJSONObject(i);
             if (!SoftInfo.PACKAGE_FILE_NAME.equals(asset.getString("name"))) continue;
+            if (asset.containsKey("state") && !"uploaded".equals(asset.getString("state"))) continue;
             String digest = asset.getString("digest");
-            String checksum = digest == null || digest.isEmpty() ? legacyChecksum(lines)
+            String declared = declaredChecksum(lines);
+            String checksum = digest == null || digest.isEmpty() ? declared
                     : digest.matches("(?i)sha256:[a-f0-9]{64}") ? digest.substring(7) : null;
+            // 发布文件轮换过程中，旧说明和新文件可能短暂共存，禁止交叉安装。
+            if (declared != null && !declared.equalsIgnoreCase(checksum)) checksum = null;
             return new ReleaseInfo(version.group(1), notes(lines), asset.getLongValue("size"), checksum);
         }
         return new ReleaseInfo(version.group(1), notes(lines), 0, null);
     }
 
-    // 兼容旧版发布说明中的校验表，仅接受明确对应主包或独立标注的摘要。
-    private static String legacyChecksum(String[] lines) {
-        String fallback = null;
+    // 校验表必须精确指向主包，排除历史包以及 .sha256 文件本身。
+    private static String declaredChecksum(String[] lines) {
+        String result = null;
         for (String line : lines) {
-            if (!line.contains(SoftInfo.PACKAGE_FILE_NAME)
-                    && !line.matches("(?i)^[\\s|*`#-]*(?:md5|sha-?256)[\\s:：|*`=]+[a-f0-9]{32,64}[\\s|*`]*$")) continue;
+            if (!ARCHIVE.matcher(line).find()) continue;
             Matcher hash = HASH.matcher(line);
-            while (hash.find()) {
-                if (hash.group().length() == 64) return hash.group();
-                fallback = hash.group();
+            while (hash.find()) if (hash.group().length() == 64) {
+                if (result != null && !result.equalsIgnoreCase(hash.group())) return "";
+                result = hash.group();
             }
         }
-        return fallback;
+        return result;
     }
 
     // 只展示普通文本，不加载发布说明内嵌的图片、样式或远程链接。

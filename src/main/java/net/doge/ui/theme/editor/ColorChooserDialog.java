@@ -49,7 +49,7 @@ public class ColorChooserDialog extends AbstractTitledDialog<MainFrame> implemen
     private final CustomSlider[] sliders = new CustomSlider[3];
     private final CustomSlider hue = new CustomSlider();
     private final CustomLabel error = new CustomLabel();
-    private final DialogButton ok = new DialogButton(getText("action.ok"), ThemeManager.target().text);
+    private final DialogButton ok = new DialogButton(getText("action.ok"), ThemeManager.target().text).role(DialogButton.Role.PRIMARY);
     private final CustomPanel presets = new CustomPanel(new GridLayout(2, 12, scale(7), scale(7)));
     private final ColorPlane plane = new ColorPlane();
     private final ColorTile current;
@@ -83,7 +83,7 @@ public class ColorChooserDialog extends AbstractTitledDialog<MainFrame> implemen
         palette.add(presets, BorderLayout.CENTER);
         bottom.add(palette, BorderLayout.CENTER);
         CustomPanel actions = new CustomPanel(new BorderLayout(scale(10), 0));
-        DialogButton reset = new DialogButton(getText("action.reset"), ThemeManager.target().text);
+        DialogButton reset = new DialogButton(getText("action.reset"), ThemeManager.target().text).role(DialogButton.Role.LIGHT);
         reset.setThemedIcon(ThemeIcon.load("action.reset", 15));
         reset.addActionListener(e -> choose(source));
         actions.add(reset, BorderLayout.WEST);
@@ -133,7 +133,7 @@ public class ColorChooserDialog extends AbstractTitledDialog<MainFrame> implemen
         card.add(plane, BorderLayout.CENTER);
         hue.setMaximum(359);
         hue.setUI(new ColorSliderUI(hue, h -> Color.getHSBColor(h / 360f, 1, 1)));
-        hue.setPreferredSize(new HDDimension(1, 26));
+        hue.setPreferredSize(new HDDimension(1, 32));
         hue.getAccessibleContext().setAccessibleName(getText("color.hue"));
         hue.addChangeListener(e -> {
             if (updating) return;

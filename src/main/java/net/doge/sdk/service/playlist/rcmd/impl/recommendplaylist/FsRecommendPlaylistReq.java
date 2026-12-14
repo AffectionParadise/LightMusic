@@ -81,7 +81,7 @@ public class FsRecommendPlaylistReq {
                 playlistInfo.setCreatorId(creatorId);
                 playlistInfo.setPlayCount(playCount);
                 playlistInfo.setCoverImgThumbUrl(coverImgThumbUrl);
-                SdkTasks.loadImage(() -> {
+                SdkTasks.loadImage(playlistInfo, () -> {
                     BufferedImage coverImgThumb = SdkUtil.extractCover(coverImgThumbUrl);
                     playlistInfo.setCoverImgThumb(coverImgThumb);
                 });

@@ -1,6 +1,6 @@
 package net.doge.ui.widget.menu.ui;
 
-import net.doge.infra.image.GraphicsUtil;
+import net.doge.infra.image.DeviceLayer;
 import net.doge.infra.image.ScaleUtil;
 import net.doge.ui.core.PopupPlacement;
 import net.doge.ui.theme.ThemeManager;
@@ -11,7 +11,6 @@ import javax.swing.*;
 import javax.swing.event.ChangeListener;
 import java.awt.*;
 import java.awt.event.MouseWheelEvent;
-import java.awt.image.BufferedImage;
 import java.util.Arrays;
 
 // 保留 Swing 原有的轻量或重量弹层，关闭时仅留下不可操作的画面。
@@ -25,7 +24,7 @@ final class MenuSurface extends JComponent {
     private final ChangeListener selection = e -> updateSelection();
     private final java.awt.event.MouseWheelListener scroll = this::scroll;
     private JMenuItem active;
-    private BufferedImage snapshot;
+    private DeviceLayer snapshot;
     private int offset;
     private boolean released, pending, scrolling;
 
@@ -153,7 +152,7 @@ final class MenuSurface extends JComponent {
     }
 
     private void paintContent(Graphics g) {
-        if (snapshot != null) g.drawImage(snapshot, 0, 0, null);
+        if (snapshot != null) snapshot.draw((Graphics2D) g, 0, 0);
         else {
             if (menu.getHeight() <= getHeight()) {
                 super.paint(g);
@@ -196,14 +195,8 @@ final class MenuSurface extends JComponent {
         MenuSelectionManager.defaultManager().removeChangeListener(selection);
         menu.removeMouseWheelListener(scroll);
         if (!ThemeManager.reduceMotion && motion.progress() > 0 && isShowing() && getWidth() > 0 && getHeight() > 0) {
-            BufferedImage frame = new BufferedImage(getWidth(), getHeight(), BufferedImage.TYPE_INT_ARGB_PRE);
-            Graphics2D g = frame.createGraphics();
-            try {
-                GraphicsUtil.prepareTextLayer(g);
-                paintContent(g);
-            } finally {
-                g.dispose();
-            }
+            DeviceLayer frame = new DeviceLayer();
+            frame.capture(this, this::paintContent);
             snapshot = frame;
         }
         remove(menu);

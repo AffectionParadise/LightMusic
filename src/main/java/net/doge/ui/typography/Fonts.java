@@ -68,6 +68,7 @@ public class Fonts {
         if (currFont == index) return;
         if (BUNDLED[index] == null) BUNDLED[index] = LMFontManager.getFont(FONT_NAMES[index], FONT_SIZE);
         NORMAL = withSystemFallback(BUNDLED[index]);
+        // 字体可跨显示器复用，物理像素映射留给当前画笔，不在启动时按主屏 DPI 取整。
         NORMAL_TINY = NORMAL.deriveFont((float) TINY_SIZE);
         NAVIGATION = NORMAL.deriveFont((float) ScaleUtil.scale(15));
         NORMAL_TITLE = NORMAL.deriveFont((float) TITLE_FONT_SIZE);

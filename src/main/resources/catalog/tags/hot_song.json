@@ -23,7 +23,16 @@
     "CARD_SONG_KG": "6"
   },
   "热门": {
-    "HOT_MUSIC_GG": "index-0-hot"
+    "HOT_MUSIC_GG": "index-0-2"
+  },
+  "月榜": {
+    "HOT_MUSIC_GG": "index-0-3"
+  },
+  "周榜": {
+    "HOT_MUSIC_GG": "index-0-4"
+  },
+  "日榜": {
+    "HOT_MUSIC_GG": "index-0-5"
   },
   "华语": {
     "HOT_MUSIC_GG": "forum-1"
@@ -37,25 +46,13 @@
   "纯音乐": {
     "HOT_MUSIC_GG": "forum-6"
   },
-  "音乐分享区": {
-    "HOT_MUSIC_GG": "forum-12"
-  },
-  "伤感": {
-    "HOT_MUSIC_GG": "forum-8"
-  },
-  "粤语": {
+  "二次元": {
     "HOT_MUSIC_GG": "forum-2"
-  },
-  "青春": {
-    "HOT_MUSIC_GG": "forum-5"
   },
   "分享": {
     "HOT_MUSIC_GG": "forum-11"
   },
-  "温柔男友音": {
-    "HOT_MUSIC_GG": "forum-10"
-  },
-  "DJ": {
+  "Remix": {
     "HOT_MUSIC_GG": "forum-9"
   },
   "周下载榜": {

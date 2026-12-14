@@ -3,6 +3,7 @@ package net.doge.infra.image;
 import cn.hutool.core.img.ImgUtil;
 import net.coobird.thumbnailator.Thumbnails;
 import net.doge.infra.http.HttpRequest;
+import net.doge.infra.http.RequestCancellation;
 import net.doge.infra.log.LogUtil;
 import net.doge.util.core.text.StringUtil;
 
@@ -49,6 +50,7 @@ public final class ImageFiles {
             if (AnimatedWebp.matches(input)) return AnimatedWebp.firstFrame(input);
             return Thumbnails.of(input).scale(1).asBufferedImage();
         } catch (Exception e) {
+            RequestCancellation.check();
             LogUtil.error(e);
             return null;
         }
@@ -71,7 +73,10 @@ public final class ImageFiles {
      * @return
      */
     public static BufferedImage readFromUrl(String imgUrl) {
-        return read(getStream(imgUrl));
+        RequestCancellation.check();
+        BufferedImage image = read(getStream(imgUrl));
+        RequestCancellation.check();
+        return image;
     }
 
     /**
@@ -87,6 +92,7 @@ public final class ImageFiles {
                     .timeout(20)
                     .executeAsStream();
         } catch (Exception e) {
+            RequestCancellation.check();
             LogUtil.error(e);
             return null;
         }

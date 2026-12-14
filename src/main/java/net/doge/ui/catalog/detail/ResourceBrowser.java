@@ -5,6 +5,7 @@ import net.doge.catalog.model.*;
 import net.doge.catalog.model.base.NetResource;
 import net.doge.catalog.query.CommonResult;
 import net.doge.i18n.I18n;
+import net.doge.ui.playback.video.VideoRequest;
 import net.doge.infra.log.LogUtil;
 import net.doge.ui.catalog.ArtistChooser;
 import net.doge.ui.catalog.renderer.ItemRecommendListRenderer;
@@ -64,6 +65,7 @@ public final class ResourceBrowser implements AutoCloseable {
     private final CustomScrollPane scroll;
     private final DetailContent content;
     private TrackPageModel model;
+    private ArtworkQueue.Batch displayedArtwork;
     private final JComponent pagination;
     private final IntSupplier order;
     private final BiConsumer<Integer, Integer> updatePage;
@@ -136,11 +138,10 @@ public final class ResourceBrowser implements AutoCloseable {
             }
         });
         search.addActionListener(e -> filter());
+        toolbar.deselect.addActionListener(e -> songs.clearSelection());
         search.registerKeyboardAction(e -> {
             search.setText("");
             filter();
-            search.setVisible(false);
-            content.revalidate();
             songs.requestFocusInWindow();
         }, KeyStroke.getKeyStroke(KeyEvent.VK_ESCAPE, 0), JComponent.WHEN_FOCUSED);
         message.add(status, BorderLayout.CENTER);
@@ -238,7 +239,7 @@ public final class ResourceBrowser implements AutoCloseable {
     private void clearContent() {
         bound = false;
         layoutTicket++;
-        toolbar.showActions(false, false);
+        toolbar.showActions(false);
         content.showRows(null, false);
         content.revalidate();
         content.repaint();
@@ -252,7 +253,7 @@ public final class ResourceBrowser implements AutoCloseable {
         else if (item != null) deeper(item);
     }
 
-    private void deeper(NetResource item) {
+    void deeper(NetResource item) {
         Rectangle origin = ResourcePage.coverOrigin(cards, item);
         save();
         if (!history.push(item, 0)) return;
@@ -332,6 +333,15 @@ public final class ResourceBrowser implements AutoCloseable {
                 creator.setName(list.getCreator());
                 deeper(creator);
             }
+        } else if (history.current().item instanceof NetRadioInfo) {
+            NetRadioInfo radio = (NetRadioInfo) history.current().item;
+            if (ArtistCredits.validId(radio.getDjId())) {
+                NetUserInfo host = new NetUserInfo();
+                host.setSource(radio.getSource());
+                host.setId(radio.getDjId());
+                host.setName(radio.getDj());
+                deeper(host);
+            }
         }
     }
 
@@ -344,7 +354,16 @@ public final class ResourceBrowser implements AutoCloseable {
         return true;
     }
 
+    // 每个历史页保留自己的未完成图片，仅可见页允许继续下载。
+    private void displayArtwork(ArtworkQueue.Batch batch) {
+        if (batch == displayedArtwork) return;
+        if (displayedArtwork != null) displayedArtwork.pause();
+        displayedArtwork = batch;
+        if (batch != null) batch.resume();
+    }
+
     private void cancelRequest() {
+        displayArtwork(null);
         ticket++;
         layoutTicket++;
         loading.stop();
@@ -373,7 +392,8 @@ public final class ResourceBrowser implements AutoCloseable {
         loading.restart();
         task = GlobalExecutors.requestExecutor.submit(() -> {
             try {
-                CommonResult<? extends NetResource> result = query(entry.item, section, sort, number, cursor);
+                ArtworkQueue.Batch batch = new ArtworkQueue.Batch();
+                CommonResult<? extends NetResource> result = batch.query(() -> query(entry.item, section, sort, number, cursor));
                 List<? extends NetResource> data = new ArrayList<>(result.data);
                 int pages = result.hasTotal() ? PageUtil.totalPageAtLeastOne(result.total, limit)
                         : !result.hasCursor() && data.size() < limit ? number : 0;
@@ -382,12 +402,14 @@ public final class ResourceBrowser implements AutoCloseable {
                     loading.stop();
                     task = null;
                     if (data.isEmpty() && number > 1 && state.data != null) {
+                        if (page.isShowing()) displayArtwork(state.artwork);
                         state.pages = state.number;
                         updatePage.accept(state.number, state.pages);
                         message("page.last", null);
                         return;
                     }
                     save();
+                    state.artwork = batch;
                     state.replace(data, state.number == number && entry.order == sort);
                     if (number == 1 || entry.order != sort) state.cursors.clear();
                     else state.cursors.keySet().removeIf(pageNumber -> pageNumber > number);
@@ -406,6 +428,7 @@ public final class ResourceBrowser implements AutoCloseable {
                     if (id != ticket || closed) return;
                     loading.stop();
                     task = null;
+                    if (page.isShowing()) displayArtwork(state.artwork);
                     LogUtil.error("加载详情页 " + section + " #" + id, error);
                     message("common.loadFailed", () -> load(number));
                 });
@@ -455,6 +478,7 @@ public final class ResourceBrowser implements AutoCloseable {
     }
 
     void deactivate() {
+        displayArtwork(null);
         save();
         bound = false;
         layoutTicket++;
@@ -478,14 +502,15 @@ public final class ResourceBrowser implements AutoCloseable {
         Entry entry = history.current();
         State state = entry.state();
         boolean music = entry.section == Section.SONGS;
-        toolbar.showActions(music, !state.filter.isEmpty() || search.hasFocus());
+        if (entry.section == Section.VIDEOS) VideoRequest.anticipate(page);
+        toolbar.showActions(music);
         updatePage.accept(state.number, state.pages);
         if (music) {
             rendering = true;
             try {
                 if (!state.filter.equals(search.isHintHolding() ? "" : search.getText())) {
                     search.setText(state.filter);
-                    if (state.filter.isEmpty()) search.refreshHint();
+                    if (state.filter.isEmpty()) search.setHintText(I18n.getText("detail.find"));
                 }
                 model = new TrackPageModel(state, limit);
                 visible = Collections.list(model.elements());
@@ -504,6 +529,7 @@ public final class ResourceBrowser implements AutoCloseable {
             message(data.isEmpty() ? "library.emptyHint" : null, null);
         }
         bound = true;
+        if (page.isShowing()) displayArtwork(state.artwork);
         CustomList<?> list = music ? songs : cards;
         scroll.stopWheelScrolling();
         list.setSelectedIndices(state.selection);
@@ -543,10 +569,10 @@ public final class ResourceBrowser implements AutoCloseable {
         if (history.current().section != Section.SONGS) cards.clearSelection();
         else if (songs.getModel() == model) {
             if (songs.getSelectedIndices().length > 1) songs.clearSelection();
-            else if (search.isVisible()) {
+            else if (!search.isHintHolding()) {
                 search.setText("");
                 filter();
-                search.setVisible(false);
+                search.setHintText(I18n.getText("detail.find"));
                 songs.requestFocusInWindow();
             }
         }
@@ -554,13 +580,13 @@ public final class ResourceBrowser implements AutoCloseable {
 
     void find() {
         if (!bound || history.current().section != Section.SONGS) return;
-        search.setVisible(true);
-        content.revalidate();
         SwingUtilities.invokeLater(() -> {
             if (closed || !search.isShowing()) return;
             scroll.stopWheelScrolling();
             search.scrollRectToVisible(new Rectangle(0, 0, search.getWidth(), search.getHeight()));
+            search.setFocusable(true);
             search.requestFocusInWindow();
+            search.setCaretVisible(true);
             if (!search.isHintHolding()) search.selectAll();
         });
     }

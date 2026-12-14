@@ -75,7 +75,7 @@ public class DbNewAlbumReq {
             albumInfo.setArtist(artist);
             albumInfo.setPublishTime(pubTime);
             albumInfo.setCoverImgThumbUrl(coverImgThumbUrl);
-            SdkTasks.loadImage(() -> {
+            SdkTasks.loadImage(albumInfo, () -> {
                 BufferedImage coverImgThumb = SdkUtil.extractCover(coverImgThumbUrl);
                 albumInfo.setCoverImgThumb(coverImgThumb);
             });
@@ -126,7 +126,7 @@ public class DbNewAlbumReq {
                 albumInfo.setArtist(artist);
                 albumInfo.setPublishTime(pubTime);
                 albumInfo.setCoverImgThumbUrl(coverImgThumbUrl);
-                SdkTasks.loadImage(() -> {
+                SdkTasks.loadImage(albumInfo, () -> {
                     BufferedImage coverImgThumb = SdkUtil.extractCover(coverImgThumbUrl);
                     albumInfo.setCoverImgThumb(coverImgThumb);
                 });

@@ -1,0 +1,43 @@
+name: Publish Windows release
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: lightmusic-application-release
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: github.repository == 'AffectionParadise/LightMusic' && github.ref_type == 'branch' && github.ref_name == github.event.repository.default_branch
+    runs-on: windows-latest
+    environment: github-release
+    timeout-minutes: 40
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+          cache: maven
+          cache-dependency-path: |
+            pom.xml
+            LightMusic-Updater/pom.xml
+      - name: Build and check distribution
+        shell: cmd
+        run: release.cmd
+      - name: Check release rollback locally
+        shell: pwsh
+        run: ./scripts/PublishChecks.ps1
+      - name: Upload and verify application assets
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: ./scripts/Publish.ps1 -Publish
