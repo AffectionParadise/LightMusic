@@ -8,6 +8,12 @@ if not defined JAVA_HOME (
     exit /b 1
 )
 if not defined LIGHTMUSIC_MVN set "LIGHTMUSIC_MVN=mvn.cmd"
+rem CALL needs an absolute path when the quoted Maven launcher is on PATH.
+if not exist "%LIGHTMUSIC_MVN%" for %%M in ("%LIGHTMUSIC_MVN%") do set "LIGHTMUSIC_MVN=%%~$PATH:M"
+if not exist "%LIGHTMUSIC_MVN%" (
+    echo Set LIGHTMUSIC_MVN to a Maven launcher or add mvn.cmd to PATH.
+    exit /b 1
+)
 if not exist "%JAVA_HOME%\bin\jpackage.exe" (
     echo A complete Windows x64 JDK 25 with jpackage is required.
     exit /b 1
