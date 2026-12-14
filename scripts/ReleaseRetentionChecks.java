@@ -6,7 +6,8 @@ import java.util.zip.ZipOutputStream;
 // 只在独立临时目录中模拟本地构建，不打开真实发行目录。
 class ReleaseRetentionChecks {
     public static void main(String[] args) throws Exception {
-        Path root = Files.createTempDirectory("lightmusic-retention-").toAbsolutePath();
+        // Windows 运行器的 TEMP 可能使用 8.3 短路径，先解析本次测试目录的真实路径。
+        Path root = Files.createTempDirectory("lightmusic-retention-").toRealPath();
         try {
             if (ReleaseRetention.limit(null) != 3 || ReleaseRetention.limit("0") != 0)
                 throw new AssertionError("Retention default");
