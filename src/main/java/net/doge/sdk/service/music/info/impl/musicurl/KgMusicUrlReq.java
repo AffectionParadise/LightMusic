@@ -51,7 +51,6 @@ public class KgMusicUrlReq {
         }
 //        String trackUrl = QqovoKgTrackReq.getInstance().getTrackUrl(hash, quality);
         String trackUrl = ChkszKgTrackReq.getInstance().getTrackUrl(hash, quality);
-//        if (StringUtil.isEmpty(trackUrl)) trackUrl = BakaKgTrackReq.getInstance().getTrackUrl(hash, quality);
         if (StringUtil.isEmpty(trackUrl)) trackUrl = KgTrackReqV2.getInstance().getTrackUrl(hash, quality);
         return trackUrl;
     }
